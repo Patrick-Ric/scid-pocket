@@ -3,6 +3,13 @@
 cmake_minimum_required(VERSION 3.22)
 project(scidcore CXX)
 
+# IMPORTANT: Scid compares and sorts names with plain "char", which is signed on PCs (x86) but
+# unsigned on ARM. Without this option, name files with non-ASCII names made on a PC are
+# rejected on the phone (Scid error 152 in StrTree::AddLast), and name files written on the
+# phone would be in the wrong order for Scid on the PC. Scid on the go switched the check off
+# instead (its jni/scid/strtree.h:484); here the cause is removed. Applies to all targets.
+add_compile_options(-fsigned-char)
+
 set(SCID_CORE
     misc index date namebase position game gfile matsig bytebuf textbuf myassert stralloc
     mfile dstring pgnparse stored movelist charsetdetector charsetconverter)

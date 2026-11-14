@@ -1,8 +1,8 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
 Letzte Änderung: 2026-11-14, ca. 16:45.
-**Phase B läuft. Baustufe 1 ist fertig GEBAUT und auf dem PC geprüft, aber auf dem Moto G30
-noch NICHT gelaufen** (das Handy war ab ca. 16:15 nicht mehr per USB sichtbar: `adb devices` leer).
+**Phase B läuft. Baustufe 1 ist fertig und auf dem Moto G30 geprüft.** si4-Schreiben (Baustufe 2)
+ist in der Datenbankschicht fertig, aber noch ohne Oberfläche.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 
@@ -31,21 +31,25 @@ noch NICHT gelaufen** (das Handy war ab ca. 16:15 nicht mehr per USB sichtbar: `
 - Große echte Basen zum Testen: `/home/pg/Downloads/Schach/scid SI4/` (Millionbase29 2,9 Mio.,
   Caissabase 3,9 Mio., Bundesliga_all, ...). Pfad enthält ein Leerzeichen.
 
-### Offen für Baustufe 1: NUR der Gerätetest
-Sobald `adb devices` das Moto G30 (ZT3226NHSC) zeigt:
-```
-S=ZT3226NHSC; P=io.github.patrickric.scidpocket
-adb -s $S install -r app/build/outputs/apk/debug/app-debug.apk
-adb -s $S shell mkdir -p /sdcard/scid
-for e in si4 sg4 sn4; do adb -s $S push /home/pg/Projekte/scid-bench/pkg-r3771/src-r3771-orig/bases/lichess/lichess.$e /sdcard/scid/; done
-adb -s $S shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow     # Berechtigung für den Test setzen
-adb -s $S shell am start -n $P/.MainActivity --es open /sdcard/scid/lichess.si4 --ei game 5
-adb -s $S exec-out screencap -p > shots/01.png ; adb -s $S logcat -d -t 300 | grep -E 'AndroidRuntime|FATAL|scidpocket'
-```
-Zu prüfen: Start ohne Absturz, Brett und Figuren sehen richtig aus (Figuren-Matrix beim
-Springer und bei der Dame!), Liste rollt flüssig, Partie erscheint richtig, Dateibrowser und
-Berechtigungsdialog von Hand. Erwartbare Fehlerquellen: `System.loadLibrary("scidjni")`,
-JNI-Signaturen (`ScidNative`, `ScidException`), Koordinatenschrift.
+### Gerätetest Baustufe 1 auf dem Moto G30: BESTANDEN (14.11.2026, ca. 16:40-16:50)
+- Start ohne Absturz, Brett/Figuren richtig (Bilder in `shots/`, nicht im Git).
+- JNI läuft: `lichess.si4` (60.161) und Caissabase (3.855.166 Partien, 614 MB, liegt als
+  `/sdcard/scid/Caissabase.s?4` auf dem Handy) öffnen sich; Start + Öffnen + Partie laden 0,64 s;
+  Liste rollt flüssig (5 % verzögerte Bilder, 90. Perzentil 18 ms); Speicher 115 MB bei Caissabase.
+- Dateibrowser, Knopf "Zugriff auf alle Dateien erlauben" (öffnet die richtige Systemseite),
+  Fehlermeldung bei fehlender Datei, Zugeingabe per Tippen, Zugpunkte, Schach-Markierung: geprüft.
+- **Wichtigster Fund:** Auf ARM ist `char` vorzeichenlos, Scid sortiert Namen aber mit
+  vorzeichenbehaftetem `char`. Folge war Scid-Fehler 152 beim Öffnen von Basen mit Umlauten
+  (genau das Problem, das Scid on the go in `strtree.h:484` nur abgeschaltet hat). Lösung:
+  `add_compile_options(-fsigned-char)` in `scidcore/src/main/cpp/CMakeLists.txt`. NIE entfernen,
+  sonst wären auf dem Handy geschriebene Namensdateien für den PC falsch sortiert.
+- **Zum Testen immer die Bauart `fast` nehmen** (`./gradlew assembleFast`,
+  `app/build/outputs/apk/fast/app-fast.apk`, 1,3 MB, optimiert, Debug-Schlüssel). Die Debug-Bauart
+  ruckelt stark (60 % verzögerte Bilder) und sagt nichts über die echte Geschwindigkeit.
+- Testaufruf: `adb -s ZT3226NHSC shell am start -n io.github.patrickric.scidpocket/.MainActivity --es open /sdcard/scid/lichess.si4 --ei game 5`;
+  Berechtigung für Tests: `adb -s ZT3226NHSC shell appops set --uid io.github.patrickric.scidpocket MANAGE_EXTERNAL_STORAGE allow`.
+- Bekannte Lücken der Oberfläche: kein Sprung zu einer Partienummer (in großen Basen nötig),
+  Figuren nur tippen (nicht ziehen), Umwandlung immer Dame.
 
 ### Baustufe 2, schwieriger Teil: si4 SCHREIBEN ist fertig und auf dem PC geprüft
 - `scid_api.cpp`: `Db::create`, `Db::saveGame(index|-1, pgn, &warnungen)`, `Db::setFlag`; JNI und

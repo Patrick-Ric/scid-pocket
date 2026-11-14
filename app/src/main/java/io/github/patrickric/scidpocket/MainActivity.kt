@@ -22,7 +22,11 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -144,7 +148,14 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(vm: AppViewModel
         selected = vm.tab == tab,
         onClick = { vm.tab = tab },
         icon = icon,
-        label = { Text(stringResource(label), maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelSmall) },
+        label = {
+            // Long words ("Einstellungen") shrink instead of being cut off.
+            BasicText(
+                stringResource(label), maxLines = 1,
+                style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
+                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+            )
+        },
     )
 }
 

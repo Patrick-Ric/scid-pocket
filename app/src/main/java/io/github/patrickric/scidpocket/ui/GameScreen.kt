@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -149,6 +151,8 @@ private fun buildMoveText(
     onMove: (Node) -> Unit,
 ): AnnotatedString = buildAnnotatedString {
     val commentStyle = SpanStyle(color = commentColor, fontStyle = FontStyle.Italic)
+    // Moves are links, but should not look like web links (no underline).
+    val plainLink = TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.None))
 
     fun comment(text: String) {
         if (text.isEmpty()) return
@@ -165,7 +169,7 @@ private fun buildMoveText(
             fontWeight = if (depth == 0) FontWeight.SemiBold else FontWeight.Normal,
             background = if (n === current) currentBackground else Color.Unspecified,
         )
-        withLink(LinkAnnotation.Clickable("move", linkInteractionListener = { onMove(n) })) {
+        withLink(LinkAnnotation.Clickable("move", styles = plainLink, linkInteractionListener = { onMove(n) })) {
             withStyle(style) {
                 if (white || forceNumber) append(number)
                 append(n.san)

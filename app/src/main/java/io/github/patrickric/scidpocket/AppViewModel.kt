@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -215,6 +216,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 gameCount = count
                 if (thenGame in 0 until count) loadGame(thenGame)
             } catch (e: Exception) {
+                Log.w(TAG, "openDatabase ${file.path}", e)
                 message = UiMessage(R.string.error_open, e.message ?: e.toString())
             } finally {
                 busy = false
@@ -265,11 +267,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val tree = withContext(Dispatchers.Default) { PgnReader.read(d.gamePgn(index)) }
                 if (db !== d) return@launch
                 show(tree, index)
-                // Positions with Black to move (puzzles) are shown from Black's side.
-                flipped = !tree.startPosition.whiteMove && tree.headers.containsKey("FEN")
                 tab = Tab.Board
                 if (tree.warnings.isNotEmpty()) message = UiMessage(R.string.warnings_in_game, tree.warnings.size)
             } catch (e: Exception) {
+                Log.w(TAG, "loadGame $index", e)
                 message = UiMessage(R.string.error_game, e.message ?: e.toString())
             }
         }
@@ -282,5 +283,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val PAGE = 200
+        private const val TAG = "ScidPocket"
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.patrickric.scidpocket.AppViewModel
 import io.github.patrickric.scidpocket.FileEntry
@@ -45,7 +47,7 @@ fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, modifier: 
 // ---------------------------------------------------------------------------- file browser
 
 @Composable
-private fun FileBrowser(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
+private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
     val dir = vm.dir
     Text(stringResource(R.string.files_title), Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp), style = MaterialTheme.typography.titleLarge)
     Text(
@@ -61,7 +63,8 @@ private fun FileBrowser(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    // weight(1f): the list gets the height that is left below the header, not the whole screen.
+    LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
         if (dir != null && vm.canGoUp(dir)) {
             item(key = "..") {
                 FileRow("↑", stringResource(R.string.files_parent), null, enabled = true) { dir.parentFile?.let { vm.browse(it) } }
@@ -113,7 +116,7 @@ private fun FileRow(symbol: String, name: String, info: String?, enabled: Boolea
 // ---------------------------------------------------------------------------- game list
 
 @Composable
-private fun GameList(vm: AppViewModel) {
+private fun ColumnScope.GameList(vm: AppViewModel) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(vm.dbName ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -128,24 +131,26 @@ private fun GameList(vm: AppViewModel) {
     }
     // Start the list at the loaded game, so that coming back from the board keeps the place.
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (vm.gameIndex - 2).coerceAtLeast(0))
-    LazyColumn(Modifier.fillMaxSize(), state = state) {
+    // Width of the number column: enough for the largest game number of this database.
+    val numberWidth = (16 + 9 * vm.gameCount.toString().length).dp
+    LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state) {
         items(count = vm.gameCount, key = { it }) { index ->
             val h = vm.header(index)
             if (h == null) LaunchedEffect(index / AppViewModel.PAGE) { vm.requestPage(index) }
-            GameRow(index, h, selected = index == vm.gameIndex) { vm.loadGame(index) }
+            GameRow(index, h, numberWidth, selected = index == vm.gameIndex) { vm.loadGame(index) }
         }
     }
 }
 
 @Composable
-private fun GameRow(index: Int, h: GameHeader?, selected: Boolean, onClick: () -> Unit) {
+private fun GameRow(index: Int, h: GameHeader?, numberWidth: Dp, selected: Boolean, onClick: () -> Unit) {
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
     Row(
         Modifier.fillMaxWidth().background(background).clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            (index + 1).toString(), Modifier.width(64.dp),
+            (index + 1).toString(), Modifier.width(numberWidth),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (h == null) {
