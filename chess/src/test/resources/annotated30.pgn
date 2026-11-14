@@ -1,0 +1,531 @@
+[Event "Dresden"]
+[Site "Dresden"]
+[Date "1956.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "8/5p2/p1bk4/Pp6/1Kp1PpPp/2P2P1P/8/5B2 b - - 0 1"]
+[PlyCount "11"]
+[EventDate "1956.??.??"]
+[EventCountry "GER"]
+
+1... Bxe4 2. fxe4 (2. Bg2 {lenkt vielleicht noch ab} Bd3 3. Ka3 $19) 2... f3 3.
+g5 Ke5 4. Kc5 Kxe4 5. Kb6 b4 $1 {[%cal Rg5g6] und aus. Schwarz droht stark g6}
+6. cxb4 (6. cxb4 c3 {Freibauer}) (6. -- $140 bxc3 {Materialgewinn}) 6... c3 (
+6... c3 7. b5 c2 8. bxa6 c1=Q $19) 0-1
+
+[Event "UdSSR"]
+[Site "?"]
+[Date "1979.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Houdini 1.5a w32 (5s)"]
+[SetUp "1"]
+[FEN "r6r/4k1pp/pqbRpp2/1p2n3/1P2BQ2/2N5/P1P3PP/2K2R2 w - - 0 1"]
+[PlyCount "31"]
+[EventDate "1979.??.??"]
+
+1. Nd5+ exd5 2. Rxf6 gxf6 $4 (2... Qd4 $142 {hätte die Niederlage vermieden} 3.
+Re6+ Kd7 4. Rxe5 Qa1+ 5. Kd2 Qd4+ 6. Bd3 Qxf4+ 7. Rxf4 Kd6 $11) 3. Qxf6+ $18
+Kd7 4. Qg7+ (4. Qxe5 $142 {und Weiß ist direkt am Ziel} Qe3+ 5. Kb2 Qxe4 6.
+Rf7+ Kd8 7. Qxh8+ Be8 8. Qf6+ Kc8 9. Re7 Qxb4+ 10. Ka1 Qxe7 11. Qxe7 $18) 4...
+Kc8 (4... Kd8 5. Qxh8+ Be8 6. Qxe5 Qe3+ 7. Kb2 Qxe4 8. Qd6+ Kc8 $18) 5. Qxh8+
+$16 Kb7 6. Qxe5 {[%cal Re4d5,Re5d5,Gc6d5] Ist d5 bedroht?} Qe3+ 7. Kb2 Kb6 $2 (
+7... Rc8 8. Rf7+ Ka8 9. Rc7 Rxc7 10. Qxc7 Qd4+ 11. c3 Qxe4 12. Qxc6+ Ka7 13.
+Qc7+ Ka8 14. Qb6 Qxg2+ 15. Kb3 $16) 8. Rf7 Rc8 $4 {führt zu weiteren Sorgen} (
+8... Ra7 9. Rxa7 Kxa7 10. Qc7+ Bb7 11. Bxh7 Ka8 12. Qd8+ Ka7 $18) 9. Qe7 $18
+Bd7 10. Qd6+ (10. Qxd7 $6 {wäre ein Fehlgriff} Qc3+ 11. Kc1 Qe1+ 12. Kb2 Qxb4+
+13. Kc1 Qe1+ (13... dxe4 $143 14. Rf6+ Ka5 15. Rxa6+ Kxa6 16. Qxc8+ Kb6 17.
+Qe6+ Ka5 18. Kd1 $14) 14. Kb2 Qc3+ (14... dxe4 $143 15. Rf6+ Ka5 16. Rxa6+ Kxa6
+17. Qxc8+ Kb6 18. Qd8+ Kc5 19. Qc7+ Kd5 20. Qb7+ Kc5 21. a3 $14) 15. Kc1 dxe4
+16. Qd6+ Ka5 $15) 10... Bc6 11. Bf5 Qd4+ (11... a5 {lenkt vielleicht noch ab}
+12. Qc5+ $1 {und aus} Qxc5 13. bxc5+ Kxc5 14. Bxc8 h5 $18) 12. c3 Qd2+ 13. Kb3
+Qd1+ (13... Qf2 {macht keinen großen Unterschied} 14. Qe7 Bd7 15. Rf6+ Rc6 16.
+Qd8+ Kb7 17. Qxd7+ Rc7 18. Qxd5+ Ka7 19. Qe6 Kb8 20. Qe8+ Ka7 21. Rf8 Qxa2+ 22.
+Kxa2 Kb6 23. Qa8 Re7 24. Rf6+ Re6 25. Rxe6+ Kc7 26. Rc6#) 14. Bc2 Qg1 15. Qe7
+Bd7 16. Qxd7 (16. Qxd7 Rxc3+ 17. Kxc3 Qe1+ 18. Kd3 Qe4+ 19. Kd2 Qxb4+ 20. Ke2
+Qc4+ 21. Bd3 $18) 1-0
+
+[Event "?"]
+[Site "?"]
+[Date "1987.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Houdini 1.5a w32 (5s)"]
+[SetUp "1"]
+[FEN "1r3k2/5p1Q/p2q2p1/3p2P1/3b1N2/1bR3P1/1P2BPK1/8 w - - 0 1"]
+[PlyCount "21"]
+[EventDate "1987.??.??"]
+
+1. Rc7 {Weiß droht Matt} Bg7 2. Ra7 {[%cal Ra7a6,Re2a6,Gd6a6] Übt Druck auf
+den Isolani a6 aus. Weiß droht Materialgewinn: Ta7xa6} Bc4 $4 {vergrößert
+seine Probleme} (2... Qb6 $142 3. Rxa6 Qd4 $14) 3. Bg4 $18 d4 (3... Rxb2 {
+ergibt ein langzügiges Matt} 4. Ne6+ $3 {Fesselung: f8} Qxe6 5. Bxe6 Bf1+ 6.
+Kxf1 Rb1+ 7. Kg2 Ra1 8. Rxf7+ Ke8 9. Qg8+ Bf8 10. Qxf8#) 4. Be6 Bxe6 (4... Qxe6
+{ändert den Lauf der Dinge nicht} 5. Nxe6+ Bxe6 6. Qh4 Bd5+ 7. Kf1 Bc4+ 8. Ke1
+Re8+ 9. Kd1 $18) 5. Nxg6+ Ke8 6. Qxg7 {Weiß droht Matt} Bd5+ $4 (6... fxg6 7.
+Qh8+ Qf8 $18) 7. Kg1 $18 Rb7 (7... Bb7 {macht keinen großen Unterschied} 8. Ne5
+d3 9. Qxf7+ Kd8 10. Nxd3 (10. Rxb7 $6 {ist wenig wert} Rxb7 11. Qg8+ Ke7 12.
+Nxd3 Rc7 13. Qg7+ Kd8 14. Qh8+ Ke7 $16) 10... Qxd3 11. Rxb7 Rxb7 12. Qxb7 $18)
+8. Qg8+ (8. Ra8+ $142 {ließe Schwarz keine Chance} Kd7 9. Qh8 Kc6 10. Qxd4 Rb6
+$18) 8... Kd7 9. Rxb7+ Bxb7 10. Qxf7+ Kc6 11. Qf6 1-0
+
+[Event "Trnava"]
+[Site "Trnava"]
+[Date "1983.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Houdini 1.5a w32 (5s)"]
+[SetUp "1"]
+[FEN "1rbqr1k1/5pb1/3p1n1p/1ppP4/2N1PR2/2N5/1PQ1B1PP/5RK1 w - - 0 1"]
+[PlyCount "23"]
+[EventDate "1983.??.??"]
+[EventRounds "2"]
+[EventCountry "CZE"]
+
+1. e5 dxe5 2. Rxf6 Bxf6 {Schwarz gewinnt die Qualität} 3. Nd6 {Weiß droht
+Materialgewinn: Sd6xe8} Rf8 4. Bh5 {[%cal Rd6f7,Rh5f7,Gf8f7,Gg8f7] Mit Angriff
+auf den rückständigen Bauern} (4. Nxc8 Rxc8 5. Qf5 c4 6. Qxf6 Qxf6 7. Rxf6 b4
+$11) 4... Rb7 (4... e4 $142 {sieht noch spielbar aus} 5. Bxf7+ Kh8 (5... Rxf7
+$143 6. Nxf7 Bd4+ 7. Kh1 $16) 6. Ncxe4 Bd4+ 7. Kh1 Rb6 8. Nxc8 Qxc8 $17) 5.
+Nxb7 $16 Bxb7 6. Qf5 Bg7 7. Bxf7+ Kh8 {Schwarz hat eine gedrückte Stellung} 8.
+Qg6 e4 $2 (8... Qg5 $142 9. Qxg5 hxg5 $14) 9. Nxe4 $18 Bxd5 10. Nf6 Be4 11.
+Nxe4 (11. Qxe4 $6 Bxf6 12. Qg6 Bg7 $15) 11... Qd4+ 12. Kh1 (12. Kh1 Rxf7 13.
+Qxf7 Qxe4 14. Qf5 $18) 1-0
+
+﻿[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "2r2rk1/pp1bqpp1/2nppn1p/2p3N1/1bP5/1PN3P1/PBQPPPBP/3R1RK1 w - - 0 1"]
+[PlyCount "5"]
+
+1. Nd5 $1 {Hinlenkung: d5} exd5 (1... exd5 2. Bxf6 {Hinlenkung}) (1... -- $140
+2. Nxf6+ {Mattdrohung}) 2. Bxf6 hxg5 3. Bxe7 (3. Bxe7 Nxe7 4. cxd5 $18) 1-0
+
+[Event "Rom"]
+[Site "?"]
+[Date "1987.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "2r5/pp2p1k1/3pp1P1/q7/4P3/2r5/PPPQ4/1K5R b - - 0 1"]
+[PlyCount "5"]
+[EventDate "1987.??.??"]
+
+1... Rh3 $1 {Abzugsangriff: c3, a5-d2} 2. Qd1 (2. Rxh3 Qxd2 {Abzugsangriff}) (
+2. -- $140 Rxh1+ {Mattdrohung}) 2... Qd2 $1 {Ablenkung: c1} 3. Rf1 (3. Qxd2
+Rxh1+ {Ablenkung}) (3. -- $140 Rxh1 {Mattdrohung}) 3... Qxd1+ (3... Qxd1+ 4.
+Rxd1 Re3 $19) 0-1
+
+[Event "Hastings"]
+[Site "Hastings"]
+[Date "1962.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "7k/1pp4p/3p2q1/p1nPp3/2P1Pr2/8/PPB5/1K4RQ b - - 0 1"]
+[PlyCount "8"]
+[EventDate "1962.??.??"]
+[EventCountry "ENG"]
+
+1... Rh4 $3 {Mattangriff} 2. Qg2 (2. Qxh4 Qxg1+ {Mattangriff}) (2. -- $140 Rxh1
+{Materialgewinn}) 2... Qxg2 3. Rxg2 Rh1+ 4. Bd1 Rxd1+ 5. Kc2 0-1
+
+[Event "Santander"]
+[Site "?"]
+[Date "1945.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "r2qrbk1/1bp2ppp/p2p1n2/2p2NB1/4P3/2N2Q2/PPP2PPP/R3R1K1 w - - 0 1"]
+[PlyCount "5"]
+[EventDate "1945.??.??"]
+
+1. Nh6+ $3 {letzter Buchzug. Ablenkung: f6} gxh6 2. Bxf6 Bg7 (2... Qxf6 {
+ändert den Lauf der Dinge nicht} 3. Qxf6 Bg7 4. Qh4 $18) 3. Bxd8 (3. Bxd8 Raxd8
+4. Nd5 Bxb2 5. Rab1 Bxd5 6. exd5 $18) 1-0
+
+[Event "Lwow"]
+[Site "?"]
+[Date "1990.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "1rr3k1/4pp1p/2Np2p1/PP6/2Q5/2R3Pb/2p2P1P/2q2BK1 b - - 0 1"]
+[PlyCount "3"]
+[EventDate "1990.??.??"]
+
+1... Rxc6 $1 {Mattangriff} 2. bxc6 (2. bxc6 Qxf1+ {Mattangriff}) (2. Qxc6 Qxf1#
+{Mattangriff}) (2. -- $140 Rxc4 {Mattdrohung}) 2... Rb1 (2... Rb1 3. Qxf7+ Kxf7
+4. Rf3+ Ke6 5. Re3+ Qxe3 6. fxe3 Rxf1#) (2... Qxf1+ 3. Qxf1 Rb1 4. Qxb1 cxb1=Q+
+5. Rc1 Qxc1#) 0-1
+
+[Event "Ungarn"]
+[Site "?"]
+[Date "1975.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "2r4k/3r1p1p/1p2pP2/p2pPp1P/P2P1Q2/6R1/4B1PK/2q5 w - - 0 1"]
+[PlyCount "1"]
+[EventDate "1975.??.??"]
+
+1. Rg8+ $3 {Ablenkung: c1} (1. Rg8+ Rxg8 2. Qxc1 $18) 1-0
+
+[Event "Kopenhagen"]
+[Site "?"]
+[Date "1989.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "R4rk1/5bb1/1N1Qpq1p/3pn1p1/3N4/2P2P1P/P5P1/5B1K w - - 0 1"]
+[PlyCount "5"]
+[EventDate "1989.??.??"]
+
+1. Nxd5 $1 {Mattdrohung} exd5 (1... exd5 2. Rxf8+ Bxf8 (2... Kh7 3. Qxf6 Bxf6
+4. a4 {Freibauer}) 3. Qxf6 {Überlastung Ablenkung}) (1... -- $140 2. Nxf6+ {
+Mattdrohung}) 2. Rxf8+ Bxf8 (2... Kh7 {verlängert das Leiden} 3. Qxf6 Bxf6 $18)
+3. Qxf6 (3. Qxf6 Bg7 4. Qd6 $18) 1-0
+
+[Event "Narva"]
+[Site "?"]
+[Date "1984.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "5r1k/bp4pp/1n6/5qN1/1PR5/P2Q3P/5PP1/6K1 w - - 0 1"]
+[PlyCount "1"]
+[EventDate "1984.??.??"]
+
+1. Rf4 $3 {Ablenkung: f5} (1. Rf4 g6 2. Rxf5 gxf5 3. Qc3+ Kg8 4. Qc7 $18) 1-0
+
+[Event "Moskau"]
+[Site "Moskau"]
+[Date "1942.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "r2b1r1k/pppq2pn/2npb1Q1/3N1N1p/2B1PP1P/8/PPP5/2K3RR w - - 0 1"]
+[PlyCount "1"]
+[EventDate "1942.??.??"]
+[EventCountry "RUS"]
+
+1. Nde7 (1. Nde7 Rf7 2. Bxe6 Qxe6 3. Qxe6 Rxe7 4. Qg6 $18) 1-0
+
+[Event "Lwow"]
+[Site "?"]
+[Date "1951.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "2rr2kb/1p1b1p1p/p2pp1pB/q3n3/2PNP3/1PN4P/P2Q1PP1/2RR2K1 w - - 0 1"]
+[PlyCount "3"]
+[EventDate "1951.??.??"]
+
+1. Nd5 Qxd2 (1... exd5 {ist ein letzter Versuch} 2. Qxa5 dxe4 $18) 2. Ne7# (2.
+Rxd2 $4 {Weiß ist zu gefräßig} exd5 3. exd5 f5 $19) 1-0
+
+[Event "Buetzow"]
+[Site "?"]
+[Date "1969.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "2q5/pR6/1p3pnk/1P4pp/8/5QPP/P2r2BK/8 w - - 0 1"]
+[PlyCount "3"]
+[EventDate "1969.??.??"]
+
+1. Qxh5+ $3 {Hinlenkung: h5} Kxh5 (1... Kxh5 2. Rh7# {Mattangriff Hinlenkung})
+2. Rh7# 1-0
+
+[Event "Goeteborg"]
+[Site "?"]
+[Date "1955.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "1nkrnr2/pp1bbp1p/1qp3p1/3P4/8/1NNB3P/PPQ3PB/1K1R3R w - - 0 1"]
+[PlyCount "7"]
+[EventDate "1955.??.??"]
+
+1. d6 $1 {das hatte er übersehen} Bxd6 (1... Bxd6 2. Bxd6 Nxd6 3. Nd5 {
+Kombination}) (1... Nxd6 2. Nd5 {Kombination}) (1... -- $140 2. dxe7 {
+Materialgewinn}) 2. Nd5 Qxb3 3. axb3 Be6 4. Nf4 1-0
+
+[Event "Polen"]
+[Site "?"]
+[Date "1993.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "3r2k1/1b3ppp/6n1/1pq1p1P1/8/1QP2P1P/3rNRB1/R4K2 b - - 0 1"]
+[PlyCount "1"]
+[EventDate "1993.??.??"]
+
+1... Qa3 $3 {Räumung: d2} (1... Qa3 2. Kg1 Qxb3 $19) 0-1
+
+[Event "Basel"]
+[Site "Basel"]
+[Date "1959.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "8/7p/2p1r3/Qqkrp3/4R1P1/7P/1P1p4/4RK2 w - - 0 1"]
+[PlyCount "3"]
+[EventDate "1959.??.??"]
+[EventCountry "SUI"]
+
+1. Rc4+ $3 {Mattangriff} Kxc4 (1... Kxc4 2. Qc3# {Mattangriff}) 2. Qc3# 1-0
+
+[Event "Riga"]
+[Site "Riga"]
+[Date "1974.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "4r1k1/pp1rBp1p/5Qp1/3q4/8/2P4P/3nRPP1/4R1K1 w - - 0 1"]
+[PlyCount "5"]
+[EventDate "1974.??.??"]
+[EventCountry "LAT"]
+
+1. Qh8+ $3 {Räumung: e7} Kxh8 (1... Kxh8 2. Bf6+ {Mattangriff Räumung}) 2. Bf6+
+Kg8 3. Rxe8# 1-0
+
+[Event "Odessa"]
+[Site "Odessa"]
+[Date "1983.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "8/5pk1/2p3p1/3p2p1/3Pq3/r3P1PP/r1R1QP2/2R3K1 b - - 0 1"]
+[PlyCount "3"]
+[EventDate "1983.??.??"]
+[EventCountry "UKR"]
+
+1... Rc3 $3 {Ablenkung: c2} 2. Rxa2 (2. Rxc3 Rxe2 {Ablenkung Fesselung}) (2. --
+$140 Rcxc2 {Materialgewinn}) 2... Rxc1+ (2... Rxc1+ 3. Qf1 Rxf1+ 4. Kxf1 Qb1+
+5. Kg2 Qxa2 $19) 0-1
+
+[Event "Nivi Sad"]
+[Site "?"]
+[Date "1990.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "r3q3/1pb1rbk1/2pn1p1p/p1Qp1Bp1/3P4/4P1NP/PP3PPB/3RR1K1 b - - 0 1"]
+[PlyCount "1"]
+[EventDate "1990.??.??"]
+
+1... Nc4 (1... Nc4 2. b3 Bd6 3. bxc4 Bxc5 4. dxc5 dxc4 $19) 0-1
+
+[Event "London"]
+[Site "London"]
+[Date "1990.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "r1b4k/3q2rp/8/2pP1Q2/1pB3n1/7R/PP4PP/3R2K1 w - - 0 1"]
+[PlyCount "3"]
+[EventDate "1990.??.??"]
+[EventCountry "ENG"]
+
+1. Rxh7+ $3 {Mattangriff} Rxh7 (1... Kg8 {nützt auch nichts mehr} 2. d6+ Qe6 3.
+d7 Bxd7 4. Rxd7 Rf7 5. Bxe6 Ne5 6. Bxf7+ Kf8 7. Qxe5 Rxa2 8. Qxc5#) 2. Qf8# 1-0
+
+[Event "Szombathely"]
+[Site "?"]
+[Date "1966.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "1r1qkb1r/p2p3p/4p1N1/2p1Pp1Q/1p2n2P/6P1/PPP2PB1/R1B2bK1 b k - 0 3"]
+[PlyCount "3"]
+[EventDate "1966.??.??"]
+
+3... Be2 $1 {letzter Buchzug. kräftig gespielt} (3... hxg6 $4 {ein böser
+Fehlgriff} 4. Qxg6+ Ke7 5. Bxe4 $18) 4. Qxe2 (4. Qxe2 hxg6 {Kombination}) (4.
+-- $140 Bxh5 {Materialgewinn}) 4... hxg6 0-1
+
+[Event "Novi Sad"]
+[Site "Novi Sad"]
+[Date "1990.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "q1r1r2k/p5pp/1p2B3/1bbP4/8/3R2P1/PB2QP1P/2R3K1 w - - 0 1"]
+[PlyCount "9"]
+[EventDate "1990.??.??"]
+[EventCountry "YUG"]
+
+1. Bxg7+ $1 {Hinlenkung: f8} Kxg7 (1... Kxg7 2. Qe5+ {Mattangriff Hinlenkung})
+2. Qe5+ Kg6 3. Qf5+ Kh6 4. Qf6+ Kh5 5. g4# 1-0
+
+[Event "Rio de Janeiro"]
+[Site "Rio de Janeiro"]
+[Date "1990.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "r4rk1/1p1b2b1/p2p3p/P1nPq1p1/2PN4/2N1P1P1/3Q2BK/1R2R3 b - - 0 1"]
+[PlyCount "3"]
+[EventDate "1990.??.??"]
+[EventCountry "BRA"]
+
+1... Qxg3+ $3 {Mattangriff} 2. Kg1 (2. Kxg3 Be5# {Mattangriff}) 2... Be5 (2...
+Be5 3. Nf3 Rxf3 4. Qf2 Rxf2 5. Rxb7 Qxg2#) 0-1
+
+[Event "Gorzow"]
+[Site "?"]
+[Date "1990.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "2b3k1/p4ppp/1p6/8/5Q1P/8/Pq3PP1/1B4K1 w - - 0 1"]
+[PlyCount "3"]
+[EventDate "1990.??.??"]
+
+1. Bf5 Qf6 (1... Qa1+ $5 2. Kh2 Qf6 $16) 2. Qc7 $18 (2. Qc7 Qa1+ 3. Kh2 $18)
+1-0
+
+[Event "Los Angeles"]
+[Site "Los Angeles"]
+[Date "1983.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "4r1k1/1b3ppp/1q6/1Q6/4rB2/7P/3R1PP1/1R4K1 b - - 0 1"]
+[PlyCount "3"]
+[EventDate "1983.??.??"]
+[EventCountry "USA"]
+
+1... Re1+ 2. Kh2 Qg6 (2... Qg6 3. Qxb7 Qxb1 4. Qxb1 Rxb1 $19) 0-1
+
+[Event "Dortmund"]
+[Site "Dortmund"]
+[Date "1991.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "0-1"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "8/3B2p1/8/1p2kp2/b1p4P/P1P1P1P1/5K2/8 b - - 0 1"]
+[PlyCount "3"]
+[EventDate "1991.??.??"]
+[EventCountry "GER"]
+
+1... b4 $1 {Abzugsangriff: b5, a4-d7} 2. Bxa4 (2. axb4 Bxd7 {Abzugsangriff}) (
+2. cxb4 Bxd7 {Abzugsangriff}) (2. -- $140 bxa3 {Materialgewinn}) 2... bxa3 0-1
+
+[Event "Sunderland"]
+[Site "?"]
+[Date "1966.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1/2-1/2"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "8/8/R6p/5Qpk/8/4q1pP/8/7K b - - 0 1"]
+[PlyCount "5"]
+[EventDate "1966.??.??"]
+
+1... Qe1+ 2. Kg2 {Weiß droht Matt} Qe2+ 3. Kxg3 Qe5+ (3... Qxa6 $4 {[%emt 0:00:
+04] führt zum Matt in} 4. Qf7+ Qg6 5. Qf3+ g4 6. hxg4+ Qxg4+ 7. Qxg4#) 1/2-1/2
+
+[Event "Saratow"]
+[Site "?"]
+[Date "1988.??.??"]
+[Round "?"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+[Annotator "Fritz 12 (5s)"]
+[SetUp "1"]
+[FEN "8/4Nk2/5P2/pK4P1/P6b/8/8/8 w - - 0 1"]
+[PlyCount "5"]
+[EventDate "1988.??.??"]
+
+1. g6+ (1. Kxa5 $6 {kommt nicht in Frage} Bxg5 2. Nd5 Ke6 $11) 1... Kxf6 2. g7
+Kxg7 3. Nf5+ (3. Nf5+ Kf6 4. Nxh4 $18) 1-0

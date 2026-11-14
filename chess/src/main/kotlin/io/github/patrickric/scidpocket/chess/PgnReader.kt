@@ -17,11 +17,30 @@ object PgnReader {
 
     private const val RESULTS = "1-0 0-1 1/2-1/2 * ½-½"
 
+    private val CHESS960_VARIANTS = setOf("chess960", "chess 960", "fischerandom", "fischer random", "fischerrandom", "freestyle")
+    private val STANDARD_VARIANTS = setOf("standard", "from position", "chess", "normal", "regular")
+
     /** NAG numbers of the move suffixes. */
     private val suffixNag = mapOf("!" to 1, "?" to 2, "!!" to 3, "??" to 4, "!?" to 5, "?!" to 6)
 
-    fun read(pgn: String): GameTree {
+    fun read(pgn: String): GameTree = read(Scanner(pgn))
+
+    /** Reads all games of a PGN text (a file with many games). */
+    fun readAll(pgn: String): List<GameTree> {
         val s = Scanner(pgn)
+        val list = ArrayList<GameTree>()
+        while (true) {
+            s.skipWhitespaceAndEscapeLines()
+            if (s.atEnd()) break
+            val before = s.pos
+            val g = read(s)
+            if (s.pos == before) s.pos++            // never loop on text that cannot be read
+            else if (g.headers.isNotEmpty() || g.root.children.isNotEmpty() || g.root.commentAfter.isNotEmpty()) list.add(g)
+        }
+        return list
+    }
+
+    private fun read(s: Scanner): GameTree {
         val headers = LinkedHashMap<String, String>()
         readTags(s, headers)
 
@@ -33,6 +52,15 @@ object PgnReader {
         game.headers.putAll(headers)
         if (headers.containsKey("FEN") && TextIO.toFEN(start) == TextIO.startPosFEN && headers["FEN"] != TextIO.startPosFEN) {
             game.warnings.add("FEN tag could not be read: ${headers["FEN"]}")
+        }
+        // Only standard chess: other variants (Chess960, Atomic, ...) have other rules.
+        val variant = headers["Variant"]?.trim()?.lowercase() ?: ""
+        // A "Chess960" game from the usual start position is ordinary chess (seen in real databases).
+        val is960 = variant in CHESS960_VARIANTS && TextIO.toFEN(start) != TextIO.startPosFEN
+        if (variant.isNotEmpty() && variant !in STANDARD_VARIANTS && (variant !in CHESS960_VARIANTS || is960)) {
+            game.warnings.add("Variant not supported: ${headers["Variant"]}")
+            skipGame(s)
+            return game
         }
         readMoves(s, game)
         return game
@@ -48,7 +76,8 @@ object PgnReader {
             s.pos++
             val name = StringBuilder()
             while (!s.atEnd() && (s.peek().isLetterOrDigit() || s.peek() == '_')) name.append(s.next())
-            s.skipSpaces()
+            // PGN allows any white space between tag name and value, also a line break (seen in real files).
+            while (!s.atEnd() && s.peek().isWhitespace()) s.pos++
             if (name.isEmpty() || s.peek() != '"') { s.pos = save; return }   // not a tag: movetext starts
             s.pos++
             val value = StringBuilder()
@@ -66,6 +95,19 @@ object PgnReader {
     }
 
     // ---------------------------------------------------------------- moves
+
+    /** Moves the scanner to the start of the next game without reading the moves. */
+    private fun skipGame(s: Scanner) {
+        while (!s.atEnd()) {
+            s.skipWhitespaceAndEscapeLines()
+            when (s.peek()) {
+                '{' -> { s.pos++; s.readUntil('}') }
+                ';' -> s.readUntil('\n')
+                '[' -> if (looksLikeTag(s)) return else s.pos++
+                else -> if (!s.atEnd()) s.pos++
+            }
+        }
+    }
 
     /** State of one line (main line or variation) while reading. */
     private class Line(var node: Node, var pos: Position) {
@@ -191,7 +233,7 @@ object PgnReader {
         val t = s.text
         while (i < t.length && (t[i].isLetterOrDigit() || t[i] == '_')) i++
         if (i == s.pos + 1) return false
-        while (i < t.length && t[i] == ' ') i++
+        while (i < t.length && t[i].isWhitespace()) i++
         return i < t.length && t[i] == '"'
     }
 
@@ -202,7 +244,6 @@ object PgnReader {
         fun atEnd() = pos >= text.length
         fun peek(): Char = if (pos < text.length) text[pos] else '\u0000'
         fun next(): Char = text[pos++]
-        fun skipSpaces() { while (pos < text.length && (text[pos] == ' ' || text[pos] == '\t')) pos++ }
 
         /** Skips white space and lines that start with '%' (PGN escape lines). */
         fun skipWhitespaceAndEscapeLines() {

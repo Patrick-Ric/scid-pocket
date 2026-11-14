@@ -1,0 +1,2991 @@
+[Event "Oslo Chess International Round 11: Chapter 1"]
+[Site "https://lichess.org/study/kv3SubFV/N9EujXmz"]
+[Date "2017.10.08"]
+[Round ""]
+[White ""]
+[Black ""]
+[Result "*"]
+[UTCDate "2017.10.08"]
+[UTCTime "18:26:57"]
+[Variant "Standard"]
+[Opening "?"]
+[Annotator "https://lichess.org/@/thibault"]
+
+*
+
+[Event "IM Round 6: Denby, Caleb - Yim, Sung Ho"]
+[Site "Saint Louis, Missouri, United States"]
+[Date "2022.09.24"]
+[Round "6.1"]
+[White "Denby, Caleb"]
+[Black "Yim, Sung Ho"]
+[Result "0-1"]
+[WhiteElo "2201"]
+[BlackElo "2207"]
+[ECO "E20"]
+[TimeControl "G/90+30"]
+[UTCDate "2022.09.21"]
+[UTCTime "03:04:45"]
+[Variant "Standard"]
+[Opening "Nimzo-Indian Defense: Kmoch Variation"]
+[Annotator "https://lichess.org/@/SaintLouisChessClub"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:58]} 1...Nf6 {[%eval 0.23] [%clk 1:25:59]} 2.c4
+{[%eval 0.29] [%clk 1:31:21]} 2...e6 {[%eval 0.23] [%clk 1:26:20]} 3.Nc3
+{[%eval 0.05] [%clk 1:31:47]} 3...Bb4 {[%eval 0.25] [%clk 1:26:44]} 4.f3
+{[%eval 0.0] [%clk 1:32:09]} 4...c5 {[%eval 0.0] [%clk 1:26:50]} 5.d5
+{[%eval 0.0] [%clk 1:32:36]} 5...b5 {[%eval 0.0] [%clk 1:26:58]} 6.e4
+{[%eval 0.05] [%clk 1:32:57]} 6...d6 {[%eval 0.0] [%clk 1:26:19]} 7.Ne2
+{[%eval 0.0] [%clk 1:33:20]} 7...bxc4 {[%eval 0.0] [%clk 1:24:42]} 8.Nf4
+{[%eval 0.4] [%clk 1:33:43]} 8...e5 {[%eval 0.32] [%clk 1:25:01]} 9.Ne2
+{[%eval 0.44] [%clk 1:34:08]} 9...Nbd7 {[%eval 0.29] [%clk 1:22:32]} 10.h4
+{[%eval -0.07] [%clk 1:32:51]} 10...Nb6 {[%eval -0.08] [%clk 1:21:00]} 11.Bg5
+{[%eval 0.01] [%clk 1:26:33]} 11...h6 {[%eval -0.17]} 12.Bd2
+{[%eval -0.1] [%clk 1:26:32]} 12...Ng8 {[%eval 0.0] [%clk 1:18:24]} 13.g4
+{[%eval 0.16] [%clk 1:24:05]} 13...h5 {[%eval -0.14] [%clk 1:16:08]} 14.g5
+{[%eval -0.3] [%clk 1:23:38]} 14...Ne7 {[%eval -0.33] [%clk 1:11:46]} 15.f4
+{[%eval -0.6] [%clk 1:14:37]} 15...Bg4 {[%eval -0.62] [%clk 1:00:53]} 16.Qc2
+{[%eval -1.99] [%clk 1:01:24]} 16...exf4 {[%eval -2.05] [%clk 0:50:42]} 17.Nxf4
+{[%eval -2.0] [%clk 1:01:41]} 17...Qd7 {[%eval -1.19] [%clk 0:50:06]} 18.a4
+{[%eval -1.39] [%clk 0:56:34]} 18...a5 {[%eval -1.75] [%clk 0:42:45]} 19.Nb5
+{[%eval -3.95] [%clk 0:55:30]} 19...O-O {[%eval -3.89] [%clk 0:41:05]} 20.Bxc4
+{[%eval -5.2] [%clk 0:53:44]} 20...Ng6 {[%eval -5.01] [%clk 0:38:32]} 21.Nxg6
+{[%eval -8.14] [%clk 0:43:32]} 21...fxg6 {[%eval -7.38] [%clk 0:38:58]} 22.Rf1
+{[%eval -8.87] [%clk 0:43:58]} 22...Bf3 {[%eval -6.85] [%clk 0:33:58]} 23.Bxb4
+{[%eval -7.09] [%clk 0:31:04]} 23...axb4 {[%eval -5.34] [%clk 0:18:56]} 24.Be2
+{[%eval -7.53] [%clk 0:29:23]} 24...Qg4 {[%eval -7.61] [%clk 0:16:55]} 25.Bxf3
+{[%eval -8.75] [%clk 0:02:11]} 25...Rxf3 {[%eval -8.53] [%clk 0:16:54]} 26.Rxf3
+{[%eval -8.8] [%clk 0:02:38]} 26...Qxf3 {[%eval -8.86] [%clk 0:17:19]} 27.a5
+{[%eval -9.77] [%clk 0:02:48]} 27...b3 {[%eval -8.75] [%clk 0:12:46]} 28.Qe2
+{[%eval -9.36] [%clk 0:03:01]} 28...Qh1+ {[%eval -8.93] [%clk 0:12:22]} 29.Qf1
+{[%eval -11.01] [%clk 0:03:13]} 29...Qxe4+ {[%eval -10.47] [%clk 0:12:22]}
+30.Kd2 {[%eval #-9] [%clk 0:03:16]} 30...Nc4+ {[%eval #-9] [%clk 0:12:18]}
+0-1
+
+[Event "Round 6: Arthur Fritz - Walter Krejcar"]
+[Site "https://lichess.org/study/K7UR3Ct5/SyS97IqR"]
+[Date "2022.09.22"]
+[Round ""]
+[White "Arthur Fritz"]
+[Black "Walter Krejcar"]
+[Result "0-1"]
+[ECO "A20"]
+[UTCDate "2022.09.22"]
+[UTCTime "16:00:41"]
+[Variant "Standard"]
+[Opening "English Opening: King's English Variation"]
+[Annotator "https://lichess.org/@/broadcaster"]
+
+1.c4 {[%eval 0.23] [%clk 1:30:56]} 1...e5 {[%eval 0.25] [%clk 1:24:13]} 2.g3
+{[%eval 0.22] [%clk 1:31:08]} 2...Nf6 {[%eval 0.3] [%clk 1:23:54]} 3.Bg2
+{[%eval 0.16] [%clk 1:31:22]} 3...c6 {[%eval 0.28] [%clk 1:22:50]} 4.d4
+{[%eval 0.09] [%clk 1:31:09]} 4...exd4 {[%eval 0.35] [%clk 1:23:02]} 5.Qxd4
+{[%eval 0.27] [%clk 1:31:31]} 5...Na6 {[%eval 0.21] [%clk 1:22:55]} 6.Nf3
+{[%eval 0.29] [%clk 1:28:38]} 6...Nb4 {[%eval 0.79] [%clk 1:21:51]} 7.Na3
+{[%eval -0.23] [%clk 1:27:41]} 7...Be7 {[%eval -0.15] [%clk 1:15:57]} 8.O-O
+{[%eval -0.28] [%clk 1:26:08]} 8...O-O {[%eval -0.02] [%clk 1:15:46]} 9.Bf4
+{[%eval -0.4] [%clk 1:22:57]} 9...d5 {[%eval -0.3] [%clk 1:13:13]} 10.cxd5
+{[%eval -0.47] [%clk 1:18:49]} 10...Nbxd5 {[%eval -0.09] [%clk 1:13:15]} 11.Rfd1
+{[%eval -0.17] [%clk 1:16:48]} 11...Nxf4 {[%eval -0.05] [%clk 1:11:40]} 12.Qxf4
+{[%eval -0.14] [%clk 1:17:03]} 12...Nd5 {[%eval -0.13] [%clk 1:11:22]} 13.Qd2
+{[%eval -0.08] [%clk 1:15:31]} 13...Qc7 {[%eval -0.3] [%clk 1:08:50]} 14.Rac1
+{[%eval -0.82] [%clk 1:13:26]} 14...Be6 {[%eval 0.72] [%clk 1:07:03]} 15.Nb5
+{[%eval 0.17] [%clk 1:06:30]} 15...Qb6 {[%eval 0.22] [%clk 1:06:53]} 16.Nbd4
+{[%eval 0.05] [%clk 1:05:55]} 16...Bc5 {[%eval 0.47] [%clk 1:04:00]} 17.Qc2
+{[%eval 0.0] [%clk 1:03:22]} 17...Bxd4 {[%eval 0.07] [%clk 1:02:14]} 18.Rxd4
+{[%eval 0.0] [%clk 1:02:24]} 18...Nf6 {[%eval 0.0] [%clk 1:01:54]} 19.h3
+{[%eval -0.75] [%clk 0:52:33]} 19...Bxa2 {[%eval -0.76] [%clk 1:01:21]} 20.b4
+{[%eval -1.12] [%clk 0:52:26]} 20...Bd5 {[%eval 0.48] [%clk 0:56:44]} 21.e4
+{[%eval 0.28] [%clk 0:51:14]} 21...Nxe4 {[%eval 0.26] [%clk 0:53:24]} 22.Rxe4
+{[%eval 0.46] [%clk 0:51:27]} 22...Bxe4 {[%eval 0.46] [%clk 0:53:49]} 23.Qxe4
+{[%eval 0.18] [%clk 0:51:50]} 23...Rae8 {[%eval 0.61] [%clk 0:54:07]} 24.Qh4
+{[%eval -1.12] [%clk 0:51:36]} 24...Re2 {[%eval -0.62] [%clk 0:45:48]} 25.Rc5
+{[%eval -0.95] [%clk 0:45:52]} 25...Qa6 {[%eval 2.52] [%clk 0:45:46]} 26.Bf1
+{[%eval 2.75] [%clk 0:39:47]} 26...Qa1 {[%eval 2.48] [%clk 0:45:16]} 27.Kg2
+{[%eval 2.71] [%clk 0:39:20]} 27...Re6 {[%eval 6.46] [%clk 0:43:36]} 28.Rh5
+{[%eval 1.26] [%clk 0:36:59]} 28...h6 {[%eval 2.5] [%clk 0:43:12]} 29.Ng5
+{[%eval -4.35] [%clk 0:35:20]} 29...Rg6 {[%eval 0.65] [%clk 0:42:31]} 30.Bd3
+{[%eval -0.47] [%clk 0:20:43]} 30...Qf6 {[%eval -0.28] [%clk 0:39:18]} 31.Bxg6
+{[%eval -4.56] [%clk 0:13:46]} 31...fxg6 {[%eval -4.41] [%clk 0:39:31]} 32.Qc4+
+{[%eval -5.17] [%clk 0:11:36]} 32...Kh8 {[%eval -5.12] [%clk 0:39:42]} 33.Rh4
+{[%eval #-4] [%clk 0:10:35]} 33...Qxf2+ {[%eval #-3] [%clk 0:39:27]} 34.Kh1
+{[%eval #-3] [%clk 0:10:59]} 34...Qe1+ {[%eval #-2] [%clk 0:39:39]}
+0-1
+
+[Event "German Women's Championship | Rapid"]
+[Site "chess24.com"]
+[Date "2022.09.24"]
+[Round "3"]
+[White "Just, Anita, Dr."]
+[Black "Margaryan, Susanna"]
+[Result "0-1"]
+[WhiteElo "1976"]
+[BlackElo "1520"]
+[ECO "B15"]
+[WhiteTitle "WFM"]
+[Board "5"]
+[UTCDate "2022.09.24"]
+[UTCTime "14:58:36"]
+[Variant "Standard"]
+[Opening "Caro-Kann Defense: Main Line"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.e4 {[%eval 0.0] [%clk 0:15:19]} 1...c6 {[%eval 0.56] [%clk 0:15:16]} 2.d4
+{[%eval 0.41] [%clk 0:15:27]} 2...d5 {[%eval 0.28] [%clk 0:15:25]} 3.Nc3
+{[%eval 0.26] [%clk 0:15:35]} 3...dxe4 {[%eval 0.33] [%clk 0:15:33]} 4.Nxe4
+{[%eval 0.24] [%clk 0:15:43]} 4...Nf6 {[%eval 0.35] [%clk 0:15:42]} 5.Ng3
+{[%eval 0.0] [%clk 0:15:49]} 5...Bg4 {[%eval 0.35] [%clk 0:15:44]} 6.Be2
+{[%eval 0.0] [%clk 0:15:57]} 6...Bxe2 {[%eval 0.09] [%clk 0:15:51]} 7.N1xe2
+{[%eval 0.0] [%clk 0:16:06]} 7...e6 {[%eval -0.13] [%clk 0:16:00]} 8.O-O
+{[%eval -0.05] [%clk 0:15:53]} 8...Bd6 {[%eval 0.08] [%clk 0:16:07]} 9.Bg5
+{[%eval -0.22] [%clk 0:15:54]} 9...Nbd7 {[%eval -0.11] [%clk 0:16:10]} 10.Ne4
+{[%eval -0.31] [%clk 0:15:22]} 10...Qc7 {[%eval 0.34] [%clk 0:16:09]} 11.Nxd6+
+{[%eval 0.25] [%clk 0:15:28]} 11...Qxd6 {[%eval 0.44] [%clk 0:16:17]} 12.Bf4
+{[%eval 0.1] [%clk 0:15:10]} 12...Qe7 {[%eval 0.59] [%clk 0:16:26]} 13.Bg3
+{[%eval 0.14] [%clk 0:15:01]} 13...Ne4 {[%eval 0.3] [%clk 0:16:24]} 14.Qd3
+{[%eval -0.11] [%clk 0:14:54]} 14...Ndf6 {[%eval 0.29] [%clk 0:16:16]} 15.Bh4
+{[%eval 0.45] [%clk 0:14:37]} 15...g5 {[%eval 0.98] [%clk 0:16:09]} 16.Bg3
+{[%eval 0.93] [%clk 0:14:45]} 16...O-O-O {[%eval 1.54] [%clk 0:16:00]} 17.Be5
+{[%eval 1.86] [%clk 0:14:24]} 17...h5 {[%eval 1.47] [%clk 0:15:46]} 18.f3
+{[%eval 2.08] [%clk 0:14:10]} 18...Nd6 {[%eval 2.18] [%clk 0:15:12]} 19.Qa3
+{[%eval 1.17] [%clk 0:14:07]} 19...a6 {[%eval 1.41] [%clk 0:15:03]} 20.c4
+{[%eval 1.08] [%clk 0:13:52]} 20...Rh6 {[%eval 1.69] [%clk 0:14:44]} 21.Ng3
+{[%eval 0.12] [%clk 0:13:07]} 21...h4 {[%eval 0.19] [%clk 0:13:51]} 22.Ne4
+{[%eval 0.13] [%clk 0:12:42]} 22...Nfxe4 {[%eval 0.19] [%clk 0:13:56]} 23.fxe4
+{[%eval 0.13] [%clk 0:12:51]} 23...f6 {[%eval 0.36] [%clk 0:13:59]} 24.Bxd6
+{[%eval 0.12] [%clk 0:12:47]} 24...Qxd6 {[%eval 0.12] [%clk 0:13:58]} 25.Qxd6
+{[%eval 0.26] [%clk 0:12:52]} 25...Rxd6 {[%eval 0.13] [%clk 0:14:07]} 26.Rad1
+{[%eval 0.25] [%clk 0:12:59]} 26...b5 {[%eval 0.36] [%clk 0:13:37]} 27.b3
+{[%eval 0.36] [%clk 0:12:47]} 27...g4 {[%eval 0.72] [%clk 0:13:13]} 28.e5
+{[%eval -0.03] [%clk 0:10:52]} 28...fxe5 {[%eval -0.04] [%clk 0:12:52]} 29.dxe5
+{[%eval 0.0] [%clk 0:11:00]} 29...Rxd1 {[%eval -0.08] [%clk 0:13:14]} 30.Rxd1
+{[%eval 0.0] [%clk 0:11:09]} 30...Rh5 {[%eval 0.0] [%clk 0:12:44]} 31.Re1
+{[%eval 0.0] [%clk 0:11:01]} 31...Rf5 {[%eval 0.07] [%clk 0:12:43]} 32.Re4
+{[%eval 0.01] [%clk 0:11:07]} 32...bxc4 {[%eval 0.39] [%clk 0:12:26]} 33.bxc4
+{[%eval 0.0] [%clk 0:11:16]} 33...Rg5 {[%eval 0.0] [%clk 0:12:26]} 34.Kf2
+{[%eval 0.0] [%clk 0:11:18]} 34...h3 {[%eval 0.27] [%clk 0:12:12]} 35.g3
+{[%eval 0.0] [%clk 0:11:07]} 35...Rf5+ {[%eval 0.41] [%clk 0:11:10]} 36.Ke2
+{[%eval 0.52] [%clk 0:11:16]} 36...Kc7 {[%eval 0.43] [%clk 0:11:00]} 37.c5
+{[%eval 0.0] [%clk 0:10:27]} 37...a5 {[%eval 0.0] [%clk 0:10:55]} 38.a4
+{[%eval 0.0] [%clk 0:10:20]} 38...Kd7 {[%eval 0.0] [%clk 0:10:58]} 39.Kd3
+{[%eval -0.1] [%clk 0:09:20]} 39...Rf3+ {[%eval 0.0] [%clk 0:10:43]} 40.Ke2
+{[%eval 0.0] [%clk 0:08:59]} 40...Rf5 {[%eval -0.07] [%clk 0:10:44]} 41.Re3
+{[%eval 0.0] [%clk 0:08:08]} 41...Ke7 {[%eval 0.0] [%clk 0:10:30]} 42.Kd3
+{[%eval -4.38] [%clk 0:08:09]} 42...Rf2 {[%eval -4.6] [%clk 0:10:35]} 43.Re4
+{[%eval -9.91] [%clk 0:07:15]} 43...Rxh2 {[%eval -9.71] [%clk 0:10:00]} 44.Rxg4
+{[%eval -10.44] [%clk 0:07:23]} 44...Rg2 {[%eval -1.14] [%clk 0:10:02]} 45.Rg7+
+{[%eval -6.12] [%clk 0:06:49]} 45...Kf8 {[%eval -5.63] [%clk 0:09:59]} 46.Rh7
+{[%eval -5.8] [%clk 0:06:36]} 46...Rxg3+ {[%eval -5.86] [%clk 0:10:07]} 47.Ke2
+{[%eval -5.77] [%clk 0:06:40]} 47...Ra3 {[%eval -5.9] [%clk 0:10:04]} 48.Kf1
+{[%eval -5.85] [%clk 0:06:14]} 48...Rxa4 {[%eval -5.74] [%clk 0:10:05]} 49.Rxh3
+{[%eval -5.88] [%clk 0:06:20]} 49...Rc4 {[%eval -5.92] [%clk 0:10:00]} 50.Rh8+
+{[%eval -6.43] [%clk 0:06:24]} 50...Ke7 {[%eval -5.78] [%clk 0:10:05]} 51.Rh7+
+{[%eval -6.33] [%clk 0:06:31]} 51...Kf8 {[%eval -5.83] [%clk 0:09:54]} 52.Rh6
+{[%eval -6.5] [%clk 0:05:29]} 52...Kf7 {[%eval -5.81] [%clk 0:09:25]} 53.Rh7+
+{[%eval -6.82] [%clk 0:04:55]} 53...Kg6 {[%eval -6.9] [%clk 0:09:30]} 54.Re7
+{[%eval -7.1] [%clk 0:03:10]} 54...Kf5 {[%eval -7.29] [%clk 0:09:35]} 55.Ke2
+{[%eval -7.18] [%clk 0:03:15]} 55...Rxc5 {[%eval -7.24] [%clk 0:09:35]} 56.Kd3
+{[%eval -7.44] [%clk 0:03:19]} 56...Kxe5 {[%eval -7.32] [%clk 0:09:45]} 57.Rh7
+{[%eval -7.45] [%clk 0:03:26]} 57...Rd5+ {[%eval -7.3] [%clk 0:09:26]} 58.Kc3
+{[%eval -8.08] [%clk 0:03:26]} 58...Kd6 {[%eval -7.13] [%clk 0:09:15]} 59.Rh8
+{[%eval -8.71] [%clk 0:03:26]} 59...c5 {[%eval -7.11] [%clk 0:08:58]} 60.Ra8
+{[%eval -7.0] [%clk 0:03:29]} 60...e5 {[%eval -7.5] [%clk 0:08:50]} 61.Ra6+
+{[%eval -7.71] [%clk 0:03:24]} 61...Ke7 {[%eval -7.67] [%clk 0:08:49]} 62.Rxa5
+{[%eval -7.6] [%clk 0:03:31]} 62...e4 {[%eval -7.6] [%clk 0:08:53]} 63.Ra4
+{[%eval -7.44] [%clk 0:02:53]} 63...Rd3+ {[%eval -7.5] [%clk 0:08:39]} 64.Kc2
+{[%eval -7.33] [%clk 0:02:57]} 64...Rd4 {[%eval -7.81] [%clk 0:08:44]} 65.Ra5
+{[%eval -7.36] [%clk 0:02:56]} 65...Kd6 {[%eval -7.3] [%clk 0:08:47]} 66.Ra8
+{[%eval -7.43] [%clk 0:02:52]} 66...Kd5 {[%eval -7.54] [%clk 0:08:15]} 67.Rd8+
+{[%eval -7.43] [%clk 0:02:58]} 67...Ke5 {[%eval -7.22] [%clk 0:08:23]} 68.Re8+
+{[%eval -7.4] [%clk 0:03:01]} 68...Kf4 {[%eval -7.37] [%clk 0:08:31]} 69.Rc8
+{[%eval -14.29] [%clk 0:02:59]} 69...e3 {[%eval -13.05] [%clk 0:08:27]} 70.Rf8+
+{[%eval -13.42] [%clk 0:02:55]} 70...Ke4 {[%eval -12.65] [%clk 0:08:23]} 71.Re8+
+{[%eval -15.9] [%clk 0:03:03]} 71...Kf3 {[%eval -16.75] [%clk 0:08:32]} 72.Rf8+
+{[%eval -17.12] [%clk 0:03:11]} 72...Ke2 {[%eval -9.79] [%clk 0:08:36]} 73.Rh8
+{[%eval -16.89] [%clk 0:03:13]} 73...Rc4+ {[%eval -17.88] [%clk 0:08:33]} 74.Kb3
+{[%eval -17.72] [%clk 0:03:18]} 74...Kd3 {[%eval -24.37] [%clk 0:08:33]} 75.Rh3
+{[%eval -19.49] [%clk 0:03:19]} 75...Rc3+ {[%eval -12.37] [%clk 0:08:31]} 76.Kb2
+{[%eval -14.68] [%clk 0:03:24]} 76...Rc4 {[%eval -15.87] [%clk 0:08:15]} 77.Kb3
+{[%eval -14.35] [%clk 0:03:15]} 77...Re4 {[%eval -19.2] [%clk 0:08:12]} 78.Kb2
+{[%eval -24.82] [%clk 0:03:16]} 78...c4 {[%eval -32.11] [%clk 0:08:17]} 79.Kc1
+{[%eval -17.82] [%clk 0:03:22]} 79...c3 {[%eval #-10] [%clk 0:08:14]} 80.Kd1
+{[%eval #-7] [%clk 0:03:05]} 80...c2+ {[%eval #-10] [%clk 0:08:05]} 81.Kc1
+{[%eval #-9] [%clk 0:03:13]} 81...Rb4 {[%eval #-8] [%clk 0:08:07]}
+0-1
+
+[Event "Spanish League Division 1"]
+[Site "chess24.com"]
+[Date "2022.09.18"]
+[Round "2"]
+[White "Bjerre, Jonas Buhl"]
+[Black "Alsina Leal, Daniel"]
+[Result "1-0"]
+[WhiteElo "2598"]
+[BlackElo "2525"]
+[ECO "B30"]
+[WhiteTitle "GM"]
+[BlackTitle "GM"]
+[Board "1"]
+[UTCDate "2022.09.18"]
+[UTCTime "13:57:22"]
+[Variant "Standard"]
+[Opening "Sicilian Defense: Old Sicilian"]
+[Annotator "https://lichess.org/@/broadcaster"]
+
+1.e4 {[%eval 0.0] [%clk 1:30:35]} 1...c5 {[%eval 0.32] [%clk 1:30:08]} 2.Nf3
+{[%eval 0.0] [%clk 1:30:49]} 2...Nc6 {[%eval 0.0] [%clk 1:30:21]} 3.Nc3
+{[%eval 0.23] [%clk 1:30:40]} 3...Nf6 {[%eval 0.13] [%clk 1:27:29]} 4.Bb5
+{[%eval 0.61] [%clk 1:29:49]} 4...g6 {[%eval 0.72] [%clk 1:27:28]} 5.e5
+{[%eval 0.6] [%clk 1:29:16]} 5...Ng4 {[%eval 0.63] [%clk 1:27:53]} 6.Bxc6
+{[%eval 0.23] [%clk 1:28:56]} 6...dxc6 {[%eval 0.59] [%clk 1:28:17]} 7.O-O
+{[%eval 0.58] [%clk 1:27:12]} 7...Bg7 {[%eval 0.44] [%clk 1:27:34]} 8.Re1
+{[%eval 0.78] [%clk 1:26:14]} 8...O-O {[%eval 0.81] [%clk 1:17:41]} 9.d3
+{[%eval 1.05] [%clk 1:26:12]} 9...Nh6 {[%eval 0.89] [%clk 1:15:02]} 10.Ne4
+{[%eval 0.53] [%clk 1:24:12]} 10...b6 {[%eval 0.45] [%clk 1:12:49]} 11.a4
+{[%eval 0.71] [%clk 1:15:49]} 11...a5 {[%eval 0.88] [%clk 1:03:39]} 12.h3
+{[%eval 0.99] [%clk 0:59:55]} 12...Nf5 {[%eval 0.75] [%clk 0:43:18]} 13.c3
+{[%eval 0.79] [%clk 0:59:55]} 13...Ba6 {[%eval 0.87] [%clk 0:43:18]} 14.d4
+{[%eval 0.35] [%clk 0:59:55]} 14...cxd4 {[%eval 0.34] [%clk 0:21:17]} 15.cxd4
+{[%eval 0.62] [%clk 0:59:55]} 15...c5 {[%eval 0.73] [%clk 0:21:37]} 16.d5
+{[%eval 0.68] [%clk 0:59:54]} 16...Bb7 {[%eval 0.74] [%clk 0:21:37]} 17.Nc3
+{[%eval 1.16] [%clk 1:00:15]} 17...e6 {[%eval 0.69] [%clk 0:21:37]} 18.Bg5
+{[%eval 1.05] [%clk 0:41:55]} 18...Qd7 {[%eval 0.92] [%clk 0:21:37]} 19.d6
+{[%eval 1.37] [%clk 0:41:55]} 19...f6 {[%eval 1.91] [%clk 0:21:37]} 20.exf6
+{[%eval 2.0] [%clk 0:41:55]} 20...Bxf6 {[%eval 1.95] [%clk 0:21:57]} 21.Bxf6
+{[%eval 1.86] [%clk 0:40:45]} 21...Rxf6 {[%eval 1.54] [%clk 0:17:06]} 22.Ne5
+{[%eval 1.75] [%clk 0:33:34]} 22...Qxd6 {[%eval 2.03] [%clk 0:11:56]} 23.Qxd6
+{[%eval 1.27] [%clk 0:31:54]} 23...Nxd6 {[%eval 0.87] [%clk 0:11:56]} 24.Rad1
+{[%eval 0.95] [%clk 0:31:54]} 24...Bd5 {[%eval 2.68]} 25.Nd7
+{[%eval 2.86] [%clk 0:31:54]} 25...Rf4 {[%eval 2.96]} 26.Nxb6
+{[%eval 2.97] [%clk 0:20:04]} 26...Rb8 {[%eval 3.45]} 27.Nbxd5
+{[%eval 3.4] [%clk 0:20:04]} 27...exd5 {[%eval 3.14]} 28.Nxd5
+{[%eval 3.18] [%clk 0:20:04]} 28...Rd4 {[%eval 4.23]} 29.Ne7+
+{[%eval 4.4] [%clk 0:20:04]} 29...Kg7 {[%eval 4.58]} 30.Nc6
+{[%eval 4.09] [%clk 0:20:04]} 30...Rxd1 {[%eval 10.02]} 31.Rxd1
+{[%eval 10.26] [%clk 0:20:04]} 31...Rxb2 32.Rxd6 {[%clk 0:20:04]} 32...c4
+33.Nxa5 {[%clk 0:20:24]} 33...c3 34.Rc6 {[%clk 0:20:24]} 34...c2 35.Kh2
+{[%clk 0:20:24]} 35...h5 36.Rc3 {[%clk 0:20:24]}
+1-0
+
+[Event "Hit Open 2022"]
+[Site "Nova Gorica, Slovenia"]
+[Date "2022.09.18"]
+[Round "4.24"]
+[White "Rakesh, Kumar Jena"]
+[Black "Goroshkova, Liudmila"]
+[Result "1-0"]
+[WhiteElo "2321"]
+[BlackElo "1961"]
+[ECO "A45"]
+[TimeControl "90min + 30s/move"]
+[UTCDate "2022.09.18"]
+[UTCTime "07:36:32"]
+[Variant "Standard"]
+[Opening "Indian Defense"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:56]} 1...Nf6 {[%eval 0.23] [%clk 1:30:13]} 2.Bf4
+{[%eval 0.0] [%clk 1:31:14]} 2...d6 {[%eval 0.27] [%clk 1:29:14]} 3.Nc3
+{[%eval 0.2] [%clk 1:31:02]} 3...c6 {[%eval 0.42] [%clk 1:29:23]} 4.e4
+{[%eval 0.0] [%clk 1:30:53]} 4...Qa5 {[%eval 0.46] [%clk 1:25:40]} 5.Bd3
+{[%eval 0.0] [%clk 1:24:09]} 5...e5 {[%eval 0.14] [%clk 1:23:32]} 6.dxe5
+{[%eval -0.24] [%clk 1:23:25]} 6...dxe5 {[%eval -0.27] [%clk 1:23:54]} 7.Bd2
+{[%eval -0.22] [%clk 1:21:23]} 7...Qc7 {[%eval -0.15] [%clk 1:23:27]} 8.Nf3
+{[%eval -0.28] [%clk 1:20:41]} 8...Nbd7 {[%eval -0.02] [%clk 1:17:50]} 9.Qe2
+{[%eval -0.15] [%clk 1:09:24]} 9...Be7 {[%eval -0.05] [%clk 1:16:25]} 10.g4
+{[%eval -0.83] [%clk 1:04:25]} 10...Nc5 {[%eval -0.7] [%clk 1:13:18]} 11.h3
+{[%eval -0.94] [%clk 1:01:37]} 11...Nfd7 {[%eval -0.76] [%clk 1:08:35]} 12.O-O-O
+{[%eval -1.39] [%clk 0:45:35]} 12...a5 {[%eval -0.77] [%clk 0:58:56]} 13.Bg5
+{[%eval -0.81] [%clk 0:39:11]} 13...f6 {[%eval -0.46] [%clk 0:54:00]} 14.Be3
+{[%eval -0.73] [%clk 0:37:55]} 14...a4 {[%eval -0.11] [%clk 0:51:02]} 15.g5
+{[%eval -0.2] [%clk 0:28:03]} 15...a3 {[%eval 0.06] [%clk 0:48:28]} 16.b4
+{[%eval -0.09] [%clk 0:26:05]} 16...Ne6 {[%eval 1.03] [%clk 0:43:21]} 17.Bc4
+{[%eval 0.95] [%clk 0:23:24]} 17...Nf4 {[%eval 3.98] [%clk 0:39:03]} 18.Bxf4
+{[%eval 4.37] [%clk 0:23:28]} 18...exf4 {[%eval 3.96] [%clk 0:39:27]} 19.gxf6
+{[%eval 4.01] [%clk 0:23:19]} 19...gxf6 {[%eval 4.7] [%clk 0:29:23]} 20.e5
+{[%eval 3.47] [%clk 0:19:56]} 20...Nxe5 {[%eval 4.79] [%clk 0:26:27]} 21.Rhe1
+{[%eval 3.67] [%clk 0:19:07]} 21...Bf5 {[%eval 5.76] [%clk 0:24:35]} 22.Nxe5
+{[%eval 5.49] [%clk 0:19:04]} 22...fxe5 {[%eval 5.82] [%clk 0:24:26]} 23.Qxe5
+{[%eval 5.82] [%clk 0:19:29]} 23...Qxe5 {[%eval 5.68] [%clk 0:24:32]} 24.Rxe5
+{[%eval 5.72] [%clk 0:19:53]} 24...b5 {[%eval 6.48] [%clk 0:24:12]} 25.Nxb5
+{[%eval 5.93] [%clk 0:20:06]} 25...cxb5 {[%eval 6.25] [%clk 0:24:16]} 26.Bxb5+
+{[%eval 6.01] [%clk 0:20:31]} 26...Kf7 {[%eval 6.38] [%clk 0:24:34]} 27.Rxf5+
+{[%eval 6.03] [%clk 0:20:57]} 27...Ke6 {[%eval #1] [%clk 0:24:43]}
+1-0
+
+[Event "2022 China Chess league A 慢棋"]
+[Site "chongqing, China"]
+[Date "2022.09.11"]
+[Round "5.4"]
+[White "Ni, Shiqun"]
+[Black "Song, Yuxin"]
+[Result "1/2-1/2"]
+[WhiteElo "2371"]
+[BlackElo "2317"]
+[ECO "E32"]
+[TimeControl "90m+30s"]
+[UTCDate "2022.09.11"]
+[UTCTime "04:48:35"]
+[Variant "Standard"]
+[Opening "Nimzo-Indian Defense: Classical Variation"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:56]} 1...Nf6 {[%eval 0.23] [%clk 1:30:42]} 2.c4
+{[%eval 0.34] [%clk 1:31:17]} 2...e6 {[%eval 0.23] [%clk 1:31:02]} 3.Nc3
+{[%eval 0.05] [%clk 1:31:41]} 3...Bb4 {[%eval 0.25] [%clk 1:31:21]} 4.Qc2
+{[%eval 0.0] [%clk 1:32:06]} 4...O-O {[%eval 0.13] [%clk 1:31:24]} 5.e4
+{[%eval 0.0] [%clk 1:32:31]} 5...d6 {[%eval 0.0] [%clk 1:31:08]} 6.e5
+{[%eval 0.24] [%clk 1:32:53]} 6...Nfd7 {[%eval 0.51] [%clk 1:31:21]} 7.a3
+{[%eval 0.18] [%clk 1:24:06]} 7...Bxc3+ {[%eval 0.26] [%clk 1:30:29]} 8.Qxc3
+{[%eval 0.31] [%clk 1:24:34]} 8...dxe5 {[%eval 0.36] [%clk 1:10:08]} 9.dxe5
+{[%eval 0.28] [%clk 1:25:01]} 9...f6 {[%eval 0.22] [%clk 1:09:40]} 10.exf6
+{[%eval 0.13] [%clk 1:20:01]} 10...Qxf6 {[%eval 0.32] [%clk 1:10:02]} 11.Qxf6
+{[%eval 0.31] [%clk 1:18:24]} 11...Nxf6 {[%eval 0.19] [%clk 1:08:00]} 12.h3
+{[%eval 0.22] [%clk 0:55:57]} 12...e5 {[%eval 0.22] [%clk 0:59:31]} 13.Be3
+{[%eval 0.31] [%clk 0:56:03]} 13...Nc6 {[%eval 0.24] [%clk 0:54:50]} 14.Nf3
+{[%eval 0.22] [%clk 0:51:10]} 14...a5 {[%eval 0.31] [%clk 0:53:39]} 15.b3
+{[%eval 0.13] [%clk 0:42:08]} 15...h6 {[%eval 0.36] [%clk 0:47:02]} 16.O-O-O
+{[%eval 0.34] [%clk 0:41:16]} 16...Be6 {[%eval 0.45] [%clk 0:45:53]} 17.Be2
+{[%eval 0.53] [%clk 0:40:28]} 17...Rad8 {[%eval 0.46] [%clk 0:44:50]} 18.Rxd8
+{[%eval 0.32] [%clk 0:34:15]} 18...Rxd8 {[%eval 0.47] [%clk 0:45:13]} 19.Rd1
+{[%eval 0.27] [%clk 0:34:37]} 19...Rxd1+ {[%eval 0.37] [%clk 0:44:42]} 20.Kxd1
+{[%eval 0.41] [%clk 0:34:45]} 20...Kf7 {[%eval 0.34] [%clk 0:42:59]} 21.Nd2
+{[%eval 0.38] [%clk 0:30:34]} 21...Nd4 {[%eval 0.4] [%clk 0:40:13]} 22.b4
+{[%eval 0.06] [%clk 0:24:54]} 22...Nxe2 {[%eval 0.06] [%clk 0:35:56]} 23.Kxe2
+{[%eval 0.0] [%clk 0:25:17]} 23...axb4 {[%eval 0.03] [%clk 0:36:19]} 24.axb4
+{[%eval 0.06] [%clk 0:25:44]} 24...b5 {[%eval 0.1] [%clk 0:36:43]} 25.cxb5
+{[%eval 0.08] [%clk 0:24:40]} 25...Nd5 {[%eval 0.09] [%clk 0:37:05]} 26.Bc5
+{[%eval 0.0] [%clk 0:22:12]} 26...Bd7 {[%eval 0.0] [%clk 0:36:42]} 27.Kf3
+{[%eval 0.0] [%clk 0:18:30]} 27...Bxb5 {[%eval 0.0] [%clk 0:36:58]} 28.g3
+{[%eval 0.0] [%clk 0:17:57]} 28...Ke6 {[%eval 0.0] [%clk 0:36:29]} 29.Bf8
+{[%eval 0.0] [%clk 0:13:28]} 29...Kf7 {[%eval 0.0] [%clk 0:36:57]} 30.Bc5
+{[%eval 0.0] [%clk 0:13:51]} 30...Ke6 {[%eval 0.0] [%clk 0:37:27]} 31.Bf8
+{[%eval 0.0] [%clk 0:14:14]} 31...Kf7 {[%eval 0.0] [%clk 0:37:36]} 32.Bc5
+{[%eval 0.0] [%clk 0:14:40]}
+1/2-1/2
+
+[Event "UK Chess Challenge Terafinal Challengers Under 18"]
+[Site "Daventry Court Hotel, Daventry, United Kingdom"]
+[Date "2022.09.18"]
+[Round "6.6"]
+[White "Somton, Anita"]
+[Black "Pento, Maximus"]
+[Result "1-0"]
+[WhiteElo "2004"]
+[BlackElo "1473"]
+[ECO "A40"]
+[TimeControl "Game/25 + 10 seconds per move"]
+[UTCDate "2022.09.18"]
+[UTCTime "08:48:17"]
+[Variant "Standard"]
+[Opening "Horwitz Defense"]
+[Annotator "https://lichess.org/@/broadcaster"]
+
+1.d4 {[%eval 0.0] [%clk 0:25:16]} 1...e6 {[%eval 0.2] [%clk 0:25:19]} 2.Nf3
+{[%eval 0.29] [%clk 0:25:21]} 2...d5 {[%eval 0.25] [%clk 0:25:23]} 3.c4
+{[%eval 0.0] [%clk 0:25:27]} 3...Nf6 {[%eval 0.17] [%clk 0:25:24]} 4.g3
+{[%eval 0.2] [%clk 0:25:28]} 4...c5 {[%eval 0.3] [%clk 0:25:22]} 5.cxd5
+{[%eval 0.4] [%clk 0:25:18]} 5...exd5 {[%eval 0.62] [%clk 0:23:08]} 6.Bg2
+{[%eval 0.5] [%clk 0:25:11]} 6...Nc6 {[%eval 0.59] [%clk 0:22:31]} 7.O-O
+{[%eval 0.51] [%clk 0:25:07]} 7...Qb6 {[%eval 0.89] [%clk 0:21:56]} 8.e3
+{[%eval 0.59] [%clk 0:20:52]} 8...Be6 {[%eval 1.02] [%clk 0:17:01]} 9.Nc3
+{[%eval 0.92] [%clk 0:19:44]} 9...Bd6 {[%eval 1.92] [%clk 0:16:24]} 10.dxc5
+{[%eval 0.92] [%clk 0:18:07]} 10...Qxc5 {[%eval 0.78] [%clk 0:14:47]} 11.Bd2
+{[%eval 0.81] [%clk 0:16:35]} 11...Qb6 {[%eval 0.98] [%clk 0:12:36]} 12.Na4
+{[%eval 0.75] [%clk 0:13:31]} 12...Qc7 {[%eval 1.14] [%clk 0:11:57]} 13.Rc1
+{[%eval 0.79] [%clk 0:13:00]} 13...Qd7 {[%eval 2.01] [%clk 0:11:47]} 14.Nc5
+{[%eval 0.1] [%clk 0:12:39]} 14...Bxc5 {[%eval 0.06] [%clk 0:11:49]} 15.Rxc5
+{[%eval 0.1] [%clk 0:12:46]} 15...Rd8 {[%eval 0.8] [%clk 0:11:13]} 16.Nd4
+{[%eval 0.29] [%clk 0:11:17]} 16...Bh3 {[%eval 1.98] [%clk 0:10:47]} 17.b4
+{[%eval -0.62] [%clk 0:09:48]} 17...a6 {[%eval 1.85] [%clk 0:09:37]} 18.a4
+{[%eval -0.33] [%clk 0:08:23]} 18...Ne4 {[%eval 1.41] [%clk 0:06:18]} 19.Nxc6
+{[%eval 0.18] [%clk 0:06:50]} 19...bxc6 {[%eval 1.49] [%clk 0:05:37]} 20.Rc1
+{[%eval -0.35] [%clk 0:06:38]} 20...h5 {[%eval -0.31] [%clk 0:03:58]} 21.f3
+{[%eval -0.36] [%clk 0:04:58]} 21...Nxd2 {[%eval -0.46] [%clk 0:02:43]} 22.Qxd2
+{[%eval -0.29] [%clk 0:05:01]} 22...Rh6 {[%eval 0.0] [%clk 0:02:51]} 23.Qd4
+{[%eval -0.16] [%clk 0:04:16]} 23...f6 {[%eval 4.85] [%clk 0:01:25]} 24.Rfe1
+{[%eval 0.78] [%clk 0:03:40]} 24...h4 {[%eval 0.86] [%clk 0:00:31]} 25.g4
+{[%eval 1.08] [%clk 0:03:28]} 25...Bxg2 {[%eval 0.87] [%clk 0:00:27]} 26.Kxg2
+{[%eval 0.96] [%clk 0:03:36]} 26...h3+ {[%eval 0.82] [%clk 0:00:36]} 27.Kh1
+{[%eval 0.46] [%clk 0:03:36]} 27...f5 {[%eval 0.79] [%clk 0:00:45]} 28.Qe5+
+{[%eval 0.63] [%clk 0:03:00]} 28...Kf7 {[%eval 1.44] [%clk 0:00:25]} 29.gxf5
+{[%eval 1.08] [%clk 0:02:32]}
+1-0
+
+[Event "Round 4: Yovann Gatineau - William Boudry"]
+[Site "https://lichess.org/study/ka0p7h7y/G3k24RMD"]
+[Date "2022.09.14"]
+[Round ""]
+[White "Yovann Gatineau"]
+[Black "William Boudry"]
+[Result "1-0"]
+[ECO "D11"]
+[UTCDate "2022.09.14"]
+[UTCTime "22:31:05"]
+[Variant "Standard"]
+[Opening "Slav Defense: Modern Line"]
+[Annotator "https://lichess.org/@/broadcaster"]
+
+1.d4 {[%clk 1:28:28]} 1...d5 {[%clk 1:30:28]} 2.c4 {[%clk 1:28:41]} 2...c6
+{[%clk 1:30:34]} 3.Nf3 {[%clk 1:27:45]} 3...Nf6 {[%clk 1:30:54]} 4.Qc2
+{[%clk 1:25:47]} 4...Nbd7 {[%clk 1:27:16]} 5.g3 {[%clk 1:21:57]} 5...e6
+{[%clk 1:26:34]} 6.Bg2 {[%clk 1:22:20]} 6...Bb4+ {[%clk 1:26:57]} 7.Nbd2
+{[%clk 1:22:19]} 7...O-O {[%clk 1:27:08]} 8.O-O {[%clk 1:22:34]} 8...Re8
+{[%clk 1:27:04]} 9.e4 {[%clk 1:19:40]} 9...dxe4 {[%clk 1:24:02]} 10.Nxe4
+{[%clk 1:20:01]} 10...Nxe4 {[%clk 1:04:41]} 11.Qxe4 {[%clk 1:20:24]} 11...Qe7
+{[%clk 0:56:06]} 12.Bf4 {[%clk 1:15:43]} 12...Bd6 {[%clk 0:50:25]} 13.Bxd6
+{[%clk 1:01:13]} 13...Qxd6 {[%clk 0:50:50]} 14.Rad1 {[%clk 1:01:30]} 14...Rd8
+{[%clk 0:38:32]} 15.Ne5 {[%clk 0:49:31]} 15...Nf6 {[%clk 0:29:56]} 16.Qe2
+{[%clk 0:48:45]} 16...Bd7 {[%clk 0:29:35]} 17.Rd3 {[%clk 0:39:44]} 17...Rac8
+{[%clk 0:22:02]} 18.g4 {[%clk 0:36:00]} 18...Be8 {[%clk 0:19:19]} 19.Rfd1
+{[%clk 0:34:19]} 19...Qe7 {[%clk 0:18:07]} 20.f4 {[%clk 0:25:12]} 20...c5
+{[%clk 0:15:09]} 21.g5 {[%clk 0:22:44]} 21...Nd7 {[%clk 0:14:56]} 22.d5
+{[%clk 0:18:13]} 22...exd5 {[%clk 0:14:42]} 23.Bxd5 {[%clk 0:17:17]} 23...Nb6
+{[%clk 0:13:21]} 24.Be4 {[%clk 0:15:12]} 24...f6 {[%clk 0:09:10]} 25.gxf6
+{[%clk 0:07:02]} 25...gxf6 {[%clk 0:05:41]} 26.Rg3+ {[%clk 0:07:26]} 26...Kh8
+{[%clk 0:03:38]} 27.Rxd8 {[%clk 0:06:40]} 27...Rxd8 {[%clk 0:04:01]} 28.Qg4
+{[%clk 0:06:15]} 28...Bd7 {[%clk 0:01:49]} 29.Ng6+ {[%clk 0:04:15]} 29...hxg6
+{[%clk 0:00:55]} 30.Qxg6 {[%clk 0:04:33]}
+1-0
+
+[Event "Round 5: Machteld Van Foreest - Dana Kochavi"]
+[Site "https://lichess.org/study/6BqWkdbn/keSfoXI2"]
+[Date "2022.09.10"]
+[Round ""]
+[White "Machteld Van Foreest"]
+[Black "Dana Kochavi"]
+[Result "0-1"]
+[ECO "B10"]
+[UTCDate "2022.09.10"]
+[UTCTime "12:02:12"]
+[Variant "Standard"]
+[Opening "Caro-Kann Defense"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.e4 {[%eval 0.0] [%clk 1:30:51]} 1...c6 {[%eval 0.56] [%clk 1:30:57]} 2.Nf3
+{[%eval 0.44] [%clk 1:31:08]} 2...d5 {[%eval 0.27] [%clk 1:31:24]} 3.d3
+{[%eval 0.09] [%clk 1:31:30]} 3...g6 {[%eval 0.46] [%clk 1:31:50]} 4.e5
+{[%eval 0.36] [%clk 1:31:53]} 4...c5 {[%eval 0.48] [%clk 1:32:17]} 5.d4
+{[%eval 0.37] [%clk 1:23:25]} 5...Nc6 {[%eval 0.37] [%clk 1:15:42]} 6.c3
+{[%eval 0.37] [%clk 1:14:03]} 6...Bg4 {[%eval 0.35] [%clk 1:12:41]} 7.Be2
+{[%eval -0.39] [%clk 1:11:11]} 7...Bg7 {[%eval 0.62] [%clk 1:07:18]} 8.h3
+{[%eval -1.01] [%clk 1:05:34]} 8...Bxf3 {[%eval -1.13] [%clk 1:07:39]} 9.Bxf3
+{[%eval -0.95] [%clk 1:05:49]} 9...e6 {[%eval -0.75] [%clk 1:08:04]} 10.Be3
+{[%eval -1.13] [%clk 1:00:33]} 10...Nge7 {[%eval -1.01] [%clk 1:01:21]} 11.Qd2
+{[%eval -1.59] [%clk 0:55:31]} 11...cxd4 {[%eval -1.25] [%clk 1:00:32]} 12.cxd4
+{[%eval -1.25] [%clk 0:55:40]} 12...Nf5 {[%eval -1.18] [%clk 1:00:43]} 13.Nc3
+{[%eval -1.84] [%clk 0:42:17]} 13...O-O {[%eval -0.6] [%clk 0:57:02]} 14.O-O
+{[%eval -1.21] [%clk 0:42:19]} 14...Nxe3 {[%eval -0.33] [%clk 0:57:01]} 15.fxe3
+{[%eval -0.32] [%clk 0:40:05]} 15...a6 {[%eval -0.34] [%clk 0:53:39]} 16.Na4
+{[%eval -0.58] [%clk 0:39:55]} 16...Bh6 {[%eval -0.62] [%clk 0:52:40]} 17.Qe2
+{[%eval -0.83] [%clk 0:35:05]} 17...Qa5 {[%eval -0.22] [%clk 0:49:12]} 18.Nc5
+{[%eval -2.44] [%clk 0:30:07]} 18...Nxe5 {[%eval -2.32] [%clk 0:48:07]} 19.Nxb7
+{[%eval -4.69] [%clk 0:29:39]} 19...Qc7 {[%eval -3.45] [%clk 0:48:13]} 20.dxe5
+{[%eval -4.5] [%clk 0:28:16]} 20...Qxb7 {[%eval -4.33] [%clk 0:48:36]} 21.Rab1
+{[%eval -5.32] [%clk 0:23:37]} 21...Qc7 {[%eval -4.86] [%clk 0:47:01]} 22.b4
+{[%eval -5.69] [%clk 0:23:21]} 22...Qxe5 {[%eval -5.57] [%clk 0:46:55]} 23.Rb3
+{[%eval -6.33] [%clk 0:23:45]} 23...Rfc8 {[%eval -6.25] [%clk 0:46:16]} 24.Qd3
+{[%eval -6.81] [%clk 0:23:04]} 24...Rc4 {[%eval -6.85] [%clk 0:40:10]} 25.Kh1
+{[%eval -7.36] [%clk 0:15:09]} 25...Rac8 {[%eval -7.56] [%clk 0:31:22]} 26.Bg4
+{[%eval -8.61] [%clk 0:15:22]} 26...R8c6 {[%eval -7.38] [%clk 0:21:40]} 27.a4
+{[%eval -8.29] [%clk 0:15:07]} 27...Rc3 {[%eval -6.34] [%clk 0:21:26]} 28.Rxc3
+{[%eval -5.58] [%clk 0:15:00]} 28...Qxc3 {[%eval -4.87] [%clk 0:21:52]} 29.Qxc3
+{[%eval -4.76] [%clk 0:09:17]} 29...Rxc3 {[%eval -5.11] [%clk 0:22:16]} 30.Rb1
+{[%eval -5.13] [%clk 0:09:41]} 30...Bxe3 {[%eval -4.83] [%clk 0:22:07]} 31.Be2
+{[%eval -4.66] [%clk 0:10:00]} 31...Rc6 {[%eval -5.19] [%clk 0:22:27]} 32.a5
+{[%eval -5.4] [%clk 0:10:03]} 32...Rc1+ {[%eval -3.69] [%clk 0:21:05]} 33.Rxc1
+{[%eval -4.41] [%clk 0:10:31]} 33...Bxc1 {[%eval -4.03] [%clk 0:21:30]} 34.Bxa6
+{[%eval -4.37] [%clk 0:10:30]} 34...Bd2 {[%eval -4.53] [%clk 0:21:55]} 35.Bb7
+{[%eval -4.47] [%clk 0:10:46]} 35...Bxb4 {[%eval -4.77] [%clk 0:22:19]} 36.a6
+{[%eval -4.4] [%clk 0:11:14]} 36...Bc5 {[%eval -5.03] [%clk 0:22:43]} 37.g4
+{[%eval -4.97] [%clk 0:11:41]} 37...f5 {[%eval -5.85] [%clk 0:22:28]} 38.gxf5
+{[%eval -7.37] [%clk 0:11:32]} 38...gxf5 {[%eval -7.02] [%clk 0:22:54]} 39.Kg2
+{[%eval -7.48] [%clk 0:11:54]} 39...Kg7 {[%eval -7.37] [%clk 0:22:49]} 40.Kf3
+{[%eval -7.54] [%clk 0:12:19]} 40...Kf6 {[%eval -7.64] [%clk 0:23:08]} 41.Bc6
+{[%eval -7.89] [%clk 0:12:29]} 41...Ke5 {[%eval -7.35] [%clk 0:22:52]} 42.h4
+{[%eval -7.71] [%clk 0:12:48]} 42...Kd6 {[%eval -7.06] [%clk 0:23:07]} 43.Be8
+{[%eval -7.47] [%clk 0:13:13]} 43...e5 {[%eval -7.07] [%clk 0:23:10]} 44.h5
+{[%eval -7.91] [%clk 0:13:40]} 44...h6 {[%eval -8.65] [%clk 0:23:32]} 45.Bg6
+{[%eval -9.62] [%clk 0:13:56]} 45...Ke6 {[%eval -9.62] [%clk 0:23:44]} 46.Bh7
+{[%eval -9.58] [%clk 0:14:09]} 46...d4 {[%eval -9.26] [%clk 0:23:34]} 47.Bg8+
+{[%eval -9.35] [%clk 0:14:06]} 47...Kf6 {[%eval -9.42] [%clk 0:23:55]} 48.Bh7
+{[%eval -10.38] [%clk 0:14:12]} 48...e4+ {[%eval -10.59] [%clk 0:24:08]} 49.Ke2
+{[%eval -11.5] [%clk 0:14:36]} 49...Ke5 {[%eval -10.82] [%clk 0:24:27]} 50.Bg6
+{[%eval -12.88] [%clk 0:14:53]} 50...f4 {[%eval -12.77] [%clk 0:24:51]} 51.Bh7
+{[%eval -18.9] [%clk 0:15:11]} 51...f3+ {[%eval -21.67] [%clk 0:24:42]} 52.Ke1
+{[%eval #-11] [%clk 0:15:29]} 52...d3 {[%eval #-8] [%clk 0:24:39]} 53.Bg6
+{[%eval #-7] [%clk 0:15:56]} 53...f2+ {[%eval #-6] [%clk 0:24:59]}
+0-1
+
+[Event "Round 4: Dimitra Alexandri - Bozhena Piddubna"]
+[Site "https://lichess.org/study/fnhE1ibJ/CIL0su9D"]
+[Date "2022.09.09"]
+[Round ""]
+[White "Dimitra Alexandri"]
+[Black "Bozhena Piddubna"]
+[Result "0-1"]
+[ECO "E23"]
+[UTCDate "2022.09.09"]
+[UTCTime "12:02:04"]
+[Variant "Standard"]
+[Opening "Nimzo-Indian Defense: Spielmann Variation, Romanovsky Gambit"]
+[Annotator "https://lichess.org/@/xSpaceX"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:57]} 1...Nf6 {[%eval 0.23] [%clk 1:30:49]} 2.c4
+{[%eval 0.34] [%clk 1:31:20]} 2...e6 {[%eval 0.23] [%clk 1:31:09]} 3.Nc3
+{[%eval 0.05] [%clk 1:31:42]} 3...Bb4 {[%eval 0.25] [%clk 1:31:32]} 4.Qb3
+{[%eval 0.0] [%clk 1:32:04]} 4...c5 {[%eval 0.0] [%clk 1:31:53]} 5.dxc5
+{[%eval 0.0] [%clk 1:32:24]} 5...Nc6 {[%eval 0.0] [%clk 1:32:14]} 6.a3
+{[%eval -0.37] [%clk 1:32:42]} 6...Nd4 {[%eval -0.31] [%clk 1:29:37]} 7.Qd1
+{[%eval -0.4] [%clk 1:33:02]} 7...Bxc3+ {[%eval -0.44] [%clk 1:29:54]} 8.bxc3
+{[%eval -0.37] [%clk 1:33:22]} 8...Nc6 {[%eval -0.29] [%clk 1:29:55]} 9.Qc2
+{[%eval -0.32] [%clk 1:31:42]} 9...Qa5 {[%eval -0.47] [%clk 1:29:02]} 10.Nf3
+{[%eval -0.34] [%clk 1:29:05]} 10...O-O {[%eval 0.0] [%clk 1:20:43]} 11.Rb1
+{[%eval -0.38] [%clk 1:10:16]} 11...Qxc5 {[%eval -0.25] [%clk 1:18:44]} 12.Rb5
+{[%eval -0.86] [%clk 1:07:12]} 12...Qe7 {[%eval -0.78]} 13.Bg5
+{[%eval -1.19] [%clk 0:45:29]} 13...b6 {[%eval -1.07] [%clk 0:58:34]} 14.e4
+{[%eval -1.4] [%clk 0:40:57]} 14...Qxa3 {[%eval 0.0] [%clk 0:51:46]} 15.Bd3
+{[%eval 0.0] [%clk 0:31:41]} 15...Ne8 {[%eval 0.18] [%clk 0:45:04]} 16.Bc1
+{[%eval -0.32] [%clk 0:28:21]} 16...Qe7 {[%eval -0.12] [%clk 0:44:09]} 17.Rg5
+{[%eval -1.02] [%clk 0:27:53]} 17...e5 {[%eval -1.17] [%clk 0:41:55]} 18.h4
+{[%eval -1.87] [%clk 0:21:08]} 18...d6 {[%eval -1.85] [%clk 0:40:27]} 19.Kf1
+{[%eval -2.97] [%clk 0:16:49]} 19...Be6 {[%eval -2.57] [%clk 0:39:54]} 20.h5
+{[%eval -2.9] [%clk 0:16:21]} 20...a5 {[%eval -2.13] [%clk 0:34:39]} 21.Rg3
+{[%eval -2.16] [%clk 0:13:25]} 21...a4 {[%eval -2.11] [%clk 0:33:53]} 22.Ba3
+{[%eval -3.3] [%clk 0:13:18]} 22...Ra7 {[%eval -1.42] [%clk 0:30:44]} 23.Qe2
+{[%eval -2.56] [%clk 0:08:58]} 23...Na5 {[%eval -0.93] [%clk 0:28:41]} 24.h6
+{[%eval -1.99] [%clk 0:05:15]} 24...g6 {[%eval -1.76] [%clk 0:28:53]} 25.Nd2
+{[%eval -2.42] [%clk 0:02:59]} 25...Nb7 {[%eval -2.23] [%clk 0:27:28]} 26.Qe3
+{[%eval -2.25] [%clk 0:01:30]} 26...Nc5 {[%eval -2.45] [%clk 0:27:35]} 27.Be2
+{[%eval -2.58] [%clk 0:01:39]} 27...f5 {[%eval -1.74] [%clk 0:26:47]} 28.exf5
+{[%eval -1.87] [%clk 0:01:47]} 28...Bxf5 {[%eval -1.56] [%clk 0:27:06]} 29.Kg1
+{[%eval -1.39] [%clk 0:01:29]} 29...Nc7 {[%eval -1.41] [%clk 0:26:46]} 30.Kh2
+{[%eval -2.28] [%clk 0:00:43]} 30...N7e6 {[%eval -1.67] [%clk 0:26:43]} 31.Rb1
+{[%eval -6.57] [%clk 0:00:59]} 31...Qh4+ {[%eval -5.87] [%clk 0:26:07]} 32.Kg1
+{[%eval -6.14] [%clk 0:01:15]} 32...Bxb1 {[%eval -6.25] [%clk 0:26:33]} 33.Nxb1
+{[%eval -6.86] [%clk 0:01:37]} 33...Nf4 {[%eval -5.32] [%clk 0:26:44]} 34.Bf3
+{[%eval -6.25] [%clk 0:01:42]} 34...Qxh6 {[%eval -5.81] [%clk 0:25:49]} 35.Bd5+
+{[%eval -6.08] [%clk 0:02:02]} 35...Kh8 {[%eval -5.89] [%clk 0:26:12]} 36.Nd2
+{[%eval -5.99] [%clk 0:02:06]} 36...Qg7 {[%eval -5.18] [%clk 0:26:12]} 37.Ne4
+{[%eval -5.11] [%clk 0:02:11]} 37...Nxd5 {[%eval -4.98] [%clk 0:26:04]} 38.cxd5
+{[%eval -4.75] [%clk 0:02:34]} 38...Nxe4 {[%eval -5.01] [%clk 0:25:44]} 39.Qxe4
+{[%eval -5.2] [%clk 0:02:58]} 39...Rf4 {[%eval -4.82] [%clk 0:23:48]} 40.Qe3
+{[%eval -5.24] [%clk 0:03:18]} 40...Qc7 {[%eval -5.25] [%clk 0:23:01]} 41.Rf3
+{[%eval -4.99] [%clk 0:03:00]} 41...Rxf3 {[%eval -4.96] [%clk 0:19:08]} 42.Qxf3
+{[%eval -5.48] [%clk 0:03:25]} 42...Kg7 {[%eval -5.02] [%clk 0:19:30]} 43.Qh3
+{[%eval -6.11] [%clk 0:03:12]} 43...Qd7 {[%eval -5.26] [%clk 0:18:14]} 44.Qe3
+{[%eval -5.43] [%clk 0:03:19]} 44...Rb7 {[%eval -4.92] [%clk 0:15:28]} 45.f4
+{[%eval -7.47] [%clk 0:02:59]} 45...Qe7 {[%eval -6.57] [%clk 0:13:35]} 46.c4
+{[%eval -8.25]} 46...exf4 {[%eval -8.68] [%clk 0:12:05]} 47.Bb2+
+{[%eval -8.99] [%clk 0:02:36]} 47...Kg8 {[%eval -9.08] [%clk 0:12:32]} 48.Qxf4
+{[%eval -8.96] [%clk 0:02:36]} 48...Qe1+ {[%eval -8.86] [%clk 0:12:43]} 49.Kh2
+{[%eval -8.76] [%clk 0:02:51]} 49...Rf7 {[%eval -8.6] [%clk 0:12:38]} 50.Qg4
+{[%eval -10.93] [%clk 0:02:27]} 50...Rf8 {[%eval -8.81] [%clk 0:08:47]} 51.Qd4
+{[%eval -10.01] [%clk 0:01:30]} 51...Qe5+ {[%eval -10.18] [%clk 0:08:52]}
+52.Qxe5 {[%eval -10.24] [%clk 0:01:55]} 52...dxe5 {[%eval -9.92] [%clk 0:09:19]}
+53.Bxe5 {[%eval -10.4] [%clk 0:02:15]} 53...a3 {[%eval -10.48] [%clk 0:09:26]}
+54.d6 {[%eval -10.95] [%clk 0:02:30]} 54...Rf1 {[%eval -10.93] [%clk 0:08:47]}
+55.g4 {[%eval -11.45] [%clk 0:02:07]} 55...a2 {[%eval -11.37] [%clk 0:08:54]}
+56.d7 {[%eval -11.6] [%clk 0:02:32]} 56...Rd1 {[%eval -11.34] [%clk 0:09:19]}
+57.Kg2 {[%eval -11.84] [%clk 0:02:29]} 57...Rxd7 {[%eval -11.5] [%clk 0:09:42]}
+58.Kf2 {[%eval -12.3] [%clk 0:02:53]} 58...Rd1 {[%eval -11.47] [%clk 0:10:03]}
+0-1
+
+[Event "Round 6: Shiroghlan Talibov - Pham Thien Phuc Vo"]
+[Site "https://lichess.org/study/Jin0JtpC/B6Kc5vY1"]
+[Date "2022.09.11"]
+[Round ""]
+[White "Shiroghlan Talibov"]
+[Black "Pham Thien Phuc Vo"]
+[Result "1-0"]
+[ECO "B76"]
+[UTCDate "2022.09.11"]
+[UTCTime "12:02:35"]
+[Variant "Standard"]
+[Opening "Sicilian Defense: Dragon Variation, Yugoslav Attack, Modern Line"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.e4 {[%eval 0.0] [%clk 1:30:59]} 1...c5 {[%eval 0.32] [%clk 1:30:49]} 2.Nf3
+{[%eval 0.0] [%clk 1:31:24]} 2...d6 {[%eval 0.0] [%clk 1:31:16]} 3.Nc3
+{[%eval 0.26] [%clk 1:31:38]} 3...Nf6 {[%eval 0.35] [%clk 1:31:37]} 4.d4
+{[%eval 0.41] [%clk 1:31:47]} 4...cxd4 {[%eval 0.26] [%clk 1:31:58]} 5.Nxd4
+{[%eval 0.18] [%clk 1:32:16]} 5...g6 {[%eval 0.79] [%clk 1:32:18]} 6.Be3
+{[%eval 0.46] [%clk 1:32:38]} 6...Bg7 {[%eval 0.74] [%clk 1:32:38]} 7.f3
+{[%eval 0.5] [%clk 1:33:04]} 7...O-O {[%eval 0.51] [%clk 1:33:01]} 8.Qd2
+{[%eval 0.83] [%clk 1:33:31]} 8...Nc6 {[%eval 0.65] [%clk 1:33:25]} 9.O-O-O
+{[%eval 0.7] [%clk 1:33:36]} 9...Nxd4 {[%eval 1.25] [%clk 1:33:46]} 10.Bxd4
+{[%eval 1.2] [%clk 1:34:01]} 10...Be6 {[%eval 1.25] [%clk 1:34:13]} 11.g4
+{[%eval 0.17] [%clk 1:33:52]} 11...Qa5 {[%eval 0.22] [%clk 1:34:24]} 12.a3
+{[%eval 0.3] [%clk 1:33:18]} 12...Rab8 {[%eval 0.3] [%clk 1:31:45]} 13.Kb1
+{[%eval 0.32] [%clk 1:30:57]} 13...Rfc8 {[%eval 0.32] [%clk 1:30:59]} 14.Nd5
+{[%eval 0.15] [%clk 1:01:39]} 14...Qxd2 {[%eval 0.25] [%clk 1:30:21]} 15.Rxd2
+{[%eval 0.37] [%clk 1:01:46]} 15...Nxd5 {[%eval 0.12] [%clk 1:26:57]} 16.Bxg7
+{[%eval 0.13] [%clk 1:01:24]} 16...Kxg7 {[%eval 0.16] [%clk 1:26:58]} 17.exd5
+{[%eval 0.2] [%clk 1:01:48]} 17...Bd7 {[%eval 0.18] [%clk 1:27:21]} 18.h4
+{[%eval 0.05] [%clk 0:59:00]} 18...b5 {[%eval 0.2] [%clk 1:21:32]} 19.Rd4
+{[%eval 0.0] [%clk 0:52:51]} 19...a5 {[%eval 0.25] [%clk 1:14:39]} 20.Bd3
+{[%eval 0.16] [%clk 0:47:27]} 20...b4 {[%eval 0.14] [%clk 1:04:11]} 21.axb4
+{[%eval 0.1] [%clk 0:47:28]} 21...axb4 {[%eval 0.9] [%clk 1:04:36]} 22.Re1
+{[%eval 0.88] [%clk 0:47:03]} 22...Kf8 {[%eval 0.85] [%clk 1:04:27]} 23.b3
+{[%eval 0.67] [%clk 0:41:27]} 23...Bb5 {[%eval 0.95] [%clk 0:40:35]} 24.Be4
+{[%eval 0.74] [%clk 0:39:48]} 24...Ba6 {[%eval 0.73] [%clk 0:39:50]} 25.Kc1
+{[%eval 0.59] [%clk 0:29:32]} 25...Rc5 {[%eval 1.28] [%clk 0:33:38]} 26.Kd2
+{[%eval 0.78] [%clk 0:27:24]} 26...Ra5 {[%eval 0.48] [%clk 0:33:30]} 27.Ke3
+{[%eval 0.42] [%clk 0:25:51]} 27...Rb6 {[%eval 1.12] [%clk 0:33:52]} 28.Rdd1
+{[%eval 0.39] [%clk 0:24:49]} 28...Bb7 {[%eval 0.49] [%clk 0:31:16]} 29.Rd4
+{[%eval 0.35] [%clk 0:19:18]} 29...Kg7 {[%eval 0.35] [%clk 0:23:42]} 30.Red1
+{[%eval 0.26] [%clk 0:18:02]} 30...Ba6 {[%eval 0.81] [%clk 0:20:22]} 31.R4d2
+{[%eval 0.54] [%clk 0:14:00]} 31...Bb7 {[%eval 0.28] [%clk 0:19:25]} 32.Kf4
+{[%eval 0.37] [%clk 0:13:38]} 32...h6 {[%eval 0.22] [%clk 0:16:59]} 33.Ke3
+{[%eval 0.4] [%clk 0:13:10]} 33...Bc8 {[%eval 0.41] [%clk 0:16:28]} 34.Rd4
+{[%eval 0.44] [%clk 0:12:30]} 34...Ba6 {[%eval 0.4] [%clk 0:16:53]} 35.Kf4
+{[%eval 0.53] [%clk 0:11:50]} 35...Rb8 {[%eval 0.39] [%clk 0:12:48]} 36.Ke3
+{[%eval 0.35] [%clk 0:11:14]} 36...Rb6 {[%eval 0.35] [%clk 0:13:17]} 37.h5
+{[%eval 0.46] [%clk 0:09:28]} 37...Bc8 {[%eval 0.43] [%clk 0:08:51]} 38.Rc4
+{[%eval 0.31] [%clk 0:07:25]} 38...Ba6 {[%eval 1.14] [%clk 0:08:10]} 39.Rc7
+{[%eval 0.7] [%clk 0:06:34]} 39...Rb7 {[%eval 1.24] [%clk 0:08:40]} 40.Rc8
+{[%eval 0.8] [%clk 0:05:01]} 40...Bb5 {[%eval 1.0] [%clk 0:02:40]} 41.Rd8
+{[%eval 1.5] [%clk 0:02:20]} 41...Bd7 {[%eval 1.6] [%clk 0:02:42]} 42.Rg1
+{[%eval 1.7] [%clk 0:01:26]} 42...g5 {[%eval 1.04] [%clk 0:03:11]} 43.f4
+{[%eval 1.1] [%clk 0:01:36]} 43...f6 {[%eval 1.31] [%clk 0:00:37]} 44.fxg5
+{[%eval 1.02] [%clk 0:01:51]} 44...fxg5 {[%eval 1.08] [%clk 0:00:56]} 45.Rf1
+{[%eval 1.12] [%clk 0:00:37]} 45...Bxg4 {[%eval 0.99] [%clk 0:01:20]} 46.Rff8
+{[%eval 1.05] [%clk 0:00:36]} 46...e6 {[%eval 4.2] [%clk 0:00:34]} 47.Rh8
+{[%eval 4.24] [%clk 0:00:35]} 47...Rf7 {[%eval 4.29] [%clk 0:00:32]} 48.Rdg8+
+{[%eval 4.36] [%clk 0:00:33]} 48...Kf6 {[%eval 4.14] [%clk 0:01:02]} 49.Rxh6+
+{[%eval 4.32] [%clk 0:00:40]} 49...Ke7 {[%eval 4.35] [%clk 0:01:31]} 50.Rxg5
+{[%eval 4.83] [%clk 0:01:01]} 50...Bh3 {[%eval 5.08] [%clk 0:01:00]} 51.Rg3
+{[%eval 4.1] [%clk 0:00:44]} 51...exd5 {[%eval 3.97] [%clk 0:00:46]} 52.Bg6
+{[%eval 3.82] [%clk 0:01:00]} 52...d4+ {[%eval 4.1] [%clk 0:01:12]} 53.Kxd4
+{[%eval 3.42] [%clk 0:01:23]} 53...Rf4+ {[%eval 3.06] [%clk 0:01:39]} 54.Ke3
+{[%eval 3.09] [%clk 0:01:17]} 54...Rh4 {[%eval 3.34] [%clk 0:02:08]} 55.Rh7+
+{[%eval 1.22] [%clk 0:01:21]} 55...Kf6 {[%eval 5.47] [%clk 0:02:09]} 56.Rf7+
+{[%eval 5.4] [%clk 0:01:18]} 56...Ke6 {[%eval 5.34] [%clk 0:02:35]} 57.Rf4
+{[%eval 5.53] [%clk 0:01:23]} 57...Re5+ {[%eval 5.51] [%clk 0:01:32]} 58.Kf3
+{[%eval 5.38] [%clk 0:01:52]} 58...Rxf4+ {[%eval 8.84]} 59.Kxf4
+{[%eval 8.84] [%clk 0:02:21]} 59...Bf5 {[%eval 9.3] [%clk 0:01:54]} 60.Rg5
+{[%eval 9.42] [%clk 0:01:58]} 60...Bxg6 {[%eval 13.67] [%clk 0:00:50]} 61.hxg6
+{[%eval 14.11] [%clk 0:02:20]} 61...Kf6 {[%eval 17.92] [%clk 0:00:43]} 62.Rxe5
+{[%eval 19.68] [%clk 0:02:46]} 62...dxe5+ {[%eval 18.51] [%clk 0:01:10]} 63.Ke4
+{[%eval 18.41] [%clk 0:03:15]}
+1-0
+
+[Event "Rated Chess960 game"]
+[Site "https://lichess.org/delUBKXg"]
+[Date "2022.09.11"]
+[Round ""]
+[White "Elnegritoojoclaro"]
+[Black "IntekChess"]
+[Result "0-1"]
+[WhiteElo "2012"]
+[BlackElo "2220"]
+[Variant "Chess960"]
+[TimeControl "600+2"]
+[Termination "Normal"]
+[UTCDate "2022.09.11"]
+[UTCTime "17:05:12"]
+[Opening "?"]
+[Annotator "https://lichess.org/@/NoJoke"]
+[SetUp "1"]
+[FEN "rqkrbnnb/pppppppp/8/8/8/8/PPPPPPPP/RQKRBNNB w KQkq - 0 1"]
+
+1.Nf3 {[%eval 0.52] [%clk 0:05:17]} 1...Ng6 {[%eval 1.37] [%clk 0:09:30]} 2.g3
+{[%eval 1.18] [%clk 0:05:02]} 2...Nf6 {[%eval 0.99] [%clk 0:09:27]} 3.Ne3
+{[%eval 1.18] [%clk 0:04:57]} 3...d5 {[%eval 1.71] [%clk 0:09:25]} 4.d4
+{[%eval 1.68] [%clk 0:04:52]} 4...Bb5 {[%eval 1.96] [%clk 0:09:09]} 5.c4
+{[%eval 1.6] [%clk 0:04:05]} 5...dxc4 {[%eval 1.88] [%clk 0:08:58]} 6.Qf5+
+{[%eval 1.52] [%clk 0:03:44]} 6...Bd7 {[%eval 1.69] [%clk 0:08:58]} 7.Qc2
+{[%eval 1.44] [%clk 0:03:46]} 7...O-O {[%eval 1.44] [%clk 0:08:41]} 8.Nxc4
+{[%eval 1.03] [%clk 0:03:38]} 8...Bc6 {[%eval 1.24] [%clk 0:08:28]} 9.Bc3
+{[%eval 0.73] [%clk 0:02:37]} 9...Be4 {[%eval 1.01] [%clk 0:08:20]} 10.Qd2
+{[%eval 0.81] [%clk 0:02:17]} 10...Nd5 {[%eval 1.24] [%clk 0:08:16]} 11.O-O
+{[%eval 1.11] [%clk 0:02:08]} 11...b5 {[%eval 1.78] [%clk 0:08:16]} 12.Ne3
+{[%eval 1.74] [%clk 0:02:02]} 12...Nxc3 {[%eval 1.86] [%clk 0:07:57]} 13.Qxc3
+{[%eval 1.84] [%clk 0:01:49]} 13...e6 {[%eval 2.17] [%clk 0:07:55]} 14.Rac1
+{[%eval 1.91] [%clk 0:01:47]} 14...Rc8 {[%eval 1.94] [%clk 0:07:54]} 15.Qc5
+{[%eval 1.88] [%clk 0:01:26]} 15...Qb7 {[%eval 2.21] [%clk 0:07:49]} 16.h4
+{[%eval 1.95] [%clk 0:01:27]} 16...Nf8 {[%eval 1.99] [%clk 0:07:48]} 17.Bg2
+{[%eval 1.69] [%clk 0:01:17]} 17...g6 {[%eval 1.78] [%clk 0:07:42]} 18.Ne5
+{[%eval 1.9] [%clk 0:01:14]} 18...Bxg2 {[%eval 2.09] [%clk 0:07:39]} 19.Nxg2
+{[%eval 1.95] [%clk 0:01:16]} 19...Bxe5 {[%eval 2.14] [%clk 0:07:30]} 20.dxe5
+{[%eval 1.41] [%clk 0:01:05]} 20...Nd7 {[%eval 1.73] [%clk 0:07:30]} 21.Qe7
+{[%eval 0.78] [%clk 0:00:53]} 21...Nxe5 {[%eval 0.98] [%clk 0:07:24]} 22.Rfd1
+{[%eval 0.84] [%clk 0:00:54]} 22...Qb6 {[%eval 2.36] [%clk 0:07:16]} 23.Qf6
+{[%eval -0.08] [%clk 0:00:43]} 23...Ng4 {[%eval -0.11] [%clk 0:07:15]} 24.Qf4
+{[%eval -0.08] [%clk 0:00:43]} 24...h5 {[%eval -0.09] [%clk 0:07:15]} 25.Rd7
+{[%eval -0.09] [%clk 0:00:39]} 25...Rf8 {[%eval 0.0] [%clk 0:07:00]} 26.Rcxc7
+{[%eval -0.07] [%clk 0:00:38]} 26...e5 {[%eval -0.01] [%clk 0:07:02]} 27.Qf3
+{[%eval 0.0] [%clk 0:00:34]} 27...Nh6 {[%eval 5.4] [%clk 0:06:48]} 28.Ne3
+{[%eval 3.06] [%clk 0:00:21]} 28...Qe6 {[%eval 2.92] [%clk 0:06:39]} 29.Nd5
+{[%eval 2.91] [%clk 0:00:21]} 29...Rad8 {[%eval 3.25] [%clk 0:06:28]} 30.Rxd8
+{[%eval 1.87] [%clk 0:00:10]} 30...Rxd8 {[%eval 2.04] [%clk 0:06:29]} 31.Nf6+
+{[%eval 0.5] [%clk 0:00:11]} 31...Kg7 {[%eval 0.93] [%clk 0:06:29]} 32.Ne4
+{[%eval 0.58] [%clk 0:00:12]} 32...Qh3 {[%eval #11] [%clk 0:06:14]} 33.e3
+{[%eval 0.08] [%clk 0:00:06]} 33...Qe6 {[%eval 0.89] [%clk 0:05:52]} 34.Ng5
+{[%eval 0.38] [%clk 0:00:06]} 34...Qxa2 {[%eval 0.99] [%clk 0:05:48]} 35.Qe4
+{[%eval -0.32] [%clk 0:00:03]} 35...Rd1+ {[%eval -0.04] [%clk 0:05:44]} 36.Kh2
+{[%eval -0.39] [%clk 0:00:03]} 36...Qd5 {[%eval -0.3] [%clk 0:05:36]} 37.Qxd5
+{[%eval -0.32] [%clk 0:00:04]} 37...Rxd5 {[%eval -0.21] [%clk 0:05:37]} 38.Rxa7
+{[%eval -0.12] [%clk 0:00:06]} 38...Rd2 {[%eval -0.36] [%clk 0:05:37]} 39.Kg2
+{[%eval -0.44] [%clk 0:00:07]} 39...Rxb2 {[%eval -0.28] [%clk 0:05:38]} 40.Ne6+
+{[%eval -0.34] [%clk 0:00:09]} 40...Kg8 {[%eval -0.12] [%clk 0:05:35]} 41.Ng5
+{[%eval -2.02] [%clk 0:00:09]} 41...b4 {[%eval -1.85] [%clk 0:05:29]} 42.Re7
+{[%eval -4.16] [%clk 0:00:09]} 42...Kg7 {[%eval -0.62] [%clk 0:05:23]} 43.Rxe5
+{[%eval -5.77] [%clk 0:00:09]} 43...Ng4 {[%eval -4.34] [%clk 0:05:23]} 44.Rb5
+{[%eval -4.31] [%clk 0:00:07]} 44...Rxf2+ {[%eval -4.1] [%clk 0:05:21]} 45.Kg1
+{[%eval -4.26] [%clk 0:00:08]} 45...Rb2 {[%eval -4.26] [%clk 0:05:21]} 46.Rb8
+{[%eval -5.85] [%clk 0:00:09]} 46...b3 {[%eval -5.63] [%clk 0:05:16]} 47.Rb7
+{[%eval -5.45] [%clk 0:00:10]} 47...Ne5 {[%eval -5.75] [%clk 0:05:15]} 48.Ne6+
+{[%eval -5.87] [%clk 0:00:10]} 48...Kf6 {[%eval -5.26] [%clk 0:05:16]} 49.Nd4
+{[%eval -7.51] [%clk 0:00:12]} 49...Rb1+ {[%eval -7.31] [%clk 0:05:15]} 50.Kg2
+{[%eval -7.6] [%clk 0:00:12]} 50...b2 {[%eval -7.74] [%clk 0:05:17]} 51.Rb6+
+{[%eval -7.34] [%clk 0:00:13]} 51...Kg7 {[%eval -8.1] [%clk 0:05:18]} 52.Ne2
+{[%eval -8.39] [%clk 0:00:09]} 52...Nc4 {[%clk 0:05:14]} 53.Rb4 {[%clk 0:00:07]}
+53...Rc1 {[%clk 0:05:11]}
+0-1
+
+[Event "Rated Chess960 game"]
+[Site "https://lichess.org/PLUAVUQw"]
+[Date "2022.09.11"]
+[Round ""]
+[White "alexandr_gorokhov"]
+[Black "Filipets_Egor"]
+[Result "1-0"]
+[WhiteElo "2210"]
+[BlackElo "2102"]
+[Variant "Chess960"]
+[BlackTitle "FM"]
+[TimeControl "600+2"]
+[Termination "Normal"]
+[UTCDate "2022.09.11"]
+[UTCTime "14:26:16"]
+[Opening "?"]
+[Annotator "https://lichess.org/@/NoJoke"]
+[SetUp "1"]
+[FEN "bqnrkbrn/pppppppp/8/8/8/8/PPPPPPPP/BQNRKBRN w KQkq - 0 1"]
+
+1.b3 {[%eval 0.13] [%clk 0:10:00]} 1...c5 {[%eval 0.22] [%clk 0:10:00]} 2.Ng3
+{[%eval 0.0] [%clk 0:09:51]} 2...Ng6 {[%eval 0.21] [%clk 0:09:55]} 3.e3
+{[%eval 0.05] [%clk 0:09:49]} 3...b6 {[%eval 0.23] [%clk 0:09:51]} 4.c4
+{[%eval 0.06] [%clk 0:09:47]} 4...e6 {[%eval 0.05] [%clk 0:09:44]} 5.h4
+{[%eval -0.51] [%clk 0:09:32]} 5...f5 {[%eval -0.21] [%clk 0:09:24]} 6.h5
+{[%eval -0.42] [%clk 0:09:25]} 6...Ne5 {[%eval 0.02] [%clk 0:09:19]} 7.d4
+{[%eval -1.5] [%clk 0:09:11]} 7...cxd4 {[%eval -1.59] [%clk 0:09:21]} 8.exd4
+{[%eval -3.02] [%clk 0:09:11]} 8...Bb4+ {[%eval -3.08] [%clk 0:09:21]} 9.Ke2
+{[%eval -2.85] [%clk 0:09:01]} 9...Ng4 {[%eval -3.34] [%clk 0:09:13]} 10.Nd3
+{[%eval -3.09] [%clk 0:07:01]} 10...Bd6 {[%eval -3.05] [%clk 0:09:12]} 11.Nh1
+{[%eval -6.13] [%clk 0:06:58]} 11...Bh2 {[%eval -5.97] [%clk 0:09:06]} 12.f3
+{[%eval -6.65] [%clk 0:06:55]} 12...Bxg1 {[%eval -6.64] [%clk 0:08:42]} 13.fxg4
+{[%eval -6.71] [%clk 0:06:56]} 13...Qh2 {[%eval -6.94] [%clk 0:08:25]} 14.Ndf2
+{[%eval -7.48] [%clk 0:06:31]} 14...O-O {[%eval -7.37] [%clk 0:08:15]} 15.Rd3
+{[%eval -9.19] [%clk 0:06:13]} 15...fxg4 {[%eval -9.5] [%clk 0:07:58]} 16.Nxg4
+{[%eval -12.1] [%clk 0:06:10]} 16...Qxh1 {[%eval -7.18] [%clk 0:07:25]} 17.Rh3
+{[%eval -7.46] [%clk 0:06:10]} 17...Rxf1 {[%eval 0.39] [%clk 0:07:26]} 18.Qxf1
+{[%eval 0.13] [%clk 0:06:04]} 18...Qxg2+ {[%eval 0.51] [%clk 0:07:24]} 19.Qxg2
+{[%eval 0.01] [%clk 0:06:05]} 19...Bxg2 {[%eval 0.15] [%clk 0:07:26]} 20.Rg3
+{[%eval 0.39] [%clk 0:06:06]} 20...Bb7 {[%eval 0.13] [%clk 0:07:01]} 21.Rxg1
+{[%eval 0.09] [%clk 0:06:05]} 21...d5 {[%eval 0.53] [%clk 0:06:26]} 22.h6
+{[%eval 0.06] [%clk 0:05:52]} 22...gxh6 {[%eval 5.15] [%clk 0:06:18]} 23.Nxh6+
+{[%eval 5.15] [%clk 0:05:45]} 23...Kf8 {[%eval 5.3] [%clk 0:06:17]} 24.Rg8+
+{[%eval 5.28] [%clk 0:05:45]} 24...Ke7 {[%eval 5.23] [%clk 0:06:18]} 25.Rg7+
+{[%eval 5.18] [%clk 0:05:45]} 25...Kf6 {[%eval 6.24] [%clk 0:06:17]} 26.Rxb7
+{[%eval 6.12] [%clk 0:05:46]} 26...Nd6 {[%eval 6.32] [%clk 0:06:19]} 27.Ng4+
+{[%eval 6.49] [%clk 0:05:35]} 27...Kf5 {[%eval 6.31] [%clk 0:06:15]} 28.Ne3+
+{[%eval 6.1] [%clk 0:05:34]} 28...Ke4 {[%eval 6.75] [%clk 0:06:10]} 29.Rxh7
+{[%eval 6.73] [%clk 0:05:32]} 29...Nf5 {[%eval 6.85] [%clk 0:06:08]} 30.Nxf5
+{[%eval 6.79] [%clk 0:05:30]} 30...exf5 {[%eval 7.71] [%clk 0:06:10]} 31.Re7+
+{[%eval 7.74] [%clk 0:05:29]} 31...Kf4 {[%eval 7.72] [%clk 0:06:10]} 32.Bc3
+{[%eval 7.83] [%clk 0:05:14]} 32...dxc4 {[%eval 7.88] [%clk 0:06:03]} 33.bxc4
+{[%eval 8.07] [%clk 0:05:13]} 33...Rc8 {[%eval 9.78] [%clk 0:06:05]} 34.Kd3
+{[%eval 9.04] [%clk 0:05:08]} 34...Kf3 {[%clk 0:06:03]} 35.d5 {[%clk 0:05:07]}
+35...f4 {[%clk 0:06:04]}
+1-0
+
+[Event "Round 8: Carmine - Lodici Lorenzo -  Monticelli - Dvirnyy Danyyil"]
+[Site "https://lichess.org/study/gUreSR0A/BwsrhuTY"]
+[Date "2022.09.11"]
+[Round ""]
+[White " Carmine - Lodici Lorenzo"]
+[Black " Monticelli - Dvirnyy Danyyil"]
+[Result "1/2-1/2"]
+[ECO "B33"]
+[UTCDate "2022.09.11"]
+[UTCTime "14:46:37"]
+[Variant "Standard"]
+[Opening
+"Sicilian Defense: Lasker-Pelikan Variation, Sveshnikov Variation, Chelyabinsk Variation"]
+[Annotator "https://lichess.org/@/G-Lorenz"]
+
+1.e4 {[%eval 0.0] [%clk 0:10:09]} 1...c5 {[%eval 0.32] [%clk 0:09:59]} 2.Nf3
+{[%eval 0.0] [%clk 0:10:11]} 2...Nc6 {[%eval 0.0] [%clk 0:10:03]} 3.d4
+{[%eval 0.33] [%clk 0:10:14]} 3...cxd4 {[%eval 0.38] [%clk 0:10:07]} 4.Nxd4
+{[%eval 0.29] [%clk 0:10:18]} 4...Nf6 {[%eval 0.36] [%clk 0:10:10]} 5.Nc3
+{[%eval 0.32] [%clk 0:10:22]} 5...e5 {[%eval 0.13] [%clk 0:10:14]} 6.Ndb5
+{[%eval 0.38] [%clk 0:10:26]} 6...d6 {[%eval 0.42] [%clk 0:10:18]} 7.Bg5
+{[%eval 0.0] [%clk 0:10:13]} 7...a6 {[%eval 0.25] [%clk 0:10:22]} 8.Na3
+{[%eval 0.37] [%clk 0:10:17]} 8...b5 {[%eval 0.33] [%clk 0:10:25]} 9.Nd5
+{[%eval 0.09] [%clk 0:10:21]} 9...Be7 {[%eval 0.24] [%clk 0:10:29]} 10.Bxf6
+{[%eval 0.15] [%clk 0:10:16]} 10...Bxf6 {[%eval 0.32] [%clk 0:10:33]} 11.c3
+{[%eval 0.14] [%clk 0:10:16]} 11...O-O {[%eval 0.54] [%clk 0:10:33]} 12.Nc2
+{[%eval 0.49] [%clk 0:10:20]} 12...Rb8 {[%eval 0.65] [%clk 0:10:37]} 13.a4
+{[%eval 0.07] [%clk 0:10:13]} 13...bxa4 {[%eval 0.04] [%clk 0:10:40]} 14.Ncb4
+{[%eval -0.1] [%clk 0:10:17]} 14...Nxb4 {[%eval -0.44] [%clk 0:10:44]} 15.cxb4
+{[%eval -0.18] [%clk 0:10:18]} 15...Bb7 {[%eval -0.34] [%clk 0:10:39]} 16.Rxa4
+{[%eval -0.18] [%clk 0:10:00]} 16...Bxd5 {[%eval -0.16] [%clk 0:10:41]} 17.Qxd5
+{[%eval -0.1] [%clk 0:10:02]} 17...Qd7 {[%eval -0.09] [%clk 0:10:42]} 18.Rxa6
+{[%eval -0.13] [%clk 0:05:50]} 18...Rxb4 {[%eval 0.01] [%clk 0:10:46]} 19.Bc4
+{[%eval -0.05] [%clk 0:05:41]} 19...Rxb2 {[%eval 0.0] [%clk 0:10:49]} 20.O-O
+{[%eval 0.0] [%clk 0:05:40]} 20...Qb7 {[%eval 0.0] [%clk 0:10:04]} 21.Rxd6
+{[%eval 0.0] [%clk 0:03:34]} 21...Qxd5 {[%eval 0.0] [%clk 0:10:05]} 22.Bxd5
+{[%eval 0.0] [%clk 0:03:38]} 22...Be7 {[%eval 0.0] [%clk 0:09:21]} 23.Rc6
+{[%eval 0.07] [%clk 0:03:26]} 23...Bd8 {[%eval 0.02] [%clk 0:09:14]} 24.Rfc1
+{[%eval 0.08] [%clk 0:03:14]} 24...Bb6 {[%eval 0.04] [%clk 0:09:14]} 25.R6c2
+{[%eval 0.05] [%clk 0:03:16]} 25...Rxc2 {[%eval 0.0] [%clk 0:08:53]} 26.Rxc2
+{[%eval 0.05] [%clk 0:03:19]} 26...Rb8 {[%eval 0.07] [%clk 0:08:47]} 27.Kf1
+{[%eval 0.04] [%clk 0:03:19]} 27...Kf8 {[%eval 0.0] [%clk 0:08:45]} 28.Ke2
+{[%eval 0.0] [%clk 0:03:22]} 28...Ke7 {[%eval 0.03] [%clk 0:08:44]} 29.Rb2
+{[%eval 0.0] [%clk 0:03:21]} 29...Ba7 {[%eval 0.06] [%clk 0:07:56]} 30.Rxb8
+{[%eval 0.0] [%clk 0:03:24]} 30...Bxb8 {[%eval 0.02] [%clk 0:08:00]}
+1/2-1/2
+
+[Event "Round 4: Joseph Zeltsan - Mark Paragua"]
+[Site "https://lichess.org/study/Q2Cw60Sg/Msft9Onx"]
+[Date "2022.09.03"]
+[Round ""]
+[White "Joseph Zeltsan"]
+[Black "Mark Paragua"]
+[Result "0-1"]
+[ECO "B99"]
+[BlackTitle "GM"]
+[UTCDate "2022.09.03"]
+[UTCTime "16:02:36"]
+[Variant "Standard"]
+[Opening "Sicilian Defense: Najdorf Variation, Main Line"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.e4 {[%eval 0.33] [%clk 1:05:54]} 1...c5 {[%eval 0.32] [%clk 1:30:53]} 2.Nf3
+{[%eval 0.0] [%clk 1:06:24]} 2...d6 {[%eval 0.0] [%clk 1:31:16]} 3.d4
+{[%eval 0.3] [%clk 1:06:49]} 3...cxd4 {[%eval 0.13] [%clk 1:31:40]} 4.Nxd4
+{[%eval 0.27] [%clk 1:07:15]} 4...Nf6 {[%eval 0.31] [%clk 1:31:59]} 5.Nc3
+{[%eval 0.18] [%clk 1:07:43]} 5...a6 {[%eval 0.0] [%clk 1:32:22]} 6.Bg5
+{[%eval 0.0] [%clk 1:08:10]} 6...e6 {[%eval 0.26] [%clk 1:32:43]} 7.f4
+{[%eval 0.1] [%clk 1:08:38]} 7...Be7 {[%eval 0.55] [%clk 1:32:52]} 8.Qf3
+{[%eval 0.43] [%clk 1:08:52]} 8...Qc7 {[%eval 0.56] [%clk 1:33:12]} 9.O-O-O
+{[%eval 0.4] [%clk 1:09:15]} 9...Nbd7 {[%eval 0.58] [%clk 1:33:37]} 10.g4
+{[%eval 0.5] [%clk 1:09:12]} 10...h6 {[%eval 1.05] [%clk 1:33:24]} 11.Bxf6
+{[%eval 0.82] [%clk 1:06:37]} 11...Bxf6 {[%eval 1.1] [%clk 1:33:29]} 12.h4
+{[%eval 0.95] [%clk 1:01:09]} 12...Nb6 {[%eval 0.83] [%clk 1:33:48]} 13.g5
+{[%eval 1.0] [%clk 0:54:32]} 13...Bxd4 {[%eval 0.84] [%clk 1:34:07]} 14.Rxd4
+{[%eval 0.62] [%clk 0:55:01]} 14...Qc5 {[%eval 0.5] [%clk 1:34:17]} 15.Rd2
+{[%eval 0.73] [%clk 0:53:52]} 15...Bd7 {[%eval 0.79] [%clk 1:33:50]} 16.Be2
+{[%eval 0.77] [%clk 0:48:55]} 16...O-O-O {[%eval 1.02] [%clk 1:22:11]} 17.Rhd1
+{[%eval 0.94] [%clk 0:39:35]} 17...Bc6 {[%eval 1.12] [%clk 1:14:14]} 18.g6
+{[%eval 1.0] [%clk 0:32:33]} 18...f5 {[%eval 1.29] [%clk 1:10:35]} 19.Qh3
+{[%eval 1.38] [%clk 0:30:38]} 19...Kb8 {[%eval 2.11] [%clk 1:06:27]} 20.exf5
+{[%eval 2.02] [%clk 0:29:59]} 20...exf5 {[%eval 2.12] [%clk 1:06:44]} 21.Rd4
+{[%eval 2.0] [%clk 0:30:17]} 21...a5 {[%eval 2.23] [%clk 1:00:36]} 22.a3
+{[%eval 2.5] [%clk 0:30:30]} 22...a4 {[%eval 2.31] [%clk 0:56:34]} 23.Qd3
+{[%eval 2.29] [%clk 0:24:56]} 23...Rhe8 {[%eval 2.44] [%clk 0:39:44]} 24.Rxd6
+{[%eval 2.23] [%clk 0:19:48]} 24...Rxd6 {[%eval 2.4] [%clk 0:37:36]} 25.Qxd6+
+{[%eval 2.26] [%clk 0:20:17]} 25...Qxd6 {[%eval 2.29] [%clk 0:37:59]} 26.Rxd6
+{[%eval 2.54] [%clk 0:20:46]} 26...Nd5 {[%eval 3.4] [%clk 0:37:52]} 27.Bd3
+{[%eval 0.27] [%clk 0:10:59]} 27...Nxf4 {[%eval 0.28] [%clk 0:10:47]} 28.Bxf5
+{[%eval 0.2] [%clk 0:11:28]} 28...Re5 {[%eval 0.52] [%clk 0:07:50]} 29.Bd3
+{[%eval 0.51] [%clk 0:07:39]} 29...Re1+ {[%eval 1.09] [%clk 0:01:09]} 30.Kd2
+{[%eval 1.17] [%clk 0:08:06]} 30...Rg1 {[%eval 1.07] [%clk 0:00:46]} 31.Rd8+
+{[%eval 0.84] [%clk 0:05:53]} 31...Ka7 {[%eval 0.47] [%clk 0:01:11]} 32.Bf5
+{[%eval 0.0] [%clk 0:04:41]} 32...Rg2+ {[%eval 0.0] [%clk 0:00:36]} 33.Ke3
+{[%eval 0.0] [%clk 0:04:27]} 33...Nxg6 {[%eval 0.0] [%clk 0:01:04]} 34.h5
+{[%eval -0.3] [%clk 0:03:07]} 34...Ne7 {[%eval -0.03] [%clk 0:00:59]} 35.Bd3
+{[%eval -0.19] [%clk 0:02:15]} 35...Rg5 {[%eval 0.0] [%clk 0:01:22]} 36.Be2
+{[%eval -0.99] [%clk 0:00:57]} 36...Nf5+ {[%eval -0.96] [%clk 0:01:48]} 37.Kd2
+{[%eval -0.91] [%clk 0:00:47]} 37...Ng3 {[%eval -1.11] [%clk 0:02:10]} 38.Bd1
+{[%eval -1.42] [%clk 0:00:40]} 38...Nxh5 {[%eval -1.66] [%clk 0:02:28]} 39.Rd4
+{[%eval -1.95] [%clk 0:01:09]} 39...Ng3 {[%eval -2.56] [%clk 0:02:24]} 40.Nxa4
+{[%eval -2.75] [%clk 0:01:25]} 40...Ne4+ {[%eval -2.8] [%clk 0:01:06]} 41.Ke3
+{[%eval -2.41] [%clk 0:01:20]} 41...Nf6 {[%eval -0.54] [%clk 0:00:38]} 42.Nc3
+{[%eval -0.68] [%clk 0:01:37]} 42...h5 {[%eval -0.4] [%clk 0:00:49]} 43.Be2
+{[%eval -0.89] [%clk 0:01:09]} 43...Rg3+ {[%eval -0.61] [%clk 0:01:15]} 44.Kf2
+{[%eval -1.07] [%clk 0:00:44]} 44...Rh3 {[%eval -1.12] [%clk 0:01:32]} 45.Rf4
+{[%eval -0.73] [%clk 0:00:50]} 45...h4 {[%eval -0.4] [%clk 0:01:32]} 46.b4
+{[%eval -6.84] [%clk 0:00:43]} 46...Rxc3 {[%eval -6.3] [%clk 0:01:55]}
+0-1
+
+[Event "Montserrat Open 2022"]
+[Site "https://lichess.org/study/vTMOzcyN/FIboRfsQ"]
+[Date "2022.08.30"]
+[Round "3.20"]
+[White "Romero Barkouk, Rayan"]
+[Black "Sales Galindo, Santiago"]
+[Result "1-0"]
+[WhiteElo "1478"]
+[UTCDate "2022.08.30"]
+[UTCTime "14:30:37"]
+[Variant "Standard"]
+[Opening "?"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1-0
+
+[Event "22nd Dubai Open"]
+[Site "chess24.com"]
+[Date "2022.08.30"]
+[Round "4"]
+[White "Nigmatov, Ortik"]
+[Black "Predke, Alexandr"]
+[Result "0-1"]
+[WhiteElo "2437"]
+[BlackElo "2692"]
+[ECO "C85"]
+[WhiteTitle "IM"]
+[BlackTitle "GM"]
+[Board "5"]
+[UTCDate "2022.08.30"]
+[UTCTime "12:30:22"]
+[Variant "Standard"]
+[Opening "Ruy Lopez: Closed, Delayed Exchange"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:55]} 1...e5 {[%eval 0.12] [%clk 1:30:53]} 2.Nf3
+{[%eval 0.19] [%clk 1:31:16]} 2...Nc6 {[%eval 0.32] [%clk 1:31:20]} 3.Bb5
+{[%eval 0.25] [%clk 1:31:34]} 3...a6 {[%eval 0.37] [%clk 1:31:47]} 4.Ba4
+{[%eval 0.31] [%clk 1:31:57]} 4...Nf6 {[%eval 0.37] [%clk 1:32:13]} 5.O-O
+{[%eval 0.29] [%clk 1:32:19]} 5...Be7 {[%eval 0.44] [%clk 1:32:41]} 6.Bxc6
+{[%eval 0.0] [%clk 1:32:24]} 6...dxc6 {[%eval 0.25] [%clk 1:33:08]} 7.Qe1
+{[%eval -0.21] [%clk 1:32:45]} 7...Be6 {[%eval -0.22] [%clk 1:33:35]} 8.b3
+{[%eval -0.02] [%clk 1:32:51]} 8...Nd7 {[%eval -0.05] [%clk 1:34:01]} 9.d4
+{[%eval -0.04] [%clk 1:33:06]} 9...Bd6 {[%eval -0.01] [%clk 1:32:01]} 10.Ba3
+{[%eval -0.19] [%clk 1:33:09]} 10...O-O {[%eval 0.07] [%clk 1:25:04]} 11.Bxd6
+{[%eval -0.11] [%clk 1:33:27]} 11...cxd6 {[%eval 0.06] [%clk 1:25:31]} 12.Qe3
+{[%eval 0.11] [%clk 1:32:27]} 12...Bg4 {[%eval 0.11] [%clk 1:06:53]} 13.Nbd2
+{[%eval 0.0] [%clk 1:31:56]} 13...Qe7 {[%eval 0.12] [%clk 1:03:35]} 14.h3
+{[%eval 0.05] [%clk 1:27:25]} 14...Bh5 {[%eval 0.09] [%clk 1:03:38]} 15.Rfe1
+{[%eval 0.05] [%clk 1:27:01]} 15...Rfd8 {[%eval 0.39] [%clk 0:59:32]} 16.dxe5
+{[%eval 0.0] [%clk 1:20:42]} 16...dxe5 {[%eval 0.0] [%clk 0:59:39]} 17.Nc4
+{[%eval -0.24] [%clk 1:20:32]} 17...b5 {[%eval -0.23] [%clk 0:52:21]} 18.Na5
+{[%eval -0.27] [%clk 1:20:27]} 18...Rdc8 {[%eval -0.39] [%clk 0:52:48]} 19.Rad1
+{[%eval -0.64] [%clk 1:16:50]} 19...Nf8 {[%eval -0.39] [%clk 0:45:50]} 20.c3
+{[%eval -0.25] [%clk 0:47:49]} 20...Bxf3 {[%eval -0.22] [%clk 0:39:11]} 21.Qxf3
+{[%eval -0.21] [%clk 0:48:10]} 21...Qa3 {[%eval -0.16] [%clk 0:39:37]} 22.Nb7
+{[%eval -0.15] [%clk 0:43:33]} 22...Rc7 {[%eval -0.04] [%clk 0:39:43]} 23.Nd6
+{[%eval -0.12] [%clk 0:40:14]} 23...Qxa2 {[%eval 0.0] [%clk 0:40:09]} 24.c4
+{[%eval -0.32] [%clk 0:37:52]} 24...Ne6 {[%eval -0.2] [%clk 0:28:05]} 25.Qg3
+{[%eval -0.25] [%clk 0:30:07]} 25...f6 {[%eval -0.26] [%clk 0:27:21]} 26.cxb5
+{[%eval -0.56] [%clk 0:25:13]} 26...axb5 {[%eval -0.33] [%clk 0:25:45]} 27.Nf5
+{[%eval -0.64] [%clk 0:25:18]} 27...Qa5 {[%eval -0.52] [%clk 0:18:28]} 28.Qg4
+{[%eval -0.49] [%clk 0:21:56]} 28...Kh8 {[%eval -0.47] [%clk 0:17:48]} 29.Re3
+{[%eval -0.85] [%clk 0:21:35]} 29...c5 {[%eval -0.87] [%clk 0:17:27]} 30.Rd6
+{[%eval -1.04] [%clk 0:18:44]} 30...Nd4 {[%eval -0.8] [%clk 0:17:10]} 31.f4
+{[%eval -1.47] [%clk 0:12:51]} 31...Qd2 {[%eval -1.07] [%clk 0:13:08]} 32.Kh2
+{[%eval -0.83] [%clk 0:11:14]} 32...Rf7 {[%eval -0.1] [%clk 0:05:56]} 33.fxe5
+{[%eval -0.05] [%clk 0:06:49]} 33...fxe5 {[%eval -0.17] [%clk 0:06:22]} 34.h4
+{[%eval -5.39] [%clk 0:03:58]} 34...Rxf5 {[%eval -5.41] [%clk 0:04:15]} 35.Rd7
+{[%eval -5.36] [%clk 0:02:23]} 35...Rg8 {[%eval -0.97] [%clk 0:04:25]} 36.Rg3
+{[%eval -1.37] [%clk 0:02:41]} 36...h5 {[%eval -0.38] [%clk 0:01:46]} 37.Rxd4
+{[%eval -6.42] [%clk 0:00:57]} 37...hxg4 {[%eval 0.0] [%clk 0:01:51]} 38.Rxd2
+{[%eval 0.0] [%clk 0:01:27]} 38...Rf4 {[%eval -0.04] [%clk 0:02:02]} 39.Re3
+{[%eval -0.02] [%clk 0:00:31]} 39...Rc8 {[%eval 0.0] [%clk 0:02:26]} 40.Kg3
+{[%eval 0.0] [%clk 0:00:35]} 40...c4 {[%eval 0.0] [%clk 0:02:49]} 41.bxc4
+{[%eval 0.0] [%clk 0:00:57]} 41...bxc4 {[%eval 0.0] [%clk 0:02:52]} 42.Rd5
+{[%eval -0.5] [%clk 0:01:02]} 42...c3 {[%eval -0.89] [%clk 0:03:04]} 43.Rd1
+{[%eval -3.3] [%clk 0:01:27]} 43...c2 {[%eval -3.42] [%clk 0:03:07]} 44.Rc1
+{[%eval -3.52] [%clk 0:01:53]} 44...Kh7 {[%eval -3.54] [%clk 0:02:59]} 45.h5
+{[%eval -3.95] [%clk 0:00:59]} 45...Kh6 {[%eval -3.06] [%clk 0:03:10]} 46.Kh4
+{[%eval -4.71] [%clk 0:00:43]} 46...Rf2 {[%eval -2.75] [%clk 0:03:03]} 47.Kxg4
+{[%eval -8.16] [%clk 0:01:11]} 47...Rd2 {[%eval -3.41] [%clk 0:02:05]} 48.Ree1
+{[%eval -6.36] [%clk 0:01:28]} 48...Rcd8 {[%eval -6.54] [%clk 0:02:28]} 49.Re3
+{[%eval -8.59] [%clk 0:01:46]} 49...Rxg2+ {[%eval -9.24] [%clk 0:02:52]} 50.Kf5
+{[%eval #-4] [%clk 0:01:23]} 50...Re8 {[%eval #-3] [%clk 0:01:59]}
+0-1
+
+[Event "European Woman Chess Championship"]
+[Site "Prague, Hotel Don Giovanni, Czech Republic"]
+[Date "2022.08.21"]
+[Round "2.23"]
+[White "Milliet, Sophie"]
+[Black "Ciolacu, Alessia-Mihaela"]
+[Result "1/2-1/2"]
+[WhiteElo "2391"]
+[BlackElo "2169"]
+[ECO "E06"]
+[TimeControl "90 min. + 30 min. +30 sec. per move"]
+[UTCDate "2022.08.21"]
+[UTCTime "12:43:10"]
+[Variant "Standard"]
+[Opening "Catalan Opening: Closed"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:57]} 1...Nf6 {[%eval 0.23] [%clk 1:30:48]} 2.c4
+{[%eval 0.34] [%clk 1:31:23]} 2...e6 {[%eval 0.23] [%clk 1:31:10]} 3.g3
+{[%eval 0.3] [%clk 1:31:48]} 3...d5 {[%eval 0.09] [%clk 1:30:19]} 4.Bg2
+{[%eval 0.2] [%clk 1:32:12]} 4...Be7 {[%eval 0.26] [%clk 1:27:08]} 5.Nf3
+{[%eval 0.3] [%clk 1:32:16]} 5...O-O {[%eval 0.31] [%clk 1:27:33]} 6.O-O
+{[%eval 0.22] [%clk 1:32:39]} 6...dxc4 {[%eval 0.31] [%clk 1:27:54]} 7.Qc2
+{[%eval 0.25] [%clk 1:32:40]} 7...a6 {[%eval 0.32] [%clk 1:27:38]} 8.a4
+{[%eval 0.54] [%clk 1:33:01]} 8...Bd7 {[%eval 0.35] [%clk 1:27:37]} 9.Bg5
+{[%eval 0.47] [%clk 1:29:09]} 9...Bc6 {[%eval 0.25] [%clk 1:26:54]} 10.Rd1
+{[%eval 0.28] [%clk 1:29:19]} 10...b5 {[%eval 0.28] [%clk 1:19:19]} 11.Bxf6
+{[%eval 0.09] [%clk 1:28:24]} 11...Bxf6 {[%eval 0.18] [%clk 1:19:12]} 12.Nc3
+{[%eval 0.03] [%clk 1:28:09]} 12...b4 {[%eval 1.61] [%clk 0:53:35]} 13.Ne4
+{[%eval 1.48] [%clk 1:24:16]} 13...Bxe4 {[%eval 1.38] [%clk 0:50:32]} 14.Qxe4
+{[%eval 1.6] [%clk 1:24:40]} 14...Nd7 {[%eval 2.39] [%clk 0:50:12]} 15.Ne5
+{[%eval 2.55] [%clk 1:15:12]} 15...Nb6 {[%eval 2.7] [%clk 0:49:56]} 16.a5
+{[%eval 2.36] [%clk 1:14:49]} 16...Nd5 {[%eval 1.82] [%clk 0:50:17]} 17.Nxc4
+{[%eval 1.87] [%clk 1:15:01]} 17...Rb8 {[%eval 2.72] [%clk 0:47:07]} 18.Qf3
+{[%eval 2.39] [%clk 1:06:38]} 18...Ne7 {[%eval 2.82] [%clk 0:42:54]} 19.Qd3
+{[%eval 2.48] [%clk 1:00:01]} 19...Rb5 {[%eval 2.01] [%clk 0:36:17]} 20.e4
+{[%eval 2.08] [%clk 0:59:09]} 20...g6 {[%eval 2.21] [%clk 0:35:57]} 21.f4
+{[%eval 0.82] [%clk 0:45:48]} 21...Bg7 {[%eval 1.41] [%clk 0:34:33]} 22.Bf1
+{[%eval 0.64] [%clk 0:32:40]} 22...Nc6 {[%eval 0.75] [%clk 0:25:06]} 23.Ne5
+{[%eval 0.6] [%clk 0:25:16]} 23...Bxe5 {[%eval 0.75] [%clk 0:25:28]} 24.dxe5
+{[%eval 0.16] [%clk 0:25:42]} 24...Qe7 {[%eval 0.24] [%clk 0:19:06]} 25.Rac1
+{[%eval -0.16] [%clk 0:16:00]} 25...Rd8 {[%eval 0.0] [%clk 0:17:40]} 26.Qxd8+
+{[%eval -0.43] [%clk 0:14:19]} 26...Nxd8 {[%eval -0.03] [%clk 0:17:54]} 27.Bxb5
+{[%eval 0.0] [%clk 0:14:46]} 27...axb5 {[%eval -0.06] [%clk 0:18:11]} 28.a6
+{[%eval -0.07] [%clk 0:15:11]} 28...c5 {[%eval 0.0] [%clk 0:14:36]} 29.Rd6
+{[%eval -0.17] [%clk 0:13:40]} 29...c4 {[%eval -0.23] [%clk 0:14:49]} 30.Ra1
+{[%eval 0.0] [%clk 0:11:47]} 30...Qa7+ {[%eval 0.0] [%clk 0:14:56]} 31.Kg2
+{[%eval 0.0] [%clk 0:07:08]} 31...Nc6 {[%eval 0.0] [%clk 0:10:52]} 32.Rxc6
+{[%eval 0.0] [%clk 0:07:16]} 32...Qe3 {[%eval 0.0] [%clk 0:11:16]} 33.a7
+{[%eval 0.0] [%clk 0:02:46]} 33...Qe2+ {[%eval 0.0] [%clk 0:11:41]} 34.Kh3
+{[%eval 0.0] [%clk 0:02:49]} 34...Qh5+ {[%eval 0.0] [%clk 0:12:06]} 35.Kg2
+{[%eval 0.0] [%clk 0:03:17]} 35...Qe2+ {[%eval 0.0] [%clk 0:12:30]} 36.Kh3
+{[%eval 0.0] [%clk 0:01:54]} 36...Qh5+ {[%eval 0.0] [%clk 0:12:53]} 37.Kg2
+{[%eval 0.0] [%clk 0:02:21]} 37...Qe2+ {[%eval 0.0] [%clk 0:13:19]}
+1/2-1/2
+
+[Event "European Woman Chess Championship"]
+[Site "Prague, Hotel Don Giovanni, Czech Republic"]
+[Date "2022.08.28"]
+[Round "8.33"]
+[White "Nilssen, Ellen Fredericia"]
+[Black "Sieber, Fiona"]
+[Result "1/2-1/2"]
+[WhiteElo "2139"]
+[BlackElo "2280"]
+[ECO "D37"]
+[TimeControl "90 min. + 30 min. +30 sec. per move"]
+[UTCDate "2022.08.28"]
+[UTCTime "16:08:30"]
+[Variant "Standard"]
+[Opening "Queen's Gambit Declined: Three Knights Variation"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.d4 {[%clk 1:30:54]} 1...Nf6 {[%clk 1:30:57]} 2.c4 {[%clk 1:31:15]} 2...e6
+{[%clk 1:31:24]} 3.Nf3 {[%clk 1:31:32]} 3...d5 {[%clk 1:31:40]} 4.Nc3
+{[%clk 1:28:57]} 4...a6 {[%clk 1:31:47]} 5.cxd5 {[%clk 1:28:47]} 5...exd5
+{[%clk 1:32:13]} 6.Bg5 {[%clk 1:29:07]} 6...Be6 {[%clk 1:32:39]} 7.e3
+{[%clk 1:28:53]} 7...Nbd7 {[%clk 1:32:51]} 8.Bd3 {[%clk 1:28:36]} 8...c6
+{[%clk 1:33:12]} 9.O-O {[%clk 1:26:51]} 9...Bd6 {[%clk 1:33:40]} 10.Bf4
+{[%clk 1:22:40]} 10...Qc7 {[%clk 1:31:37]} 11.Qd2 {[%clk 1:23:03]} 11...O-O
+{[%clk 1:25:47]} 12.h3 {[%clk 1:18:18]} 12...Rfe8 {[%clk 1:25:04]} 13.Rfe1
+{[%clk 1:13:26]} 13...Nh5 {[%clk 1:24:21]} 14.Bxd6 {[%clk 1:05:34]} 14...Qxd6
+{[%clk 1:24:41]} 15.e4 {[%clk 1:05:56]} 15...Qf4 {[%clk 1:23:39]} 16.exd5
+{[%clk 1:01:50]} 16...cxd5 {[%clk 1:17:47]} 17.Qxf4 {[%clk 0:59:12]} 17...Nxf4
+{[%clk 1:18:15]} 18.Bf1 {[%clk 0:59:31]} 18...Nf6 {[%clk 1:09:03]} 19.Rac1
+{[%clk 0:51:28]} 19...Bf5 {[%clk 0:53:35]} 20.Rxe8+ {[%clk 0:44:49]} 20...Rxe8
+{[%clk 0:53:54]} 21.Na4 {[%clk 0:45:05]} 21...Be4 {[%clk 0:48:30]} 22.Ne1
+{[%clk 0:38:05]} 22...Ne6 {[%clk 0:47:42]} 23.Rd1 {[%clk 0:36:47]} 23...Rc8
+{[%clk 0:47:43]} 24.Nc3 {[%clk 0:36:44]} 24...Kf8 {[%clk 0:46:18]} 25.f3
+{[%clk 0:31:05]} 25...Bg6 {[%clk 0:46:12]} 26.Kf2 {[%clk 0:31:06]} 26...Ke7
+{[%clk 0:42:48]} 27.g3 {[%clk 0:31:15]} 27...Kd6 {[%clk 0:39:25]} 28.Ng2
+{[%clk 0:31:37]} 28...h5 {[%clk 0:36:13]} 29.h4 {[%clk 0:31:15]} 29...Ng8
+{[%clk 0:29:19]} 30.Ne3 {[%clk 0:29:30]} 30...Ne7 {[%clk 0:29:45]} 31.Bd3
+{[%clk 0:29:11]} 31...Bxd3 {[%clk 0:29:58]} 32.Rxd3 {[%clk 0:29:36]} 32...f6
+{[%clk 0:27:36]} 33.Rd1 {[%clk 0:23:14]} 33...g5 {[%clk 0:26:37]} 34.Rh1
+{[%clk 0:22:21]} 34...Rh8 {[%clk 0:26:34]} 35.Nc2 {[%clk 0:17:10]} 35...Nf5
+{[%clk 0:23:25]} 36.hxg5 {[%clk 0:17:24]} 36...fxg5 {[%clk 0:18:33]} 37.g4
+{[%clk 0:17:06]} 37...Nfg7 {[%clk 0:17:31]} 38.gxh5 {[%clk 0:16:42]} 38...Rxh5
+{[%clk 0:17:19]} 39.Rxh5 {[%clk 0:17:06]} 39...Nxh5 {[%clk 0:17:45]} 40.Ke3
+{[%clk 0:17:06]} 40...Ng3 {[%clk 0:17:04]} 41.Ne2 {[%clk 0:05:23]} 41...Nf5+
+{[%clk 0:12:28]} 42.Kd3 {[%clk 0:05:23]} 42...a5 {[%clk 0:12:14]} 43.Kd2
+{[%clk 0:01:36]} 43...b5 {[%clk 0:12:14]} 44.Kd3 {[%clk 0:01:54]} 44...Kc6
+{[%clk 0:11:51]} 45.Kd2 {[%clk 0:01:09]} 45...b4 {[%clk 0:10:27]} 46.Kd3
+{[%clk 0:01:09]} 46...Nh4 {[%clk 0:01:27]} 47.Ke3 {[%clk 0:28:22]} 47...Kb5
+{[%clk 0:31:36]} 48.b3 {[%clk 0:26:30]} 48...Nf5+ {[%clk 0:30:35]} 49.Kd3
+{[%clk 0:26:21]} 49...Kc6 {[%clk 0:30:42]} 50.Kd2 {[%clk 0:26:29]} 50...Nd6
+{[%clk 0:28:29]} 51.a4 {[%clk 0:22:02]} 51...Nf5 {[%clk 0:21:42]} 52.Kd3
+{[%clk 0:22:21]} 52...Kd6 {[%clk 0:22:07]} 53.Kd2 {[%clk 0:21:50]} 53...Ke7
+{[%clk 0:21:15]} 54.Kd3 {[%clk 0:20:05]} 54...Nh4 {[%clk 0:20:48]} 55.Ke3
+{[%clk 0:19:07]} 55...Kf6 {[%clk 0:18:53]} 56.Ne1 {[%clk 0:16:15]} 56...Nf5+
+{[%clk 0:17:12]} 57.Kd3 {[%clk 0:16:35]} 57...Nh4 {[%clk 0:15:50]}
+1/2-1/2
+
+[Event "Round 2: Aditya Verma - Daniel W Gormally"]
+[Site "https://lichess.org/study/dVUXN4Mq/oBgZXJDy"]
+[Date "2022.08.27"]
+[Round ""]
+[White "Aditya Verma"]
+[Black "Daniel W Gormally"]
+[Result "0-1"]
+[ECO "B12"]
+[UTCDate "2022.08.27"]
+[UTCTime "09:27:39"]
+[Variant "Standard"]
+[Opening "Caro-Kann Defense: Advance Variation, Botvinnik-Carls Defense"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:56]} 1...c6 {[%eval 0.56] [%clk 1:30:53]} 2.d4
+{[%eval 0.41] [%clk 1:31:17]} 2...d5 {[%eval 0.28] [%clk 1:31:18]} 3.e5
+{[%eval 0.28] [%clk 1:31:44]} 3...c5 {[%eval 0.44] [%clk 1:31:44]} 4.dxc5
+{[%eval 0.38] [%clk 1:32:07]} 4...e6 {[%eval 0.31] [%clk 1:32:02]} 5.a3
+{[%eval 0.25] [%clk 1:32:14]} 5...Bxc5 {[%eval 0.33] [%clk 1:32:23]} 6.b4
+{[%eval 0.31] [%clk 1:32:25]} 6...Bb6 {[%eval 0.26] [%clk 1:32:43]} 7.Bb2
+{[%eval 0.16] [%clk 1:32:18]} 7...Ne7 {[%eval 0.4] [%clk 1:32:27]} 8.Nf3
+{[%eval 0.57] [%clk 1:32:43]} 8...Nbc6 {[%eval 0.78] [%clk 1:32:47]} 9.Bd3
+{[%eval 0.54] [%clk 1:25:28]} 9...Ng6 {[%eval 0.54] [%clk 1:32:52]} 10.g3
+{[%eval 0.59] [%clk 1:23:56]} 10...f6 {[%eval 0.45] [%clk 1:31:13]} 11.Qe2
+{[%eval -1.07] [%clk 1:17:56]} 11...Ngxe5 {[%eval -0.87] [%clk 1:28:38]} 12.Nxe5
+{[%eval -1.19] [%clk 1:15:14]} 12...Nxe5 {[%eval -1.09] [%clk 1:28:21]} 13.Bxe5
+{[%eval -1.43] [%clk 1:14:54]} 13...fxe5 {[%eval -1.18] [%clk 1:25:51]} 14.Qh5+
+{[%eval -0.96] [%clk 1:15:17]} 14...g6 {[%eval -1.6] [%clk 1:17:19]} 15.Bb5+
+{[%eval -4.99] [%clk 0:59:56]} 15...Bd7 {[%eval -4.63] [%clk 1:15:26]} 16.Bxd7+
+{[%eval -5.37] [%clk 1:00:02]} 16...Qxd7 {[%eval -5.03] [%clk 1:15:43]} 17.Qxe5
+{[%eval -4.99] [%clk 1:00:25]} 17...O-O {[%eval -4.65] [%clk 1:16:10]} 18.O-O
+{[%eval -6.83] [%clk 0:56:58]} 18...Rxf2 {[%eval -6.28] [%clk 1:12:54]} 19.Rxf2
+{[%eval -6.97] [%clk 0:56:46]} 19...Rf8 {[%eval -6.74] [%clk 1:13:20]} 20.a4
+{[%eval -6.65] [%clk 0:57:10]} 20...a6 {[%eval -6.48] [%clk 1:06:57]} 21.a5
+{[%eval -6.5] [%clk 0:55:00]} 21...Bxf2+ {[%eval -7.24] [%clk 1:01:19]} 22.Kg2
+{[%eval -7.27] [%clk 0:55:08]} 22...Ba7 {[%eval -7.31] [%clk 0:54:40]} 23.Nc3
+{[%eval -7.66] [%clk 0:54:55]} 23...Rf2+ {[%eval -7.53] [%clk 0:54:56]} 24.Kh3
+{[%eval -7.93] [%clk 0:54:49]} 24...Rf5 {[%eval -7.6] [%clk 0:54:58]} 25.Qe1
+{[%eval -7.88] [%clk 0:53:41]} 25...e5 {[%eval -7.89] [%clk 0:54:37]}
+0-1
+
+[Event "Round 8: Mahel Boyer - Sergey A. Fedorchuk"]
+[Site "https://lichess.org/study/zpN3HG2u/xhS5RGeW"]
+[Date "2022.08.29"]
+[Round ""]
+[White "Mahel Boyer"]
+[Black "Sergey A. Fedorchuk"]
+[Result "0-1"]
+[ECO "A15"]
+[UTCDate "2022.08.29"]
+[UTCTime "11:30:56"]
+[Variant "Standard"]
+[Opening "English Opening: Anglo-Indian Defense"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.c4 {[%eval 0.23] [%clk 1:25:26]} 1...Nf6 {[%eval 0.29] [%clk 1:24:38]} 2.g3
+{[%eval 0.06] [%clk 1:24:15]} 2...e6 {[%eval 0.35] [%clk 1:18:10]} 3.Bg2
+{[%eval 0.15] [%clk 1:23:01]} 3...d5 {[%eval 0.33] [%clk 1:18:04]} 4.Nf3
+{[%eval 0.09] [%clk 1:23:20]} 4...Nbd7 {[%eval 0.39] [%clk 1:14:33]} 5.b3
+{[%eval 0.28] [%clk 1:18:31]} 5...Bd6 {[%eval 0.43] [%clk 1:09:17]} 6.O-O
+{[%eval 0.48] [%clk 1:17:49]} 6...O-O {[%eval 0.21] [%clk 1:09:32]} 7.Bb2
+{[%eval 0.31] [%clk 0:50:14]} 7...c6 {[%eval 0.63] [%clk 1:02:10]} 8.d4
+{[%eval 0.27] [%clk 0:49:56]} 8...Ne4 {[%eval 0.36] [%clk 0:50:03]} 9.Ne1
+{[%eval 0.31] [%clk 0:40:48]} 9...a5 {[%eval 0.38] [%clk 0:41:13]} 10.Nd3
+{[%eval 0.18] [%clk 0:36:40]} 10...a4 {[%eval 0.16] [%clk 0:40:00]} 11.f3
+{[%eval -0.77] [%clk 0:28:05]} 11...Nef6 {[%eval 0.56] [%clk 0:17:53]} 12.e4
+{[%eval 0.46] [%clk 0:25:50]} 12...Be7 {[%eval 0.81] [%clk 0:18:09]} 13.e5
+{[%eval 0.53] [%clk 0:25:08]} 13...Ne8 {[%eval 0.71] [%clk 0:17:04]} 14.cxd5
+{[%eval -0.08] [%clk 0:21:38]} 14...cxd5 {[%eval 0.52] [%clk 0:16:39]} 15.Nc3
+{[%eval -0.18] [%clk 0:21:17]} 15...axb3 {[%eval -0.12] [%clk 0:10:54]} 16.axb3
+{[%eval -0.2] [%clk 0:19:24]} 16...Rxa1 {[%eval -0.25] [%clk 0:11:21]} 17.Bxa1
+{[%eval -0.2] [%clk 0:18:21]} 17...Nb8 {[%eval -0.38] [%clk 0:11:26]} 18.f4
+{[%eval -0.22] [%clk 0:17:43]} 18...Nc6 {[%eval 0.37] [%clk 0:11:53]} 19.f5
+{[%eval 0.05] [%clk 0:17:39]} 19...Nc7 {[%eval 0.11] [%clk 0:02:51]} 20.Nf4
+{[%eval 0.0] [%clk 0:17:42]} 20...Bg5 {[%eval 0.35] [%clk 0:02:33]} 21.fxe6
+{[%eval 0.07] [%clk 0:10:57]} 21...fxe6 {[%eval 0.58] [%clk 0:02:59]} 22.Nce2
+{[%eval 0.5] [%clk 0:11:24]} 22...Qe7 {[%eval 0.73] [%clk 0:02:12]} 23.h4
+{[%eval 0.63] [%clk 0:10:10]} 23...Bh6 {[%eval 0.65] [%clk 0:02:34]} 24.Bc3
+{[%eval 0.58] [%clk 0:10:39]} 24...Bd7 {[%eval 0.75] [%clk 0:02:57]} 25.Be1
+{[%eval 0.34] [%clk 0:10:28]} 25...Be8 {[%eval 0.49] [%clk 0:03:03]} 26.g4
+{[%eval -0.49] [%clk 0:10:11]} 26...g5 {[%eval 0.14] [%clk 0:02:56]} 27.Nh3
+{[%eval -0.33] [%clk 0:00:32]} 27...Rxf1+ {[%eval -0.31] [%clk 0:02:48]} 28.Bxf1
+{[%eval -0.32] [%clk 0:01:01]} 28...gxh4 {[%eval -0.05] [%clk 0:03:11]} 29.Nef4
+{[%eval -0.87] [%clk 0:00:52]} 29...Bg6 {[%eval -0.07] [%clk 0:02:33]} 30.g5
+{[%eval -2.27] [%clk 0:00:38]} 30...Bxg5 {[%eval -1.34] [%clk 0:02:53]} 31.Nxg6
+{[%eval -2.61] [%clk 0:00:31]} 31...Be3+ {[%eval -2.51] [%clk 0:02:45]} 32.Kh1
+{[%eval -3.33] [%clk 0:00:44]} 32...hxg6 {[%eval -3.25] [%clk 0:03:11]} 33.Qg4
+{[%eval -3.87] [%clk 0:01:07]} 33...Bxd4 {[%eval -3.24] [%clk 0:02:06]} 34.Qxg6+
+{[%eval -3.37] [%clk 0:00:31]} 34...Qg7 {[%eval -3.51] [%clk 0:02:19]} 35.Qh5
+{[%eval -3.67] [%clk 0:00:51]} 35...Bxe5 {[%eval -3.66] [%clk 0:01:14]} 36.Bxh4
+{[%eval -3.75] [%clk 0:01:00]} 36...Bf6 {[%eval -2.82] [%clk 0:01:07]} 37.Ng5
+{[%eval -3.47] [%clk 0:00:31]} 37...Ne5 {[%eval -2.65] [%clk 0:00:57]} 38.Nxe6
+{[%eval -6.82] [%clk 0:00:31]} 38...Nxe6 {[%eval -6.67] [%clk 0:01:14]} 39.Qf5
+{[%eval -6.93] [%clk 0:00:31]} 39...Bxh4 {[%eval -6.64] [%clk 0:00:55]} 40.Qxe6+
+{[%eval -6.89] [%clk 0:00:43]} 40...Qf7 {[%eval -6.86] [%clk 0:01:12]} 41.Qh3
+{[%eval -6.76] [%clk 0:01:06]} 41...Qf2 {[%eval -5.91] [%clk 0:00:38]} 42.Bg2
+{[%eval -6.42] [%clk 0:01:16]} 42...Qe1+ {[%eval -6.01] [%clk 0:00:51]} 43.Kh2
+{[%eval -6.15] [%clk 0:01:45]} 43...Kg7 {[%eval -6.0] [%clk 0:01:00]} 44.Bxd5
+{[%eval -6.3] [%clk 0:01:54]} 44...Qd2+ {[%eval -4.64] [%clk 0:00:59]} 45.Bg2
+{[%eval -15.75] [%clk 0:01:53]} 45...Qf4+ {[%eval -18.3] [%clk 0:01:13]} 46.Kg1
+{[%eval -15.75] [%clk 0:02:12]} 46...Bf2+ {[%eval #-16] [%clk 0:01:13]} 47.Kf1
+{[%eval -55.4] [%clk 0:01:39]} 47...Be3+ {[%eval -14.28] [%clk 0:01:26]} 48.Bf3
+{[%eval -16.53] [%clk 0:01:32]} 48...Qxf3+ {[%eval -13.0] [%clk 0:01:51]}
+0-1
+
+[Event "Slovak Chess OPEN Skalica Chess Festival"]
+[Site "https://lichess.org/study/L5w6MhXm/tt6aL86Y"]
+[Date "2022.08.25"]
+[Round "6.4"]
+[White "Babula Vlastimil"]
+[Black "Soucek Petr"]
+[Result "1-0"]
+[WhiteElo "2577"]
+[BlackElo "2210"]
+[ECO "E94"]
+[WhiteTitle "GM"]
+[BlackTitle "CM"]
+[UTCDate "2022.08.25"]
+[UTCTime "12:44:36"]
+[Variant "Standard"]
+[Opening "King's Indian Defense: Orthodox Variation"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:54]} 1...Nf6 {[%eval 0.23] [%clk 1:30:56]} 2.c4
+{[%eval 0.34] [%clk 1:31:17]} 2...g6 {[%eval 0.3] [%clk 1:30:14]} 3.Nc3
+{[%eval 0.31] [%clk 1:31:34]} 3...Bg7 {[%eval 0.7] [%clk 1:30:38]} 4.e4
+{[%eval 0.67] [%clk 1:31:45]} 4...d6 {[%eval 0.65] [%clk 1:31:02]} 5.Nf3
+{[%eval 0.61] [%clk 1:31:54]} 5...O-O {[%eval 0.48] [%clk 1:31:26]} 6.Be2
+{[%eval 0.5] [%clk 1:32:14]} 6...e5 {[%eval 0.64] [%clk 1:31:51]} 7.O-O
+{[%eval 0.59] [%clk 1:32:20]} 7...exd4 {[%eval 0.68] [%clk 1:32:16]} 8.Nxd4
+{[%eval 0.8] [%clk 1:32:36]} 8...Re8 {[%eval 0.86] [%clk 1:32:42]} 9.f3
+{[%eval 0.72] [%clk 1:31:58]} 9...c6 {[%eval 0.87] [%clk 1:33:08]} 10.Kh1
+{[%eval 0.71] [%clk 1:30:33]} 10...Nbd7 {[%eval 0.85] [%clk 1:32:49]} 11.Bf4
+{[%eval 0.59] [%clk 1:17:57]} 11...Nh5 {[%eval 0.71] [%clk 1:30:40]} 12.Bxd6
+{[%eval 0.79] [%clk 1:09:58]} 12...Qf6 {[%eval 0.91] [%clk 1:30:59]} 13.Nc2
+{[%eval 0.25] [%clk 1:07:04]} 13...Nf4 {[%eval 0.44] [%clk 1:30:54]} 14.Rf2
+{[%eval 0.59] [%clk 0:57:27]} 14...Ne5 {[%eval 0.69] [%clk 1:06:02]} 15.c5
+{[%eval 0.48] [%clk 0:56:49]} 15...Be6 {[%eval 0.85] [%clk 0:55:37]} 16.Bf1
+{[%eval 0.79] [%clk 0:55:52]} 16...Nc4 {[%eval 2.66] [%clk 0:51:02]} 17.Bxc4
+{[%eval 2.6] [%clk 0:50:36]} 17...Bxc4 {[%eval 2.43] [%clk 0:50:59]} 18.Rd2
+{[%eval 2.34] [%clk 0:48:02]} 18...b6 {[%eval 3.5] [%clk 0:41:30]} 19.Ne3
+{[%eval 3.29] [%clk 0:33:07]} 19...Ba6 {[%eval 3.83] [%clk 0:40:50]} 20.Qa4
+{[%eval 3.57] [%clk 0:27:01]} 20...Bb5 {[%eval 3.99] [%clk 0:35:08]} 21.Nxb5
+{[%eval 3.63] [%clk 0:26:58]} 21...cxb5 {[%eval 3.65] [%clk 0:35:32]} 22.Qxb5
+{[%eval 3.82] [%clk 0:27:01]} 22...bxc5 {[%eval 3.63] [%clk 0:34:28]} 23.Qxc5
+{[%eval 3.7] [%clk 0:26:28]} 23...Ne6 {[%eval 4.94] [%clk 0:33:23]} 24.Qa3
+{[%eval 4.43] [%clk 0:26:16]} 24...Qg5 {[%eval 4.75] [%clk 0:33:00]} 25.Rad1
+{[%eval 4.65] [%clk 0:25:06]} 25...Rac8 {[%eval 4.59] [%clk 0:31:14]} 26.g3
+{[%eval 4.48] [%clk 0:22:38]} 26...Qh5 {[%eval 5.26] [%clk 0:25:31]} 27.Nd5
+{[%eval 5.1] [%clk 0:17:13]} 27...Rc4 {[%eval 5.93] [%clk 0:22:40]} 28.Kg2
+{[%eval 6.01] [%clk 0:15:56]} 28...Kh8 {[%eval 6.14] [%clk 0:17:03]} 29.Qb3
+{[%eval 5.87] [%clk 0:14:09]} 29...Rcc8 {[%eval 6.23] [%clk 0:13:59]} 30.h4
+{[%eval 5.66] [%clk 0:13:08]} 30...Rcd8 {[%eval 6.45] [%clk 0:12:25]} 31.Nf4
+{[%eval 5.86] [%clk 0:12:46]} 31...Qa5 {[%eval 6.03] [%clk 0:09:56]} 32.Nxe6
+{[%eval 5.75] [%clk 0:12:44]} 32...Rxe6 {[%eval 7.62] [%clk 0:10:14]} 33.Bb4
+{[%eval 5.74] [%clk 0:12:34]} 33...Rxd2+ {[%eval 5.95] [%clk 0:10:36]} 34.Rxd2
+{[%eval 5.55] [%clk 0:12:59]} 34...Qc7 {[%eval 7.97] [%clk 0:10:33]} 35.Ba5
+{[%eval 6.99] [%clk 0:10:21]} 35...Qc6 {[%eval 7.32] [%clk 0:09:48]} 36.Rd8+
+{[%eval 8.52] [%clk 0:09:08]} 36...Re8 {[%eval 7.68] [%clk 0:10:14]} 37.Qb8
+{[%eval 6.36] [%clk 0:08:45]}
+1-0
+
+[Event "Round 9: Jaime Alexander Cuartas - Marco Gallana"]
+[Site "https://lichess.org/study/FeEkBkmY/eBveje3f"]
+[Date "2022.08.27"]
+[Round ""]
+[White "Jaime Alexander Cuartas"]
+[Black "Marco Gallana"]
+[Result "1-0"]
+[ECO "B30"]
+[UTCDate "2022.08.27"]
+[UTCTime "14:00:43"]
+[Variant "Standard"]
+[Opening "Sicilian Defense: Nyezhmetdinov-Rossolimo Attack"]
+[Annotator "https://lichess.org/@/G-Lorenz"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:59]} 1...c5 {[%eval 0.32] [%clk 1:30:50]} 2.Nf3
+{[%eval 0.0] [%clk 1:31:22]} 2...Nc6 {[%eval 0.0] [%clk 1:30:44]} 3.Bb5
+{[%eval 0.51] [%clk 1:31:47]} 3...e5 {[%eval 0.69] [%clk 1:31:04]} 4.O-O
+{[%eval 0.57] [%clk 1:32:10]} 4...Bd6 {[%eval 0.52] [%clk 1:31:24]} 5.c3
+{[%eval 0.5] [%clk 1:32:35]} 5...a6 {[%eval 0.62] [%clk 1:30:52]} 6.Ba4
+{[%eval 0.53] [%clk 1:32:55]} 6...b5 {[%eval 0.58] [%clk 1:30:58]} 7.Bb3
+{[%eval 0.54] [%clk 1:33:19]} 7...c4 {[%eval 0.8] [%clk 1:30:10]} 8.Bc2
+{[%eval 0.4] [%clk 1:33:44]} 8...Nf6 {[%eval 0.37] [%clk 1:30:11]} 9.d4
+{[%eval 0.38] [%clk 1:33:54]} 9...cxd3 {[%eval 0.6] [%clk 1:28:36]} 10.Qxd3
+{[%eval 0.32] [%clk 1:34:12]} 10...Bc7 {[%eval 0.55] [%clk 1:28:22]} 11.Rd1
+{[%eval 0.27] [%clk 1:31:20]} 11...d6 {[%eval 0.83] [%clk 1:22:31]} 12.Bg5
+{[%eval 0.72] [%clk 1:28:54]} 12...h6 {[%eval 0.85] [%clk 1:20:53]} 13.Bxf6
+{[%eval 0.71] [%clk 1:29:20]} 13...Qxf6 {[%eval 1.12] [%clk 1:19:02]} 14.Nbd2
+{[%eval 0.14] [%clk 1:29:41]} 14...O-O {[%eval 0.26] [%clk 1:17:23]} 15.Nf1
+{[%eval 0.14] [%clk 1:30:07]} 15...Be6 {[%eval 0.5] [%clk 1:13:23]} 16.Ne3
+{[%eval 0.28] [%clk 1:29:50]} 16...Ne7 {[%eval 0.21] [%clk 1:10:17]} 17.Qe2
+{[%eval 0.02] [%clk 1:18:05]} 17...Rfd8 {[%eval 0.49] [%clk 1:06:29]} 18.Bb3
+{[%eval 0.39] [%clk 1:18:15]} 18...Ng6 {[%eval 0.87] [%clk 0:57:49]} 19.g3
+{[%eval 0.7] [%clk 1:18:19]} 19...Bb6 {[%eval 1.57] [%clk 0:57:27]} 20.Nd5
+{[%eval 1.53] [%clk 1:17:42]} 20...Bxd5 {[%eval 1.82] [%clk 0:56:42]} 21.Bxd5
+{[%eval 1.74] [%clk 1:17:54]} 21...Rab8 {[%eval 1.93] [%clk 0:56:30]} 22.Rd3
+{[%eval 1.22] [%clk 1:17:07]} 22...Kh8 {[%eval 2.04] [%clk 0:46:15]} 23.Rad1
+{[%eval 1.91] [%clk 1:16:41]} 23...a5 {[%eval 2.01] [%clk 0:37:50]} 24.a3
+{[%eval 1.83] [%clk 1:05:48]} 24...b4 {[%eval 2.68] [%clk 0:36:00]} 25.axb4
+{[%eval 2.5] [%clk 1:05:14]} 25...axb4 {[%eval 2.61] [%clk 0:34:13]} 26.cxb4
+{[%eval 2.59] [%clk 1:05:23]} 26...Nf8 {[%eval 2.56] [%clk 0:20:04]} 27.Kg2
+{[%eval 2.6] [%clk 1:03:50]} 27...Ne6 {[%eval 2.87] [%clk 0:13:12]} 28.Bxe6
+{[%eval 2.83] [%clk 0:55:47]} 28...Qxe6 {[%eval 2.9] [%clk 0:13:29]} 29.Rd5
+{[%eval 2.87] [%clk 0:55:58]} 29...Bc7 {[%eval 3.83] [%clk 0:12:26]} 30.b5
+{[%eval 3.37] [%clk 0:55:52]} 30...Bb6 {[%eval 3.52] [%clk 0:10:27]} 31.Qd3
+{[%eval 3.25] [%clk 0:52:37]} 31...Qe8 {[%eval 3.97] [%clk 0:06:10]} 32.Qd2
+{[%eval 3.29] [%clk 0:38:21]} 32...Rbc8 {[%eval 3.59] [%clk 0:04:17]} 33.Rc1
+{[%eval 2.17] [%clk 0:37:17]} 33...Rxc1 {[%eval 2.77] [%clk 0:00:46]} 34.Qxc1
+{[%eval 3.07] [%clk 0:37:42]} 34...Qe7 {[%eval 4.18] [%clk 0:00:33]} 35.Qd2
+{[%eval 2.98] [%clk 0:37:39]} 35...Qc7 {[%eval 3.97] [%clk 0:00:43]} 36.h4
+{[%eval 2.84] [%clk 0:34:00]} 36...Kg8 {[%eval 3.54] [%clk 0:00:53]} 37.h5
+{[%eval 3.46] [%clk 0:33:38]} 37...Kf8 {[%eval 5.42] [%clk 0:00:42]} 38.b3
+{[%eval 4.52] [%clk 0:32:53]} 38...Ba5 {[%eval 4.79] [%clk 0:00:42]} 39.Qd3
+{[%eval 3.21] [%clk 0:33:11]} 39...Ke7 {[%eval 6.92] [%clk 0:00:39]} 40.Nh4
+{[%eval 6.63] [%clk 1:03:21]} 40...Bb4 {[%eval 7.09] [%clk 0:30:39]} 41.Nf5+
+{[%eval 6.91] [%clk 1:03:31]} 41...Kf8 {[%eval 6.69] [%clk 0:31:06]} 42.Qe2
+{[%eval 5.49] [%clk 1:02:54]} 42...Qc1 {[%eval 7.14] [%clk 0:28:40]} 43.Rd1
+{[%eval 6.69] [%clk 1:00:20]} 43...Qg5 {[%eval 6.92] [%clk 0:27:57]} 44.Qc4
+{[%eval 6.16] [%clk 1:00:09]} 44...Bc5 {[%eval 5.75] [%clk 0:22:52]} 45.b4
+{[%eval 5.84] [%clk 1:00:03]} 45...Qxh5 {[%eval 9.01] [%clk 0:20:30]} 46.Rh1
+{[%eval 9.8] [%clk 1:00:08]} 46...Qg4 {[%eval 9.52] [%clk 0:19:50]} 47.bxc5
+{[%eval 10.01] [%clk 1:00:12]} 47...d5 {[%eval 10.01] [%clk 0:20:08]} 48.Ne3
+{[%eval 9.88] [%clk 0:58:33]}
+1-0
+
+[Event "Isbank Turkish Super League"]
+[Site "chess24.com"]
+[Date "2022.08.18"]
+[Round "3"]
+[White "Yu, Yangyi"]
+[Black "Esen, Baris"]
+[Result "1-0"]
+[WhiteElo "2708"]
+[BlackElo "2476"]
+[ECO "D45"]
+[WhiteTitle "GM"]
+[BlackTitle "GM"]
+[Board "2"]
+[UTCDate "2022.08.22"]
+[UTCTime "18:40:31"]
+[Variant "Standard"]
+[Opening "Semi-Slav Defense: Stoltz Variation"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.d4 {[%clk 1:30:00]} 1...d5 {[%clk 1:27:00]} 2.c4 {[%clk 1:30:00]} 2...c6
+{[%clk 1:27:00]} 3.Nc3 {[%clk 1:30:00]} 3...Nf6 {[%clk 1:27:00]} 4.e3
+{[%clk 1:29:00]} 4...e6 {[%clk 1:28:00]} 5.Nf3 {[%clk 1:29:00]} 5...Nbd7
+{[%clk 1:28:00]} 6.Qc2 {[%clk 1:29:00]} 6...b6 {[%clk 1:25:00]} 7.b3
+{[%clk 1:25:00]} 7...Bb7 {[%clk 1:22:00]} 8.Bb2 {[%clk 1:22:00]} 8...Be7
+{[%clk 1:20:00]} 9.Bd3 {[%clk 1:21:00]} 9...O-O {[%clk 1:17:00]} 10.O-O
+{[%clk 1:21:00]} 10...h6 {[%clk 1:15:00]} 11.Rfd1 {[%clk 1:17:00]} 11...Qc7
+{[%clk 1:10:00]} 12.a4 {[%clk 1:12:00]} 12...a5 {[%clk 1:04:00]} 13.Rac1
+{[%clk 1:12:00]} 13...Rad8 {[%clk 1:01:00]} 14.cxd5 {[%clk 1:06:00]} 14...exd5
+{[%clk 0:53:00]} 15.Ne2 {[%clk 1:05:00]} 15...Bd6 {[%clk 0:47:00]} 16.Ng3
+{[%clk 1:00:00]} 16...Bxg3 {[%clk 0:44:00]} 17.hxg3 {[%clk 1:00:00]} 17...Rfe8
+{[%clk 0:45:00]} 18.Bf5 {[%clk 0:56:00]} 18...Ne4 {[%clk 0:36:00]} 19.Ne5
+{[%clk 0:53:00]} 19...Nxe5 {[%clk 0:35:00]} 20.dxe5 {[%clk 0:53:00]} 20...c5
+{[%clk 0:35:00]} 21.g4 {[%clk 0:53:00]} 21...Qe7 {[%clk 0:30:00]} 22.Qe2
+{[%clk 0:41:00]} 22...Qc7 {[%clk 0:20:00]} 23.Qd3 {[%clk 0:39:00]} 23...Ng5
+{[%clk 0:20:00]} 24.Qf1 {[%clk 0:39:00]} 24...Ne4 {[%clk 0:10:56]} 25.f4
+{[%clk 0:18:13]} 25...Qc6 {[%clk 0:08:02]} 26.Qf3 {[%clk 0:16:51]} 26...Bc8
+{[%clk 0:07:24]} 27.Qh3 {[%clk 0:16:21]} 27...Be6 {[%clk 0:06:53]} 28.Qh4
+{[%clk 0:15:00]} 28...Rd7 {[%clk 0:06:19]} 29.Rd3 {[%clk 0:12:58]} 29...b5
+{[%clk 0:05:31]} 30.Bxe4 {[%clk 0:09:50]} 30...dxe4 {[%clk 0:05:55]} 31.Rxd7
+{[%clk 0:10:14]} 31...Qxd7 {[%clk 0:05:10]} 32.Rxc5 {[%clk 0:10:07]} 32...bxa4
+{[%clk 0:03:57]} 33.f5 {[%clk 0:09:18]} 33...axb3 {[%clk 0:02:58]} 34.fxe6
+{[%clk 0:09:29]} 34...Rxe6 {[%clk 0:03:43]} 35.Rxa5 {[%clk 0:08:32]} 35...Rg6
+{[%clk 0:01:40]} 36.Ra8+ {[%clk 0:08:13]} 36...Kh7 {[%clk 0:02:07]} 37.Qd8
+{[%clk 0:08:40]}
+1-0
+
+[Event "BSSZ GM"]
+[Site "chess24.com"]
+[Date "2022.08.18"]
+[Round "1"]
+[White "Milosevic, Milos"]
+[Black "Secheres, Adrian-Simion"]
+[Result "1/2-1/2"]
+[WhiteElo "2342"]
+[BlackElo "2360"]
+[ECO "C48"]
+[WhiteTitle "FM"]
+[BlackTitle "FM"]
+[Board "2"]
+[UTCDate "2022.08.20"]
+[UTCTime "17:53:22"]
+[Variant "Standard"]
+[Opening "Four Knights Game: Spanish Variation"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.e4 {[%clk 1:30:28]} 1...e5 {[%clk 1:30:10]} 2.Nf3 {[%clk 1:30:51]} 2...Nc6
+{[%clk 1:30:21]} 3.Nc3 {[%clk 1:31:04]} 3...Nf6 {[%clk 1:30:17]} 4.Bb5
+{[%clk 1:31:23]} 4...Bd6 {[%clk 1:29:58]} 5.d3 {[%clk 1:31:27]} 5...a6
+{[%clk 1:29:00]} 6.Ba4 {[%clk 1:31:28]} 6...O-O {[%clk 1:28:33]} 7.Bg5
+{[%clk 1:31:31]} 7...h6 {[%clk 1:26:43]} 8.Bh4 {[%clk 1:31:45]} 8...b5
+{[%clk 1:25:06]} 9.Bb3 {[%clk 1:32:08]} 9...Be7 {[%clk 1:25:12]} 10.a4
+{[%clk 1:26:02]} 10...b4 {[%clk 1:24:10]} 11.Bxf6 {[%clk 1:26:17]} 11...Bxf6
+{[%clk 1:24:01]} 12.Nd5 {[%clk 1:26:39]} 12...d6 {[%clk 1:20:31]} 13.a5
+{[%clk 1:21:15]} 13...Rb8 {[%clk 1:11:33]} 14.h3 {[%clk 1:21:01]} 14...Be6
+{[%clk 1:04:36]} 15.O-O {[%clk 1:17:12]} 15...Bg5 {[%clk 0:54:55]} 16.Bc4
+{[%clk 1:11:59]} 16...Qc8 {[%clk 0:48:31]} 17.Nxg5 {[%clk 1:11:15]} 17...hxg5
+{[%clk 0:48:55]} 18.Qh5 {[%clk 1:10:09]} 18...Bxd5 {[%clk 0:42:28]} 19.Bxd5
+{[%clk 1:08:30]} 19...Nd4 {[%clk 0:42:16]} 20.c3 {[%clk 0:41:10]} 20...bxc3
+{[%clk 0:42:38]} 21.bxc3 {[%clk 0:41:35]} 21...Nb5 {[%clk 0:41:46]} 22.Qxg5
+{[%clk 0:39:05]} 22...Nxc3 {[%clk 0:40:32]} 23.Bc4 {[%clk 0:39:29]} 23...c6
+{[%clk 0:28:01]} 24.Rfe1 {[%clk 0:35:31]} 24...Qc7 {[%clk 0:22:24]} 25.Rac1
+{[%clk 0:31:54]} 25...Nb5 {[%clk 0:20:26]} 26.Re3 {[%clk 0:16:06]} 26...Nd4
+{[%clk 0:17:31]} 27.Kh2 {[%clk 0:06:59]} 27...Qd8 {[%clk 0:15:51]} 28.Qg4
+{[%clk 0:05:50]} 28...Qf6 {[%clk 0:13:50]} 29.Rf1 {[%clk 0:05:40]} 29...Qf4+
+{[%clk 0:08:21]} 30.Rg3 {[%clk 0:05:34]} 30...Qxg4 {[%clk 0:08:44]} 31.Rxg4
+{[%clk 0:06:03]} 31...Rfd8 {[%clk 0:04:04]} 32.f4 {[%clk 0:03:19]} 32...d5
+{[%clk 0:03:15]} 33.exd5 {[%clk 0:03:37]} 33...cxd5 {[%clk 0:03:40]} 34.Bxa6
+{[%clk 0:03:04]} 34...Nc2 {[%clk 0:03:14]} 35.d4 {[%clk 0:01:48]} 35...e4
+{[%clk 0:02:33]} 36.Rc1 {[%clk 0:01:53]} 36...Nxd4 {[%clk 0:02:32]} 37.Rg5
+{[%clk 0:01:14]} 37...Ra8 {[%clk 0:01:43]} 38.Rd1 {[%clk 0:00:36]} 38...Rxa6
+{[%clk 0:00:50]} 39.Rxd4 {[%clk 0:01:05]} 39...Rxa5 {[%clk 0:01:19]} 40.Re5
+{[%clk 0:31:18]} 40...f6 {[%clk 0:30:45]} 41.Rexe4 {[%clk 0:31:39]} 41...dxe4
+{[%clk 0:31:09]}
+1/2-1/2
+
+[Event "Abu Dhabi Masters"]
+[Site "chess24.com"]
+[Date "2022.08.22"]
+[Round "6"]
+[White "Saeed, Ishaq"]
+[Black "Manish Anto Cristiano F"]
+[Result "1/2-1/2"]
+[WhiteElo "2366"]
+[BlackElo "2215"]
+[ECO "D11"]
+[WhiteTitle "IM"]
+[BlackTitle "IM"]
+[Board "39"]
+[UTCDate "2022.08.22"]
+[UTCTime "12:40:07"]
+[Variant "Standard"]
+[Opening "Slav Defense: Quiet Variation"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.d4 {[%eval 0.0] [%clk 1:22:22]} 1...d5 {[%eval 0.38] [%clk 1:30:48]} 2.c4
+{[%eval 0.27] [%clk 1:22:40]} 2...c6 {[%eval 0.3] [%clk 1:30:49]} 3.Nf3
+{[%eval 0.29] [%clk 1:23:01]} 3...Nf6 {[%eval 0.38] [%clk 1:30:51]} 4.e3
+{[%eval 0.24] [%clk 1:23:20]} 4...e6 {[%eval 0.42] [%clk 1:31:00]} 5.Bd3
+{[%eval 0.09] [%clk 1:23:42]} 5...Nbd7 {[%eval 0.45] [%clk 1:30:53]} 6.O-O
+{[%eval 0.39] [%clk 1:23:50]} 6...Bd6 {[%eval 0.27] [%clk 1:29:29]} 7.Nbd2
+{[%eval 0.21] [%clk 0:52:44]} 7...O-O {[%eval 0.44] [%clk 1:28:48]} 8.e4
+{[%eval 0.47] [%clk 0:52:59]} 8...dxe4 {[%eval 0.99] [%clk 1:27:09]} 9.Nxe4
+{[%eval 0.84] [%clk 0:53:20]} 9...Nxe4 {[%eval 0.94] [%clk 1:26:40]} 10.Bxe4
+{[%eval 0.95] [%clk 0:53:44]} 10...e5 {[%eval 0.85] [%clk 1:24:54]} 11.dxe5
+{[%eval 0.93] [%clk 0:47:06]} 11...Nxe5 {[%eval 1.0] [%clk 1:24:32]} 12.Nxe5
+{[%eval 0.87] [%clk 0:46:59]} 12...Bxe5 {[%eval 0.98] [%clk 1:24:54]} 13.Bxh7+
+{[%eval 0.95] [%clk 0:47:07]} 13...Kxh7 {[%eval 0.96] [%clk 1:24:58]} 14.Qh5+
+{[%eval 1.06] [%clk 0:47:31]} 14...Kg8 {[%eval 0.87] [%clk 1:25:16]} 15.Qxe5
+{[%eval 0.82] [%clk 0:47:56]} 15...Re8 {[%eval 0.97] [%clk 1:25:05]} 16.Qf4
+{[%eval 1.02] [%clk 0:45:55]} 16...Qd3 {[%eval 0.89] [%clk 1:23:05]} 17.b3
+{[%eval 0.6] [%clk 0:29:43]} 17...Re4 {[%eval 0.62] [%clk 1:11:19]} 18.Qd2
+{[%eval 0.5] [%clk 0:29:03]} 18...Qxd2 {[%eval 0.6] [%clk 1:10:18]} 19.Bxd2
+{[%eval 0.5] [%clk 0:29:26]} 19...Re2 {[%eval 0.59] [%clk 1:10:27]} 20.Rfd1
+{[%eval 0.55] [%clk 0:13:35]} 20...Bf5 {[%eval 0.59] [%clk 0:59:12]} 21.Kf1
+{[%eval 0.55] [%clk 0:13:34]} 21...Ree8 {[%eval 0.89] [%clk 0:58:30]} 22.Be3
+{[%eval 0.89] [%clk 0:11:49]} 22...a5 {[%eval 0.8] [%clk 0:58:28]} 23.a4
+{[%eval 0.46] [%clk 0:04:14]} 23...Rad8 {[%eval 0.22] [%clk 0:57:35]} 24.Rxd8
+{[%eval 0.35] [%clk 0:00:52]} 24...Rxd8 {[%eval 0.28] [%clk 0:58:03]} 25.Bb6
+{[%eval 0.47] [%clk 0:00:36]} 25...Rd3 {[%eval 0.15] [%clk 0:58:24]} 26.Bxa5
+{[%eval 0.31] [%clk 0:00:33]} 26...Rxb3 {[%eval 0.33] [%clk 0:58:48]} 27.c5
+{[%eval 0.25] [%clk 0:00:42]} 27...Rb1+ {[%eval 0.61] [%clk 0:57:55]} 28.Rxb1
+{[%eval 0.54] [%clk 0:01:07]} 28...Bxb1 {[%eval 0.61] [%clk 0:58:19]} 29.Bc3
+{[%eval 0.59] [%clk 0:01:25]} 29...Bc2 {[%eval 0.5] [%clk 0:58:36]} 30.a5
+{[%eval 0.6] [%clk 0:01:47]} 30...f6 {[%eval 0.54] [%clk 0:58:59]} 31.Ke2
+{[%eval 0.57] [%clk 0:02:13]} 31...Kf7 {[%eval 0.55] [%clk 0:59:16]} 32.Ke3
+{[%eval 0.53] [%clk 0:02:35]} 32...Ke6 {[%eval 0.46] [%clk 0:59:35]} 33.Kd4
+{[%eval 0.59] [%clk 0:02:48]} 33...Bb3 {[%eval 0.55] [%clk 0:59:47]} 34.Bd2
+{[%eval 0.59] [%clk 0:02:09]} 34...Ba4 {[%eval 0.48] [%clk 0:58:13]} 35.Bc1
+{[%eval 0.62] [%clk 0:02:19]} 35...Bb5 {[%eval 0.69] [%clk 0:58:28]} 36.h4
+{[%eval 0.44] [%clk 0:01:55]} 36...Bf1 {[%eval 0.59] [%clk 0:58:37]} 37.g3
+{[%eval 0.59] [%clk 0:02:10]} 37...Be2 {[%eval 0.47] [%clk 0:58:22]} 38.Bf4
+{[%eval 0.64] [%clk 0:02:25]} 38...Bd1 {[%eval 0.62] [%clk 0:58:29]} 39.Bd6
+{[%eval 0.08] [%clk 0:02:39]} 39...Kf5 {[%eval 0.12] [%clk 0:54:20]} 40.Ke3
+{[%eval 0.22] [%clk 0:02:44]} 40...g5 {[%eval 0.31] [%clk 0:52:50]} 41.f3
+{[%eval 0.0] [%clk 0:02:18]} 41...gxh4 {[%eval 0.0] [%clk 0:52:44]} 42.gxh4
+{[%eval 0.0] [%clk 0:02:36]} 42...Bb3 {[%eval 0.07] [%clk 0:48:08]} 43.Bf4
+{[%eval 0.11] [%clk 0:02:50]} 43...Bf7 {[%eval 0.01] [%clk 0:48:28]} 44.Bd6
+{[%eval 0.0] [%clk 0:02:25]} 44...Bh5 {[%eval 0.02] [%clk 0:48:46]} 45.Be7
+{[%eval 0.08] [%clk 0:01:39]} 45...Bf7 {[%eval 0.0] [%clk 0:49:05]} 46.Bd8
+{[%eval 0.0] [%clk 0:01:40]} 46...Bh5 {[%eval 0.08] [%clk 0:49:25]} 47.Bc7
+{[%eval 0.0] [%clk 0:00:59]} 47...Bf7 {[%eval 0.0] [%clk 0:49:45]} 48.Bb8
+{[%eval 0.0] [%clk 0:01:24]} 48...Bh5 {[%eval 0.16] [%clk 0:50:02]} 49.Bg3
+{[%eval 0.07] [%clk 0:01:46]} 49...Bf7 {[%eval 0.09] [%clk 0:50:24]} 50.Be1
+{[%eval 0.0] [%clk 0:02:04]} 50...Bh5 {[%eval 0.0] [%clk 0:50:45]} 51.Bc3
+{[%eval 0.0] [%clk 0:02:27]} 51...Bf7 {[%eval 0.0] [%clk 0:51:07]} 52.Bb2
+{[%eval 0.08] [%clk 0:02:52]} 52...Bh5 {[%eval 0.0] [%clk 0:51:28]} 53.Bc3
+{[%eval 0.0] [%clk 0:02:09]} 53...Bf7 {[%eval 0.1] [%clk 0:51:48]} 54.f4
+{[%eval 0.0] [%clk 0:00:43]} 54...Bh5 {[%eval 0.0] [%clk 0:52:09]} 55.Bb2
+{[%eval 0.0] [%clk 0:01:06]} 55...Ke6 {[%eval 0.0] [%clk 0:52:26]} 56.Ke4
+{[%eval 0.0] [%clk 0:00:34]} 56...f5+ {[%eval 0.0] [%clk 0:52:49]} 57.Kd4
+{[%eval 0.0] [%clk 0:00:54]} 57...Be2 {[%eval 0.0] [%clk 0:53:10]} 58.Bc3
+{[%eval 0.0] [%clk 0:01:18]} 58...Bd1 {[%eval 0.0] [%clk 0:53:31]} 59.Kc4
+{[%eval 0.0] [%clk 0:00:58]} 59...Be2+ {[%eval 0.0] [%clk 0:53:49]} 60.Kb4
+{[%eval 0.0] [%clk 0:00:49]} 60...Kf7 {[%eval 0.0] [%clk 0:54:11]} 61.Be1
+{[%eval 0.0] [%clk 0:00:37]} 61...Bd1 {[%eval 0.0] [%clk 0:54:30]} 62.Bc3
+{[%eval 0.0] [%clk 0:00:35]} 62...Be2 {[%eval 0.0] [%clk 0:54:54]} 63.Be1
+{[%eval 0.0] [%clk 0:00:36]} 63...Bd1 {[%eval 0.03] [%clk 0:55:11]} 64.Bf2
+{[%eval 0.01] [%clk 0:00:34]} 64...Be2 {[%eval 0.0] [%clk 0:55:32]} 65.Bd4
+{[%eval 0.0] [%clk 0:00:34]}
+1/2-1/2
+
+[Event "Mirandela2022"]
+[Site "https://lichess.org/study/gp02vq7z/xyCIGZJP"]
+[Date "2022.08.20"]
+[Round "5.25"]
+[White "Perez Garcia, Rodney Oscar"]
+[Black "Belecciu, Richard Gerard"]
+[Result "1-0"]
+[WhiteElo "2315"]
+[BlackElo "1969"]
+[ECO "A50"]
+[UTCDate "2022.08.20"]
+[UTCTime "13:31:18"]
+[Variant "Standard"]
+[Opening "Slav Indian"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.c4 {[%eval 0.23] [%clk 1:30:44]} 1...c6 {[%eval 0.27] [%clk 1:30:12]} 2.d4
+{[%eval 0.13] [%clk 1:24:36]} 2...Nf6 {[%eval 0.27] [%clk 1:28:18]} 3.Nc3
+{[%eval 0.22] [%clk 1:24:39]} 3...d5 {[%eval 0.27] [%clk 1:28:30]} 4.cxd5
+{[%eval 0.15] [%clk 1:23:54]} 4...cxd5 {[%eval 0.21] [%clk 1:28:23]} 5.Bf4
+{[%eval 0.0] [%clk 1:24:10]} 5...Nc6 {[%eval 0.29] [%clk 1:25:53]} 6.e3
+{[%eval 0.0] [%clk 1:24:26]} 6...e6 {[%eval 0.44] [%clk 1:25:07]} 7.Nf3
+{[%eval 0.22] [%clk 1:23:18]} 7...Bd6 {[%eval 0.36] [%clk 1:24:13]} 8.Bxd6
+{[%eval 0.2] [%clk 1:18:26]} 8...Qxd6 {[%eval 0.26] [%clk 1:24:22]} 9.Bb5
+{[%eval 0.11] [%clk 1:13:38]} 9...O-O {[%eval 0.05] [%clk 1:21:38]} 10.O-O
+{[%eval -0.05] [%clk 1:13:27]} 10...Bd7 {[%eval 0.18] [%clk 1:20:52]} 11.Qe2
+{[%eval -0.01] [%clk 0:55:59]} 11...Rfd8 {[%eval 0.25] [%clk 1:10:20]} 12.Rad1
+{[%eval 0.11] [%clk 0:53:42]} 12...Nb4 {[%eval 0.41] [%clk 0:56:51]} 13.a3
+{[%eval 0.31] [%clk 0:52:53]} 13...Nc6 {[%eval 0.38] [%clk 0:56:42]} 14.h3
+{[%eval 0.21] [%clk 0:47:26]} 14...a6 {[%eval 0.31] [%clk 0:56:29]} 15.Bd3
+{[%eval 0.34] [%clk 0:47:16]} 15...g6 {[%eval 0.61] [%clk 0:43:42]} 16.Bb1
+{[%eval 0.28] [%clk 0:37:50]} 16...Ne7 {[%eval 0.77] [%clk 0:36:26]} 17.Ne5
+{[%eval 0.74] [%clk 0:37:37]} 17...Bc6 {[%eval 1.15] [%clk 0:35:54]} 18.Qf3
+{[%eval 0.88] [%clk 0:32:06]} 18...Kg7 {[%eval 1.29] [%clk 0:35:59]} 19.Qf4
+{[%eval 1.37] [%clk 0:32:21]} 19...Be8 {[%eval 1.16] [%clk 0:35:23]} 20.g4
+{[%eval 1.08] [%clk 0:29:44]} 20...Nfg8 {[%eval 1.22] [%clk 0:25:27]} 21.g5
+{[%eval 1.08] [%clk 0:25:28]} 21...Nc6 {[%eval 1.48] [%clk 0:24:53]} 22.e4
+{[%eval 0.65] [%clk 0:24:07]} 22...Nxe5 {[%eval 1.34] [%clk 0:24:33]} 23.dxe5
+{[%eval 1.46] [%clk 0:24:00]} 23...Qc5 {[%eval 3.69] [%clk 0:23:26]} 24.exd5
+{[%eval 3.59] [%clk 0:24:01]} 24...exd5 {[%eval 3.46] [%clk 0:23:34]} 25.Rd4
+{[%eval 3.08] [%clk 0:24:02]} 25...Bc6 {[%eval 4.34] [%clk 0:23:07]} 26.Rfd1
+{[%eval 4.27] [%clk 0:24:09]} 26...Rd7 {[%eval 4.11] [%clk 0:22:49]} 27.Ne4
+{[%eval 4.34] [%clk 0:23:04]} 27...Qe7 {[%eval 4.36] [%clk 0:13:49]} 28.Nf6
+{[%eval 4.74] [%clk 0:22:40]} 28...Rdd8 {[%eval 4.67] [%clk 0:13:43]} 29.Qh4
+{[%eval 3.62] [%clk 0:15:40]} 29...h5 {[%eval 3.97] [%clk 0:12:35]} 30.gxh6+
+{[%eval 1.28] [%clk 0:16:01]} 30...Kh8 {[%eval 1.08] [%clk 0:12:26]} 31.h7
+{[%eval 0.65] [%clk 0:11:36]} 31...Nxf6 {[%eval 1.11] [%clk 0:12:38]} 32.exf6
+{[%eval 0.62] [%clk 0:12:05]} 32...Qe5 {[%eval 0.83] [%clk 0:12:23]} 33.Rf4
+{[%eval 0.77] [%clk 0:05:40]} 33...Rd6 {[%eval 0.43] [%clk 0:12:08]} 34.Rdd4
+{[%eval 0.53] [%clk 0:06:06]} 34...Re8 {[%eval 0.82] [%clk 0:11:24]} 35.Bd3
+{[%eval 0.63] [%clk 0:05:35]} 35...Bd7 {[%eval 0.65] [%clk 0:10:04]} 36.Rf3
+{[%eval 0.66] [%clk 0:02:11]} 36...Rc8 {[%eval 0.64] [%clk 0:08:48]} 37.Kg2
+{[%eval 0.84] [%clk 0:01:40]} 37...Bc6 {[%eval 0.83] [%clk 0:06:41]} 38.b4
+{[%eval 0.64] [%clk 0:01:37]} 38...Rcd8 {[%eval 0.74] [%clk 0:06:47]} 39.Kg1
+{[%eval 1.31] [%clk 0:01:21]} 39...Qe1+ {[%eval 1.1] [%clk 0:07:03]} 40.Kg2
+{[%eval 0.78] [%clk 0:00:39]} 40...Qe5 {[%eval 1.27] [%clk 0:07:24]} 41.Bf1
+{[%eval 0.0] [%clk 0:00:43]} 41...Re6 {[%eval 0.83] [%clk 0:06:43]} 42.Kg1
+{[%eval 0.66] [%clk 0:00:54]} 42...Red6 {[%eval 0.62] [%clk 0:06:18]} 43.Rdf4
+{[%eval 0.17] [%clk 0:01:05]} 43...Qe8 {[%eval 0.74] [%clk 0:04:09]} 44.Re3
+{[%eval 0.85] [%clk 0:00:41]} 44...Qf8 {[%eval 0.9] [%clk 0:03:40]} 45.Rd4
+{[%eval 0.59] [%clk 0:01:06]} 45...Re8 {[%eval 1.02] [%clk 0:03:42]} 46.Re7
+{[%eval 0.52] [%clk 0:00:33]} 46...Re6 {[%eval 0.51] [%clk 0:03:06]} 47.Rxe8
+{[%eval 0.07] [%clk 0:00:48]} 47...Qxe8 {[%eval 0.52] [%clk 0:03:22]} 48.Rf4
+{[%eval 0.0] [%clk 0:00:44]} 48...Qd8 {[%eval 0.74] [%clk 0:03:02]} 49.Qh6
+{[%eval 0.2] [%clk 0:00:33]} 49...Rxf6 {[%eval 0.4] [%clk 0:03:19]} 50.Qg5
+{[%eval 0.26] [%clk 0:01:00]} 50...Rd6 {[%eval 0.28] [%clk 0:03:29]} 51.Qxd8+
+{[%eval 0.31] [%clk 0:01:10]} 51...Rxd8 {[%eval 0.26] [%clk 0:03:50]} 52.Rxf7
+{[%eval 0.21] [%clk 0:01:38]} 52...d4 {[%eval 0.35] [%clk 0:04:08]} 53.Bd3
+{[%eval 0.22] [%clk 0:01:54]} 53...Bd5 {[%eval 1.64] [%clk 0:03:51]} 54.Re7
+{[%eval 0.38] [%clk 0:02:01]} 54...b5 {[%eval 0.16] [%clk 0:03:35]} 55.Kf1
+{[%eval 0.35] [%clk 0:01:57]} 55...Bc4 {[%eval 0.17] [%clk 0:03:30]} 56.Ke2
+{[%eval 0.17] [%clk 0:02:06]} 56...Rf8 {[%eval 0.07] [%clk 0:02:30]} 57.h4
+{[%eval 0.08] [%clk 0:01:45]} 57...Rf6 {[%eval 0.01] [%clk 0:01:08]} 58.Ra7
+{[%eval 0.0] [%clk 0:01:09]} 58...Bxd3+ {[%eval 0.76] [%clk 0:00:47]} 59.Kxd3
+{[%eval 0.83] [%clk 0:01:38]} 59...Rf3+ {[%eval 0.88] [%clk 0:01:09]} 60.Kxd4
+{[%eval 2.41] [%clk 0:01:57]} 60...Rxa3 {[%eval 2.59] [%clk 0:01:31]} 61.f4
+{[%eval 3.29] [%clk 0:01:44]} 61...Rf3 {[%eval 3.08] [%clk 0:01:30]} 62.Ke5
+{[%eval 3.47] [%clk 0:02:06]} 62...Rc3 {[%eval 7.64] [%clk 0:00:38]} 63.Kf6
+{[%eval 3.63] [%clk 0:02:21]} 63...Rc6+ {[%eval 8.43] [%clk 0:00:38]} 64.Kg5
+{[%eval 8.39] [%clk 0:02:39]} 64...Rd6 {[%eval 8.8] [%clk 0:00:31]} 65.Kh6
+{[%eval 8.36] [%clk 0:02:54]} 65...Rd8 {[%eval #12] [%clk 0:00:47]} 66.Kxg6
+{[%eval 8.29] [%clk 0:02:01]} 66...Rd6+ {[%eval 8.31] [%clk 0:00:59]} 67.Kg5
+{[%eval 8.94] [%clk 0:02:18]} 67...Rd4 {[%eval 11.94] [%clk 0:01:18]} 68.h5
+{[%eval 14.49] [%clk 0:02:28]} 68...Rd6 {[%eval 23.62] [%clk 0:01:28]} 69.f5
+{[%eval #11] [%clk 0:02:34]} 69...Rd8 {[%eval #7] [%clk 0:01:27]} 70.Kg6
+{[%eval #16] [%clk 0:02:35]} 70...Rb8 {[%eval #6] [%clk 0:01:47]} 71.Rg7
+{[%eval #7] [%clk 0:02:21]} 71...a5 {[%eval #12] [%clk 0:01:58]} 72.Rg8+
+{[%eval #12] [%clk 0:02:44]} 72...Rxg8+ {[%eval #10] [%clk 0:02:21]} 73.hxg8=Q+
+{[%eval #9] [%clk 0:03:11]} 73...Kxg8 {[%eval #9] [%clk 0:02:39]} 74.bxa5
+{[%eval #10] [%clk 0:03:34]}
+1-0
+
+[Event "FTX Crypto Cup 2022"]
+[Site "https://protected-play.chess24.com/play/a764dfcc2c7c"]
+[Date "2022.08.20"]
+[Round "6.6"]
+[White "Duda, Jan-Krzysztof"]
+[Black "Praggnanandhaa R"]
+[Result "1-0"]
+[WhiteElo "2740"]
+[BlackElo "2661"]
+[ECO "A45"]
+[WhiteTitle "GM"]
+[BlackTitle "GM"]
+[UTCDate "2022.08.20"]
+[UTCTime "20:07:34"]
+[Variant "Standard"]
+[Opening "Trompowsky Attack"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.d4 {[%eval 0.0] [%clk 0:05:06]} 1...Nf6 {[%eval 0.23] [%clk 0:05:06]} 2.Bg5
+{[%eval 0.0] [%clk 0:05:08]} 2...d5 {[%eval 0.0] [%clk 0:04:57]} 3.Nd2
+{[%eval -0.4] [%clk 0:05:04]} 3...c5 {[%eval 0.0] [%clk 0:04:56]} 4.Bxf6
+{[%eval -0.28] [%clk 0:05:00]} 4...gxf6 {[%eval -0.27] [%clk 0:04:57]} 5.dxc5
+{[%eval -0.33] [%clk 0:04:59]} 5...e5 {[%eval 0.0] [%clk 0:04:30]} 6.e3
+{[%eval -0.12] [%clk 0:05:00]} 6...Bxc5 {[%eval -0.05] [%clk 0:04:31]} 7.a3
+{[%eval -0.7] [%clk 0:04:54]} 7...Nc6 {[%eval -0.67] [%clk 0:04:20]} 8.c4
+{[%eval -0.61] [%clk 0:04:39]} 8...d4 {[%eval -0.74] [%clk 0:04:04]} 9.Nb3
+{[%eval -0.72] [%clk 0:04:39]} 9...Bb6 {[%eval -0.43] [%clk 0:03:58]} 10.c5
+{[%eval -0.63] [%clk 0:04:36]} 10...dxe3 {[%eval -0.74] [%clk 0:03:31]} 11.Qxd8+
+{[%eval -1.3] [%clk 0:03:53]} 11...Bxd8 {[%eval -1.23] [%clk 0:03:31]} 12.fxe3
+{[%eval -1.4] [%clk 0:03:56]} 12...Be7 {[%eval -1.25] [%clk 0:03:15]} 13.Rc1
+{[%eval -1.41] [%clk 0:03:57]} 13...Be6 {[%eval -1.3] [%clk 0:03:09]} 14.Bc4
+{[%eval -1.35] [%clk 0:03:51]} 14...Rg8 {[%eval -1.16] [%clk 0:03:01]} 15.Kf2
+{[%eval -1.32] [%clk 0:03:43]} 15...a5 {[%eval -1.21] [%clk 0:03:02]} 16.Nf3
+{[%eval -1.51] [%clk 0:03:40]} 16...a4 {[%eval -1.31] [%clk 0:02:55]} 17.Nbd2
+{[%eval -0.65] [%clk 0:03:42]} 17...Ra5 {[%eval -0.71] [%clk 0:02:53]} 18.Ne4
+{[%eval -0.74] [%clk 0:03:20]} 18...f5 {[%eval -0.84] [%clk 0:02:41]} 19.Nd6+
+{[%eval -0.92] [%clk 0:03:21]} 19...Bxd6 {[%eval -0.73] [%clk 0:02:41]} 20.cxd6
+{[%eval -0.76] [%clk 0:03:24]} 20...Kd7 {[%eval -0.51] [%clk 0:02:35]} 21.Rhd1
+{[%eval -0.34] [%clk 0:03:25]} 21...f6 {[%eval -0.34] [%clk 0:01:48]} 22.Nd2
+{[%eval -0.95] [%clk 0:03:22]} 22...Rd8 {[%eval 1.76] [%clk 0:01:43]} 23.b4
+{[%eval 1.63] [%clk 0:03:20]} 23...Raa8 {[%eval 1.87] [%clk 0:01:06]} 24.Bb5
+{[%eval 0.06] [%clk 0:03:18]} 24...Kxd6 {[%eval 0.0] [%clk 0:01:02]} 25.Ne4+
+{[%eval -0.07] [%clk 0:03:18]} 25...Ke7 {[%eval 0.0] [%clk 0:00:53]} 26.Nc5
+{[%eval -0.03] [%clk 0:03:21]} 26...Rxd1 {[%eval 0.0] [%clk 0:00:41]} 27.Rxd1
+{[%eval -0.14] [%clk 0:03:22]} 27...Nd8 {[%eval 2.34] [%clk 0:00:32]} 28.Nxe6
+{[%eval 2.29] [%clk 0:03:14]} 28...Kxe6 {[%eval 2.5] [%clk 0:00:28]} 29.Bd7+
+{[%eval 2.35] [%clk 0:03:16]} 29...Ke7 {[%eval 2.19] [%clk 0:00:31]} 30.Bxf5
+{[%eval 2.29] [%clk 0:03:19]} 30...Ne6 {[%eval 2.37] [%clk 0:00:33]} 31.Bxh7
+{[%eval 2.43] [%clk 0:03:20]} 31...Rc8 {[%eval 2.13] [%clk 0:00:35]} 32.h4
+{[%eval 1.61] [%clk 0:03:18]} 32...Rc3 {[%eval 3.19] [%clk 0:00:36]} 33.Rd3
+{[%eval 3.47] [%clk 0:03:20]} 33...Rc2+ {[%eval 3.63] [%clk 0:00:38]} 34.Kf3
+{[%eval 3.34] [%clk 0:03:21]} 34...Rc1 {[%eval 3.37] [%clk 0:00:41]} 35.Bf5
+{[%eval 3.7] [%clk 0:03:05]} 35...Nf8 {[%eval 5.46] [%clk 0:00:19]} 36.g4
+{[%eval 4.74] [%clk 0:03:04]} 36...Rh1 {[%eval 5.79] [%clk 0:00:19]} 37.h5
+{[%eval 6.04] [%clk 0:03:04]} 37...Ne6 {[%eval 5.67] [%clk 0:00:21]} 38.Rc3
+{[%eval 4.07] [%clk 0:02:50]} 38...Ng5+ {[%eval 4.11] [%clk 0:00:19]} 39.Kg2
+{[%eval 4.29] [%clk 0:02:47]} 39...Ra1 {[%eval 7.7] [%clk 0:00:17]} 40.h6
+{[%eval 7.28] [%clk 0:02:46]} 40...Ra2+ {[%eval 7.84] [%clk 0:00:19]} 41.Kg3
+{[%eval 7.69] [%clk 0:02:48]} 41...Ra1 {[%eval 7.8] [%clk 0:00:22]} 42.h7
+{[%eval 7.92] [%clk 0:02:49]} 42...Rh1 {[%eval 9.07] [%clk 0:00:24]} 43.Kg2
+{[%eval 9.14] [%clk 0:02:49]} 43...Rh4 {[%eval 8.75] [%clk 0:00:19]} 44.Rc7+
+{[%eval 8.78] [%clk 0:02:47]}
+1-0
+
+[Event "Chessable British Championship"]
+[Site "chess24.com"]
+[Date "2022.08.15"]
+[Round "3"]
+[White "Horton, Justin"]
+[Black "Modi, Shyam Jagdish"]
+[Result "0-1"]
+[WhiteElo "2058"]
+[BlackElo "2148"]
+[ECO "E69"]
+[Board "30"]
+[UTCDate "2022.08.15"]
+[UTCTime "13:00:39"]
+[Variant "Standard"]
+[Opening "King's Indian Defense: Fianchetto Variation, Classical Main Line"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:59]} 1...Nf6 {[%eval 0.23] [%clk 1:30:44]} 2.Nf3
+{[%eval 0.12] [%clk 1:31:24]} 2...g6 {[%eval 0.21] [%clk 1:31:06]} 3.c4
+{[%eval 0.25] [%clk 1:31:49]} 3...Bg7 {[%eval 0.13] [%clk 1:31:31]} 4.g3
+{[%eval 0.0] [%clk 1:32:16]} 4...O-O {[%eval 0.12] [%clk 1:31:35]} 5.Bg2
+{[%eval 0.12] [%clk 1:32:42]} 5...d6 {[%eval 0.43] [%clk 1:31:50]} 6.Nc3
+{[%eval 0.27] [%clk 1:33:07]} 6...Nbd7 {[%eval 0.62] [%clk 1:31:58]} 7.O-O
+{[%eval 0.7] [%clk 1:33:30]} 7...e5 {[%eval 0.71] [%clk 1:32:18]} 8.h3
+{[%eval 0.81] [%clk 1:33:55]} 8...c6 {[%eval 0.9] [%clk 1:31:10]} 9.e4
+{[%eval 0.77] [%clk 1:31:46]} 9...Qa5 {[%eval 0.83] [%clk 1:31:04]} 10.Re1
+{[%eval 0.73] [%clk 1:27:27]} 10...exd4 {[%eval 0.98] [%clk 1:31:18]} 11.Nxd4
+{[%eval 0.88] [%clk 1:27:47]} 11...Ne5 {[%eval 0.88] [%clk 1:31:30]} 12.Bf1
+{[%eval 0.44] [%clk 1:18:37]} 12...Qb6 {[%eval 0.66] [%clk 1:30:55]} 13.Be3
+{[%eval 0.73] [%clk 1:08:01]} 13...c5 {[%eval 0.8] [%clk 1:30:55]} 14.Ndb5
+{[%eval 0.75] [%clk 0:54:17]} 14...Be6 {[%eval 0.95] [%clk 1:30:07]} 15.Qxd6
+{[%eval -0.57] [%clk 0:45:02]} 15...Nf3+ {[%eval -0.31] [%clk 1:19:42]} 16.Kh1
+{[%eval -0.97] [%clk 0:38:29]} 16...Qxd6 {[%eval -1.03] [%clk 1:12:06]} 17.Nxd6
+{[%eval -0.94] [%clk 0:37:45]} 17...Nxe1 {[%eval -1.0] [%clk 1:12:30]} 18.Rxe1
+{[%eval -1.04] [%clk 0:38:11]} 18...b6 {[%eval -1.12] [%clk 1:05:02]} 19.f4
+{[%eval -3.86] [%clk 0:34:19]} 19...Ne8 {[%eval -3.87] [%clk 1:00:14]} 20.Ncb5
+{[%eval -3.91] [%clk 0:24:25]} 20...Nxd6 {[%eval -4.34] [%clk 0:42:07]} 21.Nxd6
+{[%eval -4.31] [%clk 0:24:51]} 21...Bxb2 {[%eval -3.84] [%clk 0:39:47]} 22.e5
+{[%eval -3.91] [%clk 0:23:50]} 22...f6 {[%eval -3.77] [%clk 0:28:01]} 23.exf6
+{[%eval -4.52] [%clk 0:20:41]} 23...Bc3 {[%eval 2.38] [%clk 0:23:52]} 24.Bd2
+{[%eval 2.53] [%clk 0:17:52]} 24...Bxd2 {[%eval 2.21] [%clk 0:21:08]} 25.Rxe6
+{[%eval 2.5] [%clk 0:17:59]} 25...Bc3 {[%eval 2.59] [%clk 0:18:50]} 26.Bg2
+{[%eval 2.3] [%clk 0:17:33]} 26...Rad8 {[%eval 2.5] [%clk 0:18:28]} 27.Bd5
+{[%eval 2.59] [%clk 0:16:13]} 27...Kh8 {[%eval 2.51] [%clk 0:18:22]} 28.Ne4
+{[%eval 0.83] [%clk 0:13:20]} 28...Bd4 {[%eval 1.2] [%clk 0:18:01]} 29.g4
+{[%eval 0.2] [%clk 0:05:21]} 29...Be3 {[%eval 0.52] [%clk 0:14:30]} 30.Re7
+{[%eval 0.0] [%clk 0:04:17]} 30...Bxf4 {[%eval 0.08] [%clk 0:14:28]} 31.Rxa7
+{[%eval -0.77] [%clk 0:04:36]} 31...h6 {[%eval 1.47] [%clk 0:13:03]} 32.Kg2
+{[%eval -0.03] [%clk 0:04:52]} 32...b5 {[%eval 0.0] [%clk 0:09:32]} 33.Nxc5
+{[%eval -1.64] [%clk 0:04:09]} 33...Rxf6 {[%eval 0.0] [%clk 0:07:55]} 34.Ne6
+{[%eval -0.06] [%clk 0:03:47]} 34...Re8 {[%eval 0.0] [%clk 0:04:48]} 35.Nxf4
+{[%eval -0.28] [%clk 0:02:23]} 35...Rxf4 {[%eval -0.32] [%clk 0:05:17]} 36.cxb5
+{[%eval -0.31] [%clk 0:02:06]} 36...Re5 {[%eval 0.0] [%clk 0:04:10]} 37.Bc6
+{[%eval -0.51] [%clk 0:00:52]} 37...Rb4 {[%eval 0.0] [%clk 0:04:15]} 38.Ra3
+{[%eval 0.0] [%clk 0:00:57]} 38...Re2+ {[%eval -0.12] [%clk 0:02:57]} 39.Kg3
+{[%eval -0.42] [%clk 0:01:16]} 39...Reb2 {[%eval 0.0] [%clk 0:02:33]} 40.Rd3
+{[%eval -1.42] [%clk 0:01:04]} 40...Rxa2 {[%eval -1.58] [%clk 0:01:11]} 41.Rf3
+{[%eval -1.3] [%clk 0:27:10]} 41...g5 {[%eval -1.6] [%clk 0:22:56]} 42.Bd7
+{[%eval -1.37] [%clk 0:15:36]} 42...Kg7 {[%eval -1.37] [%clk 0:20:52]} 43.Be6
+{[%eval -2.55] [%clk 0:14:27]} 43...Ra7 {[%eval -2.81] [%clk 0:18:59]} 44.h4
+{[%eval -2.54] [%clk 0:14:21]} 44...Rxb5 {[%eval -2.45] [%clk 0:17:08]} 45.hxg5
+{[%eval -2.43] [%clk 0:14:18]} 45...hxg5 {[%eval -2.71] [%clk 0:17:22]} 46.Bf5
+{[%eval -2.51] [%clk 0:14:02]} 46...Rba5 {[%eval -3.5] [%clk 0:17:04]} 47.Re3
+{[%eval -4.96] [%clk 0:13:28]} 47...Ra3 {[%eval -3.42] [%clk 0:16:50]} 48.Kf3
+{[%eval -5.75] [%clk 0:13:56]} 48...Rxe3+ {[%eval -5.66] [%clk 0:16:58]} 49.Kxe3
+{[%eval -5.41] [%clk 0:14:25]} 49...Ra4 {[%eval -6.05] [%clk 0:16:49]} 50.Kf3
+{[%eval -6.55] [%clk 0:12:53]} 50...Kf6 {[%eval -7.01] [%clk 0:16:05]} 51.Ke3
+{[%eval -7.92] [%clk 0:12:05]} 51...Ke5 {[%eval -7.65] [%clk 0:16:19]} 52.Kf2
+{[%eval -7.97] [%clk 0:12:03]} 52...Kf4 {[%eval -8.29] [%clk 0:16:36]} 53.Kg2
+{[%eval -10.69] [%clk 0:12:27]} 53...Ra2+ {[%eval -7.45] [%clk 0:16:51]} 54.Kh3
+{[%eval #-8] [%clk 0:09:10]} 54...Kf3 {[%eval #-7] [%clk 0:16:38]} 55.Be6
+{[%eval #-5] [%clk 0:09:01]} 55...Ra6 {[%eval #-30] [%clk 0:16:15]} 56.Bd5+
+{[%eval #-4] [%clk 0:09:12]} 56...Kf4 {[%eval -7.83] [%clk 0:14:30]} 57.Bf7
+{[%eval -9.93] [%clk 0:09:33]} 57...Ra3+ {[%eval -7.0] [%clk 0:14:40]}
+0-1
+
+[Event "Deutsche Blitzmeiterschaft 2022"]
+[Site "https://lichess.org/study/F4NBbZRu/muPmQ3xu"]
+[Date "2022.08.21"]
+[Round "15.8"]
+[White "Hertneck, Gerald"]
+[Black "Boehm, Christian"]
+[Result "1-0"]
+[WhiteElo "2327"]
+[BlackElo "2152"]
+[ECO "E64"]
+[UTCDate "2022.08.21"]
+[UTCTime "10:58:46"]
+[Variant "Standard"]
+[Opening
+"King's Indian Defense: Fianchetto Variation, Yugoslav Variation, Rare Line"]
+[Annotator "https://lichess.org/@/FS-Schach"]
+
+1.d4 {[%eval 0.0] [%clk 0:03:03]} 1...Nf6 {[%eval 0.23] [%clk 0:03:03]} 2.c4
+{[%eval 0.34] [%clk 0:03:04]} 2...g6 {[%eval 0.3] [%clk 0:03:04]} 3.g3
+{[%eval 0.21] [%clk 0:03:04]} 3...Bg7 {[%eval 0.34] [%clk 0:03:05]} 4.Bg2
+{[%eval 0.46] [%clk 0:03:05]} 4...O-O {[%eval 0.44] [%clk 0:03:05]} 5.Nc3
+{[%eval 0.41] [%clk 0:03:07]} 5...d6 {[%eval 0.37] [%clk 0:03:06]} 6.Nf3
+{[%eval 0.27] [%clk 0:03:07]} 6...c5 {[%eval 0.33] [%clk 0:03:07]} 7.d5
+{[%eval 0.36] [%clk 0:03:08]} 7...e6 {[%eval 0.45] [%clk 0:03:08]} 8.O-O
+{[%eval 0.39] [%clk 0:03:07]} 8...Re8 {[%eval 0.48] [%clk 0:03:07]} 9.dxe6
+{[%eval 0.13] [%clk 0:03:03]} 9...Bxe6 {[%eval 0.19] [%clk 0:03:05]} 10.Ng5
+{[%eval -0.08] [%clk 0:03:02]} 10...Bxc4 {[%eval -0.06] [%clk 0:02:44]} 11.Bxb7
+{[%eval -0.02] [%clk 0:02:58]} 11...Na6 {[%eval 4.16] [%clk 0:02:22]} 12.Qa4
+{[%clk 0:02:36]} 12...Nb4 {[%clk 0:02:19]} 13.a3 {[%clk 0:02:35]} 13...Rb8
+{[%clk 0:02:17]} 14.Bg2 {[%clk 0:02:27]} 14...Bxe2 {[%clk 0:01:58]} 15.Nxe2
+{[%clk 0:02:27]} 15...Rxe2 {[%clk 0:01:58]} 16.axb4 {[%clk 0:02:27]} 16...Rxb4
+{[%clk 0:01:59]} 17.Qxa7 {[%clk 0:02:27]} 17...Re7 {[%clk 0:01:25]} 18.Qa8
+{[%clk 0:02:26]} 18...Rb8 {[%clk 0:01:26]} 19.Qc6 {[%clk 0:02:24]} 19...Rc8
+{[%clk 0:01:22]} 20.Ra8 {[%clk 0:02:17]} 20...Rec7 {[%clk 0:01:16]} 21.Rxc8
+{[%clk 0:02:14]} 21...Rxc8 {[%clk 0:01:16]} 22.Qa6 {[%clk 0:02:13]} 22...d5
+{[%clk 0:01:07]} 23.Rd1 {[%clk 0:01:55]} 23...h6 {[%clk 0:01:05]} 24.Ne4
+{[%clk 0:01:53]} 24...dxe4 {[%clk 0:00:36]} 25.Rxd8+ {[%clk 0:01:52]} 25...Rxd8
+{[%clk 0:00:38]} 26.Qe2 {[%clk 0:01:47]} 26...c4 {[%clk 0:00:19]} 27.Qxc4
+{[%clk 0:01:39]} 27...Rd1+ {[%clk 0:00:20]} 28.Bf1 {[%clk 0:01:39]} 28...Ng4
+{[%clk 0:00:12]} 29.Kg2 {[%clk 0:01:30]} 29...Bd4 {[%clk 0:00:04]} 30.Be2
+{[%clk 0:01:28]}
+1-0
+
+[Event "Chessable British Chess Championships: Seniors 65+"]
+[Site "Riviera Centre, Torquay, United Kingdom"]
+[Date "2022.08.20"]
+[Round "6.7"]
+[White "Milnes, Anthony C P"]
+[Black "Hewson, Brian W R"]
+[Result "1/2-1/2"]
+[WhiteElo "1957"]
+[BlackElo "2026"]
+[ECO "A03"]
+[TimeControl "40 moves in90 + Game/30 + 30’ seconds added per move"]
+[UTCDate "2022.08.20"]
+[UTCTime "13:00:48"]
+[Variant "Standard"]
+[Opening "Bird Opening: Dutch Variation"]
+[Annotator "https://lichess.org/@/calcu_later"]
+
+1.f4 {[%eval -0.31] [%clk 1:30:56]} 1...d5 {[%eval -0.16] [%clk 1:30:52]} 2.Nf3
+{[%eval -0.15] [%clk 1:31:17]} 2...Nf6 {[%eval -0.31] [%clk 1:31:13]} 3.e3
+{[%eval -0.35] [%clk 1:31:40]} 3...Bg4 {[%eval 0.0] [%clk 1:31:34]} 4.Be2
+{[%eval -0.02] [%clk 1:31:53]} 4...Nc6 {[%eval 0.36] [%clk 1:31:25]} 5.d4
+{[%eval 0.0] [%clk 1:31:52]} 5...e6 {[%eval 0.0] [%clk 1:31:08]} 6.O-O
+{[%eval 0.0] [%clk 1:32:02]} 6...Ne4 {[%eval 0.64] [%clk 1:10:28]} 7.Ne5
+{[%eval 0.17] [%clk 1:28:05]} 7...Bxe2 {[%eval 0.13] [%clk 1:10:34]} 8.Qxe2
+{[%eval 0.01] [%clk 1:28:26]} 8...g6 {[%eval 0.7] [%clk 0:58:04]} 9.Nc3
+{[%eval 0.39] [%clk 1:22:45]} 9...Nd6 {[%eval 0.52] [%clk 0:50:06]} 10.Nxc6
+{[%eval 0.3] [%clk 1:13:25]} 10...bxc6 {[%eval 0.5] [%clk 0:50:31]} 11.e4
+{[%eval -0.11] [%clk 1:13:13]} 11...dxe4 {[%eval 0.0] [%clk 0:47:10]} 12.Nxe4
+{[%eval -0.09] [%clk 1:13:26]} 12...Bg7 {[%eval 0.02] [%clk 0:47:33]} 13.c3
+{[%eval -0.38] [%clk 1:11:30]} 13...Nxe4 {[%eval -0.14] [%clk 0:47:43]} 14.Qxe4
+{[%eval -0.46] [%clk 1:11:49]} 14...Qd5 {[%eval -0.35] [%clk 0:48:10]} 15.Re1
+{[%eval -0.07] [%clk 1:09:41]} 15...O-O {[%eval -0.23] [%clk 0:46:02]} 16.b3
+{[%eval -0.64] [%clk 1:07:26]} 16...Rfd8 {[%eval 0.19] [%clk 0:43:18]} 17.Ba3
+{[%eval 0.18] [%clk 1:05:00]} 17...Bf8 {[%eval 0.57] [%clk 0:36:01]} 18.Bxf8
+{[%eval 0.4] [%clk 1:02:53]} 18...Kxf8 {[%eval 0.34] [%clk 0:36:26]} 19.Qe5
+{[%eval 0.37] [%clk 1:02:19]} 19...Qxe5 {[%eval 0.21] [%clk 0:36:37]} 20.Rxe5
+{[%eval 0.35] [%clk 1:02:04]} 20...Rd5 {[%eval 0.2] [%clk 0:36:52]} 21.Kf2
+{[%eval 0.23] [%clk 0:59:22]} 21...Rad8 {[%eval 0.58] [%clk 0:36:36]} 22.Ke3
+{[%eval 0.18] [%clk 0:55:45]} 22...Ke7 {[%eval 0.19] [%clk 0:35:24]} 23.Rc1
+{[%eval 0.1] [%clk 0:53:20]} 23...f6 {[%eval 0.18] [%clk 0:19:57]} 24.Rxd5
+{[%eval 0.17] [%clk 0:52:49]} 24...cxd5 {[%eval 0.14] [%clk 0:17:55]} 25.c4
+{[%eval 0.12] [%clk 0:49:34]} 25...dxc4 {[%eval 0.98] [%clk 0:17:49]} 26.Rxc4
+{[%eval 0.78] [%clk 0:49:22]}
+1/2-1/2
+
+[Event "Chessable British Chess Championships: Major Open"]
+[Site "Riviera Centre, Torquay, United Kingdom"]
+[Date "2022.08.21"]
+[Round "9.15"]
+[White "Collins, Jonathan"]
+[Black "Foster, Timothy"]
+[Result "1-0"]
+[WhiteElo "1823"]
+[BlackElo "1863"]
+[ECO "B50"]
+[TimeControl "40 moves in90 + Game/30 + 30’ seconds added per move"]
+[UTCDate "2022.08.21"]
+[UTCTime "08:30:09"]
+[Variant "Standard"]
+[Opening "Sicilian Defense: Modern Variations"]
+[Annotator "https://lichess.org/@/broadcaster"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:56]} 1...c5 {[%eval 0.32] [%clk 1:30:57]} 2.Nf3
+{[%eval 0.0] [%clk 1:31:05]} 2...d6 {[%eval 0.0] [%clk 1:31:23]} 3.g3
+{[%eval 0.0] [%clk 1:31:10]} 3...g6 {[%eval 0.32] [%clk 1:31:48]} 4.Bg2
+{[%eval -0.12] [%clk 1:31:36]} 4...Bg7 {[%eval 0.08] [%clk 1:32:14]} 5.O-O
+{[%eval 0.0] [%clk 1:31:57]} 5...Nc6 {[%eval -0.19] [%clk 1:32:38]} 6.c3
+{[%eval -0.14] [%clk 1:32:05]} 6...e5 {[%eval 0.0] [%clk 1:31:50]} 7.d3
+{[%eval 0.0] [%clk 1:27:52]} 7...Nge7 {[%eval 0.0] [%clk 1:32:02]} 8.Be3
+{[%eval -0.08] [%clk 1:27:33]} 8...O-O {[%eval -0.1] [%clk 1:17:58]} 9.Qd2
+{[%eval 0.0] [%clk 1:26:52]} 9...f5 {[%eval 0.0] [%clk 1:10:21]} 10.Bh6
+{[%eval -1.0] [%clk 1:26:24]} 10...f4 {[%eval -0.64] [%clk 1:10:21]} 11.Bxg7
+{[%eval -0.94] [%clk 1:26:41]} 11...Kxg7 {[%eval -0.8] [%clk 1:10:47]} 12.d4
+{[%eval -1.64] [%clk 1:25:59]} 12...Qc7 {[%eval -0.05] [%clk 0:58:09]} 13.Na3
+{[%eval -1.07] [%clk 1:24:13]} 13...a6 {[%eval 0.73] [%clk 0:54:43]} 14.Nc2
+{[%eval -0.4] [%clk 1:09:05]} 14...h6 {[%eval 0.15] [%clk 0:53:10]} 15.b4
+{[%eval 0.16] [%clk 1:06:07]} 15...b6 {[%eval 0.64] [%clk 0:46:23]} 16.bxc5
+{[%eval 0.39] [%clk 1:05:09]} 16...bxc5 {[%eval 0.62] [%clk 0:46:45]} 17.gxf4
+{[%eval 0.64] [%clk 1:01:42]} 17...Rxf4 {[%eval 0.67] [%clk 0:46:43]} 18.Ne3
+{[%eval 0.36] [%clk 0:47:29]} 18...Bg4 {[%eval 1.09] [%clk 0:30:33]} 19.Nxg4
+{[%eval 0.86] [%clk 0:43:28]} 19...Rxg4 {[%eval 0.9] [%clk 0:30:59]} 20.d5
+{[%eval 0.0] [%clk 0:41:40]} 20...Nb8 {[%eval 1.19] [%clk 0:24:37]} 21.h3
+{[%eval 0.55] [%clk 0:30:19]} 21...Rf4 {[%eval 0.66] [%clk 0:23:56]} 22.Nxe5
+{[%eval 0.57] [%clk 0:28:17]} 22...dxe5 {[%eval 0.54] [%clk 0:24:14]} 23.d6
+{[%eval 0.55] [%clk 0:28:41]} 23...Qd7 {[%eval 0.83] [%clk 0:22:53]} 24.dxe7
+{[%eval 0.55] [%clk 0:29:07]} 24...Qxe7 {[%eval 0.65] [%clk 0:22:54]} 25.Rab1
+{[%eval 0.41] [%clk 0:28:23]} 25...Nc6 {[%eval 0.59] [%clk 0:22:17]} 26.Qd5
+{[%eval 0.14] [%clk 0:28:03]} 26...Rc8 {[%eval 0.56] [%clk 0:22:08]} 27.Rb6
+{[%eval 0.32] [%clk 0:27:07]} 27...Na5 {[%eval 5.15] [%clk 0:12:52]} 28.Re6
+{[%eval 5.47] [%clk 0:24:13]} 28...Qc7 {[%eval 5.24] [%clk 0:11:05]} 29.Rd6
+{[%eval 5.1] [%clk 0:23:42]} 29...Rf7 {[%eval 6.0] [%clk 0:11:18]} 30.Qxe5+
+{[%eval 5.39] [%clk 0:23:53]} 30...Kh7 {[%eval 5.61] [%clk 0:11:43]} 31.Qe6
+{[%eval 5.81] [%clk 0:22:14]} 31...Rg8 {[%eval 5.84] [%clk 0:11:08]} 32.Rfd1
+{[%eval 4.39] [%clk 0:15:44]} 32...Rgg7 {[%eval 5.06] [%clk 0:09:18]} 33.h4
+{[%eval 2.83] [%clk 0:13:29]} 33...Re7 {[%eval 3.87] [%clk 0:09:21]} 34.Qg4
+{[%eval 2.37] [%clk 0:08:42]} 34...Nc4 {[%eval 2.6] [%clk 0:05:53]} 35.Rxa6
+{[%eval 2.13] [%clk 0:07:25]} 35...Ne5 {[%eval 2.61] [%clk 0:04:17]} 36.Qg3
+{[%eval 2.66] [%clk 0:07:33]} 36...Qb7 {[%eval 2.59] [%clk 0:02:48]} 37.Rad6
+{[%eval 2.68] [%clk 0:06:49]} 37...g5 {[%eval 3.92] [%clk 0:02:35]} 38.h5
+{[%eval 1.92] [%clk 0:06:27]} 38...g4 {[%eval 6.95] [%clk 0:03:02]} 39.Qf4
+{[%eval 6.56] [%clk 0:06:07]} 39...Nf3+ {[%eval 9.16] [%clk 0:00:48]} 40.Kh1
+{[%eval 4.08] [%clk 0:06:23]} 40...Nh4 {[%eval #3] [%clk 0:00:33]} 41.Rxh6+
+{[%eval #2] [%clk 0:04:26]} 41...Kg8 {[%eval #2] [%clk 0:00:49]} 42.Rd8+
+{[%eval #1] [%clk 0:04:47]} 42...Re8 {[%eval #1] [%clk 0:01:12]} 43.Rxe8#
+{[%clk 0:04:37]}
+1-0
+
+[Event "French Women's Championship"]
+[Site "chess24.com"]
+[Date "2022.08.13"]
+[Round "4"]
+[White "Afraoui, Anaelle"]
+[Black "Leconte, Maria"]
+[Result "0-1"]
+[WhiteElo "2140"]
+[BlackElo "2167"]
+[ECO "C17"]
+[WhiteTitle "WFM"]
+[BlackTitle "WGM"]
+[Board "7"]
+[UTCDate "2022.08.15"]
+[UTCTime "17:56:28"]
+[Variant "Standard"]
+[Opening "French Defense: Winawer Variation, Bogoljubov Variation"]
+[Annotator "https://lichess.org/@/broadcaster"]
+
+1.e4 {[%clk 0:15:18]} 1...e6 {[%clk 0:15:19]} 2.d4 {[%clk 0:15:27]} 2...d5
+{[%clk 0:15:28]} 3.Nc3 {[%clk 0:15:36]} 3...Bb4 {[%clk 0:15:38]} 4.e5
+{[%clk 0:15:44]} 4...c5 {[%clk 0:15:44]} 5.Bd2 {[%clk 0:15:54]} 5...Nh6
+{[%clk 0:15:51]} 6.Nb5 {[%clk 0:15:50]} 6...Bxd2+ {[%clk 0:15:55]} 7.Qxd2
+{[%clk 0:15:58]} 7...O-O {[%clk 0:16:03]} 8.f4 {[%clk 0:15:40]} 8...Nc6
+{[%clk 0:16:07]} 9.Nf3 {[%clk 0:15:41]} 9...a6 {[%clk 0:15:58]} 10.Nd6
+{[%clk 0:15:43]} 10...f6 {[%clk 0:15:53]} 11.O-O-O {[%clk 0:14:48]} 11...c4
+{[%clk 0:15:04]} 12.h3 {[%clk 0:14:33]} 12...b5 {[%clk 0:15:03]} 13.c3
+{[%clk 0:13:47]} 13...Qa5 {[%clk 0:14:53]} 14.Kb1 {[%clk 0:13:54]} 14...Qb6
+{[%clk 0:13:56]} 15.Be2 {[%clk 0:13:40]} 15...a5 {[%clk 0:13:49]} 16.g4
+{[%clk 0:13:39]} 16...b4 {[%clk 0:12:53]} 17.exf6 {[%clk 0:13:18]} 17...Bd7
+{[%clk 0:12:26]} 18.g5 {[%clk 0:13:22]} 18...Nf5 {[%clk 0:10:53]} 19.Nxf5
+{[%clk 0:13:03]} 19...exf5 {[%clk 0:11:02]} 20.Ne5 {[%clk 0:13:00]} 20...Be6
+{[%clk 0:10:28]} 21.Nxc6 {[%clk 0:12:49]} 21...Qxc6 {[%clk 0:10:33]} 22.fxg7
+{[%clk 0:12:44]} 22...Rfb8 {[%clk 0:10:39]} 23.Rc1 {[%clk 0:11:37]} 23...Ra7
+{[%clk 0:09:58]} 24.Rhe1 {[%clk 0:09:36]} 24...Rab7 {[%clk 0:10:01]} 25.Rc2
+{[%clk 0:07:36]} 25...b3 {[%clk 0:09:49]} 26.Rcc1 {[%clk 0:07:15]} 26...bxa2+
+{[%clk 0:09:45]} 27.Ka1 {[%clk 0:07:24]} 27...a4 {[%clk 0:05:57]} 28.Rc2
+{[%clk 0:07:22]} 28...a3 {[%clk 0:05:52]} 29.bxa3 {[%clk 0:06:50]} 29...Rb1+
+{[%clk 0:05:06]} 30.Kxa2 {[%clk 0:06:54]} 30...Qb5 {[%clk 0:05:07]}
+0-1
+
+[Event "Round 5: Juan de Roda Husman - Juergen Hesse"]
+[Site "https://lichess.org/study/cm4cPdUN/gyA41Ts0"]
+[Date "2022.08.16"]
+[Round ""]
+[White "Juan de Roda Husman"]
+[Black "Juergen Hesse"]
+[Result "1-0"]
+[ECO "C90"]
+[Annotator "https://lichess.org/@/broadcaster"]
+[UTCDate "2022.08.16"]
+[UTCTime "07:31:09"]
+[Variant "Standard"]
+[Opening "Ruy Lopez: Closed, Pilnik Variation"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:53]} 1...e5 {[%eval 0.12] [%clk 1:30:46]} 2.Nf3
+{[%eval 0.19] [%clk 1:31:08]} 2...Nc6 {[%eval 0.32] [%clk 1:31:07]} 3.Bb5
+{[%eval 0.25] [%clk 1:31:14]} 3...a6 {[%eval 0.37] [%clk 1:30:59]} 4.Ba4
+{[%eval 0.31] [%clk 1:31:31]} 4...Nf6 {[%eval 0.37] [%clk 1:30:54]} 5.O-O
+{[%eval 0.29] [%clk 1:31:39]} 5...b5 {[%eval 0.33] [%clk 1:30:42]} 6.Bb3
+{[%eval 0.39] [%clk 1:31:58]} 6...Be7 {[%eval 0.61] [%clk 1:30:49]} 7.d3
+{[%eval 0.17] [%clk 1:26:04]} 7...d6 {[%eval 0.21] [%clk 1:28:56]} 8.c3
+{[%eval 0.18] [%clk 1:25:42]} 8...O-O {[%eval 0.27] [%clk 1:28:22]} 9.Re1
+{[%eval 0.13] [%clk 1:25:16]} 9...Na5 {[%eval 0.22] [%clk 1:25:57]} 10.Bc2
+{[%eval 0.27] [%clk 1:25:13]} 10...c5 {[%eval 0.31] [%clk 1:25:54]} 11.Nbd2
+{[%eval 0.14] [%clk 1:21:49]} 11...Qc7 {[%eval 0.4] [%clk 1:19:05]} 12.Nf1
+{[%eval 0.34] [%clk 1:17:13]} 12...Nc6 {[%eval 0.37] [%clk 1:15:55]} 13.a4
+{[%eval 0.14] [%clk 1:09:12]} 13...b4 {[%eval 0.33] [%clk 1:13:13]} 14.Ne3
+{[%eval 0.06] [%clk 1:05:45]} 14...a5 {[%eval 0.52] [%clk 1:08:33]} 15.Nd5
+{[%eval 0.37] [%clk 0:48:36]} 15...Nxd5 {[%eval 0.7] [%clk 1:07:19]} 16.exd5
+{[%eval 0.58] [%clk 0:48:57]} 16...Nb8 {[%eval 0.53] [%clk 1:07:13]} 17.d4
+{[%eval 0.69] [%clk 0:49:12]} 17...Nd7 {[%eval 1.0] [%clk 1:01:27]} 18.dxe5
+{[%eval 0.34] [%clk 0:32:33]} 18...dxe5 {[%eval 0.58] [%clk 0:57:47]} 19.c4
+{[%eval -1.14] [%clk 0:24:24]} 19...f5 {[%eval -0.71] [%clk 0:52:51]} 20.Ng5
+{[%eval -1.16] [%clk 0:21:30]} 20...Qd6 {[%eval 0.88] [%clk 0:49:10]} 21.Ne6
+{[%eval 0.83] [%clk 0:18:47]} 21...Rf7 {[%eval 0.68] [%clk 0:48:30]} 22.b3
+{[%eval 0.57] [%clk 0:16:49]} 22...e4 {[%eval 1.17] [%clk 0:45:16]} 23.Bf4
+{[%eval 0.78] [%clk 0:14:40]} 23...Ne5 {[%eval 1.0] [%clk 0:38:10]} 24.Nxc5
+{[%eval 0.91] [%clk 0:14:11]} 24...Nf3+ {[%eval 4.04] [%clk 0:37:01]} 25.Qxf3
+{[%eval 3.74] [%clk 0:14:32]} 25...Qxc5 {[%eval 3.93] [%clk 0:31:39]} 26.Qe3
+{[%eval 4.06] [%clk 0:13:55]} 26...h6 {[%eval 4.83] [%clk 0:30:20]} 27.Rad1
+{[%eval 4.29] [%clk 0:12:52]} 27...Bd7 {[%eval 3.97] [%clk 0:24:34]} 28.Qxc5
+{[%eval 3.73] [%clk 0:10:54]} 28...Bxc5 {[%eval 4.4] [%clk 0:24:50]} 29.Be3
+{[%eval 4.37] [%clk 0:11:18]} 29...Rc8 {[%eval 5.7] [%clk 0:24:03]} 30.Bxc5
+{[%eval 5.88] [%clk 0:11:24]} 30...Rxc5 {[%eval 5.82] [%clk 0:24:10]} 31.f3
+{[%eval 5.87] [%clk 0:11:50]} 31...exf3 {[%eval 5.87] [%clk 0:23:23]} 32.gxf3
+{[%eval 5.71] [%clk 0:12:14]} 32...Rf6 {[%eval 6.52] [%clk 0:19:21]} 33.Re5
+{[%eval 5.78] [%clk 0:10:50]} 33...g6 {[%eval 6.94] [%clk 0:17:41]} 34.Kf2
+{[%eval 6.65] [%clk 0:10:43]} 34...Rd6 {[%eval 8.18] [%clk 0:13:53]} 35.Ke3
+{[%eval 8.04] [%clk 0:10:20]}
+1-0
+
+[Event "Olomouc 2022"]
+[Site "https://lichess.org/study/TDPZ88DW/laFvCocw"]
+[Date "2022.08.20"]
+[Round "9.19"]
+[White "Soban, Jaroslav"]
+[Black "Mohapl, Tomas"]
+[Result "1/2-1/2"]
+[WhiteElo "2101"]
+[BlackElo "1877"]
+[ECO "B10"]
+[UTCDate "2022.08.20"]
+[UTCTime "06:53:31"]
+[Variant "Standard"]
+[Opening "Caro-Kann Defense: Accelerated Panov Attack, Modern Variation"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.c4 {[%eval 0.23] [%clk 1:30:54]} 1...c6 {[%eval 0.27] [%clk 1:30:53]} 2.e4
+{[%eval 0.0] [%clk 1:31:18]} 2...d5 {[%eval 0.1] [%clk 1:31:14]} 3.exd5
+{[%eval 0.0] [%clk 1:31:42]} 3...cxd5 {[%eval 0.25] [%clk 1:31:39]} 4.cxd5
+{[%eval -0.01] [%clk 1:32:08]} 4...Nf6 {[%eval 0.0] [%clk 1:26:31]} 5.Qa4+
+{[%eval -0.18] [%clk 1:32:27]} 5...Nbd7 {[%eval -0.05] [%clk 1:23:28]} 6.Nc3
+{[%eval -0.18] [%clk 1:32:30]} 6...g6 {[%eval 0.0] [%clk 1:16:11]} 7.Bc4
+{[%eval -0.01] [%clk 1:27:39]} 7...Bg7 {[%eval -0.33] [%clk 1:14:01]} 8.Nf3
+{[%eval -0.17] [%clk 1:19:38]} 8...O-O {[%eval -0.17] [%clk 1:12:35]} 9.d3
+{[%eval -0.1] [%clk 1:19:06]} 9...Nb6 {[%eval 0.38] [%clk 0:46:46]} 10.Qb3
+{[%eval 0.28] [%clk 1:18:58]} 10...Bg4 {[%eval 0.32] [%clk 0:44:31]} 11.Ng5
+{[%eval -0.18] [%clk 0:59:52]} 11...Rc8 {[%eval 0.0] [%clk 0:38:07]} 12.Be3
+{[%eval -0.12] [%clk 0:53:55]} 12...Nxc4 {[%eval -0.1] [%clk 0:15:13]} 13.dxc4
+{[%eval -0.12] [%clk 0:53:44]} 13...Qc7 {[%eval 0.24] [%clk 0:09:03]} 14.h3
+{[%eval 0.0] [%clk 0:38:25]} 14...Bf5 {[%eval 0.18] [%clk 0:08:41]} 15.c5
+{[%eval -0.19] [%clk 0:38:38]} 15...h6 {[%eval 0.0] [%clk 0:07:59]} 16.Nf3
+{[%eval -0.28] [%clk 0:38:49]} 16...Be4 {[%eval 1.57] [%clk 0:07:42]} 17.Nxe4
+{[%eval 0.0] [%clk 0:37:43]} 17...Nxe4 {[%eval -0.1] [%clk 0:08:07]} 18.O-O
+{[%eval 0.0] [%clk 0:29:00]} 18...Nxc5 {[%eval -0.1] [%clk 0:07:18]} 19.Qa3
+{[%eval 0.0] [%clk 0:26:59]} 19...b6 {[%eval -0.16] [%clk 0:05:21]} 20.Rac1
+{[%eval -0.12] [%clk 0:27:19]} 20...Qd6 {[%eval 0.04] [%clk 0:05:27]} 21.b4
+{[%eval 0.11] [%clk 0:23:38]} 21...Ne4 {[%eval 0.07] [%clk 0:04:18]} 22.Qxa7
+{[%eval -0.38] [%clk 0:13:49]} 22...Qxb4 {[%clk 0:03:51]} 23.Qxb6
+{[%clk 0:13:52]} 23...Qxb6 {[%clk 0:03:14]} 24.Bxb6 {[%clk 0:14:20]} 24...Ra8
+{[%clk 0:03:17]} 25.Rfe1 {[%clk 0:11:24]} 25...Nc3 {[%clk 0:02:19]} 26.Rxe7
+{[%clk 0:07:22]}
+1/2-1/2
+
+[Event "Comitec Open"]
+[Site "https://lichess.org/study/AOLAX47I/hpl2yiWs"]
+[Date "2022.08.18"]
+[Round "7.12"]
+[White "Schmidt, Benjamin"]
+[Black "Uhlendorff, Luca"]
+[Result "1/2-1/2"]
+[WhiteElo "1863"]
+[BlackElo "1756"]
+[ECO "D31"]
+[UTCDate "2022.08.18"]
+[UTCTime "13:44:42"]
+[Variant "Standard"]
+[Opening "Queen's Gambit Declined: Charousek Variation"]
+[Annotator "https://lichess.org/@/GBxD"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:57]} 1...d5 {[%eval 0.38] [%clk 1:10:49]} 2.c4
+{[%eval 0.27] [%clk 1:31:19]} 2...e6 {[%eval 0.3] [%clk 1:10:50]} 3.Nc3
+{[%eval 0.39] [%clk 1:31:43]} 3...Be7 {[%eval 0.27] [%clk 1:11:14]} 4.cxd5
+{[%eval 0.35] [%clk 1:32:07]} 4...exd5 {[%eval 0.21] [%clk 1:11:36]} 5.Bf4
+{[%eval 0.38] [%clk 1:32:24]} 5...c6 {[%eval 0.16] [%clk 1:09:46]} 6.e3
+{[%eval 0.0] [%clk 1:32:48]} 6...Bf5 {[%eval 0.24] [%clk 1:09:30]} 7.Nge2
+{[%eval 0.45] [%clk 1:33:12]} 7...Nd7 {[%eval 0.33] [%clk 1:06:28]} 8.Ng3
+{[%eval 0.16] [%clk 1:27:02]} 8...Be6 {[%eval 0.3] [%clk 1:03:07]} 9.Bd3
+{[%eval -1.68] [%clk 1:25:45]} 9...g6 {[%eval 1.0] [%clk 1:03:18]} 10.e4
+{[%eval 0.5] [%clk 1:16:59]} 10...dxe4 {[%eval 0.94] [%clk 1:02:49]} 11.Ngxe4
+{[%eval 0.8] [%clk 1:17:08]} 11...Ngf6 {[%eval 0.69] [%clk 1:01:55]} 12.Ng5
+{[%eval 0.11] [%clk 1:04:05]} 12...Bd5 {[%eval 0.23] [%clk 1:01:01]} 13.O-O
+{[%eval 0.13] [%clk 0:53:40]} 13...O-O {[%eval 0.18] [%clk 0:54:59]} 14.Be5
+{[%eval -1.36] [%clk 0:51:29]} 14...Nxe5 {[%eval -1.31] [%clk 0:53:01]} 15.dxe5
+{[%eval -1.43] [%clk 0:51:55]} 15...Nd7 {[%eval -1.36] [%clk 0:52:49]} 16.Nxd5
+{[%eval -1.39] [%clk 0:51:57]} 16...Bxg5 {[%eval -1.54] [%clk 0:52:58]} 17.e6
+{[%eval -2.04] [%clk 0:42:41]} 17...cxd5 {[%eval -0.66] [%clk 0:52:23]} 18.exd7
+{[%eval -0.76] [%clk 0:43:04]} 18...Qxd7 {[%eval -0.65] [%clk 0:52:40]} 19.Qb3
+{[%eval -0.97] [%clk 0:42:55]} 19...Bf6 {[%eval -0.45] [%clk 0:48:38]} 20.Rfd1
+{[%eval -0.45] [%clk 0:40:47]} 20...d4 {[%eval -0.1] [%clk 0:46:54]} 21.Rac1
+{[%eval -0.35] [%clk 0:40:00]} 21...Rac8 {[%eval -0.26] [%clk 0:46:26]} 22.Bb5
+{[%eval -0.44] [%clk 0:35:44]} 22...Qd6 {[%eval -0.35] [%clk 0:45:22]} 23.Bc4
+{[%eval -0.51] [%clk 0:35:27]} 23...Rc7 {[%eval -0.41] [%clk 0:45:11]} 24.Bd3
+{[%eval -0.49] [%clk 0:34:48]} 24...Rfc8 {[%eval -0.37] [%clk 0:43:38]} 25.Rc4
+{[%eval -0.69] [%clk 0:34:49]} 25...Rxc4 {[%eval -0.48] [%clk 0:36:56]} 26.Bxc4
+{[%eval -0.65] [%clk 0:35:13]} 26...Rc7 {[%eval -0.26] [%clk 0:34:54]} 27.Bd5
+{[%eval -0.56] [%clk 0:30:52]} 27...Qe7 {[%eval -0.37] [%clk 0:33:37]} 28.Bf3
+{[%eval -1.18] [%clk 0:27:44]} 28...Kg7 {[%eval -0.27] [%clk 0:28:41]} 29.g3
+{[%eval -0.41] [%clk 0:27:22]} 29...Qe6 {[%eval -0.12] [%clk 0:25:02]} 30.Qa4
+{[%eval -0.76] [%clk 0:25:48]} 30...Qb6 {[%eval -0.33] [%clk 0:18:33]} 31.Rd2
+{[%eval -0.54] [%clk 0:24:26]} 31...Rc1+ {[%eval -0.45] [%clk 0:17:45]} 32.Kg2
+{[%eval -0.34] [%clk 0:24:50]} 32...Qe6 {[%eval -0.29] [%clk 0:15:00]} 33.Re2
+{[%eval -0.56] [%clk 0:24:34]} 33...Qb6 {[%eval -0.11] [%clk 0:14:29]} 34.Rd2
+{[%eval -0.37] [%clk 0:24:45]} 34...h5 {[%eval -0.25] [%clk 0:10:37]} 35.h4
+{[%eval -0.4] [%clk 0:24:53]} 35...a6 {[%eval -0.07] [%clk 0:06:44]} 36.Bd5
+{[%eval -0.31] [%clk 0:13:10]} 36...Qc7 {[%eval -0.25] [%clk 0:06:43]} 37.Bf3
+{[%eval -0.41] [%clk 0:10:07]} 37...Qb6 {[%eval -0.05] [%clk 0:03:21]} 38.Bd5
+{[%eval -0.3] [%clk 0:10:15]} 38...Rc5 {[%eval -0.23] [%clk 0:02:32]} 39.Qd7
+{[%eval -0.41] [%clk 0:09:17]} 39...Rc7 {[%eval -0.33] [%clk 0:02:48]} 40.Qa4
+{[%eval -0.26] [%clk 0:08:32]} 40...Qc5 {[%eval -0.25] [%clk 0:02:33]} 41.Be4
+{[%eval -0.36] [%clk 0:05:28]} 41...Qe7 {[%eval -0.19] [%clk 0:20:45]} 42.Bf3
+{[%eval -0.53] [%clk 0:34:56]} 42...Qd6 {[%eval -0.18] [%clk 0:18:40]} 43.Qb3
+{[%eval -0.17] [%clk 0:32:01]} 43...b5 {[%eval -0.32] [%clk 0:17:46]} 44.a3
+{[%eval -0.46] [%clk 0:31:09]} 44...Qc5 {[%eval -0.12] [%clk 0:16:12]} 45.Be4
+{[%eval -0.1] [%clk 0:29:42]} 45...Qc4 {[%eval -0.16] [%clk 0:15:13]} 46.Qd3
+{[%eval -0.18] [%clk 0:29:47]} 46...Qe6 {[%eval -0.1] [%clk 0:13:38]} 47.Re2
+{[%eval -0.31] [%clk 0:29:14]} 47...Qb6 {[%eval 0.0] [%clk 0:12:14]} 48.Rc2
+{[%eval 0.0] [%clk 0:26:28]} 48...Re7 {[%eval 0.0] [%clk 0:11:25]} 49.Rc6
+{[%eval 0.0] [%clk 0:22:13]} 49...Qa7 {[%eval 0.0] [%clk 0:11:40]} 50.Rc2
+{[%eval 0.0] [%clk 0:21:10]} 50...Qb8 {[%eval 0.0] [%clk 0:10:16]} 51.Rc6
+{[%eval -0.2] [%clk 0:19:16]} 51...Qe5 {[%eval 0.0] [%clk 0:08:46]} 52.Bf3
+{[%eval -0.23] [%clk 0:19:29]} 52...Re6 {[%eval 0.0] [%clk 0:08:55]} 53.Rc2
+{[%eval -0.04] [%clk 0:19:26]} 53...Qe1 {[%eval -0.12] [%clk 0:08:07]} 54.Bd1
+{[%eval -0.14] [%clk 0:09:47]} 54...Qa5 {[%eval -0.02] [%clk 0:05:25]} 55.Re2
+{[%eval -0.19] [%clk 0:09:19]} 55...Rxe2 {[%eval 0.0] [%clk 0:05:42]} 56.Bxe2
+{[%eval 0.0] [%clk 0:09:38]} 56...Qc7 {[%eval 0.0] [%clk 0:05:58]} 57.Qd2
+{[%eval -0.04] [%clk 0:08:03]} 57...Qd6 {[%eval 0.0] [%clk 0:06:15]} 58.Bd3
+{[%eval 0.0] [%clk 0:08:05]} 58...Qd5+ {[%eval 0.0] [%clk 0:06:17]} 59.Kg1
+{[%eval 0.0] [%clk 0:07:43]} 59...g5 {[%eval 0.0] [%clk 0:04:54]} 60.hxg5
+{[%eval 0.0] [%clk 0:07:59]} 60...Qxg5 {[%eval 0.0] [%clk 0:02:47]} 61.Qxg5+
+{[%eval 0.0] [%clk 0:08:12]} 61...Bxg5 {[%eval 0.0] [%clk 0:03:08]} 62.a4
+{[%eval 0.0] [%clk 0:08:30]} 62...bxa4 {[%eval 0.0] [%clk 0:03:21]} 63.Bxa6
+{[%eval 0.0] [%clk 0:08:52]} 63...Bc1 {[%eval -0.02] [%clk 0:03:42]} 64.Bb5
+{[%eval 0.0] [%clk 0:09:15]} 64...Bxb2 {[%eval 0.0] [%clk 0:03:51]} 65.Bxa4
+{[%eval 0.0] [%clk 0:09:42]} 65...d3 {[%eval -0.02] [%clk 0:04:07]} 66.Kg2
+{[%eval 0.0] [%clk 0:07:23]} 66...f6 {[%eval 0.0] [%clk 0:03:43]} 67.g4
+{[%eval 0.0] [%clk 0:05:28]} 67...h4 {[%eval 0.0] [%clk 0:02:56]} 68.Kh3
+{[%eval 0.0] [%clk 0:05:52]} 68...Bd4 {[%eval 0.0] [%clk 0:03:16]} 69.Kxh4
+{[%eval -0.02] [%clk 0:06:18]} 69...Bxf2+ {[%eval 0.0] [%clk 0:03:33]} 70.Kh3
+{[%eval 0.0] [%clk 0:05:08]} 70...Kg6 {[%eval 0.0] [%clk 0:03:47]} 71.Kg2
+{[%eval 0.0] [%clk 0:05:22]} 71...Bd4 {[%eval 0.0] [%clk 0:03:30]} 72.Kf3
+{[%clk 0:05:30]} 72...Bc5 {[%clk 0:03:34]} 73.Kf4 {[%clk 0:05:37]} 73...Ba3
+{[%clk 0:03:48]} 74.Be8+ {[%clk 0:05:46]}
+1/2-1/2
+
+[Event "Round 7: Felix Blohberger - Marc Morgunov"]
+[Site "https://lichess.org/study/Ym26MkD5/Yd5SWXfS"]
+[Date "2022.08.17"]
+[Round ""]
+[White "Felix Blohberger"]
+[Black "Marc Morgunov"]
+[Result "1/2-1/2"]
+[ECO "E62"]
+[Annotator "https://lichess.org/@/loepare"]
+[UTCDate "2022.08.17"]
+[UTCTime "12:30:35"]
+[Variant "Standard"]
+[Opening "King's Indian Defense: Fianchetto Variation, Karlsbad Variation"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:29]} 1...Nf6 {[%eval 0.23] [%clk 1:30:29]} 2.c4
+{[%eval 0.34] [%clk 1:30:51]} 2...g6 {[%eval 0.3] [%clk 1:30:55]} 3.g3
+{[%eval 0.21] [%clk 1:31:07]} 3...Bg7 {[%eval 0.34] [%clk 1:31:21]} 4.Bg2
+{[%eval 0.46] [%clk 1:31:30]} 4...O-O {[%eval 0.44] [%clk 1:30:57]} 5.Nc3
+{[%eval 0.41] [%clk 1:31:51]} 5...d6 {[%eval 0.37] [%clk 1:31:05]} 6.Nf3
+{[%eval 0.27] [%clk 1:32:12]} 6...Nc6 {[%eval 0.71] [%clk 1:30:41]} 7.d5
+{[%eval 0.58] [%clk 1:32:35]} 7...Na5 {[%eval 0.59] [%clk 1:30:56]} 8.b3
+{[%eval 0.46] [%clk 1:32:56]} 8...c6 {[%eval 0.68] [%clk 1:16:25]} 9.Bb2
+{[%eval 0.79] [%clk 1:33:14]} 9...cxd5 {[%eval 0.79] [%clk 1:15:58]} 10.cxd5
+{[%eval 0.87] [%clk 1:33:36]} 10...Bd7 {[%eval 1.19] [%clk 1:04:21]} 11.Nd4
+{[%eval 1.08] [%clk 1:33:59]} 11...Rc8 {[%eval 1.16] [%clk 1:04:28]} 12.O-O
+{[%eval 1.07] [%clk 1:33:36]} 12...Qb6 {[%eval 1.27] [%clk 1:03:27]} 13.Qd2
+{[%eval 1.49] [%clk 1:25:51]} 13...e5 {[%eval 1.57] [%clk 0:58:13]} 14.dxe6
+{[%eval 1.43] [%clk 1:23:19]} 14...fxe6 {[%eval 1.35] [%clk 0:58:28]} 15.e4
+{[%eval 0.59] [%clk 1:12:01]} 15...Ng4 {[%eval 0.64] [%clk 0:51:28]} 16.Rad1
+{[%eval 0.99] [%clk 0:59:44]} 16...Bh6 {[%eval 1.79] [%clk 0:39:24]} 17.Qe2
+{[%eval 0.97] [%clk 0:49:07]} 17...Ne5 {[%eval 2.42] [%clk 0:36:50]} 18.Kh1
+{[%eval 1.69] [%clk 0:45:48]} 18...a6 {[%eval 3.87] [%clk 0:32:15]} 19.f4
+{[%eval 3.88] [%clk 0:45:16]} 19...Nec6 {[%eval 3.6] [%clk 0:31:21]} 20.Nxc6
+{[%eval 3.68] [%clk 0:34:43]} 20...Rxc6 {[%eval 4.26] [%clk 0:31:12]} 21.Qd2
+{[%eval 2.47] [%clk 0:31:59]} 21...Qb4 {[%eval 2.87] [%clk 0:26:48]} 22.Ne2
+{[%eval 1.76] [%clk 0:26:25]} 22...Qxd2 {[%eval 1.89] [%clk 0:26:35]} 23.Rxd2
+{[%eval 1.74] [%clk 0:26:52]} 23...e5 {[%eval 1.87] [%clk 0:20:08]} 24.Ba3
+{[%eval 1.5] [%clk 0:22:42]} 24...Bg4 {[%eval 2.22] [%clk 0:19:03]} 25.Bb4
+{[%eval 0.92] [%clk 0:19:49]} 25...b6 {[%eval 0.9] [%clk 0:19:04]} 26.h3
+{[%eval 0.8] [%clk 0:19:01]} 26...Bxe2 {[%eval 1.15] [%clk 0:19:21]} 27.Rxe2
+{[%eval 1.0] [%clk 0:19:29]} 27...Nb7 {[%eval 0.95] [%clk 0:18:54]} 28.Rd1
+{[%eval 0.27] [%clk 0:17:16]} 28...Rfc8 {[%eval 0.41] [%clk 0:16:29]} 29.fxe5
+{[%eval 0.07] [%clk 0:14:44]} 29...dxe5 {[%eval 0.02] [%clk 0:15:55]} 30.Rd5
+{[%eval 0.0] [%clk 0:13:25]} 30...Rc1+ {[%eval 0.03] [%clk 0:13:37]} 31.Kh2
+{[%eval 0.05] [%clk 0:13:46]} 31...a5 {[%eval 0.11] [%clk 0:13:56]} 32.Be7
+{[%eval 0.0] [%clk 0:08:03]} 32...R1c2 {[%eval 0.08] [%clk 0:12:24]} 33.Rxc2
+{[%eval 0.03] [%clk 0:08:07]} 33...Rxc2 {[%eval 0.11] [%clk 0:12:50]} 34.Rxe5
+{[%eval 0.0] [%clk 0:06:06]} 34...Kf7 {[%eval -0.1] [%clk 0:09:13]} 35.Bh4
+{[%eval 0.0] [%clk 0:04:20]} 35...Nc5 {[%eval 0.0] [%clk 0:09:36]} 36.Re7+
+{[%eval 0.0] [%clk 0:04:31]} 36...Kg8 {[%eval 0.0] [%clk 0:08:29]} 37.Re8+
+{[%eval 0.0] [%clk 0:02:28]} 37...Kf7 {[%eval 0.0] [%clk 0:08:56]} 38.Re7+
+{[%eval 0.0] [%clk 0:02:47]} 38...Kg8 {[%eval 0.0] [%clk 0:09:12]} 39.Re8+
+{[%eval 0.0] [%clk 0:02:21]}
+1/2-1/2
+
+[Event "Spanish Championship"]
+[Site "chess24.com"]
+[Date "2022.08.13"]
+[Round "3"]
+[White "Silva Lucena, Cristian"]
+[Black "Merario Alarcon, Andres"]
+[Result "1-0"]
+[WhiteElo "2234"]
+[BlackElo "2423"]
+[ECO "B75"]
+[WhiteTitle "FM"]
+[BlackTitle "IM"]
+[Board "10"]
+[UTCDate "2022.08.13"]
+[UTCTime "07:50:13"]
+[Variant "Standard"]
+[Opening
+"Sicilian Defense: Dragon Variation, Yugoslav Attack, Early Deviations"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:19]} 1...c5 {[%eval 0.32] [%clk 1:30:47]} 2.Nf3
+{[%eval 0.0] [%clk 1:30:41]} 2...d6 {[%eval 0.0] [%clk 1:30:41]} 3.d4
+{[%eval 0.3] [%clk 1:30:36]} 3...cxd4 {[%eval 0.13] [%clk 1:31:06]} 4.Nxd4
+{[%eval 0.29] [%clk 1:31:00]} 4...Nf6 {[%eval 0.31] [%clk 1:31:22]} 5.Nc3
+{[%eval 0.18] [%clk 1:31:27]} 5...g6 {[%eval 0.79] [%clk 1:31:07]} 6.Be3
+{[%eval 0.46] [%clk 1:31:51]} 6...Bg7 {[%eval 0.74] [%clk 1:31:30]} 7.f3
+{[%eval 0.5] [%clk 1:32:16]} 7...a6 {[%eval 0.77] [%clk 1:31:18]} 8.Qd2
+{[%eval 1.0] [%clk 1:32:18]} 8...h5 {[%eval 0.92] [%clk 1:31:39]} 9.O-O-O
+{[%eval 0.56] [%clk 1:30:26]} 9...b5 {[%eval 0.51] [%clk 1:30:42]} 10.Nb3
+{[%eval 0.41] [%clk 1:29:10]} 10...Nbd7 {[%eval 0.42] [%clk 1:24:13]} 11.Nd5
+{[%eval -0.08] [%clk 1:24:51]} 11...Bb7 {[%eval 0.09] [%clk 1:23:05]} 12.Nxf6+
+{[%eval 0.17] [%clk 1:24:22]} 12...Bxf6 {[%eval 0.14] [%clk 1:23:13]} 13.Na5
+{[%eval -0.08] [%clk 1:23:49]} 13...Qc7 {[%eval 0.12] [%clk 1:23:00]} 14.Nxb7
+{[%eval -0.05] [%clk 1:23:48]} 14...Qxb7 {[%eval 0.05] [%clk 1:23:28]} 15.Qd5
+{[%eval 0.07] [%clk 1:23:44]} 15...Qxd5 {[%eval 0.6] [%clk 1:21:18]} 16.Rxd5
+{[%eval 0.57] [%clk 1:24:10]} 16...O-O {[%eval 0.41] [%clk 1:19:10]} 17.f4
+{[%eval 0.34] [%clk 1:22:49]} 17...Bg7 {[%eval 0.46] [%clk 1:05:18]} 18.e5
+{[%eval 0.45] [%clk 1:19:27]} 18...Bh6 {[%eval 0.97] [%clk 0:58:17]} 19.exd6
+{[%eval 0.89] [%clk 1:15:32]} 19...Nf6 {[%eval 1.19] [%clk 0:58:16]} 20.dxe7
+{[%eval 0.68] [%clk 1:15:10]} 20...Nxd5 {[%eval 0.75] [%clk 0:55:37]} 21.exf8=Q+
+{[%eval 0.82] [%clk 1:15:26]} 21...Rxf8 {[%eval 0.74] [%clk 0:56:05]} 22.Bd2
+{[%eval 0.71] [%clk 1:15:25]} 22...Bxf4 {[%eval 0.71] [%clk 0:56:24]} 23.Bxf4
+{[%eval 0.62] [%clk 1:15:14]} 23...Nxf4 {[%eval 0.66] [%clk 0:56:53]} 24.g3
+{[%eval 0.58] [%clk 1:15:34]} 24...Ne6 {[%eval 0.51] [%clk 0:54:06]} 25.Bg2
+{[%eval 0.78] [%clk 1:15:15]} 25...Rd8 {[%eval 1.75] [%clk 0:50:58]} 26.Rd1
+{[%eval 1.84] [%clk 1:15:15]} 26...Rxd1+ {[%eval 1.87] [%clk 0:50:58]} 27.Kxd1
+{[%eval 1.69] [%clk 1:15:44]} 27...Kf8 {[%eval 1.58] [%clk 0:35:25]} 28.Kd2
+{[%eval 2.12] [%clk 1:12:10]} 28...Ke7 {[%eval 2.12] [%clk 0:32:41]} 29.Kc3
+{[%eval 1.2] [%clk 1:12:22]} 29...Kd6 {[%eval 1.32] [%clk 0:31:36]} 30.Kb4
+{[%eval 0.68] [%clk 1:11:53]} 30...Nd4 {[%eval 0.46] [%clk 0:31:17]} 31.c3
+{[%eval 1.5] [%clk 1:11:21]} 31...Nc6+ {[%eval 1.39] [%clk 0:31:14]} 32.Bxc6
+{[%eval 1.66] [%clk 1:11:35]} 32...Kxc6 {[%eval 1.37] [%clk 0:31:43]} 33.c4
+{[%eval 1.64] [%clk 1:11:38]} 33...g5 {[%eval 2.12] [%clk 0:21:40]} 34.Kc3
+{[%eval 0.42] [%clk 1:09:25]} 34...f5 {[%eval 5.25] [%clk 0:16:51]} 35.cxb5+
+{[%eval 5.39] [%clk 1:03:39]} 35...Kxb5 {[%eval 7.05] [%clk 0:15:12]} 36.Kd4
+{[%eval 6.69] [%clk 1:02:50]} 36...a5 {[%eval 7.46] [%clk 0:06:36]} 37.Ke5
+{[%eval 7.45] [%clk 1:01:25]} 37...f4 {[%eval 7.76] [%clk 0:06:45]} 38.gxf4
+{[%eval 8.07] [%clk 1:00:50]} 38...gxf4 {[%eval 8.75] [%clk 0:07:13]} 39.Kxf4
+{[%eval 8.96] [%clk 1:00:30]} 39...Kc4 {[%eval 9.39] [%clk 0:07:32]} 40.h4
+{[%eval 11.67] [%clk 0:57:01]} 40...Kd3 {[%eval 11.16] [%clk 0:07:41]} 41.Kg5
+{[%eval 11.62] [%clk 0:57:02]} 41...Kc2 {[%eval 60.3] [%clk 0:08:05]} 42.Kxh5
+{[%eval 60.21] [%clk 0:57:25]} 42...Kxb2 {[%eval 60.24] [%clk 0:08:30]} 43.a4
+{[%eval 60.28] [%clk 0:57:46]} 43...Kb3 {[%eval 60.22] [%clk 0:07:06]} 44.Kg4
+{[%clk 0:58:04]} 44...Kxa4 {[%clk 0:07:32]} 45.h5 {[%clk 0:58:30]} 45...Kb3
+{[%clk 0:07:55]} 46.h6 {[%clk 0:58:55]}
+1-0
+
+[Event "Spanish Championship"]
+[Site "chess24.com"]
+[Date "2022.08.18"]
+[Round "9"]
+[White "Garcia Fernandez, Victor"]
+[Black "Castellanos Gomez, Alejandro"]
+[Result "1-0"]
+[WhiteElo "2157"]
+[BlackElo "2266"]
+[ECO "D35"]
+[BlackTitle "FM"]
+[Board "31"]
+[UTCDate "2022.08.18"]
+[UTCTime "14:36:25"]
+[Variant "Standard"]
+[Opening "Queen's Gambit Declined: Exchange Variation, Positional Variation"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.d4 {[%eval 0.0] [%clk 1:30:57]} 1...d5 {[%eval 0.38] [%clk 1:30:54]} 2.c4
+{[%eval 0.27] [%clk 1:31:21]} 2...e6 {[%eval 0.3] [%clk 1:30:58]} 3.Nc3
+{[%eval 0.39] [%clk 1:31:27]} 3...Nf6 {[%eval 0.41] [%clk 1:31:04]} 4.cxd5
+{[%eval 0.16] [%clk 1:31:41]} 4...exd5 {[%eval 0.38] [%clk 1:31:20]} 5.Bg5
+{[%eval 0.35] [%clk 1:31:53]} 5...Be7 {[%eval 0.28] [%clk 1:31:34]} 6.e3
+{[%eval 0.32] [%clk 1:31:44]} 6...O-O {[%eval 0.34] [%clk 1:31:40]} 7.Bd3
+{[%eval 0.2] [%clk 1:31:48]} 7...c6 {[%eval 0.27] [%clk 1:31:54]} 8.h3
+{[%eval 0.42] [%clk 1:31:48]} 8...Re8 {[%eval 0.3] [%clk 1:30:22]} 9.Bf4
+{[%eval 0.45] [%clk 1:30:17]} 9...Nbd7 {[%eval 0.35] [%clk 1:27:09]} 10.Nf3
+{[%eval 0.25] [%clk 1:28:37]} 10...Nf8 {[%eval 0.24] [%clk 1:24:36]} 11.Qc2
+{[%eval 0.19] [%clk 1:09:58]} 11...Ng6 {[%eval 0.32] [%clk 1:19:48]} 12.Bh2
+{[%eval 0.17] [%clk 1:27:33]} 12...Bd6 {[%eval 0.25] [%clk 1:15:29]} 13.Bxd6
+{[%eval 0.24] [%clk 1:27:15]} 13...Qxd6 {[%eval 0.7] [%clk 1:15:48]} 14.O-O-O
+{[%eval 0.37] [%clk 1:27:32]} 14...b5 {[%eval 0.43] [%clk 0:43:47]} 15.Kb1
+{[%eval 0.29] [%clk 1:27:02]} 15...Rb8 {[%eval 0.83] [%clk 0:37:28]} 16.g4
+{[%eval 0.73] [%clk 1:24:53]} 16...Nd7 {[%eval 1.07] [%clk 0:36:29]} 17.h4
+{[%eval 0.0] [%clk 1:14:33]} 17...Nb6 {[%eval 1.12] [%clk 0:34:46]} 18.Rdg1
+{[%eval 0.8] [%clk 1:14:07]} 18...Nc4 {[%eval 1.0] [%clk 0:31:05]} 19.Ng5
+{[%eval 0.2] [%clk 1:07:46]} 19...Qe7 {[%eval 2.25] [%clk 0:28:25]} 20.Nxh7
+{[%eval 0.55] [%clk 1:06:24]} 20...Be6 {[%eval 2.5] [%clk 0:19:33]} 21.g5
+{[%eval 1.23] [%clk 1:03:51]} 21...b4 {[%eval 1.0] [%clk 0:18:47]} 22.Na4
+{[%eval 1.14] [%clk 1:02:37]} 22...b3 {[%eval 1.19] [%clk 0:19:01]} 23.axb3
+{[%eval 1.09] [%clk 1:02:38]} 23...Rxb3 {[%eval 1.14] [%clk 0:19:17]} 24.Bxc4
+{[%eval 1.23] [%clk 1:02:23]} 24...dxc4 {[%eval 1.0] [%clk 0:19:32]} 25.h5
+{[%eval 1.23] [%clk 1:00:45]} 25...Bd5 {[%eval 1.06] [%clk 0:19:25]} 26.hxg6
+{[%eval 1.15] [%clk 0:13:35]} 26...Be4 {[%eval 1.2] [%clk 0:19:16]} 27.Nf6+
+{[%eval 1.17] [%clk 0:14:01]} 27...gxf6 {[%eval 1.18] [%clk 0:17:53]} 28.gxf7+
+{[%eval 0.92] [%clk 0:14:26]} 28...Kxf7 {[%eval 1.18] [%clk 0:17:18]} 29.Rh7+
+{[%eval 1.02] [%clk 0:14:40]} 29...Kg6 {[%eval 1.19] [%clk 0:16:35]} 30.gxf6+
+{[%eval 0.78] [%clk 0:11:46]} 30...Kxh7 {[%eval 0.8] [%clk 0:11:38]} 31.fxe7
+{[%eval 0.6] [%clk 0:11:59]} 31...Bxc2+ {[%eval 0.83] [%clk 0:12:03]} 32.Kxc2
+{[%eval 0.6] [%clk 0:12:27]} 32...Rxe7 {[%eval 0.78] [%clk 0:12:25]} 33.Nc5
+{[%eval 0.73] [%clk 0:12:35]} 33...Rb8 {[%eval 0.95] [%clk 0:12:46]} 34.Rg3
+{[%eval 0.55] [%clk 0:11:53]} 34...Kh6 {[%eval 1.2] [%clk 0:12:29]} 35.f4
+{[%eval 0.98] [%clk 0:11:30]} 35...Rbe8 {[%eval 1.67] [%clk 0:10:56]} 36.Kd2
+{[%eval 1.47] [%clk 0:07:53]} 36...Kh5 {[%eval 3.33] [%clk 0:10:44]} 37.Rg5+
+{[%eval 1.52] [%clk 0:06:09]} 37...Kh4 {[%eval 1.7] [%clk 0:10:47]} 38.e4
+{[%eval 0.7] [%clk 0:06:29]} 38...Rf8 {[%eval 1.5] [%clk 0:08:42]} 39.Ke3
+{[%eval 1.04] [%clk 0:06:48]} 39...Rb8 {[%eval 3.65] [%clk 0:08:47]} 40.Rg2
+{[%eval 3.27] [%clk 0:06:18]} 40...Kh3 {[%eval 4.13] [%clk 0:09:08]} 41.Kf3
+{[%eval 4.0] [%clk 0:06:21]} 41...Rd8 {[%eval 4.78] [%clk 0:08:45]} 42.Rd2
+{[%eval 4.25] [%clk 0:06:40]} 42...Rg8 {[%eval 4.46] [%clk 0:06:27]} 43.e5
+{[%eval 4.61] [%clk 0:06:37]} 43...Rg3+ {[%eval 4.92] [%clk 0:06:04]} 44.Ke4
+{[%eval 4.51] [%clk 0:07:06]} 44...Kg4 {[%eval 4.9] [%clk 0:06:24]} 45.f5
+{[%eval 4.18] [%clk 0:06:14]} 45...Rg1 {[%eval 4.68] [%clk 0:06:41]} 46.Re2
+{[%eval 4.43] [%clk 0:06:22]} 46...Rh7 {[%eval 4.77] [%clk 0:06:18]} 47.e6
+{[%eval 4.88] [%clk 0:05:26]} 47...Rh2 {[%eval 5.3] [%clk 0:06:13]} 48.Re3
+{[%eval 5.3] [%clk 0:05:03]} 48...Rf1 {[%eval 5.62] [%clk 0:05:45]} 49.e7
+{[%eval 5.3] [%clk 0:05:04]} 49...Rf4+ {[%eval 7.02] [%clk 0:05:18]} 50.Ke5
+{[%eval 6.9] [%clk 0:05:34]} 50...Rxf5+ {[%eval 7.19] [%clk 0:05:45]} 51.Kd6
+{[%eval 6.84] [%clk 0:05:19]} 51...Rh6+ {[%eval 7.28] [%clk 0:05:48]} 52.Re6
+{[%eval 5.43] [%clk 0:05:29]} 52...Rd5+ {[%eval 5.4] [%clk 0:06:02]} 53.Kxc6
+{[%eval 8.48] [%clk 0:05:51]} 53...Rxc5+ {[%eval 8.37] [%clk 0:03:38]} 54.dxc5
+{[%eval 8.04] [%clk 0:06:20]} 54...Rxe6+ {[%eval 8.65] [%clk 0:04:00]} 55.Kd7
+{[%eval 8.47] [%clk 0:06:45]} 55...Kf5 {[%eval 8.75] [%clk 0:04:18]} 56.c6
+{[%eval 8.75] [%clk 0:07:07]} 56...Ke5 {[%eval 8.87] [%clk 0:04:24]} 57.c7
+{[%eval 9.25] [%clk 0:07:24]} 57...Rd6+ {[%eval 9.16] [%clk 0:04:46]} 58.Ke8
+{[%eval 8.65] [%clk 0:07:47]} 58...Rc6 {[%eval 8.87] [%clk 0:05:07]} 59.Kd7
+{[%eval 8.08] [%clk 0:07:32]} 59...Rd6+ {[%eval 8.98] [%clk 0:05:36]} 60.Kc8
+{[%eval 8.58] [%clk 0:06:59]} 60...Re6 {[%eval 8.43] [%clk 0:06:02]} 61.Kb8
+{[%eval 8.82] [%clk 0:07:16]} 61...Rxe7 {[%eval 9.26] [%clk 0:04:21]} 62.c8=Q
+{[%eval 9.3] [%clk 0:07:42]} 62...Kd5 {[%eval 9.1] [%clk 0:04:05]} 63.Qd8+
+{[%eval 9.27] [%clk 0:07:55]} 63...Ke6 {[%eval 9.52] [%clk 0:04:33]} 64.Qg8+
+{[%eval 9.84] [%clk 0:08:03]} 64...Rf7 {[%eval 10.6] [%clk 0:03:55]} 65.Qg6+
+{[%eval 10.43] [%clk 0:08:32]} 65...Ke7 {[%eval 10.24] [%clk 0:04:14]} 66.Qe4+
+{[%eval 10.93] [%clk 0:08:57]} 66...Kd6 {[%eval 12.87] [%clk 0:04:31]} 67.Qd4+
+{[%eval 12.79] [%clk 0:09:21]} 67...Ke7 {[%eval 12.5] [%clk 0:04:16]} 68.Qxa7+
+{[%eval 11.87] [%clk 0:09:37]} 68...Ke6 {[%eval 11.67] [%clk 0:04:26]} 69.Qd4
+{[%eval 12.54] [%clk 0:09:44]} 69...Rf8+ {[%eval 12.45] [%clk 0:04:47]} 70.Kb7
+{[%eval 11.29] [%clk 0:10:08]} 70...Rf7+ {[%eval 12.5] [%clk 0:05:14]} 71.Kb6
+{[%eval 12.15] [%clk 0:10:31]} 71...Rf6 {[%eval 12.6] [%clk 0:05:33]} 72.Qxc4+
+{[%eval 12.86] [%clk 0:10:55]} 72...Ke5+ {[%eval 12.56] [%clk 0:05:58]} 73.Kc5
+{[%eval 12.52] [%clk 0:11:16]} 73...Rf8 {[%eval #20] [%clk 0:06:07]} 74.Qe2+
+{[%eval 152.65] [%clk 0:11:26]} 74...Kf6 {[%clk 0:06:32]} 75.Qf3+
+{[%clk 0:11:46]} 75...Ke7 {[%clk 0:07:01]} 76.Qxf8+ {[%clk 0:11:45]}
+1-0
+
+[Event "National Greek Team Championship"]
+[Site "https://lichess.org/study/fKlvR89v/4zA2rdpn"]
+[Date "2022.08.13"]
+[Round "3.8"]
+[White "Kouvidis, Ioannis"]
+[Black "Blitsas, Orestis"]
+[Result "1-0"]
+[ECO "D01"]
+[UTCDate "2022.08.13"]
+[UTCTime "19:29:31"]
+[Variant "Standard"]
+[Opening "Rapport-Jobava System"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.d4 {[%clk 1:30:54]} 1...d5 {[%clk 1:29:42]} 2.Nc3 {[%clk 1:31:17]} 2...Nf6
+{[%clk 1:30:06]} 3.Bf4 {[%clk 1:31:41]} 3...c5 {[%clk 1:30:32]} 4.e3
+{[%clk 1:32:01]} 4...cxd4 {[%clk 1:30:59]} 5.exd4 {[%clk 1:32:26]} 5...a6
+{[%clk 1:31:23]} 6.Nf3 {[%clk 1:32:52]} 6...Nc6 {[%clk 1:31:44]} 7.Ne5
+{[%clk 1:33:01]} 7...Bd7 {[%clk 1:30:58]} 8.Nxc6 {[%clk 1:26:20]} 8...Bxc6
+{[%clk 1:29:33]} 9.Qf3 {[%clk 1:09:19]} 9...e6 {[%clk 1:26:35]} 10.O-O-O
+{[%clk 1:08:19]} 10...b5 {[%clk 1:25:02]} 11.Bd3 {[%clk 1:07:18]} 11...b4
+{[%clk 1:21:13]} 12.Ne2 {[%clk 1:06:57]} 12...Bb5 {[%clk 0:58:24]} 13.Kb1
+{[%clk 1:04:09]} 13...Bxd3 {[%clk 0:56:40]} 14.Qxd3 {[%clk 1:03:05]} 14...Ne4
+{[%clk 0:56:17]} 15.Qe3 {[%clk 0:57:11]} 15...a5 {[%clk 0:54:15]} 16.Ng3
+{[%clk 0:49:13]} 16...Nd6 {[%clk 0:49:48]} 17.Bxd6 {[%clk 0:48:42]} 17...Bxd6
+{[%clk 0:50:05]} 18.Nh5 {[%clk 0:39:15]} 18...g6 {[%clk 0:48:07]} 19.Ng3
+{[%clk 0:39:11]} 19...Qc7 {[%clk 0:47:09]} 20.Ne2 {[%clk 0:38:44]} 20...a4
+{[%clk 0:45:10]} 21.h4 {[%clk 0:37:39]} 21...h5 {[%clk 0:43:21]} 22.f3
+{[%clk 0:31:53]} 22...Rc8 {[%clk 0:35:35]} 23.Rd2 {[%clk 0:28:08]} 23...Kd7
+{[%clk 0:34:57]} 24.g3 {[%clk 0:26:12]} 24...Rb8 {[%clk 0:33:27]} 25.f4
+{[%clk 0:25:51]} 25...Rb6 {[%clk 0:33:19]} 26.Rc1 {[%clk 0:22:04]} 26...Rhb8
+{[%clk 0:33:12]} 27.Ng1 {[%clk 0:19:26]} 27...Qb7 {[%clk 0:30:20]} 28.Nf3
+{[%clk 0:14:34]} 28...b3 {[%clk 0:24:56]} 29.cxb3 {[%clk 0:14:51]} 29...axb3
+{[%clk 0:24:58]} 30.a3 {[%clk 0:14:33]} 30...Qa6 {[%clk 0:13:44]} 31.Ne5+
+{[%clk 0:12:27]} 31...Ke8 {[%clk 0:13:57]} 32.Qd3 {[%clk 0:10:20]} 32...Qa4
+{[%clk 0:12:59]} 33.Rc3 {[%clk 0:05:50]} 33...Ra8 {[%clk 0:11:45]} 34.Kc1
+{[%clk 0:04:46]} 34...Bxa3 {[%clk 0:11:14]} 35.bxa3 {[%clk 0:05:05]} 35...Qxa3+
+{[%clk 0:11:37]} 36.Rb2 {[%clk 0:04:58]} 36...Qa1+ {[%clk 0:02:01]} 37.Qb1
+{[%clk 0:05:25]} 37...Qxb1+ {[%clk 0:00:38]} 38.Kxb1 {[%clk 0:05:27]}
+1-0
+
+[Event "National Greek Team Championship"]
+[Site "https://lichess.org/study/KilCOJ2m/YCAhriWx"]
+[Date "2022.08.17"]
+[Round "7.26"]
+[White "Kratimenou, Georgia"]
+[Black "Chatziioannidi, Filippa"]
+[Result "0-1"]
+[WhiteElo "1494"]
+[BlackElo "1499"]
+[ECO "B90"]
+[UTCDate "2022.08.17"]
+[UTCTime "06:48:10"]
+[Variant "Standard"]
+[Opening "Sicilian Defense: Najdorf Variation, Freak Attack"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:56]} 1...c5 {[%eval 0.32] [%clk 1:30:54]} 2.Nf3
+{[%eval 0.0] [%clk 1:31:22]} 2...d6 {[%eval 0.0] [%clk 1:31:20]} 3.d4
+{[%eval 0.3] [%clk 1:31:49]} 3...cxd4 {[%eval 0.13] [%clk 1:31:46]} 4.Nxd4
+{[%eval 0.27] [%clk 1:32:14]} 4...Nf6 {[%eval 0.31] [%clk 1:32:12]} 5.Nc3
+{[%eval 0.18] [%clk 1:32:37]} 5...a6 {[%eval 0.0] [%clk 1:32:37]} 6.Rg1
+{[%eval 0.0] [%clk 1:33:04]} 6...e5 {[%eval 0.23] [%clk 1:28:52]} 7.Nb3
+{[%eval 0.19] [%clk 1:33:29]} 7...Be6 {[%eval 0.19] [%clk 1:28:17]} 8.g4
+{[%eval 0.28] [%clk 1:33:51]} 8...Nc6 {[%eval 1.26] [%clk 1:21:05]} 9.Be3
+{[%eval 0.07] [%clk 1:33:27]} 9...b5 {[%eval 1.42] [%clk 1:20:29]} 10.g5
+{[%eval 1.67] [%clk 1:31:25]} 10...Nd7 {[%eval 1.41] [%clk 1:20:53]} 11.Qd2
+{[%eval 1.57] [%clk 1:28:43]} 11...Nb6 {[%eval 1.86] [%clk 1:20:06]} 12.Bxb6
+{[%eval 1.53] [%clk 1:28:27]} 12...Qxb6 {[%eval 1.34] [%clk 1:20:23]} 13.Nd5
+{[%eval 1.17] [%clk 1:27:41]} 13...Bxd5 {[%eval 1.46] [%clk 1:20:08]} 14.Qxd5
+{[%eval -0.11] [%clk 1:26:38]} 14...Rc8 {[%eval 0.02] [%clk 1:19:49]} 15.c3
+{[%eval 0.03] [%clk 1:21:04]} 15...Ne7 {[%eval 0.02] [%clk 1:18:52]} 16.Qd3
+{[%eval 0.0] [%clk 1:19:08]} 16...Ng6 {[%eval 0.0] [%clk 1:18:54]} 17.Nc1
+{[%eval -0.81] [%clk 1:11:30]} 17...Nf4 {[%eval 0.08] [%clk 1:11:47]} 18.Qd2
+{[%eval -0.63] [%clk 1:09:45]} 18...Qc6 {[%eval -0.79] [%clk 1:10:59]} 19.Bd3
+{[%eval -2.33] [%clk 1:03:16]} 19...Be7 {[%eval -0.89] [%clk 1:09:28]} 20.Ne2
+{[%eval -0.75] [%clk 1:00:26]} 20...Ne6 {[%eval -0.33] [%clk 1:09:21]} 21.h4
+{[%eval -0.72] [%clk 0:55:48]} 21...Bd8 {[%eval 0.6] [%clk 1:07:33]} 22.Rd1
+{[%eval -0.5] [%clk 0:47:48]} 22...Bb6 {[%eval -0.05] [%clk 1:03:18]} 23.Rf1
+{[%eval -1.35] [%clk 0:38:15]} 23...O-O {[%eval -0.61] [%clk 0:45:32]} 24.Bb1
+{[%eval -0.73] [%clk 0:36:14]} 24...Rcd8 {[%eval -0.85] [%clk 0:44:56]} 25.Qd5
+{[%eval -0.85] [%clk 0:32:28]} 25...Qd7 {[%eval -0.96] [%clk 0:39:35]} 26.Qd3
+{[%eval -1.14] [%clk 0:29:32]} 26...Nc5 {[%eval -0.59] [%clk 0:38:17]} 27.Qg3
+{[%eval -1.58] [%clk 0:26:05]} 27...Qc6 {[%eval -0.87] [%clk 0:33:54]} 28.Qg2
+{[%eval -1.76] [%clk 0:21:03]} 28...f5 {[%eval -1.74] [%clk 0:28:21]} 29.gxf6
+{[%eval -1.71] [%clk 0:20:08]} 29...Rxf6 {[%eval -2.47] [%clk 0:28:40]} 30.Ng3
+{[%eval -2.91] [%clk 0:16:07]} 30...Ne6 {[%eval -2.98] [%clk 0:27:48]} 31.Qh2
+{[%eval -4.69] [%clk 0:13:17]} 31...g6 {[%eval -2.72] [%clk 0:25:25]} 32.h5
+{[%eval -2.74] [%clk 0:12:15]} 32...Rdf8 {[%eval -2.62] [%clk 0:22:43]} 33.Rd2
+{[%eval -4.51] [%clk 0:09:59]} 33...Ng5 {[%eval -4.69] [%clk 0:22:31]} 34.Kd1
+{[%eval -4.72] [%clk 0:07:11]} 34...Nf3 {[%eval -4.74] [%clk 0:22:48]} 35.Qh3
+{[%eval -5.19] [%clk 0:07:25]} 35...Nxd2 {[%eval -4.61] [%clk 0:22:03]} 36.hxg6
+{[%eval -4.64] [%clk 0:07:44]} 36...hxg6 {[%eval -4.62] [%clk 0:20:42]} 37.Rh1
+{[%eval -5.27] [%clk 0:06:37]} 37...Kf7 {[%eval -4.73] [%clk 0:20:43]} 38.Kxd2
+{[%eval -4.72] [%clk 0:06:13]} 38...Ke7 {[%eval -4.63] [%clk 0:17:38]} 39.Qh4
+{[%eval -6.28] [%clk 0:05:14]} 39...Kd7 {[%eval -4.61] [%clk 0:17:02]} 40.Qg4+
+{[%eval -5.26] [%clk 0:35:20]} 40...Kc7 {[%eval -5.39] [%clk 0:44:06]} 41.Rh7+
+{[%eval -5.5] [%clk 0:34:35]} 41...Kb8 {[%eval -5.02] [%clk 0:44:28]} 42.f3
+{[%eval -8.53] [%clk 0:32:08]} 42...Qc8 {[%eval -4.92] [%clk 0:42:56]} 43.Qg5
+{[%eval -8.0] [%clk 0:31:05]} 43...Qc5 {[%eval -7.76] [%clk 0:42:23]} 44.Nh1
+{[%eval -11.68] [%clk 0:29:41]} 44...Qg1 {[%eval -4.89] [%clk 0:42:06]}
+0-1
+
+[Event "SS Manhem Chess Week 2022: Goteborg Open"]
+[Site "Schackcentrum, Vegagatan 20, Gothenburg, Sweden"]
+[Date "2022.08.14"]
+[Round "7.8"]
+[White "Lindholm, Marcus"]
+[Black "Eriksson, Joel"]
+[Result "1/2-1/2"]
+[WhiteElo "1666"]
+[BlackElo "1949"]
+[ECO "C00"]
+[TimeControl
+"15 minutes + 5 seconds per move from move one (Round 1 - 4) / 90 minutes + 30 seconds per move from move one (Round 5 - 8)"]
+[UTCDate "2022.08.14"]
+[UTCTime "15:28:11"]
+[Variant "Standard"]
+[Opening "French Defense: Normal Variation"]
+[Annotator "https://lichess.org/@/Claes1981"]
+
+1.d4 {[%clk 1:30:56]} 1...e6 {[%clk 1:30:51]} 2.e4 {[%clk 1:31:02]} 2...b6
+{[%clk 1:30:51]} 3.Nc3 {[%clk 1:30:46]} 3...Bb7 {[%clk 1:30:43]} 4.a3
+{[%clk 1:26:07]} 4...Nf6 {[%clk 1:29:14]} 5.e5 {[%clk 1:23:18]} 5...Nd5
+{[%clk 1:24:40]} 6.Nxd5 {[%clk 1:22:09]} 6...Bxd5 {[%clk 1:21:35]} 7.Nf3
+{[%clk 1:19:38]} 7...d6 {[%clk 1:18:54]} 8.Bb5+ {[%clk 1:17:24]} 8...c6
+{[%clk 1:09:07]} 9.Ba4 {[%clk 1:13:16]} 9...b5 {[%clk 1:06:42]} 10.Bb3
+{[%clk 1:13:32]} 10...Bxb3 {[%clk 1:06:34]} 11.cxb3 {[%clk 1:13:35]} 11...d5
+{[%clk 1:06:26]} 12.O-O {[%clk 1:12:54]} 12...c5 {[%clk 1:04:24]} 13.Bg5
+{[%clk 1:11:22]} 13...Qb6 {[%clk 1:01:29]} 14.dxc5 {[%clk 1:09:27]} 14...Bxc5
+{[%clk 1:00:21]} 15.b4 {[%clk 1:09:39]} 15...Be7 {[%clk 0:59:37]} 16.Bxe7
+{[%clk 1:09:08]} 16...Kxe7 {[%clk 1:00:03]} 17.Qd4 {[%clk 1:07:43]} 17...Qxd4
+{[%clk 0:51:36]} 18.Nxd4 {[%clk 1:06:24]} 18...a6 {[%clk 0:52:00]} 19.Rac1
+{[%clk 1:06:19]} 19...Kd7 {[%clk 0:52:00]} 20.Rc5 {[%clk 1:05:37]} 20...Rc8
+{[%clk 0:51:56]} 21.Rfc1 {[%clk 1:05:50]} 21...Rxc5 {[%clk 0:52:17]} 22.Rxc5
+{[%clk 1:04:14]} 22...Ra7 {[%clk 0:52:14]} 23.f4 {[%clk 1:03:01]} 23...Rc7
+{[%clk 0:51:14]} 24.Kf2 {[%clk 1:01:14]} 24...Nc6 {[%clk 0:46:19]} 25.Nxc6
+{[%clk 0:59:12]} 25...Rxc6 {[%clk 0:46:45]} 26.Ke3 {[%clk 0:59:20]} 26...Kc7
+{[%clk 0:44:41]} 27.Kd4 {[%clk 0:59:31]} 27...Kb6 {[%clk 0:44:56]} 28.g4
+{[%clk 0:57:50]} 28...g6 {[%clk 0:42:55]} 29.g5 {[%clk 0:57:48]} 29...Rc7
+{[%clk 0:41:17]} 30.Rxc7 {[%clk 0:57:46]} 30...Kxc7 {[%clk 0:41:41]} 31.Kc5
+{[%clk 0:56:41]}
+1/2-1/2
+
+[Event "Almansa Open"]
+[Site "chess24.com"]
+[Date "2022.08.10"]
+[Round "1"]
+[White "Valverde Lopez, Francisco Leopol"]
+[Black "Carmona Huertas, Juan Antonio"]
+[Result "0-1"]
+[ECO "B30"]
+[Board "11"]
+[UTCDate "2022.08.10"]
+[UTCTime "07:30:20"]
+[Variant "Standard"]
+[Opening "Sicilian Defense: Old Sicilian"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.e4 {[%eval 0.33] [%clk 1:30:58]} 1...c5 {[%eval 0.32] [%clk 1:30:56]} 2.Nf3
+{[%eval 0.0] [%clk 1:31:21]} 2...Nc6 {[%eval 0.0] [%clk 1:31:22]} 3.Nc3
+{[%eval 0.23] [%clk 1:31:01]} 3...g6 {[%eval 0.0] [%clk 1:31:36]} 4.Be2
+{[%eval -0.14] [%clk 1:24:04]} 4...Bg7 {[%eval 0.05] [%clk 1:31:47]} 5.O-O
+{[%eval -0.04] [%clk 1:24:03]} 5...e5 {[%eval 0.17] [%clk 1:31:32]} 6.d3
+{[%eval -0.4] [%clk 1:22:54]} 6...h6 {[%eval 0.22] [%clk 1:30:57]} 7.Nd5
+{[%eval -0.15] [%clk 1:18:54]} 7...Nge7 {[%eval -0.13] [%clk 1:28:53]} 8.c3
+{[%eval -0.62] [%clk 1:06:40]} 8...d6 {[%eval -0.27] [%clk 1:26:20]} 9.b4
+{[%eval -0.08] [%clk 0:55:05]} 9...cxb4 {[%eval -0.22] [%clk 1:16:25]} 10.cxb4
+{[%eval -0.93] [%clk 0:53:13]} 10...Nxd5 {[%eval -0.95] [%clk 1:15:43]} 11.exd5
+{[%eval -0.87] [%clk 0:45:33]} 11...Ne7 {[%eval -1.14] [%clk 1:14:32]} 12.Bb2
+{[%eval -1.55] [%clk 0:39:31]} 12...Nxd5 {[%eval -2.16] [%clk 1:11:57]} 13.b5
+{[%eval -2.71] [%clk 0:30:39]} 13...O-O {[%eval -2.74] [%clk 1:12:08]} 14.Re1
+{[%eval -2.54] [%clk 0:30:13]} 14...Be6 {[%eval -2.34] [%clk 1:06:33]} 15.Nd2
+{[%eval -3.38] [%clk 0:28:30]} 15...Rc8 {[%eval -3.08] [%clk 1:00:44]} 16.Rc1
+{[%eval -4.14] [%clk 0:27:47]} 16...Rxc1 {[%eval -3.8] [%clk 0:58:43]} 17.Qxc1
+{[%eval -4.01] [%clk 0:26:38]} 17...Nf4 {[%eval -3.06] [%clk 0:58:27]} 18.Bf1
+{[%eval -3.25] [%clk 0:21:34]} 18...Bf5 {[%eval -3.01] [%clk 0:42:07]} 19.Qc3
+{[%eval -3.79] [%clk 0:15:56]} 19...Qd7 {[%eval -2.47] [%clk 0:38:43]} 20.a4
+{[%eval -2.77] [%clk 0:15:09]} 20...Rc8 {[%eval -2.48] [%clk 0:39:07]} 21.Nc4
+{[%eval -4.31] [%clk 0:10:10]} 21...Ne6 {[%eval -1.27] [%clk 0:30:08]} 22.Qd2
+{[%eval -1.7] [%clk 0:08:48]} 22...Nc5 {[%eval -1.87] [%clk 0:30:07]} 23.Qd1
+{[%eval -1.87] [%clk 0:07:27]} 23...Bg4 {[%eval -2.31] [%clk 0:23:01]} 24.f3
+{[%eval -2.26] [%clk 0:07:19]} 24...Be6 {[%eval -1.85] [%clk 0:23:17]} 25.Ba3
+{[%eval -4.0] [%clk 0:05:16]} 25...f6 {[%eval 0.0] [%clk 0:20:05]} 26.Kh1
+{[%eval -2.6] [%clk 0:04:57]} 26...d5 {[%eval -2.31] [%clk 0:18:33]} 27.Nd2
+{[%eval -3.68] [%clk 0:01:49]} 27...Bf5 {[%eval -3.18] [%clk 0:18:42]} 28.d4
+{[%eval -3.17] [%clk 0:01:39]} 28...Nd3 {[%eval -3.06] [%clk 0:17:12]} 29.Bxd3
+{[%eval -3.02] [%clk 0:01:24]} 29...Bxd3 {[%eval -3.2] [%clk 0:17:37]} 30.dxe5
+{[%eval -3.41] [%clk 0:01:16]} 30...fxe5 {[%eval -3.48] [%clk 0:17:56]} 31.Re3
+{[%eval -5.81] [%clk 0:00:59]} 31...Bc2 {[%eval -5.93] [%clk 0:18:05]} 32.Qe2
+{[%eval -6.79] [%clk 0:00:40]} 32...d4 {[%eval -6.31] [%clk 0:16:10]}
+0-1
+
+[Event "Round 4: Adrian-Simion Secheres - Sorin-Mihai Samu"]
+[Site "https://lichess.org/study/o8H4htu3/pnC4G2GM"]
+[Date "2022.08.10"]
+[Round ""]
+[White "Adrian-Simion Secheres"]
+[Black "Sorin-Mihai Samu"]
+[Result "1-0"]
+[ECO "A60"]
+[UTCDate "2022.08.10"]
+[UTCTime "13:10:32"]
+[Variant "Standard"]
+[Opening "Benoni Defense: Modern Variation"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.d4 {[%eval 0.0] [%clk 1:29:36]} 1...Nf6 {[%eval 0.23] [%clk 1:30:49]} 2.c4
+{[%eval 0.34] [%clk 1:29:51]} 2...c5 {[%eval 0.78] [%clk 1:30:51]} 3.d5
+{[%eval 0.75] [%clk 1:29:56]} 3...e6 {[%eval 0.92] [%clk 1:30:26]} 4.Nc3
+{[%eval 0.48] [%clk 1:30:10]} 4...exd5 {[%eval 0.97] [%clk 1:30:24]} 5.cxd5
+{[%eval 0.29] [%clk 1:30:33]} 5...d6 {[%eval 0.89] [%clk 1:30:03]} 6.Nf3
+{[%eval 0.86] [%clk 1:30:28]} 6...Bf5 {[%eval 1.65] [%clk 1:30:10]} 7.Nd2
+{[%eval 2.19] [%clk 1:26:21]} 7...Be7 {[%eval 1.44] [%clk 1:29:43]} 8.e4
+{[%eval 2.27] [%clk 1:26:21]} 8...Bg6 {[%eval 2.21] [%clk 1:30:03]} 9.Be2
+{[%eval 2.29] [%clk 1:23:20]} 9...O-O {[%eval 1.89] [%clk 1:30:19]} 10.O-O
+{[%eval 2.09] [%clk 1:21:18]} 10...Ne8 {[%eval 2.86] [%clk 1:27:25]} 11.f4
+{[%eval 3.09] [%clk 1:18:30]} 11...f5 {[%eval 3.19] [%clk 1:26:40]} 12.e5
+{[%eval 2.96] [%clk 1:17:35]} 12...Nd7 {[%eval 2.77] [%clk 1:26:45]} 13.Nc4
+{[%eval 2.89] [%clk 1:13:18]} 13...a6 {[%eval 3.7] [%clk 1:25:20]} 14.a4
+{[%eval 3.39] [%clk 1:12:15]} 14...b6 {[%eval 4.12] [%clk 1:25:06]} 15.b3
+{[%eval 3.96] [%clk 1:03:55]} 15...Rb8 {[%eval 3.87] [%clk 1:23:39]} 16.Bb2
+{[%eval 3.94] [%clk 1:01:00]} 16...Qc7 {[%eval 4.29] [%clk 1:20:46]} 17.e6
+{[%eval 4.39] [%clk 0:56:45]} 17...Ndf6 {[%eval 4.07] [%clk 1:20:57]} 18.Ne3
+{[%eval 3.86] [%clk 0:56:31]} 18...Qb7 {[%eval 3.74] [%clk 1:21:07]} 19.Qd3
+{[%eval 3.26] [%clk 0:45:22]} 19...Nc7 {[%eval 3.55] [%clk 1:20:28]} 20.Bf3
+{[%eval 3.9] [%clk 0:42:07]} 20...b5 {[%eval 3.89] [%clk 1:19:13]} 21.a5
+{[%eval 3.86] [%clk 0:36:55]} 21...Qa7 {[%eval 4.03] [%clk 1:10:05]} 22.Kh1
+{[%eval 4.25] [%clk 0:33:16]} 22...Ng4 {[%eval 6.29] [%clk 1:07:20]} 23.Bxg4
+{[%eval 6.33] [%clk 0:31:59]} 23...fxg4 {[%eval 6.77] [%clk 1:07:44]} 24.f5
+{[%eval 6.43] [%clk 0:32:13]} 24...Bh5 {[%eval 7.34] [%clk 1:03:15]} 25.Ne4
+{[%eval 7.61] [%clk 0:30:01]} 25...c4 {[%eval 7.61] [%clk 0:58:04]} 26.bxc4
+{[%eval 7.61] [%clk 0:28:39]} 26...bxc4 {[%eval 7.3] [%clk 0:57:42]} 27.Nxc4
+{[%eval 7.62] [%clk 0:28:59]} 27...Rb5 {[%eval 7.23] [%clk 0:56:03]} 28.Qc3
+{[%eval 7.32] [%clk 0:21:52]} 28...Bf6 {[%eval 9.53] [%clk 0:52:48]} 29.Nxf6+
+{[%eval 9.06] [%clk 0:22:01]} 29...gxf6 {[%eval 10.09] [%clk 0:52:40]} 30.Nxd6
+{[%eval 9.3] [%clk 0:21:45]} 30...Rc5 {[%eval 9.61] [%clk 0:51:13]} 31.Qd4
+{[%eval 11.11] [%clk 0:20:58]} 31...Ne8 {[%eval 11.15] [%clk 0:44:05]} 32.Nxe8
+{[%eval 10.46] [%clk 0:20:25]} 32...Bxe8 {[%eval 10.35] [%clk 0:43:23]} 33.Ba3
+{[%eval 10.88] [%clk 0:20:36]} 33...Rc7 {[%eval 10.76] [%clk 0:43:19]} 34.Qxa7
+{[%eval 10.65] [%clk 0:21:01]} 34...Rxa7 {[%eval 10.5] [%clk 0:43:36]} 35.Bxf8
+{[%eval 10.95] [%clk 0:21:24]} 35...Kxf8 {[%eval 11.14] [%clk 0:44:01]} 36.d6
+{[%eval 11.36] [%clk 0:21:49]} 36...Bb5 {[%eval 11.62] [%clk 0:43:59]} 37.Rfc1
+{[%eval 11.61] [%clk 0:21:43]}
+1-0
+
+[Event "Damen Blitzmeisterschaft 2022"]
+[Site "https://lichess.org/study/l3VHtg0E/HjoJbk8z"]
+[Date "2022.08.13"]
+[Round "22.12"]
+[White "Zschischang, Marine"]
+[Black "Staerk, Elisa"]
+[Result "0-1"]
+[WhiteElo "2012"]
+[BlackElo "1950"]
+[ECO "A48"]
+[UTCDate "2022.08.13"]
+[UTCTime "15:57:03"]
+[Variant "Standard"]
+[Opening "East Indian Defense"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.d4 {[%eval 0.0] [%clk 0:03:04]} 1...Nf6 {[%eval 0.23] [%clk 0:03:03]} 2.Nf3
+{[%eval 0.12] [%clk 0:03:05]} 2...g6 {[%eval 0.21] [%clk 0:03:05]} 3.Nc3
+{[%eval 0.0] [%clk 0:03:04]} 3...d5 {[%eval 0.0] [%clk 0:03:06]} 4.Bf4
+{[%eval 0.0] [%clk 0:03:05]} 4...Bg7 {[%eval 0.0] [%clk 0:03:07]} 5.e3
+{[%eval 0.0] [%clk 0:03:06]} 5...a6 {[%eval 0.45]} 6.Be2
+{[%eval 0.25] [%clk 0:03:05]} 6...O-O {[%eval 0.4] [%clk 0:03:09]} 7.Ne5
+{[%eval 0.27] [%clk 0:03:07]} 7...Nbd7 {[%eval 0.28] [%clk 0:03:08]} 8.h4
+{[%eval 0.56] [%clk 0:03:07]} 8...h5 {[%eval 0.62] [%clk 0:03:08]} 9.f3
+{[%eval 0.2] [%clk 0:03:07]} 9...c5 {[%eval 0.34] [%clk 0:03:05]} 10.g4
+{[%eval 0.29] [%clk 0:03:00]} 10...cxd4 {[%eval 0.95] [%clk 0:03:00]} 11.exd4
+{[%eval 0.23] [%clk 0:03:00]} 11...Nxe5 {[%eval 1.31] [%clk 0:02:45]} 12.Bxe5
+{[%eval 0.24] [%clk 0:03:00]} 12...b5 {[%eval 1.06] [%clk 0:02:18]} 13.gxh5
+{[%eval -0.86] [%clk 0:02:26]} 13...Nxh5 {[%eval -1.15] [%clk 0:02:17]} 14.Bxg7
+{[%eval -1.46] [%clk 0:02:25]} 14...Kxg7 {[%eval -1.39] [%clk 0:02:16]} 15.Qd2
+{[%eval -1.75] [%clk 0:02:17]} 15...Bf5 {[%eval -1.69] [%clk 0:01:59]} 16.Bd3
+{[%eval -1.83] [%clk 0:01:57]} 16...Bxd3 {[%eval -1.57] [%clk 0:01:49]} 17.Qxd3
+{[%eval -1.83] [%clk 0:01:51]} 17...b4 {[%eval -1.66] [%clk 0:01:38]} 18.Ne2
+{[%eval -1.75] [%clk 0:01:43]} 18...Rc8 {[%eval -1.32] [%clk 0:01:27]} 19.O-O-O
+{[%eval -1.37] [%clk 0:01:35]} 19...Qd6 {[%eval -1.13] [%clk 0:01:03]} 20.Qe3
+{[%eval -1.24] [%clk 0:01:20]} 20...Rc7 {[%eval -1.1] [%clk 0:00:54]} 21.Kb1
+{[%eval -0.98] [%clk 0:01:05]} 21...Rfc8 {[%eval -0.88] [%clk 0:00:50]} 22.Rd2
+{[%eval -1.0] [%clk 0:01:03]} 22...a5 {[%eval -1.17] [%clk 0:00:47]} 23.f4
+{[%eval -1.18] [%clk 0:00:51]} 23...a4 {[%eval 0.32] [%clk 0:00:42]} 24.f5
+{[%eval 0.08] [%clk 0:00:33]} 24...b3 {[%eval 0.49] [%clk 0:00:27]} 25.cxb3
+{[%eval 0.31] [%clk 0:00:22]} 25...axb3 {[%eval 0.07] [%clk 0:00:25]} 26.Qxb3
+{[%eval 0.06] [%clk 0:00:13]} 26...Rc4 {[%eval 1.62] [%clk 0:00:22]} 27.Qe3
+{[%eval 0.79] [%clk 0:00:08]} 27...Rb8 {[%eval 2.97] [%clk 0:00:19]} 28.Rg1
+{[%eval 3.07] [%clk 0:00:03]} 28...Qb6 {[%eval 5.29] [%clk 0:00:14]} 29.fxg6
+{[%eval 5.28] [%clk 0:00:04]} 29...fxg6 {[%eval 5.7] [%clk 0:00:15]} 30.Qxe7+
+{[%eval 5.75] [%clk 0:00:03]} 30...Kh8 {[%eval 5.84] [%clk 0:00:06]} 31.Qe5+
+{[%eval 5.69] [%clk 0:00:04]} 31...Kh7 {[%eval 6.05] [%clk 0:00:05]} 32.Qe7+
+{[%eval 5.87] [%clk 0:00:05]} 32...Kh8 {[%eval 5.89] [%clk 0:00:06]} 33.Qg5
+{[%eval 5.54] [%clk 0:00:06]} 33...Rb4 {[%eval 10.83] [%clk 0:00:05]} 34.Qxg6
+{[%eval -6.25] [%clk 0:00:05]} 34...Rxb2+ {[%eval -5.9] [%clk 0:00:04]} 35.Kc1
+{[%eval #-16]} 35...Qxg6 {[%eval 2.18]} 36.Rxg6 {[%eval 2.2]} 36...Rb1+
+{[%eval 2.11]} 37.Kc2 {[%eval 2.27]} 37...R8b2+ {[%eval 4.03]} 38.Kc3
+{[%eval 3.83]}
+0-1
+
+[Event "La Palma Island Open"]
+[Site "chess24.com"]
+[Date "2022.08.07"]
+[Round "3"]
+[White "Gil Jimenez, David"]
+[Black "Perez Perez, Alejandro"]
+[Result "1/2-1/2"]
+[WhiteElo "1863"]
+[BlackElo "1994"]
+[ECO "D35"]
+[Board "13"]
+[UTCDate "2022.08.07"]
+[UTCTime "22:14:37"]
+[Variant "Standard"]
+[Opening "Queen's Gambit Declined: Exchange Variation, Positional Variation"]
+[Annotator "https://lichess.org/@/loepare"]
+
+1.d4 {[%clk 1:30:57]} 1...d5 {[%clk 1:30:48]} 2.c4 {[%clk 1:31:18]} 2...e6
+{[%clk 1:31:12]} 3.Nc3 {[%clk 1:31:41]} 3...Nf6 {[%clk 1:31:37]} 4.cxd5
+{[%clk 1:31:52]} 4...exd5 {[%clk 1:31:54]} 5.Bg5 {[%clk 1:32:02]} 5...Be7
+{[%clk 1:32:03]} 6.e3 {[%clk 1:31:10]} 6...Nbd7 {[%clk 1:32:18]} 7.Nf3
+{[%clk 1:30:30]} 7...c6 {[%clk 1:32:32]} 8.Bd3 {[%clk 1:28:26]} 8...O-O
+{[%clk 1:32:49]} 9.Qc2 {[%clk 1:14:52]} 9...Re8 {[%clk 1:32:49]} 10.O-O
+{[%clk 1:13:02]} 10...Nf8 {[%clk 1:32:06]} 11.Rab1 {[%clk 1:05:57]} 11...g6
+{[%clk 1:31:23]} 12.b4 {[%clk 1:05:25]} 12...Ne6 {[%clk 1:31:35]} 13.Bh4
+{[%clk 1:04:30]} 13...a6 {[%clk 1:30:56]} 14.Na4 {[%clk 0:58:01]} 14...Nh5
+{[%clk 1:03:33]} 15.Bxe7 {[%clk 0:58:00]} 15...Qxe7 {[%clk 1:03:36]} 16.Nb6
+{[%clk 0:55:16]} 16...Rb8 {[%clk 1:03:04]} 17.Nxc8 {[%clk 0:53:51]} 17...Rbxc8
+{[%clk 1:03:18]} 18.a4 {[%clk 0:50:58]} 18...Ng5 {[%clk 0:52:25]} 19.Nxg5
+{[%clk 0:50:02]} 19...Qxg5 {[%clk 0:52:37]} 20.Rbc1 {[%clk 0:43:20]} 20...f5
+{[%clk 0:48:10]} 21.f4 {[%clk 0:36:54]} 21...Qe7 {[%clk 0:47:04]} 22.Rfe1
+{[%clk 0:36:07]} 22...Qxb4 {[%clk 0:45:17]} 23.Rb1 {[%clk 0:36:16]} 23...Qe7
+{[%clk 0:41:52]} 24.a5 {[%clk 0:35:27]} 24...Nf6 {[%clk 0:29:48]} 25.h3
+{[%clk 0:33:39]} 25...Rc7 {[%clk 0:23:01]} 26.Rb3 {[%clk 0:29:21]} 26...Rec8
+{[%clk 0:18:14]} 27.Qb2 {[%clk 0:28:25]} 27...Ne8 {[%clk 0:16:25]} 28.Qa2
+{[%clk 0:18:30]} 28...Nd6 {[%clk 0:15:49]} 29.Rc3 {[%clk 0:16:51]} 29...Rd8
+{[%clk 0:11:32]} 30.Re2 {[%clk 0:12:13]} 30...Nb5 {[%clk 0:09:46]} 31.Rc5
+{[%clk 0:12:02]} 31...Qd6 {[%clk 0:07:45]} 32.g3 {[%clk 0:10:21]} 32...Re7
+{[%clk 0:07:43]} 33.Kg2 {[%clk 0:07:10]} 33...Kg7 {[%clk 0:07:43]} 34.Qb3
+{[%clk 0:05:43]} 34...Qc7 {[%clk 0:06:51]} 35.Qb4 {[%clk 0:02:49]} 35...Rde8
+{[%clk 0:06:39]} 36.Kf2 {[%clk 0:02:17]} 36...b6 {[%clk 0:06:38]} 37.axb6
+{[%clk 0:01:59]} 37...Qxb6 {[%clk 0:07:06]} 38.Bxb5 {[%clk 0:01:33]} 38...axb5
+{[%clk 0:06:50]} 39.Qc3 {[%clk 0:01:32]} 39...Re6 {[%clk 0:07:05]} 40.Rc2
+{[%clk 0:01:02]} 40...b4 {[%clk 0:06:41]} 41.Qb3 {[%clk 0:01:00]} 41...Ra8
+{[%clk 0:03:37]} 42.Rb2 {[%clk 0:00:42]} 42...Rb8 {[%clk 0:02:40]} 43.Ra2
+{[%clk 0:00:49]} 43...Kf6 {[%clk 0:01:19]} 44.Rca5 {[%clk 0:00:50]} 44...Rbe8
+{[%clk 0:01:21]} 45.Ra6 {[%clk 0:00:34]} 45...Qb5 {[%clk 0:01:01]} 46.Ra7
+{[%clk 0:00:34]} 46...Qc4 {[%clk 0:00:41]} 47.Rb2 {[%clk 0:00:40]} 47...Rxe3
+{[%clk 0:00:43]} 48.Qxc4 {[%clk 0:00:41]} 48...dxc4 {[%clk 0:01:10]} 49.Rxb4
+{[%clk 0:00:56]} 49...Re2+ {[%clk 0:01:10]} 50.Kf1 {[%clk 0:01:16]} 50...Rc2
+{[%clk 0:00:56]} 51.Ra6 {[%clk 0:01:04]} 51...Re6 {[%clk 0:00:43]} 52.Rbb6
+{[%clk 0:01:02]}
+1/2-1/2
+
+[Event "SS Manhem Chess Week 2022: Elo Tournament"]
+[Site "Schackcentrum, Vegagatan 20, Gothenburg, Sweden"]
+[Date "2022.08.10"]
+[Round "5.5"]
+[White "Madevan Vaishnavi, Yaashvan"]
+[Black "Snahre, Stig Allan"]
+[Result "0-1"]
+[BlackElo "1492"]
+[ECO "B02"]
+[TimeControl
+"90 minutes for 40 moves + 30 minutes for the rest of the game + 30 seconds per move from move one."]
+[UTCDate "2022.08.10"]
+[UTCTime "17:02:38"]
+[Variant "Standard"]
+[Opening "Alekhine Defense: Scandinavian Variation"]
+[Annotator "https://lichess.org/@/Claes1981"]
+
+1.e4 {[%clk 1:30:59]} 1...Nf6 {[%clk 1:30:51]} 2.Nc3 {[%clk 1:30:52]} 2...d5
+{[%clk 1:31:10]} 3.e5 {[%clk 1:30:25]} 3...Nfd7 {[%clk 1:31:31]} 4.d4
+{[%clk 1:30:32]} 4...e6 5.Nf3 {[%clk 1:30:31]} 5...c5 {[%clk 1:30:45]} 6.Bf4
+{[%clk 1:29:46]} 6...a6 {[%clk 1:30:36]} 7.a4 {[%clk 1:29:47]} 7...Nc6
+{[%clk 1:29:01]} 8.Ne2 {[%clk 1:27:55]} 8...Qb6 {[%clk 1:25:57]} 9.b3
+{[%clk 1:27:01]} 9...cxd4 {[%clk 1:24:30]} 10.Nexd4 {[%clk 1:26:12]} 10...Bb4+
+{[%clk 1:20:10]} 11.Ke2 {[%clk 1:24:55]} 11...Bc3 {[%clk 1:17:21]} 12.Rc1
+{[%clk 1:24:00]} 12...Nxd4+ {[%clk 1:16:15]} 13.Nxd4 {[%clk 1:23:42]} 13...Qxd4
+{[%clk 1:15:26]} 14.Qxd4 {[%clk 1:20:35]} 14...Bxd4 {[%clk 1:15:44]} 15.Bg3
+{[%clk 1:19:55]} 15...Bxe5 {[%clk 1:15:43]} 16.f4 {[%clk 1:19:11]} 16...Bd6
+{[%clk 1:15:32]} 17.Kf3 {[%clk 1:17:47]} 17...O-O {[%clk 1:15:40]} 18.h4
+{[%clk 1:17:56]} 18...Nf6 {[%clk 1:14:24]} 19.h5 {[%clk 1:17:36]} 19...Ne4
+{[%clk 1:13:43]} 20.Rd1 {[%clk 1:13:45]} 20...Nxg3 {[%clk 1:13:26]} 21.Kxg3
+{[%clk 1:13:10]} 21...g5 {[%clk 1:12:57]} 22.hxg6 {[%clk 1:12:32]} 22...fxg6
+{[%clk 1:12:58]} 23.Rd4 {[%clk 0:57:41]} 23...g5 {[%clk 1:11:39]} 24.Bd3
+{[%clk 0:56:49]} 24...Rxf4 {[%clk 1:09:26]} 25.Rxf4 {[%clk 0:50:25]} 25...gxf4+
+{[%clk 1:08:59]} 26.Kf3 {[%clk 0:50:32]} 26...Kg7 {[%clk 1:07:21]} 27.Rxh7+
+{[%clk 0:50:14]} 27...Kf6 {[%clk 1:06:53]} 28.Rh6+ {[%clk 0:48:19]} 28...Kg5
+{[%clk 1:05:55]} 29.Rg6+ {[%clk 0:48:10]} 29...Kh5 {[%clk 1:05:17]} 30.Rg8
+{[%clk 0:46:56]} 30...Be5 {[%clk 1:00:11]} 31.Bg6+ {[%clk 0:44:44]} 31...Kh6
+{[%clk 0:59:03]} 32.Kg4 {[%clk 0:44:38]} 32...Bg7 {[%clk 0:45:48]} 33.Bf7
+{[%clk 0:38:58]} 33...e5+ {[%clk 0:45:19]} 34.Kf3 {[%clk 0:37:16]} 34...d4
+{[%clk 0:43:41]} 35.Rd8 {[%clk 0:34:15]} 35...Bg4+ {[%clk 0:43:21]}
+0-1
+
+[Event "Open A"]
+[Site "https://lichess.org/study/RtlWcszf/hd03dQ56"]
+[Date "2022.08.03"]
+[Round "1.2"]
+[White "Markowski, Tomasz"]
+[Black "Kowalczyk, Rafal"]
+[Result "1-0"]
+[WhiteElo "2531"]
+[BlackElo "2239"]
+[ECO "E10"]
+[UTCDate "2022.08.03"]
+[UTCTime "11:36:15"]
+[Variant "Standard"]
+[Opening "Indian Defense: Anti-Nimzo-Indian"]
+[Annotator "https://lichess.org/@/cybul"]
+
+1.d4 {[%clk 1:30:57]} 1...Nf6 {[%clk 1:29:34]} 2.c4 {[%clk 1:30:19]} 2...e6
+{[%clk 1:28:23]} 3.Nf3 {[%clk 1:30:42]} 3...d5 {[%clk 1:25:45]} 4.e3
+{[%clk 1:30:44]} 4...Be7 {[%clk 1:22:42]} 5.b3 {[%clk 1:30:42]} 5...O-O
+{[%clk 1:16:41]} 6.Bb2 {[%clk 1:30:59]} 6...c5 {[%clk 1:11:21]} 7.Bd3
+{[%clk 1:30:48]} 7...Nc6 {[%clk 1:04:25]} 8.O-O {[%clk 1:28:00]} 8...b6
+{[%clk 0:57:58]} 9.cxd5 {[%clk 1:25:47]} 9...Nxd5 {[%clk 0:47:33]} 10.dxc5
+{[%clk 1:25:41]} 10...Bxc5 {[%clk 0:47:32]} 11.a3 {[%clk 1:23:44]} 11...Bb7
+{[%clk 0:38:02]} 12.Qc2 {[%clk 1:16:33]} 12...h6 {[%clk 0:34:04]} 13.Nc3
+{[%clk 1:11:23]} 13...Nxc3 {[%clk 0:11:25]} 14.Qxc3 {[%clk 1:11:14]} 14...f6
+{[%clk 0:11:14]} 15.b4 {[%clk 1:06:29]} 15...Bd6 {[%clk 0:11:06]} 16.Qb3
+{[%clk 1:06:49]} 16...Qe7 {[%clk 0:09:30]} 17.Nh4 {[%clk 1:05:29]} 17...Rfe8
+{[%clk 0:05:29]} 18.Bg6 {[%clk 1:03:20]} 18...Qc7 {[%clk 0:00:43]} 19.Rac1
+{[%clk 0:56:54]} 19...a6 {[%clk 0:00:36]} 20.Bxe8 {[%clk 0:54:46]} 20...Rxe8
+{[%clk 0:00:33]} 21.h3 {[%clk 0:52:34]} 21...Qf7 {[%clk 0:00:41]} 22.Rfd1
+{[%clk 0:49:51]} 22...Bb8 {[%clk 0:00:39]} 23.b5 {[%clk 0:46:32]} 23...Na5
+{[%clk 0:00:32]} 24.Qd3 {[%clk 0:46:49]} 24...axb5 {[%clk 0:00:38]} 25.Qxb5
+{[%clk 0:46:55]} 25...Bd5 {[%clk 0:00:37]} 26.e4 {[%clk 0:43:15]} 26...Bxe4
+{[%clk 0:00:33]} 27.Rd7 {[%clk 0:43:38]} 27...Bc6 {[%clk 0:00:36]} 28.Qxc6
+{[%clk 0:42:48]} 28...Nxc6 {[%clk 0:00:49]} 29.Rxf7 {[%clk 0:43:14]} 29...Kxf7
+{[%clk 0:01:13]} 30.Rxc6 {[%clk 0:43:41]} 30...Rd8 {[%clk 0:00:53]} 31.Kf1
+{[%clk 0:43:15]} 31...Rd6 {[%clk 0:00:31]} 32.Rc8 {[%clk 0:41:36]} 32...Rd1+
+{[%clk 0:00:38]} 33.Ke2 {[%clk 0:42:01]} 33...Rb1 {[%clk 0:01:05]} 34.Bxf6
+{[%clk 0:39:37]}
+1-0
+
+[Event "Thessaloniki Open | A"]
+[Site "chess24.com"]
+[Date "2022.08.04"]
+[Round "3"]
+[White "Palma, Maria"]
+[Black "Vardakas, Grigorios"]
+[Result "1-0"]
+[WhiteElo "2000"]
+[BlackElo "2153"]
+[ECO "A20"]
+[WhiteTitle "WFM"]
+[Board "8"]
+[UTCDate "2022.08.04"]
+[UTCTime "14:57:33"]
+[Variant "Standard"]
+[Opening "English Opening: King's English Variation"]
+[Annotator "https://lichess.org/@/Yeltcki"]
+
+1.c4 {[%eval 0.23] [%clk 1:30:55]} 1...e5 {[%eval 0.25] [%clk 1:29:14]} 2.g3
+{[%eval 0.22] [%clk 1:31:16]} 2...c6 {[%eval 0.21] [%clk 1:28:27]} 3.Bg2
+{[%eval -0.11] [%clk 1:30:36]} 3...d6 {[%eval 0.52] [%clk 1:25:15]} 4.Nc3
+{[%eval 0.47] [%clk 1:30:06]} 4...f5 {[%eval 0.5] [%clk 1:24:32]} 5.e3
+{[%eval 0.36] [%clk 1:28:19]} 5...Nf6 {[%eval 0.24] [%clk 1:24:32]} 6.Nge2
+{[%eval 0.17] [%clk 1:28:09]} 6...Be7 {[%eval 0.04] [%clk 1:24:28]} 7.O-O
+{[%eval 0.2] [%clk 1:26:44]} 7...O-O {[%eval 0.25] [%clk 1:24:27]} 8.d3
+{[%eval 0.23] [%clk 1:24:38]} 8...Be6 {[%eval -0.05] [%clk 1:12:36]} 9.Rb1
+{[%eval -0.08] [%clk 1:24:22]} 9...Nbd7 {[%eval 0.0] [%clk 1:03:24]} 10.b3
+{[%eval -0.14] [%clk 1:20:32]} 10...Qe8 {[%eval 0.1] [%clk 1:00:10]} 11.d4
+{[%eval 0.0] [%clk 1:18:59]} 11...Qh5 {[%eval 0.73] [%clk 0:43:07]} 12.Ba3
+{[%eval 0.48] [%clk 1:17:49]} 12...Rae8 {[%eval 0.58] [%clk 0:35:13]} 13.d5
+{[%eval 0.76] [%clk 1:14:52]} 13...cxd5 {[%eval 0.72] [%clk 0:30:57]} 14.cxd5
+{[%eval 0.43] [%clk 1:11:43]} 14...Bf7 {[%eval 0.33] [%clk 0:30:54]} 15.Nb5
+{[%eval 0.56] [%clk 1:08:49]} 15...Nc5 {[%eval 1.5] [%clk 0:26:41]} 16.Rc1
+{[%eval 0.12] [%clk 0:58:03]} 16...a6 {[%eval 0.49] [%clk 0:18:51]} 17.Nxd6
+{[%eval 0.36] [%clk 0:56:11]} 17...Bxd6 {[%eval 0.55] [%clk 0:16:42]} 18.Bxc5
+{[%eval 0.41] [%clk 0:56:34]} 18...Bxc5 {[%eval 1.62] [%clk 0:16:03]} 19.Rxc5
+{[%eval 2.37] [%clk 0:56:57]} 19...Rd8 {[%eval 2.42] [%clk 0:15:38]} 20.d6
+{[%eval 2.28] [%clk 0:50:16]} 20...Qh6 {[%eval 2.36] [%clk 0:12:57]} 21.h3
+{[%eval 2.38] [%clk 0:43:24]} 21...Nd7 {[%eval 2.46] [%clk 0:10:23]} 22.Rc7
+{[%eval 1.95] [%clk 0:40:12]} 22...Nb6 {[%eval 1.86] [%clk 0:07:00]} 23.d7
+{[%eval 2.05] [%clk 0:36:18]} 23...Qe6 {[%eval 2.16] [%clk 0:06:07]} 24.Bxb7
+{[%eval 2.12] [%clk 0:32:16]} 24...Nxd7 {[%eval 2.04] [%clk 0:05:43]} 25.Qc2
+{[%eval 1.87] [%clk 0:28:34]} 25...Nf6 {[%eval 1.78] [%clk 0:03:09]} 26.Bg2
+{[%eval 1.83] [%clk 0:26:38]} 26...Rd6 {[%eval 2.07] [%clk 0:02:40]} 27.Rd1
+{[%eval 2.42] [%clk 0:26:46]} 27...Rfd8 {[%eval 2.41] [%clk 0:02:29]} 28.Rxd6
+{[%eval 2.14] [%clk 0:26:26]} 28...Qxd6 {[%eval 2.5] [%clk 0:02:30]} 29.Rc8
+{[%eval 2.16] [%clk 0:25:48]} 29...g6 {[%eval 2.61] [%clk 0:01:54]} 30.Rxd8+
+{[%eval 2.46] [%clk 0:21:43]} 30...Qxd8 {[%eval 2.54] [%clk 0:02:22]} 31.Nc3
+{[%eval 1.85] [%clk 0:21:03]} 31...Qd6 {[%eval 1.96] [%clk 0:01:46]} 32.Qd1
+{[%eval 1.58] [%clk 0:19:45]} 32...Qc5 {[%eval 1.98] [%clk 0:01:36]} 33.Qd2
+{[%eval 2.07] [%clk 0:18:27]} 33...h5 {[%eval 2.48] [%clk 0:01:41]} 34.Bf1
+{[%eval 2.08] [%clk 0:10:34]} 34...a5 {[%eval 2.84] [%clk 0:01:15]} 35.Na4
+{[%eval 1.92] [%clk 0:10:18]} 35...Qa3 {[%eval 3.33] [%clk 0:01:12]} 36.Nb6
+{[%eval 1.01] [%clk 0:10:09]} 36...Qc5 {[%eval 5.46] [%clk 0:00:56]} 37.Qd8+
+{[%clk 0:10:23]}
+1-0
+
+[Event "Round 8: Walter Krejcar - Nathaniel Wickramasinghe"]
+[Site "https://lichess.org/study/5eFvXIIj/GEeyISLq"]
+[Date "2022.09.24"]
+[Round ""]
+[White "Walter Krejcar"]
+[Black "Nathaniel Wickramasinghe"]
+[Result "0-1"]
+[ECO "A45"]
+[UTCDate "2022.09.24"]
+[UTCTime "12:30:07"]
+[Variant "Standard"]
+[Opening "Indian Defense"]
+[Annotator "https://lichess.org/@/broadcaster"]
+
+1.d4 {[%eval 0.0] [%clk 1:27:48]} 1...Nf6 {[%eval 0.23] [%clk 1:30:54]} 2.Bf4
+{[%eval 0.0] [%clk 1:27:47]} 2...g6 {[%eval 0.13] [%clk 1:31:14]} 3.Nc3
+{[%eval 0.0] [%clk 1:27:47]} 3...Bg7 {[%eval 0.71] [%clk 1:31:38]} 4.e4
+{[%eval 0.66] [%clk 1:28:07]} 4...d6 {[%eval 0.71] [%clk 1:31:53]} 5.Be2
+{[%eval 0.17] [%clk 1:25:55]} 5...O-O {[%eval 0.52] [%clk 1:31:48]} 6.Nf3
+{[%eval 0.32] [%clk 1:25:26]} 6...Nbd7 {[%eval 0.36] [%clk 1:30:52]} 7.Qd2
+{[%eval 0.24] [%clk 1:25:04]} 7...e5 {[%eval 0.48] [%clk 1:23:12]} 8.dxe5
+{[%eval 0.23] [%clk 1:25:14]} 8...dxe5 {[%eval 0.22] [%clk 1:23:36]} 9.Nxe5
+{[%eval 0.25] [%clk 1:23:31]} 9...Nxe4 {[%eval 0.26] [%clk 1:21:59]} 10.Nxe4
+{[%eval 0.19] [%clk 1:23:32]} 10...Nxe5 {[%eval 0.23] [%clk 1:22:20]} 11.O-O-O
+{[%eval 0.33] [%clk 1:22:35]} 11...Bf5 {[%eval 0.35] [%clk 1:19:22]} 12.Qxd8
+{[%eval 0.11] [%clk 1:22:23]} 12...Rfxd8 {[%eval 0.11] [%clk 1:19:44]} 13.Ng3
+{[%eval 0.07] [%clk 1:22:28]} 13...Be6 {[%eval 0.27] [%clk 1:20:08]} 14.Kb1
+{[%eval 0.0] [%clk 1:21:55]} 14...c6 {[%eval 0.0] [%clk 1:19:47]} 15.h4
+{[%eval -0.25] [%clk 1:21:44]} 15...b5 {[%eval -0.02] [%clk 1:20:05]} 16.h5
+{[%eval -0.39] [%clk 1:21:51]} 16...a5 {[%eval 0.19] [%clk 1:19:48]} 17.hxg6
+{[%eval -0.09] [%clk 1:22:05]} 17...hxg6 {[%eval -0.12] [%clk 1:18:41]} 18.Ne4
+{[%eval -0.16] [%clk 1:18:12]} 18...a4 {[%eval 0.3] [%clk 1:12:06]} 19.Nc5
+{[%eval -0.32] [%clk 1:15:57]} 19...Bf5 {[%eval 0.39] [%clk 1:11:58]} 20.f3
+{[%eval -0.34] [%clk 1:12:33]} 20...Rxd1+ {[%eval 0.04] [%clk 1:04:44]} 21.Rxd1
+{[%eval 0.04] [%clk 1:12:42]} 21...Re8 {[%eval 0.0] [%clk 1:04:56]} 22.Ne4
+{[%eval -1.82] [%clk 1:10:51]} 22...Nc4 {[%eval -0.27] [%clk 1:00:35]} 23.Bxc4
+{[%eval -0.2] [%clk 1:08:28]} 23...Bxe4 {[%eval -0.18] [%clk 1:00:48]} 24.Bxf7+
+{[%eval -0.53] [%clk 0:47:42]} 24...Kxf7 {[%eval -0.71] [%clk 1:01:05]} 25.fxe4
+{[%eval -0.82] [%clk 0:46:31]} 25...Rxe4 {[%eval -0.72] [%clk 1:01:21]} 26.Rf1
+{[%eval -0.67] [%clk 0:45:08]} 26...Ke6 {[%eval -0.55] [%clk 1:01:30]} 27.c3
+{[%eval -2.13] [%clk 0:43:34]} 27...Re2 {[%eval -2.21] [%clk 1:00:59]} 28.g3
+{[%eval -2.74] [%clk 0:42:15]} 28...b4 {[%eval -2.0] [%clk 1:00:22]} 29.Rd1
+{[%eval -1.98] [%clk 0:41:01]} 29...Kf5 {[%eval -1.66] [%clk 1:00:17]} 30.Bd2
+{[%eval -2.9] [%clk 0:33:40]} 30...bxc3 {[%eval -0.52] [%clk 0:59:35]} 31.bxc3
+{[%eval -2.17] [%clk 0:33:24]} 31...a3 {[%eval -0.29] [%clk 0:58:36]} 32.Kc2
+{[%eval -5.77] [%clk 0:33:28]} 32...Bh6 {[%eval -6.26] [%clk 0:58:35]} 33.Kb3
+{[%eval -6.76] [%clk 0:27:54]} 33...Bxd2 {[%eval -6.56] [%clk 0:57:37]} 34.Kxa3
+{[%eval -6.62] [%clk 0:28:07]} 34...Bxc3 {[%eval -6.67] [%clk 0:57:53]} 35.Rd6
+{[%eval -7.3] [%clk 0:27:55]} 35...Re6 {[%eval -7.15] [%clk 0:57:02]} 36.Rd3
+{[%eval -7.58] [%clk 0:27:53]} 36...Be5 {[%eval -7.48] [%clk 0:56:58]} 37.Kb3
+{[%eval -7.61] [%clk 0:27:34]} 37...Rd6 {[%eval -7.35] [%clk 0:56:37]} 38.Re3
+{[%eval -7.21] [%clk 0:26:33]} 38...Rd2 {[%eval -8.2] [%clk 0:56:41]} 39.a4
+{[%eval -7.68] [%clk 0:26:47]} 39...Rg2 {[%eval -8.06] [%clk 0:56:39]} 40.Kc4
+{[%eval -7.92] [%clk 0:22:54]} 40...Rxg3 {[%eval -8.27] [%clk 0:56:40]} 41.Re2
+{[%eval -9.89] [%clk 0:23:09]} 41...Ra3 {[%eval -9.88] [%clk 0:55:39]} 42.Kc5
+{[%eval -10.66] [%clk 0:22:33]} 42...Rxa4 {[%eval -11.19] [%clk 0:55:54]}
+43.Kxc6 {[%eval -11.18] [%clk 0:22:54]} 43...g5 {[%eval -11.34] [%clk 0:56:02]}
+44.Kd5 {[%eval -10.67] [%clk 0:22:52]} 44...Rd4+ {[%eval -10.73] [%clk 0:56:16]}
+45.Kc5 {[%eval -12.41] [%clk 0:23:12]} 45...g4 {[%eval -11.22] [%clk 0:56:29]}
+46.Rf2+ {[%eval -12.42] [%clk 0:23:07]} 46...Rf4 {[%eval -11.12] [%clk 0:56:43]}
+47.Ra2 {[%eval -13.66] [%clk 0:22:13]} 47...g3 {[%eval -10.66] [%clk 0:56:54]}
+48.Ra8 {[%eval #-12] [%clk 0:22:09]} 48...g2 {[%eval #-13] [%clk 0:56:59]}
+49.Rg8 {[%eval #-10] [%clk 0:22:12]} 49...Rg4 {[%eval #-9] [%clk 0:57:16]}
+50.Rf8+ {[%eval #-7] [%clk 0:22:24]} 50...Bf6 {[%eval #-6] [%clk 0:57:36]}
+51.Rxf6+ {[%eval #-6] [%clk 0:22:23]}
+0-1
+
+[Event "Norwegian Team League 2022/23 Qualifier"]
+[Site "Oslo, Norway"]
+[Date "2022.09.10"]
+[Round "2"]
+[White "Hjelle, Oyvind"]
+[Black "Woldseth, Ole"]
+[Result "0-1"]
+[WhiteElo "1655"]
+[BlackElo "2010"]
+[ECO "B14"]
+[WhiteTeam "Bodø"]
+[BlackTeam "Sotra"]
+[TimeControl "40/5400+30:1800+30"]
+[Board "4"]
+[UTCDate "2022.09.10"]
+[UTCTime "00:24:38"]
+[Variant "Standard"]
+[Opening "Caro-Kann Defense: Panov Attack"]
+[Annotator "https://lichess.org/@/bufferunderrun"]
+
+1.e4 {[%eval 0.0] [%clk 1:30:57]} 1...c6 {[%eval 0.56] [%clk 1:30:48]} 2.d4
+{[%eval 0.41] [%clk 1:31:22]} 2...d5 {[%eval 0.28] [%clk 1:31:10]} 3.exd5
+{[%eval 0.31] [%clk 1:31:41]} 3...cxd5 {[%eval 0.31] [%clk 1:31:36]} 4.c4
+{[%eval 0.0] [%clk 1:32:04]} 4...Nf6 {[%eval 0.0] [%clk 1:31:35]} 5.Nc3
+{[%eval 0.0] [%clk 1:31:53]} 5...e6 {[%eval 0.0] [%clk 1:31:51]} 6.Bd3
+{[%eval 0.0] [%clk 1:31:03]} 6...dxc4 {[%eval 0.03] [%clk 1:31:26]} 7.Bxc4
+{[%eval -0.02] [%clk 1:29:48]} 7...Be7 {[%eval -0.09] [%clk 1:31:15]} 8.Nge2
+{[%eval -0.06] [%clk 1:29:05]} 8...a6 {[%eval 0.12] [%clk 1:30:10]} 9.h3
+{[%eval -0.79] [%clk 1:22:58]} 9...b5 {[%eval -0.71] [%clk 1:29:24]} 10.Bb3
+{[%eval -0.54] [%clk 1:18:30]} 10...Bb7 {[%eval 0.0] [%clk 1:27:02]} 11.O-O
+{[%eval 0.07] [%clk 1:17:05]} 11...O-O {[%eval -0.08] [%clk 1:26:15]} 12.Be3
+{[%eval -0.26] [%clk 1:13:25]} 12...Qd6 {[%eval 0.01] [%clk 1:16:42]} 13.Bf4
+{[%eval -0.32] [%clk 1:08:04]} 13...Qc6 {[%eval 0.0] [%clk 1:13:42]} 14.f3
+{[%eval -0.9] [%clk 1:08:19]} 14...Rd8 {[%eval -1.04] [%clk 1:11:38]} 15.Rc1
+{[%eval -0.98] [%clk 1:05:43]} 15...Qb6 {[%eval -0.89] [%clk 1:11:14]} 16.Kh1
+{[%eval -1.74] [%clk 1:03:12]} 16...Nc6 {[%eval -1.77] [%clk 1:09:48]} 17.Be3
+{[%eval -1.65] [%clk 1:02:22]} 17...Na5 {[%eval -1.43] [%clk 1:06:08]} 18.Bf2
+{[%eval -1.61] [%clk 0:57:17]} 18...Nxb3 {[%eval -1.8] [%clk 1:05:15]} 19.Qxb3
+{[%eval -1.49] [%clk 0:57:18]} 19...Nd5 {[%eval -1.4] [%clk 1:03:22]} 20.Ne4
+{[%eval -1.62] [%clk 0:55:53]} 20...b4 {[%eval -1.38] [%clk 0:56:48]} 21.Nc5
+{[%eval -1.55] [%clk 0:53:52]} 21...Bc6 {[%eval -1.26] [%clk 0:55:47]} 22.Ng3
+{[%eval -1.87] [%clk 0:49:20]} 22...a5 {[%eval -1.74] [%clk 0:51:51]} 23.Rfe1
+{[%eval -2.14] [%clk 0:48:02]} 23...a4 {[%eval -2.07] [%clk 0:50:02]} 24.Qc2
+{[%eval -2.02] [%clk 0:47:17]} 24...Bb5 {[%eval -1.61] [%clk 0:43:34]} 25.Qe4
+{[%eval -2.62] [%clk 0:42:12]} 25...Bg5 {[%eval -1.82] [%clk 0:39:36]} 26.Rc2
+{[%eval -3.53] [%clk 0:41:00]} 26...a3 {[%eval -1.6] [%clk 0:35:52]} 27.Qg4
+{[%eval -2.63] [%clk 0:38:51]} 27...Be7 {[%eval -0.66] [%clk 0:33:36]} 28.Nh5
+{[%eval -0.85] [%clk 0:35:50]} 28...g6 {[%eval -0.73] [%clk 0:33:02]} 29.Nf4
+{[%eval -0.77] [%clk 0:27:26]} 29...Nxf4 {[%eval -0.47] [%clk 0:27:37]} 30.Qxf4
+{[%eval -0.26] [%clk 0:27:23]} 30...axb2 {[%eval -0.23] [%clk 0:26:26]} 31.Rxb2
+{[%eval -0.42] [%clk 0:27:01]} 31...Bc4 {[%eval -0.14] [%clk 0:24:46]} 32.Ne4
+{[%eval -0.67] [%clk 0:23:47]} 32...Bd5 {[%eval -0.13] [%clk 0:23:18]} 33.Nf6+
+{[%eval 0.0] [%clk 0:23:47]} 33...Kg7 {[%eval 0.0] [%clk 0:21:43]} 34.Nxd5
+{[%eval -1.47] [%clk 0:23:37]} 34...Rxd5 {[%eval -1.32] [%clk 0:21:45]} 35.Rc2
+{[%eval -1.77] [%clk 0:18:44]} 35...Bf6 {[%eval -1.42] [%clk 0:19:32]} 36.Rec1
+{[%eval -6.08] [%clk 0:16:05]} 36...Bg5 {[%eval -6.47] [%clk 0:16:29]} 37.Qg4
+{[%eval -8.36] [%clk 0:14:13]} 37...h5 {[%eval -6.3] [%clk 0:15:49]} 38.Qe4
+{[%eval -6.53] [%clk 0:13:58]} 38...Bxc1 {[%eval -6.13] [%clk 0:15:29]} 39.Rxc1
+{[%eval -6.19] [%clk 0:14:13]} 39...Rxa2 {[%eval -6.43] [%clk 0:15:03]} 40.Bg3
+{[%eval -6.01] [%clk 0:14:20]} 40...Qa6 {[%eval -3.94] [%clk 0:10:36]} 41.Be5+
+{[%eval -3.78] [%clk 0:13:54]} 41...Kg8 {[%eval -3.68] [%clk 0:07:33]} 42.Qf4
+{[%eval -7.5] [%clk 0:12:03]} 42...Ra1 {[%eval -7.69] [%clk 0:05:09]} 43.Bf6
+{[%eval -7.81] [%clk 0:12:04]} 43...Rxc1+ {[%eval -7.82] [%clk 0:03:58]} 44.Qxc1
+{[%eval -7.59] [%clk 0:12:17]} 44...Rf5 {[%eval -7.61] [%clk 0:02:46]} 45.Be7
+{[%eval -8.06] [%clk 0:11:07]} 45...Qb7 {[%eval -7.97] [%clk 0:00:56]} 46.Bc5
+{[%eval -8.27] [%clk 0:10:43]} 46...b3 {[%eval -8.07] [%clk 0:30:02]} 47.Ba3
+{[%eval -8.14] [%clk 0:39:39]} 47...b2 {[%eval -6.87] [%clk 0:26:52]} 48.Qxb2
+{[%eval -6.3] [%clk 0:39:01]} 48...Qxb2 {[%eval -6.26] [%clk 0:26:15]} 49.Bxb2
+{[%eval -6.3] [%clk 0:39:27]} 49...Ra5 {[%eval -6.43] [%clk 0:26:05]} 50.Kh2
+{[%eval -6.48] [%clk 0:39:07]} 50...h4 {[%eval -6.34] [%clk 0:25:43]} 51.Kg1
+{[%eval -6.49] [%clk 0:39:21]} 51...Kf8 {[%eval -5.97] [%clk 0:24:29]} 52.Bc3
+{[%eval -6.37] [%clk 0:39:27]} 52...Ra2 {[%eval -6.03] [%clk 0:24:40]} 53.Bb4+
+{[%eval -6.48] [%clk 0:39:20]} 53...Ke8 {[%eval -5.61] [%clk 0:25:00]} 54.Kf1
+{[%eval -5.92] [%clk 0:39:15]} 54...Kd7 {[%eval -6.46] [%clk 0:24:51]} 55.Be1
+{[%eval -5.35] [%clk 0:39:35]} 55...g5 {[%eval -5.32] [%clk 0:24:14]} 56.f4
+{[%eval -5.47] [%clk 0:39:50]} 56...gxf4 {[%eval -5.24] [%clk 0:23:48]} 57.Bxh4
+{[%eval -5.29] [%clk 0:40:13]} 57...Rd2 {[%eval -5.57] [%clk 0:23:46]} 58.Bf6
+{[%eval -5.35] [%clk 0:40:29]} 58...Kc6 {[%eval -5.43] [%clk 0:18:47]} 59.h4
+{[%eval -6.4] [%clk 0:40:44]} 59...Kd5 {[%eval -6.66] [%clk 0:19:09]} 60.h5
+{[%eval -7.1] [%clk 0:40:48]} 60...Rd1+ {[%eval -7.17] [%clk 0:18:20]} 61.Ke2
+{[%eval -7.17] [%clk 0:40:27]} 61...Rh1 {[%eval -7.23] [%clk 0:18:42]} 62.Kf3
+{[%eval -7.4] [%clk 0:40:33]} 62...Rxh5 {[%eval -7.31] [%clk 0:19:02]} 63.Kxf4
+{[%eval -67.48] [%clk 0:40:56]} 63...Rf5+ {[%eval -67.5] [%clk 0:19:19]}
+0-1
