@@ -1,57 +1,57 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-14, ca. 14:00 (Sicherung, weil Patricks 5-Stunden-Limit fast erreicht war).
-**Phase B läuft (Patricks OK: "Ja, Phase B starten"). Baustufe 1 ist ANGEFANGEN, NICHT fertig.**
-Genauer Zwischenstand: Abschnitt 0 direkt hier drunter.
+Letzte Änderung: 2026-11-14, ca. 16:45.
+**Phase B läuft. Baustufe 1 ist fertig GEBAUT und auf dem PC geprüft, aber auf dem Moto G30
+noch NICHT gelaufen** (das Handy war ab ca. 16:15 nicht mehr per USB sichtbar: `adb devices` leer).
 
-## 0. ZWISCHENSTAND BAUSTUFE 1 (hier weitermachen)
+## 0. ZWISCHENSTAND (hier weitermachen)
 
-### Fertig und geprüft
-- NDK 30.0.16248370 installiert (`/home/pg/Android/Sdk/ndk/`, 2,3 GB). CMake: `/usr/bin/cmake` 4.4.4.
-- Lokales Git in diesem Ordner (Branch `main`, kein Remote, nichts gepusht).
-- `tools/update-scid-core.sh`: Kern r3775 liegt unverändert in `scidcore/src/main/cpp/scid/`
-  (meldet sich als "Scid vs PC 5.0").
-- `scidcore/src/main/cpp/`: `CMakeLists.txt`, `shim/` (tcl.h, tclshim.cpp, leere tkscid.h),
-  `jni/scid_api.h/.cpp` (reines C++, Klasse `scidapi::Db`: open, gameCount, description,
-  headers (gepackt), gamePgn), `hosttest/hosttest.cpp`.
-  **Auf dem PC gebaut und getestet** mit `tools/hosttest.sh info|list|pgn|all <basis>`:
-  lichess (60.161 Partien, alle dekodiert in 0,4 s), matein2, tactics, lichess-plus: ohne Fehler.
-- `tools/gen-pieces.py` erzeugt `app/src/main/java/io/github/patrickric/scidpocket/ui/PieceGraphics.kt`
-  (Figurensatz cburnett aus DroidFish als Pfaddaten, 79 Pfade).
+### Baustufe 1: fertig und auf dem PC geprüft
+- `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew assembleDebug testDebugUnitTest :chess:test`
+  läuft durch. APK: `app/build/outputs/apk/debug/app-debug.apk` (12 MB, nur arm64-v8a).
+- NDK 30.0.16248370 (`/home/pg/Android/Sdk/ndk/`), CMake 4.4.4 des Rechners. Kern + JNI bauen
+  für arm64 ohne Änderung am Scid-Code.
+- Scid-Kern r3775 unverändert in `scidcore/src/main/cpp/scid/` (`tools/update-scid-core.sh`).
+- Eigene C++-Schicht `scidcore/src/main/cpp/jni/scid_api.*` (Klasse `scidapi::Db`), JNI
+  `scid_jni.cpp`, Kotlin `ScidDatabase.kt`. PC-Testprogramm: `tools/hosttest.sh info|list|pgn|pgns|dump|all`.
+- **Abnahme "gleiche PGN-Ausgabe wie Scid vs PC": bestanden.** `tools/compare-tcscid.sh <basis> [n]`
+  (tcscid r3772 aus `scid-bench/pgnsemi/orig/`): lichess 1000, Bundesliga_all 1000,
+  Millionbase29 2000, Caissabase 2000 Partien: Byte für Byte gleich.
+- **Massentest PGN-Leser: bestanden.** `tools/masstest.sh <basis>[:schritt] ...`: 110.026 Partien
+  (lichess komplett, Bundesliga_all, matein2, tactics, endings) und 96.563 Partien aus
+  Millionbase/Caissabase: 0 Probleme (keine Warnung, Halbzugzahl = Index).
+- `chess`: DroidFish-Regeln unverändert (+ Ersatzklasse `org.petero.droidfish.R`), `GameTree.kt`,
+  `PgnReader.kt` (Varianten, Kommentare, NAGs); 9 Tests grün.
+- `app`: `MainActivity` (Navigation mit 5 Bereichen; Analyse/Aufgaben/Einstellungen als
+  "Kommt in Baustufe N"), `AppViewModel`, `ui/BoardView` (Lichess-Aussehen wie Maia Chess:
+  Schema "brown", Figuren cburnett, Zugpunkte, Schach-Markierung; Vorlage
+  `ref/maia-chess-android/third_party/chessground`), `ui/GameScreen` (Zugliste antippbar,
+  vor/zurück, Brett drehen, Züge per Tippen eingeben), `ui/DatabaseScreen` (Dateibrowser mit
+  "Zugriff auf alle Dateien", Partieliste seitenweise). Texte Deutsch/Englisch.
+- Große echte Basen zum Testen: `/home/pg/Downloads/Schach/scid SI4/` (Millionbase29 2,9 Mio.,
+  Caissabase 3,9 Mio., Bundesliga_all, ...). Pfad enthält ein Leerzeichen.
 
-### Nachtrag 14:10 (letzter Stand vor dem Limit)
-- `./gradlew :chess:test` läuft: 8 Tests grün (Perft, PGN-Leser).
-- `./gradlew :scidcore:assembleDebug` läuft: Scid-Kern + JNI bauen mit NDK-clang für arm64
-  OHNE Änderung (`libscidjni.so`, 0,8 MB gestrippt). CMake 4.4.4 des Rechners wird akzeptiert.
-- `engines/build.gradle.kts` existiert (leer). `:app` ist in `settings.gradle.kts` noch
-  auskommentiert, weil `app/build.gradle.kts` fehlt.
-- Noch NICHT geprüft: JNI auf dem Gerät (dafür fehlt die App). Nächster Schritt: Punkt 2 unten.
+### Offen für Baustufe 1: NUR der Gerätetest
+Sobald `adb devices` das Moto G30 (ZT3226NHSC) zeigt:
+```
+S=ZT3226NHSC; P=io.github.patrickric.scidpocket
+adb -s $S install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s $S shell mkdir -p /sdcard/scid
+for e in si4 sg4 sn4; do adb -s $S push /home/pg/Projekte/scid-bench/pkg-r3771/src-r3771-orig/bases/lichess/lichess.$e /sdcard/scid/; done
+adb -s $S shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow     # Berechtigung für den Test setzen
+adb -s $S shell am start -n $P/.MainActivity --es open /sdcard/scid/lichess.si4 --ei game 5
+adb -s $S exec-out screencap -p > shots/01.png ; adb -s $S logcat -d -t 300 | grep -E 'AndroidRuntime|FATAL|scidpocket'
+```
+Zu prüfen: Start ohne Absturz, Brett und Figuren sehen richtig aus (Figuren-Matrix beim
+Springer und bei der Dame!), Liste rollt flüssig, Partie erscheint richtig, Dateibrowser und
+Berechtigungsdialog von Hand. Erwartbare Fehlerquellen: `System.loadLibrary("scidjni")`,
+JNI-Signaturen (`ScidNative`, `ScidException`), Koordinatenschrift.
 
-### Geschrieben (Stand vor dem Nachtrag)
-- Wurzel: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, Wrapper (Kopie aus akku-health-alarm).
-- `chess/`: DroidFish-Java-Dateien unverändert in `org.petero.droidfish.gamelogic` + Ersatzklasse
-  `org.petero.droidfish.R`; Kotlin `GameTree.kt`, `PgnReader.kt`; Tests `RulesTest.kt` (Perft),
-  `PgnReaderTest.kt`. Erwartung: kleine Übersetzungsfehler möglich, Tests noch nicht gelaufen.
-- `uci/build.gradle.kts` (Modul noch leer).
-- `scidcore/build.gradle.kts`, `jni/scid_jni.cpp` (JNI, Klasse `ScidNative`),
-  `ScidDatabase.kt` (Kotlin: open, gameCount, headers, gamePgn, close; Text-Dekodierung UTF-8/CP1252).
-  Bau mit NDK-clang für arm64 noch NICHT versucht.
-
-### Fehlt noch für Baustufe 1
-1. `engines/build.gradle.kts` (leere Android-Bibliothek, Namespace `...scidpocket.engines`),
-   sonst schlägt schon das Einlesen von `settings.gradle.kts` fehl.
-2. `app/`: `build.gradle.kts` (Vorlage `/home/pg/Projekte/akku-health-alarm/app/build.gradle.kts`,
-   ohne KSP/Room; Abhängigkeiten `:chess`, `:scidcore`; `packaging.jniLibs.useLegacyPackaging = true`),
-   `AndroidManifest.xml` (MANAGE_EXTERNAL_STORAGE; READ/WRITE_EXTERNAL_STORAGE bis API 29),
-   `MainActivity`, `AppViewModel`, Navigation mit 5 Bereichen (Brett, Datenbank, Analyse,
-   Aufgaben, Einstellungen), `BoardView` (Canvas; Figuren aus `PIECE_PATHS` mit
-   `androidx.compose.ui.graphics.vector.PathParser`, Matrix anwenden, Maßstab Feldgröße/45),
-   Dateibrowser, Partieliste (LazyColumn, Seiten zu 200 über `ScidDatabase.headers`),
-   Partieansicht (Zugliste als AnnotatedString, vor/zurück), Texte Deutsch/Englisch.
-3. `./gradlew assembleDebug testDebugUnitTest` (mit `JAVA_HOME=/usr/lib/jvm/java-21-openjdk`),
-   Fehler beheben.
-4. Auf dem Moto G30 installieren, `lichess.si4` nach `/sdcard/` schieben und öffnen, Bildschirmfoto.
-5. Vergleich `hosttest pgn` gegen `tcscid` für 1000 Partien (Abnahme aus PLAN.md).
+### Danach: Baustufe 2 (siehe PLAN.md). Als Nächstes der schwierige Teil: si4 schreiben
+Vorlage ist `sc_savegame` in `tkscid.cpp` von Scid vs PC (Reihenfolge: Game::Encode, Index::AddGame
+bzw. alte Flags übernehmen, GFile::AddGame, Namen mit IncFrequency, Index::WriteEntries; danach
+GFile::FlushAll, Index::WriteHeader, NameBase::WriteNameFile). Zuerst in `scid_api.cpp` + hosttest
+(Rundlauf lesen -> neue Basis schreiben -> lesen -> vergleichen, und mit tcscid öffnen), dann JNI.
 
 ## 1. Worum es geht
 Neue Android-Schach-App aus Scid vs PC + Scid on the go + DroidFish. Auftrag im Wortlaut:
@@ -149,3 +149,5 @@ Baustufe 0, dann 1 aus PLAN.md. Reihenfolge:
   Plan neu), si4 schreiben in Baustufe 2, Stockfish lite, Scid Pocket, alle Dateien.
   Seine Frage "Wozu NDK und CMake?" beantwortet (E21).
 - 2026-11-14 mittags: Phase B begonnen, Stand siehe Abschnitt 0. Erster Git-Commit.
+- 2026-11-14 nachmittags: Baustufe 1 gebaut, PC-Abnahmen bestanden; Brett nach Patricks Wunsch
+  im Aussehen von Maia Chess (= Lichess-Brett). Gerätetest steht aus (Handy nicht verbunden).

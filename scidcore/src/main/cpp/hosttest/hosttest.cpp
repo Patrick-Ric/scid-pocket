@@ -2,6 +2,8 @@
 //   hosttest info  <base>               number of games, description, core version
 //   hosttest list  <base> <first> <n>   header lines (index|date|white|black|result|elo|plies|event)
 //   hosttest pgn   <base> <index>       one game as PGN
+//   hosttest pgns  <base> <file>        PGN of every game number listed in <file> (from 0), each followed by a line =====
+//   hosttest dump  <base> [step]        every step-th game: line "#<index> <plies>", the PGN, a line =====  (for tools/masstest.sh)
 //   hosttest all   <base> [step]        decodes every step-th game, prints a checksum (speed and crash test)
 #include "scid_api.h"
 
@@ -48,6 +50,29 @@ int main(int argc, char** argv) {
             std::string pgn;
             db->gamePgn(atoi(argv[3]), pgn);
             fputs(pgn.c_str(), stdout);
+        } else if (cmd == "pgns" && argc >= 4) {
+            FILE* f = fopen(argv[3], "r");
+            if (!f) { fprintf(stderr, "cannot read %s\n", argv[3]); return 2; }
+            unsigned g;
+            std::string pgn;
+            while (fscanf(f, "%u", &g) == 1) {
+                db->gamePgn(g, pgn);
+                fputs(pgn.c_str(), stdout);
+                fputs("\n=====\n", stdout);
+            }
+            fclose(f);
+        } else if (cmd == "dump") {
+            uint32_t step = argc >= 4 ? atoi(argv[3]) : 1, n = db->gameCount();
+            std::string pgn, hdr;
+            for (uint32_t g = 0; g < n; g += step) {
+                hdr.clear();
+                db->headers(g, 1, hdr);
+                size_t p = 16;                       // offset of numHalfMoves in the packed record
+                printf("#%u %u\n", g, rd(hdr, p, 2));
+                db->gamePgn(g, pgn);
+                fputs(pgn.c_str(), stdout);
+                fputs("\n=====\n", stdout);
+            }
         } else if (cmd == "all") {
             uint32_t step = argc >= 4 ? atoi(argv[3]) : 1, n = db->gameCount(), done = 0;
             unsigned long long sum = 0, bytes = 0;
