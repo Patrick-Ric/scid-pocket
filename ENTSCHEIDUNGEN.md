@@ -1,6 +1,6 @@
 # ENTSCHEIDUNGEN
 
-Stand: 2026-11-14, nach Patricks Antworten ergänzt (E7, E8, E14 fest; E20, E21 neu).
+Stand: 2026-11-14, nach Patricks Antworten ergänzt (E7, E8, E14 fest; E20, E21, E22 neu).
 Jede Entscheidung mit Begründung und verworfenen Alternativen.
 Status: **fest** = Vorgabe von Patrick oder eindeutig; **Vorschlag** = wartet auf Patricks OK;
 **offen** = wird durch eine Messung in Phase B entschieden.
@@ -197,6 +197,29 @@ ninja schon vorhanden und wird zuerst probiert. Neu zu installieren ist dann nur
 - si4 in Kotlin neu schreiben und eine fertige Stockfish-Datei beilegen: Für Stockfish 19
   lite gibt es keine fertige Android-Datei, und das si4-Format neu zu schreiben ist die
   fehleranfälligste aller Möglichkeiten (siehe E3).
+
+## E22 – si4 schreiben: eigene Reihenfolge der Plattenzugriffe, UTF-8-Schutz (fest, 14.11.2026)
+**Entscheidung 1:** Der Ablauf folgt `sc_savegame` aus Scid vs PC, die Reihenfolge der
+Plattenzugriffe ist aber: Partiedatei, Namensdatei, Indexeintrag, Indexkopf. Die Namensdatei
+wird erst unter anderem Namen geschrieben und dann umbenannt.
+**Begründung:** Scid vs PC schreibt den Indexeintrag vor der Namensdatei und überschreibt die
+Namensdatei an Ort und Stelle. Ein Absturz dazwischen kann einen Index hinterlassen, der auf
+Namen zeigt, die es in der Datei nicht gibt, oder eine halbe Namensdatei. Auf dem Handy werden
+Apps häufiger hart beendet als Programme am PC. Der Abbruchtest (12-mal `kill -9`) hat jedes
+Mal eine lesbare Basis hinterlassen. Der Scid-Kern bleibt dabei unverändert.
+**Verworfen:** Reihenfolge von Scid vs PC übernehmen; Kern ändern.
+
+**Entscheidung 2:** Ist ein PGN-Text gültiges UTF-8, wird die Zeichensatz-Erkennung des
+PGN-Parsers abgeschaltet.
+**Begründung:** Die Erkennung rät je Partie und verfälscht gültiges UTF-8, wenn sie falsch rät
+(mit tcscid r3772 nachgewiesen, siehe STAND.md). Die App liefert immer UTF-8. Der Parser hat
+dafür keinen Schalter; `scid_api.cpp` macht deshalb für genau diese eine Klasse die privaten
+Zeiger sichtbar (`#define private public` um `#include "pgnparse.h"`) und setzt sie auf NULL,
+was der Parser selbst so vorsieht (er prüft überall auf NULL). Unschön, aber der Kern bleibt
+Byte für Byte der von Scid vs PC.
+**Verworfen:** Kern ändern (bricht E3); Text über eine Speicher-`MFile` mit BOM einlesen (deren
+Dateiende-Erkennung liest bis zur Puffergröße statt bis zum Textende, `mfile.h:118` und `:158`);
+Fehler hinnehmen.
 
 ## E19 – Partieanalyse von hinten nach vorn, als Vordergrunddienst (Vorschlag)
 **Begründung:** Rückwärts nutzt die Hashtabelle die schon gerechneten Folgestellungen.

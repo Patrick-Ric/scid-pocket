@@ -4,6 +4,9 @@
 //   hosttest pgn   <base> <index>       one game as PGN
 //   hosttest pgns  <base> <file>        PGN of every game number listed in <file> (from 0), each followed by a line =====
 //   hosttest dump  <base> [step]        every step-th game: line "#<index> <plies>", the PGN, a line =====  (for tools/masstest.sh)
+//   hosttest copy  <src> <dst> [step]   creates <dst> and saves every step-th game of <src> into it (via PGN text)
+//   hosttest save  <base> <index|-1> <pgnfile>   saves the PGN text of the file as game <index> (-1 = append)
+//   hosttest flag  <base> <index> <flag> <0|1>
 //   hosttest all   <base> [step]        decodes every step-th game, prints a checksum (speed and crash test)
 #include "scid_api.h"
 
@@ -29,8 +32,29 @@ static std::string rdStr(const std::string& s, size_t& p) {
 int main(int argc, char** argv) {
     if (argc < 3) { fprintf(stderr, "usage: hosttest info|list|pgn|all <base> ...\n"); return 2; }
     try {
-        Db* db = Db::open(argv[2], true);
         std::string cmd = argv[1];
+        if (cmd == "copy" && argc >= 4) {
+            Db* src = Db::open(argv[2], true);
+            Db::create(argv[3]);
+            Db* dst = Db::open(argv[3], false);
+            uint32_t step = argc >= 5 ? atoi(argv[4]) : 1, n = src->gameCount(), done = 0, warned = 0;
+            auto t0 = std::chrono::steady_clock::now();
+            std::string pgn, warn;
+            for (uint32_t g = 0; g < n; g += step) {
+                src->gamePgn(g, pgn);
+                warn.clear();
+                dst->saveGame(-1, pgn, &warn);
+                if (!warn.empty() && warned++ < 5) fprintf(stderr, "game %u: %s\n", g, warn.c_str());
+                done++;
+            }
+            double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            printf("games copied: %u (with parser warnings: %u), %.0f ms\n", done, warned, ms);
+            delete dst;
+            delete src;
+            return 0;
+        }
+        const bool writing = cmd == "save" || cmd == "flag";
+        Db* db = Db::open(argv[2], !writing);
         if (cmd == "info") {
             printf("games: %u\ndescription: %s\ncore: %s\n", db->gameCount(), db->description().c_str(), coreVersion().c_str());
         } else if (cmd == "list" && argc >= 5) {
@@ -73,6 +97,19 @@ int main(int argc, char** argv) {
                 fputs(pgn.c_str(), stdout);
                 fputs("\n=====\n", stdout);
             }
+        } else if (cmd == "save" && argc >= 5) {
+            FILE* f = fopen(argv[4], "rb");
+            if (!f) { fprintf(stderr, "cannot read %s\n", argv[4]); return 2; }
+            std::string pgn, warn;
+            char buf[65536];
+            size_t k;
+            while ((k = fread(buf, 1, sizeof buf, f)) > 0) pgn.append(buf, k);
+            fclose(f);
+            uint32_t g = db->saveGame(atoll(argv[3]), pgn, &warn);
+            printf("saved as game %u, games now: %u\n", g, db->gameCount());
+            if (!warn.empty()) printf("warnings: %s\n", warn.c_str());
+        } else if (cmd == "flag" && argc >= 6) {
+            db->setFlag(atoi(argv[3]), atoi(argv[4]), atoi(argv[5]) != 0);
         } else if (cmd == "all") {
             uint32_t step = argc >= 4 ? atoi(argv[3]) : 1, n = db->gameCount(), done = 0;
             unsigned long long sum = 0, bytes = 0;

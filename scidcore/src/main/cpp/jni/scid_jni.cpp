@@ -90,6 +90,30 @@ JNI_FN(jbyteArray, gamePgn)(JNIEnv* env, jclass, jlong handle, jint index) {
     });
 }
 
+JNI_FN(void, create)(JNIEnv* env, jclass, jbyteArray path) {
+    guarded<int>(env, 0, [&] { Db::create(bytes(env, path)); return 0; });
+}
+
+// warningsOut: array of length 1; element 0 receives the parser messages (or stays null).
+JNI_FN(jint, saveGame)(JNIEnv* env, jclass, jlong handle, jint index, jbyteArray pgn, jobjectArray warningsOut) {
+    return guarded<jint>(env, -1, [&] {
+        std::string warnings;
+        uint32_t g = db(env, handle)->saveGame(index, bytes(env, pgn), &warnings);
+        if (!warnings.empty() && warningsOut && env->GetArrayLength(warningsOut) > 0) {
+            env->SetObjectArrayElement(warningsOut, 0, toArray(env, warnings));
+        }
+        return (jint)g;
+    });
+}
+
+JNI_FN(void, setFlag)(JNIEnv* env, jclass, jlong handle, jint index, jint flag, jboolean on) {
+    guarded<int>(env, 0, [&] {
+        if (index < 0 || flag < 0) throw Error{scidapi::ERR_BadArgument, "negative game number or flag"};
+        db(env, handle)->setFlag((uint32_t)index, (uint32_t)flag, on);
+        return 0;
+    });
+}
+
 JNI_FN(jstring, coreVersion)(JNIEnv* env, jclass) {
     return guarded<jstring>(env, nullptr, [&] { return env->NewStringUTF(scidapi::coreVersion().c_str()); });
 }

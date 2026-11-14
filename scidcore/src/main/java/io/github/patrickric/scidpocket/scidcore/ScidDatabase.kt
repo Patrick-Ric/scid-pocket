@@ -10,6 +10,9 @@ import java.nio.charset.CodingErrorAction
 /** Error from the Scid core. [code] is Scid's errorT (101 = file open, 152 = corrupt data, ...). */
 class ScidException(val code: Int, message: String) : Exception("$message (Scid error $code)")
 
+/** Result of [ScidDatabase.saveGame]: number of the saved game and messages of the PGN parser ("" = none). */
+data class SaveResult(val gameIndex: Int, val warnings: String)
+
 /** Header data of one game, as stored in the index file. */
 data class GameHeader(
     val index: Int,
@@ -36,6 +39,9 @@ data class GameHeader(
     companion object {
         const val FLAG_START = 1 shl 0
         const val FLAG_DELETED = 1 shl 3
+        /** Flag numbers for [ScidDatabase.setFlag] (Scid IDX_FLAG_*). */
+        const val FLAG_DELETED_BIT = 3
+        const val FLAG_USER_BIT = 15
         private val RESULT_TEXT = arrayOf("*", "1-0", "0-1", "½-½")
     }
 }
@@ -84,6 +90,20 @@ class ScidDatabase private constructor(private var handle: Long, val basePath: S
     /** The whole game as PGN text (tags, comments, variations). */
     fun gamePgn(index: Int): String = decodeText(synchronized(this) { ScidNative.gamePgn(handle, index) })
 
+    /**
+     * Saves a game given as PGN text. [index] < 0 appends a new game, otherwise that game is
+     * replaced (its flags are kept). All files are up to date on disk when this returns.
+     * The database must have been opened with readOnly = false.
+     */
+    fun saveGame(index: Int, pgn: String): SaveResult {
+        val warnings = arrayOfNulls<ByteArray>(1)
+        val number = synchronized(this) { ScidNative.saveGame(handle, index, pgn.toByteArray(Charsets.UTF_8), warnings) }
+        return SaveResult(number, warnings[0]?.let { decodeText(it) } ?: "")
+    }
+
+    /** Sets or clears a flag of a game, for example [GameHeader.FLAG_DELETED_BIT]. */
+    fun setFlag(index: Int, flagBit: Int, on: Boolean) = synchronized(this) { ScidNative.setFlag(handle, index, flagBit, on) }
+
     override fun close() = synchronized(this) {
         if (handle != 0L) {
             val h = handle
@@ -93,6 +113,9 @@ class ScidDatabase private constructor(private var handle: Long, val basePath: S
     }
 
     companion object {
+        /** Creates a new empty database (three files). Fails if it already exists. */
+        fun create(path: String) = ScidNative.create(path.toByteArray(Charsets.UTF_8))
+
         /** Opens a database. [path] may end in ".si4" or be the name without ending. */
         fun open(path: String, readOnly: Boolean = true): ScidDatabase {
             val base = path.removeSuffix(".si4").removeSuffix(".sg4").removeSuffix(".sn4")
@@ -138,5 +161,8 @@ internal object ScidNative {
     @JvmStatic external fun description(handle: Long): ByteArray
     @JvmStatic external fun headers(handle: Long, first: Int, count: Int): ByteArray
     @JvmStatic external fun gamePgn(handle: Long, index: Int): ByteArray
+    @JvmStatic external fun create(path: ByteArray)
+    @JvmStatic external fun saveGame(handle: Long, index: Int, pgn: ByteArray, warningsOut: Array<ByteArray?>): Int
+    @JvmStatic external fun setFlag(handle: Long, index: Int, flag: Int, on: Boolean)
     @JvmStatic external fun coreVersion(): String
 }

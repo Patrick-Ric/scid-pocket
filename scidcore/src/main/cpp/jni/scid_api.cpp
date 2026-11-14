@@ -7,8 +7,25 @@
 #include "game.h"
 #include "textbuf.h"
 #include "misc.h"
+#include "tokens.h"
+#include "dstring.h"
+#include "mfile.h"
 
+#include <cstdio>
 #include <cstring>
+#include <string>
+#include <sys/stat.h>
+
+// The Scid core is used unchanged. PgnParser always guesses the character set of its input,
+// separately for every game, and "converts" the tags and comments when the guess is not UTF-8.
+// With only a few non-ASCII letters in a game the guess is often wrong, and valid UTF-8 names
+// are damaged (seen with Scid vs PC r3772 itself: "Kristinsson, Jón" becomes Thai letters).
+// The parser has no switch for this, only two private pointers. To turn the guessing off for
+// text that is valid UTF-8, this one file sees them as public. All headers that pgnparse.h
+// includes are included above first, so the define touches nothing but class PgnParser.
+#define private public
+#include "pgnparse.h"
+#undef private
 
 namespace scidapi {
 
@@ -61,6 +78,8 @@ Db* Db::open(const std::string& path, bool readOnly) {
         d->bbuf.SetBufferSize(BBUF_SIZE);
         d->tbuf.SetBufferSize(TBUF_SIZE);
         d->game = new Game;
+        // A crash while saving can leave the temporary name file behind (see writeNameFileAtomic).
+        if (!readOnly) remove((base + ".tmp" + NAMEBASE_SUFFIX).c_str());
     } catch (...) {
         delete db;
         throw;
@@ -69,6 +88,175 @@ Db* Db::open(const std::string& path, bool readOnly) {
 }
 
 Db::~Db() { delete d_; }
+
+// Follows sc_createbase() in tkscid.cpp of Scid vs PC.
+void Db::create(const std::string& path) {
+    std::string base = path;
+    if (endsWith(base, INDEX_SUFFIX)) base.resize(base.size() - strlen(INDEX_SUFFIX));
+    if (base.empty() || base.size() > 480) throw Error{ERR_BadArgument, "bad database path"};
+    struct stat st;
+    for (const char* suffix : {INDEX_SUFFIX, GFILE_SUFFIX, NAMEBASE_SUFFIX}) {
+        if (stat((base + suffix).c_str(), &st) == 0) throw Error{ERROR_Exists, "database already exists"};
+    }
+    Index idx;
+    NameBase nb;
+    GFile gf;
+    idx.SetFileName(base.c_str());
+    idx.SetDescription("");
+    nb.SetFileName(base.c_str());
+    check(idx.CreateIndexFile(FMODE_Both), "cannot create index file (.si4)");
+    idx.WriteHeader();
+    errorT err = nb.WriteNameFile();
+    if (err == OK) err = gf.Create(base.c_str(), FMODE_Both);
+    if (err == OK) gf.Close();
+    idx.CloseIndexFile();
+    check(err, "cannot create name or game file");
+}
+
+// The core rewrites the whole name file in place. To survive a crash in the middle, write it
+// under another name first and then rename it over the old file (rename is atomic).
+void Db::writeNameFileAtomic() {
+    const std::string tmpBase = basePath_ + ".tmp";
+    d_->nb.SetFileName(tmpBase.c_str());
+    errorT err = d_->nb.WriteNameFile();
+    d_->nb.SetFileName(basePath_.c_str());
+    const std::string tmpFile = tmpBase + NAMEBASE_SUFFIX;
+    if (err != OK) { remove(tmpFile.c_str()); throw Error{(int)err, "cannot write name file (.sn4)"}; }
+    if (rename(tmpFile.c_str(), (basePath_ + NAMEBASE_SUFFIX).c_str()) != 0) {
+        remove(tmpFile.c_str());
+        throw Error{ERROR_FileWrite, "cannot replace name file (.sn4)"};
+    }
+}
+
+static bool isValidUtf8(const std::string& s) {
+    const unsigned char* p = (const unsigned char*)s.data();
+    const unsigned char* end = p + s.size();
+    while (p < end) {
+        unsigned c = *p++;
+        if (c < 0x80) continue;
+        int n;
+        unsigned min;
+        if ((c & 0xE0) == 0xC0) { n = 1; min = 0x80; c &= 0x1F; }
+        else if ((c & 0xF0) == 0xE0) { n = 2; min = 0x800; c &= 0x0F; }
+        else if ((c & 0xF8) == 0xF0) { n = 3; min = 0x10000; c &= 0x07; }
+        else return false;
+        if (end - p < n) return false;
+        for (int i = 0; i < n; i++) {
+            if ((*p & 0xC0) != 0x80) return false;
+            c = (c << 6) | (*p++ & 0x3F);
+        }
+        if (c < min || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) return false;
+    }
+    return true;
+}
+
+// See the comment at the include of pgnparse.h. The parser checks both pointers for NULL.
+static void noCharsetGuessing(PgnParser& parser) {
+    delete parser.CharConverter;
+    parser.CharConverter = NULL;
+    parser.CharDetector = NULL;
+}
+
+// Follows sc_savegame() and sc_game_save() in tkscid.cpp of Scid vs PC, with one difference in
+// the order of the disk writes (game data, then names, then index entry, then index header),
+// so that a crash at any point leaves a database that still opens:
+//   - before the index entry is written, the index still points to the old data only;
+//   - names are written before the index entry that refers to them.
+uint32_t Db::saveGame(int64_t index, const std::string& pgn, std::string* warnings) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (readOnly_) throw Error{ERR_ReadOnly, "database is open read-only"};
+    Index& idx = d_->idx;
+    NameBase& nb = d_->nb;
+    const bool replaceMode = index >= 0;
+    if (replaceMode && (uint64_t)index >= idx.GetNumGames()) throw Error{ERR_BadArgument, "game number out of range"};
+
+    // PGN text -> Game (as sc_game_import does: text without tags is read as moves only)
+    Game* game = d_->game;
+    game->Clear();
+    const bool utf8 = isValidUtf8(pgn);
+    PgnParser parser(pgn.c_str());
+    if (utf8) noCharsetGuessing(parser);
+    errorT err = parser.ParseGame(game);
+    if (err == ERROR_NotFound) {
+        game->Clear();
+        parser.Reset(pgn.c_str());
+        if (utf8) noCharsetGuessing(parser);
+        parser.SetEndOfInputWarnings(false);
+        parser.SetResultWarnings(false);
+        err = parser.ParseMoves(game);
+    }
+    check(err, "cannot read PGN text");
+    if (warnings && parser.ErrorCount() > 0) *warnings = parser.ErrorMessages();
+
+    d_->bbuf.Empty();
+    IndexEntry iE;
+    iE.Init();
+    err = game->Encode(&d_->bbuf, &iE);
+    if (err == ERROR_GameFull) throw Error{(int)err, "game is too long to be stored"};
+    check(err, "cannot encode game");
+
+    gameNumberT gNumber = 0;
+    IndexEntry oldCopy;
+    if (replaceMode) {
+        gNumber = (gameNumberT)index;
+        oldCopy = *idx.FetchEntry(gNumber);
+        // Encode computes flags; keep the user-settable flags of the old game.
+        char flags[32];
+        oldCopy.GetFlagStr(flags, NULL);
+        iE.SetFlagStr(flags);
+    } else {
+        check(idx.AddGame(&gNumber, &iE, false), "database is full (maximum number of games)");
+    }
+
+    d_->bbuf.BackToStart();
+    uint offset = 0;
+    check(d_->gf.AddGame(&d_->bbuf, &offset), "cannot write game file (.sg4)");
+    iE.SetOffset(offset);
+    iE.SetLength(d_->bbuf.GetByteCount());
+
+    struct NameSpec { nameT type; const char* str; const char* what; };
+    const NameSpec names[5] = {
+        {NAME_PLAYER, game->GetWhiteStr(), "too many player names"},
+        {NAME_PLAYER, game->GetBlackStr(), "too many player names"},
+        {NAME_EVENT, game->GetEventStr(), "too many event names"},
+        {NAME_SITE, game->GetSiteStr(), "too many site names"},
+        {NAME_ROUND, game->GetRoundStr(), "too many round names"},
+    };
+    idNumberT ids[5];
+    for (int i = 0; i < 5; i++) {
+        const char* str = names[i].str ? names[i].str : "?";
+        if (nb.AddName(names[i].type, str, &ids[i]) == ERROR_NameBaseFull) throw Error{ERROR_NameBaseFull, names[i].what};
+        nb.IncFrequency(names[i].type, ids[i], 1);
+    }
+    iE.SetWhite(ids[0]);
+    iE.SetBlack(ids[1]);
+    iE.SetEvent(ids[2]);
+    iE.SetSite(ids[3]);
+    iE.SetRound(ids[4]);
+    if (replaceMode) {
+        nb.IncFrequency(NAME_PLAYER, oldCopy.GetWhite(), -1);
+        nb.IncFrequency(NAME_PLAYER, oldCopy.GetBlack(), -1);
+        nb.IncFrequency(NAME_EVENT, oldCopy.GetEvent(), -1);
+        nb.IncFrequency(NAME_SITE, oldCopy.GetSite(), -1);
+        nb.IncFrequency(NAME_ROUND, oldCopy.GetRound(), -1);
+    }
+
+    d_->gf.FlushAll();
+    writeNameFileAtomic();
+    check(idx.WriteEntries(&iE, gNumber, 1), "cannot write index file (.si4)");
+    check(idx.WriteHeader(), "cannot write index header (.si4)");
+    return gNumber;
+}
+
+void Db::setFlag(uint32_t index, uint32_t flag, bool on) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (readOnly_) throw Error{ERR_ReadOnly, "database is open read-only"};
+    if (index >= d_->idx.GetNumGames() || flag >= IDX_NUM_FLAGS) throw Error{ERR_BadArgument, "bad game number or flag"};
+    IndexEntry ie = *d_->idx.FetchEntry(index);
+    ie.SetFlag(1u << flag, on);
+    check(d_->idx.WriteEntries(&ie, index, 1), "cannot write index file (.si4)");
+    check(d_->idx.WriteHeader(), "cannot write index header (.si4)");
+}
 
 uint32_t Db::gameCount() {
     std::lock_guard<std::mutex> lock(mutex_);

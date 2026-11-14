@@ -25,6 +25,9 @@ public:
     static Db* open(const std::string& basePath, bool readOnly);
     ~Db();
 
+    // Creates a new empty database (three files). Throws Error if it already exists.
+    static void create(const std::string& basePath);
+
     uint32_t gameCount();
     bool readOnly() const { return readOnly_; }
     const std::string& basePath() const { return basePath_; }
@@ -37,8 +40,18 @@ public:
     // The whole game as PGN text (tags, comments, variations; NAGs as $n; one long line of moves).
     void gamePgn(uint32_t index, std::string& out);
 
+    // Saves a game given as PGN text. index < 0: append as new game; otherwise replace that game
+    // (its user flags are kept). Returns the game number. Messages of the PGN parser (unknown
+    // moves and so on) are put into *warnings; the game is saved up to the first unreadable move.
+    // All three files are up to date on disk when this returns.
+    uint32_t saveGame(int64_t index, const std::string& pgn, std::string* warnings);
+
+    // Sets or clears one flag of a game (flag = Scid IDX_FLAG_* number, for example 3 = deleted).
+    void setFlag(uint32_t index, uint32_t flag, bool on);
+
 private:
     Db() {}
+    void writeNameFileAtomic();
     DbImpl* d_ = nullptr;
     bool readOnly_ = true;
     std::string basePath_;

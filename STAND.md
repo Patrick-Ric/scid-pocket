@@ -47,11 +47,39 @@ Springer und bei der Dame!), Liste rollt flüssig, Partie erscheint richtig, Dat
 Berechtigungsdialog von Hand. Erwartbare Fehlerquellen: `System.loadLibrary("scidjni")`,
 JNI-Signaturen (`ScidNative`, `ScidException`), Koordinatenschrift.
 
-### Danach: Baustufe 2 (siehe PLAN.md). Als Nächstes der schwierige Teil: si4 schreiben
-Vorlage ist `sc_savegame` in `tkscid.cpp` von Scid vs PC (Reihenfolge: Game::Encode, Index::AddGame
-bzw. alte Flags übernehmen, GFile::AddGame, Namen mit IncFrequency, Index::WriteEntries; danach
-GFile::FlushAll, Index::WriteHeader, NameBase::WriteNameFile). Zuerst in `scid_api.cpp` + hosttest
-(Rundlauf lesen -> neue Basis schreiben -> lesen -> vergleichen, und mit tcscid öffnen), dann JNI.
+### Baustufe 2, schwieriger Teil: si4 SCHREIBEN ist fertig und auf dem PC geprüft
+- `scid_api.cpp`: `Db::create`, `Db::saveGame(index|-1, pgn, &warnungen)`, `Db::setFlag`; JNI und
+  Kotlin (`ScidDatabase.create/saveGame/setFlag`, `SaveResult`) sind ergänzt und bauen.
+  Auf dem Gerät noch nicht gelaufen (wie alles).
+- Ablauf nach `sc_savegame`/`sc_game_save` aus `tkscid.cpp`, aber mit sichererer Reihenfolge der
+  Plattenzugriffe: Partiedatei (+Flush) -> Namensdatei (erst als `<basis>.tmp.sn4`, dann `rename`)
+  -> Indexeintrag -> Indexkopf. Begründung in ENTSCHEIDUNGEN.md E22.
+- **Prüfungen (alle bestanden):**
+  - `tools/roundtrip.sh <basis> [schritt]`: lesen -> in NEUE Basis speichern -> lesen -> vergleichen,
+    danach neue Basis mit tcscid vergleichen. Gleich für lichess (3009), Bundesliga_all (3325),
+    Millionbase29 (4838), Caissabase (11648 und 4819), tactics (928).
+  - Ersetzen, Anhängen, Löschmarkierung von Hand (`hosttest save|flag`), danach lädt tcscid alle
+    Partien ohne Fehler; Umlaute, `\"` in Tags, `[%eval]`/`[%clk]`-Kommentare und Varianten bleiben erhalten.
+  - Abbruchtest: Schreibprozess 12-mal mit `kill -9` beendet, Basis danach jedes Mal vollständig
+    lesbar (hosttest und tcscid). Das ist KEIN Stromausfall-Test (kein fsync).
+- **Fund im Scid-Kern (auch in Scid vs PC r3772 mit tcscid nachgewiesen, NICHT in der GUI):**
+  Die Zeichensatz-Erkennung des PGN-Parsers rät je Partie. Bei Partien mit wenigen Sonderzeichen
+  rät sie falsch und verfälscht gültiges UTF-8. Beispiel: Caissabase Partie 1184000 (von 0 gezählt),
+  `[White "Kristinsson, Jón"]`: nach `sc_game import` oder `sc_base import file` steht in tcscid
+  "Kristinsson, J" + zwei thailändische Zeichen. Die App umgeht das (E22). Für Patrick evtl. ein
+  Thema für Steve; vorher in der GUI nachweisen.
+- Normalisierungen beim Speichern, die der Kern macht (wie Scid vs PC beim PGN-Import): leere
+  Standard-Tags werden "?", Latin-1-Texte werden UTF-8.
+
+### Als Nächstes in Baustufe 2 (nach dem Gerätetest)
+1. Oberfläche fürs Speichern: Basis schreibbar öffnen (einmalige Nachfrage), "Speichern" /
+   "Als neue Partie speichern", neue Basis anlegen, Favorit/gelöscht in der Liste.
+   Achtung: Zum Speichern braucht es den PGN-Schreiber (`chess.pgn.PgnWriter`, fehlt noch).
+2. `PgnWriter` + Kommentarbefehle `[%eval] [%clk] [%emt] [%cal] [%csl]` als Felder (ARCHITEKTUR.md 5),
+   Pfeile/Markierungen auf dem Brett. Gut an Opus abzugeben.
+3. PGN-Datei öffnen = Import in si4 (`importPgn` in `scid_api.cpp` nach `jniscid.cpp:398` bzw.
+   `sc_base_import`; dabei gilt derselbe UTF-8-Schutz: ist die ganze Datei gültiges UTF-8, Erkennung aus).
+4. Figuren ziehen (nicht nur tippen), Umwandlungsauswahl.
 
 ## 1. Worum es geht
 Neue Android-Schach-App aus Scid vs PC + Scid on the go + DroidFish. Auftrag im Wortlaut:
@@ -151,3 +179,5 @@ Baustufe 0, dann 1 aus PLAN.md. Reihenfolge:
 - 2026-11-14 mittags: Phase B begonnen, Stand siehe Abschnitt 0. Erster Git-Commit.
 - 2026-11-14 nachmittags: Baustufe 1 gebaut, PC-Abnahmen bestanden; Brett nach Patricks Wunsch
   im Aussehen von Maia Chess (= Lichess-Brett). Gerätetest steht aus (Handy nicht verbunden).
+- 2026-11-14 abends: si4 schreiben (C++/JNI/Kotlin) fertig, PC-Prüfungen bestanden; Fund zur
+  Zeichensatz-Erkennung im Scid-Kern.
