@@ -97,12 +97,12 @@ Neue Android-Schach-App aus Scid vs PC + Scid on the go + DroidFish. Auftrag im 
 | Datei | Inhalt |
 |---|---|
 | ANALYSE.md | die drei Projekte mit Belegstellen, Engines, Testgerät |
-| FUNKTIONSKATALOG.md | Zielumfang in Gruppen A bis E mit Baustufe, Zurückgestelltes |
+| FUNKTIONSKATALOG.md | dritte Fassung: Scid vs PC Menü für Menü + Lichess Mobile, rund 125 Funktionen mit Nutzen, Machbarkeit, Baustufe |
 | ARCHITEKTUR.md | Module, JNI, Engine, PGN, Analyse, Tests |
-| ENTSCHEIDUNGEN.md | E1 bis E21 mit Begründung und Alternativen |
-| PLAN.md | Baustufen 0 bis 9 mit Abnahmeprüfung, Abgabeliste für Opus |
+| ENTSCHEIDUNGEN.md | E1 bis E23 mit Begründung und Alternativen |
+| PLAN.md | Baustufen 0 bis 10 mit Abnahmeprüfung, Abgabeliste für Opus |
 | probe/ | Machbarkeitsprobe: Scid-Kern ohne Tcl auf dem PC (`./build.sh`, dann `./probe <basis> [nr]`) |
-| ref/ | Klone: `scidonthego` (ca19e06, 2020-03-15), `droidfish` (06948d5, 2024-02-25). Nur lesen. |
+| ref/ | (dazu `maia-chess-android` für das Brett und `lichess-mobile`, Stand 44fbd5d vom 13.11.2026) Klone: `scidonthego` (ca19e06, 2020-03-15), `droidfish` (06948d5, 2024-02-25). Nur lesen. |
 
 ## 3. Die Basisentscheidungen in Kürze
 Von Patrick am 14.11.2026 ausdrücklich festgelegt:
@@ -111,6 +111,9 @@ Von Patrick am 14.11.2026 ausdrücklich festgelegt:
 - **Stockfish 19 lite** reicht zunächst (E7): Zweig `sf19-1mb` von sscg13, Commit f5e5c633,
   Netz `nn-61e7af4bb97d.nnue` (975 KB).
 - **"Zugriff auf alle Dateien"** von Anfang an (E8), eigener Dateibrowser.
+- **Funktionsumfang (E23):** NICHT auf Patricks Patches verengen. Alle Funktionen von Scid vs PC
+  nach Nutzen und Machbarkeit abwägen, dazu Lichess Mobile und Maia Chess; Ziel ist eine
+  funktionsreiche App ("das Beste aller Apps in einer"). Brett soll aussehen wie bei Maia Chess.
 
 Von mir vorgeschlagen, von Patrick gelesen und nicht beanstandet:
 1. Kotlin + Jetpack Compose, Gradle 9.8.1 / AGP 9.4.1 / Kotlin 2.4.21 / Java 21, minSdk 24, targetSdk 36, nur arm64-v8a.
@@ -183,5 +186,7 @@ Baustufe 0, dann 1 aus PLAN.md. Reihenfolge:
 - 2026-11-14 mittags: Phase B begonnen, Stand siehe Abschnitt 0. Erster Git-Commit.
 - 2026-11-14 nachmittags: Baustufe 1 gebaut, PC-Abnahmen bestanden; Brett nach Patricks Wunsch
   im Aussehen von Maia Chess (= Lichess-Brett). Gerätetest steht aus (Handy nicht verbunden).
+- 2026-11-14 abends: Gerätetest bestanden. Patrick: Katalog zu sehr auf seine Patches verengt ->
+  dritte Fassung von Katalog und Plan (E23).
 - 2026-11-14 abends: si4 schreiben (C++/JNI/Kotlin) fertig, PC-Prüfungen bestanden; Fund zur
   Zeichensatz-Erkennung im Scid-Kern.

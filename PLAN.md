@@ -1,6 +1,6 @@
 # PLAN – Baustufen
 
-Stand: 2026-11-14, zweite Fassung. Geplant ist der volle Zielumfang (FUNKTIONSKATALOG.md,
+Stand: 2026-11-14, dritte Fassung (zehn Baustufen, passend zur dritten Fassung des Katalogs). Geplant ist der volle Zielumfang (FUNKTIONSKATALOG.md,
 Nummern in Klammern). Gebaut wird in Baustufen: Nach jeder Stufe läuft die App auf dem
 Moto G30 (adb `ZT3226NHSC`) und die Stufe ist geprüft. "Fertig, wenn" ist die Abnahme.
 
@@ -10,8 +10,7 @@ Moto G30 (adb `ZT3226NHSC`) und die Stufe ist geprüft. "Fertig, wenn" ist die A
   `engines/src/` in `.gitignore`.
 - Frischer `svn export` der Kerndateien von Scid vs PC (r3775 oder neuer).
 
-## Baustufe 1 – Gerüst, Brett, .si4 lesen (= Meilenstein 1 aus dem Auftrag, Ziel von Phase B)
-(A1, A2, B1, B2)
+## Baustufe 1 – Gerüst, Brett, .si4 lesen (= Meilenstein 1 aus dem Auftrag)  – FERTIG, auf dem Moto G30 geprüft
 1. Gradle-Projekt mit allen Modulen: `app`, `chess`, `uci`, `scidcore`, `engines`
    (`uci` und `engines` noch leer).
 2. `scidcore`: Scid-Kern + Shim per CMake für arm64; JNI-Schicht mit Handle je Basis,
@@ -32,78 +31,74 @@ Moto G30 (adb `ZT3226NHSC`) und die Stufe ist geprüft. "Fertig, wenn" ist die A
 - der Kern-Test auf dem PC (`tools/hosttest.sh`) für 1000 zufällige Partien dieselbe
   PGN-Ausgabe liefert wie `tcscid` aus Scid vs PC.
 
-## Baustufe 2 – Partien vollständig, .si4 schreiben, PGN
-(A3, A4, B3, B4)
-- Zugliste mit Varianten und Kommentaren zum Antippen; Züge eingeben, Varianten anlegen.
-- PGN-Leser/-Schreiber mit `[%eval] [%clk] [%emt] [%cal] [%csl]`; Pfeile und
-  Markierungen aus Kommentaren auf dem Brett.
-- si4 schreiben: Partie speichern/ersetzen, neue Basis, Markierungen Favorit/gelöscht.
-- PGN-Datei öffnen (Umwandlung in si4), Zwischenablage, "Teilen", Filter als PGN ausgeben.
+## Baustufe 2 – Partien vollständig, .si4 schreiben, PGN  (Katalog-Gruppen 1 und 2)
+Stand: Datenbankschicht fürs Schreiben ist fertig und am PC geprüft (siehe STAND.md).
+- Brett: Figuren ziehen, Animation, Umwandlungsauswahl, Materialunterschied, Autoplay.
+- Zugliste: Varianten ein-/ausklappen, Figurensymbole; Züge eingeben, Varianten anlegen.
+- PGN-Leser/-Schreiber mit `[%eval] [%clk] [%emt] [%cal] [%csl]`; Pfeile/Markierungen aus Kommentaren.
+- Speichern (ersetzen / neu), neue Basis, Schreibschutz, Markierungen, Warnung bei Änderungen.
+- PGN-Datei öffnen (Umwandlung in si4), Zwischenablage, „Teilen" annehmen und abgeben.
+- Zuletzt geöffnet, Lesezeichen, Sprung zu Partie-/Zugnummer, zufällige Partie.
 
-**Fertig, wenn:**
-- eine Testsammlung echter Lichess-Partien (mindestens 50; mit Analyse, Uhr, Pfeilen,
-  Varianten) den Rundlauf "lesen → schreiben → lesen" ohne Unterschied besteht,
-- eine auf dem Handy gespeicherte und eine ersetzte Partie sich in Scid vs PC auf dem PC
-  fehlerfrei öffnen lassen und die Basis dort die Prüfung besteht,
-- 1000 Partien "aus Basis lesen → in neue Basis schreiben → wieder lesen" identisch sind
-  (Test auf dem PC und auf dem Gerät),
-- ein erzwungener Abbruch mitten im Speichern die Basis nicht zerstört.
+**Fertig, wenn:** 50 echte Lichess-Partien den Rundlauf „lesen → schreiben → lesen" bestehen;
+eine auf dem Handy gespeicherte und eine ersetzte Partie sich in Scid vs PC fehlerfrei öffnen;
+ein Abbruch mitten im Speichern die Basis nicht zerstört (am PC schon bestanden).
 
-## Baustufe 3 – Engine
-(C1, C2, C3, C4)
-- `uci`-Modul, `engines`-Modul, Stockfish 19 lite als `libstockfish.so`.
-- Dauer-Analyse mit 1 bis 5 Varianten; Engine-Zeilen unter dem Brett.
-- Ampelpfeile (fest / relativ / absolut) mit Beschriftung; Zugqualität-Ringe;
-  Variante antippen = durchspielen oder einfügen.
+## Baustufe 3 – Engine  (Gruppe 6, erster Teil)
+Stockfish 19 lite als `libstockfish.so`; Dauer-Analyse mit 1–5 Varianten; Bewertungsbalken;
+Ampelpfeile mit Beschriftung; Zugqualität-Ringe; Variante antippen; Engine sperren; Drohung.
+**Fertig, wenn:** die Analyse beim schnellen Blättern nie hängt oder veraltete Pfeile zeigt, die
+Engine mit der App endet, und die Farben für Testwerte mit Scid vs PC übereinstimmen.
 
-**Fertig, wenn:** die Analyse beim schnellen Durchblättern nie hängt oder veraltete
-Pfeile zeigt, die Engine beim Schließen der App endet, und die Farben für eine Tabelle
-von Testwerten mit Scid vs PC übereinstimmen.
+## Baustufe 4 – Partieanalyse und Graphen  (Gruppe 6, zweiter Teil)
+`AnalysisService`; Bewertungen, NAGs, Varianten eintragen (Optionen wie in Scids Annotate);
+Bewertungsgraph, Zeitgraph, Genauigkeit, Statistik nach Phasen; Stapelanalyse.
+**Fertig, wenn:** Genauigkeit und Fehlerzahlen für eine Lichess-Partie mit Lichess
+übereinstimmen, 60 Züge bei ausgeschaltetem Bildschirm durchlaufen, und die gespeicherte
+Partie sich in Scid vs PC und bei Lichess öffnen lässt.
 
-## Baustufe 4 – Partieanalyse und Graphen
-(C5, C6, C7, C8, C9, C10)
-- `AnalysisService`; `[%eval]`, NAGs, Varianten eintragen; Ergebnis in die Basis speichern.
-- Bewertungsgraph, Zeitgraph, Genauigkeit, Statistik nach Phasen; Stapelanalyse.
+## Baustufe 5 – Aufgaben und Training  (Gruppe 7, erster Teil)
+Lichess-Aufgaben mit Themen, Wertung, Verlauf, Übersicht; Serie und Sturm; Zusatzpakete;
+alte Mattaufgaben; „Finde den besten Zug"; „Lerne aus deinen Fehlern"; Koordinaten-Training.
+**Fertig, wenn:** ein Test am PC alle 60.161 Lösungen durchspielt, 100 Aufgaben auf dem Gerät
+von Hand stimmen, und Fortschritt/Wertung Neustart und App-Update überstehen.
 
-**Fertig, wenn:** für eine Lichess-Partie mit vorhandenen `[%eval]` Genauigkeit und
-Fehlerzahlen mit Lichess übereinstimmen, eine Analyse von 60 Zügen bei ausgeschaltetem
-Bildschirm durchläuft, und die gespeicherte Partie sich in Scid vs PC und bei Lichess
-fehlerfrei öffnen lässt (Graph in Scid vs PC sichtbar).
+## Baustufe 6 – Bearbeiten und Spielen  (Gruppen 2 und 7, Rest von 6)
+Varianten bearbeiten, Rückgängig, Kommentar-/NAG-Editor, Pfeile zeichnen, Entfernen (Strip),
+Stellung aufbauen, Kopfdaten; Engine-Verwaltung, Texel, CuckooChess, zweite Engine;
+gegen die Engine spielen, zu zweit am Gerät, Schachuhr.
 
-## Baustufe 5 – Taktikaufgaben
-(D1 bis D5)
-**Fertig, wenn:** ein automatischer Test alle 60.161 gespeicherten Lösungen auf dem PC
-durchspielt (jede muss als "gelöst" enden), 100 Aufgaben quer durch die Themen auf dem
-Gerät von Hand stimmen, und Fortschritt und Wertung einen Neustart und ein App-Update
-überstehen.
+## Baustufe 7 – Suchen, Filter, Baum  (Gruppen 3 und 4, erster Teil)
+Filter (`filter.cpp`), Kopfsuche, Stellungssuche, Sortieren, Schnellsuche; Eröffnungsbaum mit
+besten Partien, Elo-Bändern und Zwischenspeicher; ECO; Neuerung; Datenbank-Umschalter,
+Zwischenablage-Basis, Filter als PGN.
+**Fertig, wenn:** Suchergebnisse (Anzahl) für 20 Suchen und Baumzahlen für 20 Stellungen in
+einer Basis mit über 1 Mio. Partien mit Scid vs PC übereinstimmen und der Baum auf dem
+Moto G30 in unter 3 Sekunden erscheint.
 
-## Baustufe 6 – Bearbeiten und Spielen
-(A5, A6, A7, C11, C12, C13)
-Kommentar-/NAG-Editor, Pfeile zeichnen, Stellung aufbauen; Engine-Einstellungen, Texel,
-CuckooChess; gegen die Engine spielen.
+## Baustufe 8 – Auswertungen und Pflege  (Gruppen 4 Rest, 5, 8)
+Spielersuche, Spielerinfo, Wertungsgraph, Turniersuche, Kreuztabelle (`crosstab.cpp`),
+Eröffnungsbericht (`optable.cpp`), Filter-Statistik, ECO-Browser und -Klassifizierung, Buch,
+Eröffnungstrainer, Material- und Zugfolgensuche; Kompaktieren, Doppelte, Sortieren,
+Namen bearbeiten, Beschreibung/Typ, Markierungen im Stapel.
+**Fertig, wenn:** Kreuztabellen von 10 Turnieren und Spielerinfos von 10 Spielern mit
+Scid vs PC übereinstimmen; eine auf dem Handy kompaktierte Basis sich am PC öffnet.
 
-## Baustufe 7 – Suchen und Eröffnungsbaum
-(A8, B5, B6, B7)
-Kopfsuche, Stellungssuche, Eröffnungsbaum, ECO.
-**Fertig, wenn:** Baumzahlen für 20 Stellungen in einer Basis mit mindestens 1 Mio.
-Partien mit Scid vs PC übereinstimmen und der Baum auf dem Moto G30 in unter 3 Sekunden
-erscheint (zweiter Aufruf aus dem Cache sofort).
+## Baustufe 9 – Online  (Gruppe 9, Cloud aus 4)
+Partien von Lichess und chess.com, Übertragungen, Studien, TWIC, Cloud-Eröffnungen,
+Cloud-Bewertung, Endspieltabellen. Ab hier hat die App die Internet-Berechtigung.
 
-## Baustufe 8 – Online
-(E1 bis E4)
-Lichess-Partien laden, Cloud-Eröffnungen, Endspieldatenbank, TWIC. Ab hier hat die App
-die Internet-Berechtigung.
-
-## Baustufe 9 – Feinschliff
-(A9, A10, B8, C14, C15)
-Figurensätze, Töne, Basis aufräumen, volle Stockfish-Variante, Buch. Deutsch/Englisch
-vollständig, Symbol, README, Bildschirmfotos.
+## Baustufe 10 – Feinschliff  (Gruppe 10 und Reste)
+Brett- und Figurensätze, Töne, Vibration, Zugansage, Querformat/Tablet, Bild-/GIF-/HTML-/EPD-
+Ausgabe, Spielerfotos, Rechtschreibprüfung, Reparieren, Filter-Grafiken, Figurenverfolgung,
+Variantenberechnung, Spielerbericht, volle Stockfish-Variante. Deutsch/Englisch vollständig,
+Symbol, README, Bildschirmfotos.
 Erst auf deinen ausdrücklichen Wunsch: GitHub-Repository, signierte APK, F-Droid.
 
 ## Was sich gut an Opus abgeben lässt
 Schwierig und deshalb bei Fable: JNI-Schicht und CMake für den Scid-Kern (Stufe 1),
-si4 schreiben (Stufe 2), Engine-Bau, Prozessstart und `EngineSession` (Stufe 3),
-Suchschleife für den Eröffnungsbaum (Stufe 7).
+si4 schreiben (Stufe 2, erledigt), Engine-Bau, Prozessstart und `EngineSession` (Stufe 3),
+Filter/Suchen/Eröffnungsbaum in `scid_api.cpp` (Stufe 7), Einbau von `crosstab.cpp`/`optable.cpp` (Stufe 8).
 
 Gut abzugeben (klare Vorlage, auf dem PC testbar):
 - PGN-Tokenizer und -Schreiber nach ARCHITEKTUR.md 5 (Stufe 2)

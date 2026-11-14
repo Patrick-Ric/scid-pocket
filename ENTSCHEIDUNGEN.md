@@ -1,6 +1,6 @@
 # ENTSCHEIDUNGEN
 
-Stand: 2026-11-14, nach Patricks Antworten ergänzt (E7, E8, E14 fest; E20, E21, E22 neu).
+Stand: 2026-11-14, nach Patricks Antworten ergänzt (E7, E8, E14 fest; E20 bis E23 neu).
 Jede Entscheidung mit Begründung und verworfenen Alternativen.
 Status: **fest** = Vorgabe von Patrick oder eindeutig; **Vorschlag** = wartet auf Patricks OK;
 **offen** = wird durch eine Messung in Phase B entschieden.
@@ -220,6 +220,20 @@ Byte für Byte der von Scid vs PC.
 **Verworfen:** Kern ändern (bricht E3); Text über eine Speicher-`MFile` mit BOM einlesen (deren
 Dateiende-Erkennung liest bis zur Puffergröße statt bis zum Textende, `mfile.h:118` und `:158`);
 Fehler hinnehmen.
+
+## E23 – Katalog: Scid vs PC vollständig durchgehen, Lichess Mobile als weitere Quelle (fest, 14.11.2026, Patrick)
+**Entscheidung:** Der Funktionskatalog wird nicht von Patricks Patches aus gedacht, sondern von
+allen 215 Menüeinträgen von Scid vs PC; jede Funktion wird nach Nutzen auf dem Handy und
+Machbarkeit bewertet. Je mehr sinnvoll machbar ist, desto besser. Dazu kommen Lichess Mobile
+(https://github.com/lichess-org/mobile, GPL-3.0) und für das Brett Maia Chess Android.
+**Was von Lichess Mobile übernommen werden kann:** Es ist in Flutter/Dart geschrieben. Code dient
+nur als Vorlage (Bedienung, Abläufe); Grafiken, Töne und Datendateien (Bretter, Figurensätze,
+`lichess_openings.tsv`) können direkt genutzt werden.
+**Folge für die Architektur:** `scid_api.cpp` wächst zur vollständigen Datenbankschicht
+(Filter, Suchen, Baum, Statistiken); die Tcl-freien Kerndateien `crosstab.cpp`, `optable.cpp`,
+`filter.cpp`, `tree.cpp`, `spellchk.cpp`, `pbook.cpp`, `engine.cpp` werden bei Bedarf in
+`tools/update-scid-core.sh` und `CMakeLists.txt` aufgenommen.
+**Verworfen:** Katalog der zweiten Fassung (42 Funktionen, Schwerpunkt auf den Patches).
 
 ## E19 – Partieanalyse von hinten nach vorn, als Vordergrunddienst (Vorschlag)
 **Begründung:** Rückwärts nutzt die Hashtabelle die schon gerechneten Folgestellungen.
