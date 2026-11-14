@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scid Pocket</string>
+    <string name="tab_board">Board</string>
+    <string name="tab_database">Database</string>
+    <string name="tab_analysis">Analysis</string>
+    <string name="tab_puzzles">Puzzles</string>
+    <string name="tab_settings">Settings</string>
+    <string name="coming_soon">Coming in build stage %1$d</string>
+    <string name="analysis_planned">Engine arrows, game analysis, score graph and accuracy.</string>
+    <string name="puzzles_planned">60,161 Lichess puzzles with themes, rating and history.</string>
+    <string name="settings_planned">Board, engine and file settings.</string>
+    <string name="scid_core">Database core: %1$s</string>
+    <string name="app_version">Version %1$s</string>
+    <string name="new_game">New game</string>
+    <string name="no_game_info">No game loaded. Open a database in the Database tab, or enter moves on the board.</string>
+    <string name="game_number">Game %1$d of %2$d</string>
+    <string name="go_start">Go to start</string>
+    <string name="go_back">One move back</string>
+    <string name="go_forward">One move forward</string>
+    <string name="go_end">Go to end</string>
+    <string name="flip_board">Flip board</string>
+    <string name="previous_game">Previous game</string>
+    <string name="next_game">Next game</string>
+    <string name="files_title">Open database</string>
+    <string name="files_permission_text">To open databases anywhere on the device, Scid Pocket needs access to all files. Without it, only the app\'s own folder can be used.</string>
+    <string name="files_permission_button">Allow access to all files</string>
+    <string name="files_parent">Parent folder</string>
+    <string name="files_empty">No folders or Scid databases (.si4) here.</string>
+    <string name="files_games">%1$d games</string>
+    <string name="files_incomplete">.sg4 or .sn4 file is missing</string>
+    <string name="close_database">Close database</string>
+    <string name="db_games">%1$d games</string>
+    <string name="db_empty">This database has no games.</string>
+    <string name="error_open">Cannot open the database: %1$s</string>
+    <string name="error_game">Cannot load the game: %1$s</string>
+    <string name="warnings_in_game">%1$d moves in this game could not be read.</string>
+    <string name="deleted_mark">deleted</string>
+</resources>

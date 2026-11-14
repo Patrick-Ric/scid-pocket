@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_board">Brett</string>
+    <string name="tab_database">Datenbank</string>
+    <string name="tab_analysis">Analyse</string>
+    <string name="tab_puzzles">Aufgaben</string>
+    <string name="tab_settings">Einstellungen</string>
+    <string name="coming_soon">Kommt in Baustufe %1$d</string>
+    <string name="analysis_planned">Engine-Pfeile, Partieanalyse, Bewertungsgraph und Genauigkeit.</string>
+    <string name="puzzles_planned">60.161 Lichess-Aufgaben mit Themen, Wertung und Verlauf.</string>
+    <string name="settings_planned">Einstellungen für Brett, Engine und Dateien.</string>
+    <string name="scid_core">Datenbank-Kern: %1$s</string>
+    <string name="app_version">Version %1$s</string>
+    <string name="new_game">Neue Partie</string>
+    <string name="no_game_info">Keine Partie geladen. Öffne im Bereich „Datenbank“ eine Datenbank oder gib Züge auf dem Brett ein.</string>
+    <string name="game_number">Partie %1$d von %2$d</string>
+    <string name="go_start">Zum Anfang</string>
+    <string name="go_back">Einen Zug zurück</string>
+    <string name="go_forward">Einen Zug vor</string>
+    <string name="go_end">Zum Ende</string>
+    <string name="flip_board">Brett drehen</string>
+    <string name="previous_game">Vorherige Partie</string>
+    <string name="next_game">Nächste Partie</string>
+    <string name="files_title">Datenbank öffnen</string>
+    <string name="files_permission_text">Damit Scid Pocket Datenbanken an jedem Ort des Geräts öffnen kann, braucht es den Zugriff auf alle Dateien. Ohne ihn ist nur der eigene Ordner der App nutzbar.</string>
+    <string name="files_permission_button">Zugriff auf alle Dateien erlauben</string>
+    <string name="files_parent">Übergeordneter Ordner</string>
+    <string name="files_empty">Hier gibt es keine Ordner oder Scid-Datenbanken (.si4).</string>
+    <string name="files_games">%1$d Partien</string>
+    <string name="files_incomplete">Die .sg4- oder .sn4-Datei fehlt</string>
+    <string name="close_database">Datenbank schließen</string>
+    <string name="db_games">%1$d Partien</string>
+    <string name="db_empty">Diese Datenbank enthält keine Partien.</string>
+    <string name="error_open">Die Datenbank lässt sich nicht öffnen: %1$s</string>
+    <string name="error_game">Die Partie lässt sich nicht laden: %1$s</string>
+    <string name="warnings_in_game">%1$d Züge dieser Partie konnten nicht gelesen werden.</string>
+    <string name="deleted_mark">gelöscht</string>
+</resources>
