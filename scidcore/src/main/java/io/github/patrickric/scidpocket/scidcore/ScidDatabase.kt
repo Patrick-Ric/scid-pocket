@@ -1,0 +1,142 @@
+package io.github.patrickric.scidpocket.scidcore
+
+import java.io.Closeable
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
+
+/** Error from the Scid core. [code] is Scid's errorT (101 = file open, 152 = corrupt data, ...). */
+class ScidException(val code: Int, message: String) : Exception("$message (Scid error $code)")
+
+/** Header data of one game, as stored in the index file. */
+data class GameHeader(
+    val index: Int,
+    val year: Int, val month: Int, val day: Int,     // 0 = unknown
+    val white: String, val black: String,
+    val event: String, val site: String, val round: String,
+    val whiteElo: Int, val blackElo: Int,
+    val result: Int,                                  // 0 none, 1 white wins, 2 black wins, 3 draw
+    val plies: Int,
+    val eco: String,                                  // "B12" or ""
+    val flags: Int,
+    val variationCount: Int, val commentCount: Int,
+) {
+    val deleted: Boolean get() = flags and FLAG_DELETED != 0
+    val hasStartPosition: Boolean get() = flags and FLAG_START != 0
+    val resultText: String get() = RESULT_TEXT[result and 3]
+    val dateText: String
+        get() = if (year == 0) "" else buildString {
+            append(year)
+            if (month != 0) { append('.'); append(month.toString().padStart(2, '0')) }
+            if (month != 0 && day != 0) { append('.'); append(day.toString().padStart(2, '0')) }
+        }
+
+    companion object {
+        const val FLAG_START = 1 shl 0
+        const val FLAG_DELETED = 1 shl 3
+        private val RESULT_TEXT = arrayOf("*", "1-0", "0-1", "½-½")
+    }
+}
+
+/**
+ * One open Scid database (.si4 + .sg4 + .sn4). Several can be open at the same time.
+ * All methods may be called from any thread; calls on one database run one after the other.
+ * Call from a background dispatcher, not from the main thread.
+ */
+class ScidDatabase private constructor(private var handle: Long, val basePath: String, val readOnly: Boolean) : Closeable {
+
+    val gameCount: Int get() = synchronized(this) { ScidNative.gameCount(handle) }
+
+    val description: String get() = synchronized(this) { decodeText(ScidNative.description(handle)) }
+
+    /** Header data of the games [first, first+count). Fewer are returned at the end of the database. */
+    fun headers(first: Int, count: Int): List<GameHeader> {
+        val raw = synchronized(this) { ScidNative.headers(handle, first, count) }
+        val buf = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
+        val list = ArrayList<GameHeader>(count)
+        while (buf.hasRemaining()) {
+            val index = buf.int
+            val date = buf.int
+            val whiteElo = buf.short.toInt() and 0xFFFF
+            val blackElo = buf.short.toInt() and 0xFFFF
+            val result = buf.get().toInt() and 0xFF
+            val vars = buf.get().toInt() and 0xFF
+            val comments = buf.get().toInt() and 0xFF
+            buf.get()
+            val plies = buf.short.toInt() and 0xFFFF
+            buf.short                                   // raw eco code, not needed (text follows)
+            val flags = buf.int
+            val white = readString(buf); val black = readString(buf)
+            val event = readString(buf); val site = readString(buf); val round = readString(buf)
+            val eco = readString(buf)
+            list.add(
+                GameHeader(
+                    index, date ushr 9, (date ushr 5) and 15, date and 31,
+                    white, black, event, site, round, whiteElo, blackElo, result, plies, eco, flags, vars, comments,
+                )
+            )
+        }
+        return list
+    }
+
+    /** The whole game as PGN text (tags, comments, variations). */
+    fun gamePgn(index: Int): String = decodeText(synchronized(this) { ScidNative.gamePgn(handle, index) })
+
+    override fun close() = synchronized(this) {
+        if (handle != 0L) {
+            val h = handle
+            handle = 0
+            ScidNative.close(h)
+        }
+    }
+
+    companion object {
+        /** Opens a database. [path] may end in ".si4" or be the name without ending. */
+        fun open(path: String, readOnly: Boolean = true): ScidDatabase {
+            val base = path.removeSuffix(".si4").removeSuffix(".sg4").removeSuffix(".sn4")
+            val handle = ScidNative.open(path.toByteArray(Charsets.UTF_8), readOnly)
+            return ScidDatabase(handle, base, readOnly)
+        }
+
+        val coreVersion: String get() = ScidNative.coreVersion()
+
+        private val cp1252: Charset = Charset.forName("windows-1252")
+
+        /** Texts in old databases are Latin-1/CP1252, in newer ones UTF-8. */
+        internal fun decodeText(bytes: ByteArray, offset: Int = 0, length: Int = bytes.size): String {
+            var ascii = true
+            for (i in offset until offset + length) if (bytes[i] < 0) { ascii = false; break }
+            if (ascii) return String(bytes, offset, length, Charsets.US_ASCII)
+            return try {
+                Charsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes, offset, length)).toString()
+            } catch (e: CharacterCodingException) {
+                String(bytes, offset, length, cp1252)
+            }
+        }
+
+        private fun readString(buf: ByteBuffer): String {
+            val n = buf.short.toInt() and 0xFFFF
+            val s = decodeText(buf.array(), buf.arrayOffset() + buf.position(), n)
+            buf.position(buf.position() + n)
+            return s
+        }
+    }
+}
+
+/** The native functions (libscidjni.so). Use [ScidDatabase] instead of calling these directly. */
+internal object ScidNative {
+    init { System.loadLibrary("scidjni") }
+
+    @JvmStatic external fun open(path: ByteArray, readOnly: Boolean): Long
+    @JvmStatic external fun close(handle: Long)
+    @JvmStatic external fun gameCount(handle: Long): Int
+    @JvmStatic external fun description(handle: Long): ByteArray
+    @JvmStatic external fun headers(handle: Long, first: Int, count: Int): ByteArray
+    @JvmStatic external fun gamePgn(handle: Long, index: Int): ByteArray
+    @JvmStatic external fun coreVersion(): String
+}

@@ -1,0 +1,25 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/local.properties
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+.kotlin/
+
+# Signing material never belongs in the repository
+*.jks
+*.keystore
+keystore.properties
+
+# Reference clones (read only, not part of the build)
+/ref/
+# Engine sources and nets are fetched by tools/fetch-engines.sh
+/engines/src/
+# Phase A probe build output
+/probe/core/
+/probe/probe
+# Test bases and screenshots from the phone
+/shots/
+/*.apk

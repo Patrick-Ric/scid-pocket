@@ -1,0 +1,74 @@
+// Test program for the PC: the same code as on the phone, without JNI.
+//   hosttest info  <base>               number of games, description, core version
+//   hosttest list  <base> <first> <n>   header lines (index|date|white|black|result|elo|plies|event)
+//   hosttest pgn   <base> <index>       one game as PGN
+//   hosttest all   <base> [step]        decodes every step-th game, prints a checksum (speed and crash test)
+#include "scid_api.h"
+
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+using namespace scidapi;
+
+static uint32_t rd(const std::string& s, size_t& p, int n) {
+    uint32_t v = 0;
+    for (int i = 0; i < n; i++) v |= (uint32_t)(unsigned char)s[p++] << (8 * i);
+    return v;
+}
+static std::string rdStr(const std::string& s, size_t& p) {
+    uint32_t n = rd(s, p, 2);
+    std::string r = s.substr(p, n);
+    p += n;
+    return r;
+}
+
+int main(int argc, char** argv) {
+    if (argc < 3) { fprintf(stderr, "usage: hosttest info|list|pgn|all <base> ...\n"); return 2; }
+    try {
+        Db* db = Db::open(argv[2], true);
+        std::string cmd = argv[1];
+        if (cmd == "info") {
+            printf("games: %u\ndescription: %s\ncore: %s\n", db->gameCount(), db->description().c_str(), coreVersion().c_str());
+        } else if (cmd == "list" && argc >= 5) {
+            std::string buf;
+            db->headers(atoi(argv[3]), atoi(argv[4]), buf);
+            size_t p = 0;
+            static const char* res[] = {"*", "1-0", "0-1", "1/2-1/2"};
+            while (p < buf.size()) {
+                uint32_t g = rd(buf, p, 4), date = rd(buf, p, 4), we = rd(buf, p, 2), be = rd(buf, p, 2);
+                uint32_t r = rd(buf, p, 1); p += 3;
+                uint32_t plies = rd(buf, p, 2); rd(buf, p, 2); rd(buf, p, 4);
+                std::string w = rdStr(buf, p), b = rdStr(buf, p), ev = rdStr(buf, p), site = rdStr(buf, p), round = rdStr(buf, p), eco = rdStr(buf, p);
+                printf("%u|%04u.%02u.%02u|%s|%s|%s|%u|%u|%u|%s|%s\n", g, date >> 9, (date >> 5) & 15, date & 31,
+                       w.c_str(), b.c_str(), res[r & 3], we, be, plies, eco.c_str(), ev.c_str());
+            }
+        } else if (cmd == "pgn" && argc >= 4) {
+            std::string pgn;
+            db->gamePgn(atoi(argv[3]), pgn);
+            fputs(pgn.c_str(), stdout);
+        } else if (cmd == "all") {
+            uint32_t step = argc >= 4 ? atoi(argv[3]) : 1, n = db->gameCount(), done = 0;
+            unsigned long long sum = 0, bytes = 0;
+            auto t0 = std::chrono::steady_clock::now();
+            std::string pgn;
+            for (uint32_t g = 0; g < n; g += step) {
+                db->gamePgn(g, pgn);
+                for (unsigned char c : pgn) sum = sum * 131 + c;
+                bytes += pgn.size();
+                done++;
+            }
+            double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            printf("games decoded: %u, pgn bytes: %llu, checksum: %016llx, %.0f ms\n", done, bytes, sum, ms);
+        } else {
+            fprintf(stderr, "bad command\n");
+            return 2;
+        }
+        delete db;
+    } catch (const Error& e) {
+        fprintf(stderr, "ERROR %d: %s\n", e.code, e.what.c_str());
+        return 1;
+    }
+    return 0;
+}
