@@ -75,7 +75,10 @@ ist in der Datenbankschicht fertig, aber noch ohne Oberfläche.
 - Normalisierungen beim Speichern, die der Kern macht (wie Scid vs PC beim PGN-Import): leere
   Standard-Tags werden "?", Latin-1-Texte werden UTF-8.
 
-### Als Nächstes in Baustufe 2 (nach dem Gerätetest)
+### Als Nächstes in Baustufe 2 (Patrick am 14.11. abends: "Ja, weiter machen"; Umfang siehe PLAN.md Baustufe 2)
+Reihenfolge-Vorschlag: zuerst Punkt 2 (PgnWriter, reine JVM, am PC testbar), dann Punkt 1, 4, 3;
+danach die übrigen Punkte aus PLAN.md (Zuletzt geöffnet, Lesezeichen, Sprung zu Partienummer,
+Materialunterschied, Autoplay, Varianten einklappen). Immer mit `assembleFast` auf dem Gerät testen.
 1. Oberfläche fürs Speichern: Basis schreibbar öffnen (einmalige Nachfrage), "Speichern" /
    "Als neue Partie speichern", neue Basis anlegen, Favorit/gelöscht in der Liste.
    Achtung: Zum Speichern braucht es den PGN-Schreiber (`chess.pgn.PgnWriter`, fehlt noch).
