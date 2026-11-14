@@ -15,4 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ScidPocket"
-include(":app", ":chess", ":uci", ":scidcore", ":engines")
+// ":app" kommt dazu, sobald app/build.gradle.kts existiert (siehe STAND.md Abschnitt 0).
+include(":chess", ":uci", ":scidcore", ":engines")

@@ -74,10 +74,10 @@ class PgnReaderTest {
     }
 
     @Test fun badMoveEndsOnlyItsLine() {
-        val g = PgnReader.read("1. e4 e5 (1... Qh4 2. Zz9 Nc6) 2. Nf3 Nc6 *")
+        val g = PgnReader.read("1. e4 e5 (1... c5 2. Zz9 Nc6) 2. Nf3 Nc6 *")
         assertEquals(listOf("e4", "e5", "Nf3", "Nc6"), g.mainLine().map { it.san })
         assertEquals(1, g.warnings.size)
-        assertEquals("Qh4", g.root.children[0].children[1].san)
+        assertEquals("c5", g.root.children[0].children[1].san)
         assertEquals(0, g.root.children[0].children[1].children.size)
     }
 

@@ -19,7 +19,15 @@ Genauer Zwischenstand: Abschnitt 0 direkt hier drunter.
 - `tools/gen-pieces.py` erzeugt `app/src/main/java/io/github/patrickric/scidpocket/ui/PieceGraphics.kt`
   (Figurensatz cburnett aus DroidFish als Pfaddaten, 79 Pfade).
 
-### Geschrieben, aber NOCH NIE GEBAUT (kein einziger Gradle-Lauf bisher!)
+### Nachtrag 14:10 (letzter Stand vor dem Limit)
+- `./gradlew :chess:test` läuft: 8 Tests grün (Perft, PGN-Leser).
+- `./gradlew :scidcore:assembleDebug` läuft: Scid-Kern + JNI bauen mit NDK-clang für arm64
+  OHNE Änderung (`libscidjni.so`, 0,8 MB gestrippt). CMake 4.4.4 des Rechners wird akzeptiert.
+- `engines/build.gradle.kts` existiert (leer). `:app` ist in `settings.gradle.kts` noch
+  auskommentiert, weil `app/build.gradle.kts` fehlt.
+- Noch NICHT geprüft: JNI auf dem Gerät (dafür fehlt die App). Nächster Schritt: Punkt 2 unten.
+
+### Geschrieben (Stand vor dem Nachtrag)
 - Wurzel: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, Wrapper (Kopie aus akku-health-alarm).
 - `chess/`: DroidFish-Java-Dateien unverändert in `org.petero.droidfish.gamelogic` + Ersatzklasse
   `org.petero.droidfish.R`; Kotlin `GameTree.kt`, `PgnReader.kt`; Tests `RulesTest.kt` (Perft),
