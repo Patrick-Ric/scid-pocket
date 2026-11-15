@@ -21,10 +21,13 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
 | Schnelle Zugeingabe, Sprache System/Deutsch/English, Einstellungen | 13, 15 | ja |
 | Taktik-Trainer: 150.000 Aufgaben, Ablauf und Oberfläche nach der Lichess-App | Taktik | ja |
 | Eröffnungsbuch (Polyglot, Bücher von Scid vs PC) | 12 | nur PC |
-| Cloud: Chessdb.cn und Lichess Eval mit Zwischenspeicher | 2 | nur PC |
+| Cloud: Chessdb.cn und Lichess Eval mit Zwischenspeicher | 2 | offline ja, online nur PC |
+| Suche (abgespeckte „General search“, immer UND) | Patrick 15.11. | ja |
+| Schnelltasten in der Engine-Zeile, getrennte Bedenkzeit | Patrick 15.11. | nur PC |
 
 ## Offen, in dieser Reihenfolge
-1. Buch und Cloud auf dem Gerät prüfen (online und offline).
+1. Schnelltasten und getrennte Bedenkzeit auf dem Gerät prüfen; Cloud online auf dem Gerät (WLAN).
+   Offen bei Patrick: häufigste Cloud-Stellungen fest einbauen (je 1.000 oder 5.000)?
 2. **Lichess Broadcast (3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit Speichern
    von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
 3. **Partieanalyse als Vordergrunddienst:** läuft weiter bei ausgeschaltetem Bildschirm.

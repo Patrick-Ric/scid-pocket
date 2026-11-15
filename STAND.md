@@ -118,6 +118,28 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 - **Buch auf dem Handy geprüft (15.11. 22:38):** Bereich Buch, Buchwechsel, Spielen als Schwarz mit Buch
   (Engine: 1.d4 und 2.c4 je nach rund 1 s aus „Performance“).
 
+- **Engine-Zeile, 15.11. spät (Patrick):** „Var.“ weg (− 3 +, Zahl antippen = eingeben). Zwei belegbare
+  Schnelltasten: Taste 1 Pfeile an/aus (stellt die zuletzt benutzte Farbart wieder her), Taste 2 Pfeilzahlen
+  Differenz → Rang → Absolut → Aus (neues `ArrowLabel`, unabhängig von der Pfeilfarbe). Langes Drücken:
+  Liste aller Schnelleinstellungen (Pfeile, Pfeilzahlen, Pfeilfarben, Abspielen, Brett drehen,
+  Figurensymbole, schnelle Zugeingabe, Partie analysieren, Spielen, Lesezeichen); Tippen = ausführen,
+  📌 = auf diese Taste legen. Nur am PC geprüft (Test `quickButtons`, Bild `engine-quick.png`).
+- **Getrennte Bedenkzeit:** Spiel-Dialog „Andere Bedenkzeit für die Engine“ (z. B. Mensch 30 min,
+  Engine 1 min); `PlayState.engineBaseMs/engineIncMs`. Test `playWithOwnEngineTime`. Gerät steht aus.
+- **Suche (Patrick 15.11.), „General search“ von Scid vs PC abgespeckt, auf dem Moto G30 geprüft:**
+  `Db::search` in `scid_api.cpp` nach `matchGameHeader` (tkscid.cpp): Weiß, Schwarz (enthalten, Groß/klein
+  egal; in "..." Muster mit * ? und Groß/klein wie Tcl_StringMatch), Farben ignorieren (vertauscht
+  Namen, Elo, Ergebnis), Elo-Bereiche (fehlende Elo = höchste Elo des Spielers in der Basis, wie Scid beim
+  Öffnen rechnet), Ergebnis, Länge in Zügen, Datum („1990“ bis = 1990.12.31), Ereignis. Immer UND mit dem
+  Filter; 0 Treffer lässt den Filter stehen. Namensvorschläge ab dem 1. Buchstaben (häufigste zuerst, mit
+  Elo und Partienzahl, wie `sc_name match -freq -elo`, aber ohne Groß/klein-Unterschied).
+  **Abnahme `tools/compare-search.sh <basis>`: 13 Suchen gleich mit tcscid** (Bundesliga_all, Caissabase).
+  Handy, Caissabase: erste Suche 0,56 s, zweite im Filter 16 ms; Carlsen/Anand mit Farben ignorieren 115
+  wie tcscid. Liste, ‹ ›, „Zufällige Partie“, „Gehe zu“ arbeiten im Filter; ✕ hebt ihn auf.
+  Nicht geprüft: Weiter-Taste der Bildschirmtastatur zwischen den Feldern.
+- **Korrektur:** Scid vs PC HAT einen Mehrkern-Baum (`tkscid.cpp` ab 15274, `::tree::multiCore`, Kerne−1,
+  höchstens 1 Thread je 65.536 Partien). Die App: ab 60.000 Partien bis 4 Threads.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

@@ -856,7 +856,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         searching = true
         viewModelScope.launch {
             try {
+                val t0 = System.nanoTime()
                 val found = withContext(Dispatchers.IO) { d.search(params, old) }
+                Log.i(TAG, "search: ${found.size} of ${old?.size ?: gameCount}, ${(System.nanoTime() - t0) / 1_000_000} ms")
                 if (db !== d) return@launch
                 if (found.isEmpty()) { message = UiMessage(R.string.search_none); return@launch }
                 filter = if (found.size == gameCount) null else found
