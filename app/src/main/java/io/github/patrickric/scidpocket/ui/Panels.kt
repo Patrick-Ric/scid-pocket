@@ -7,6 +7,10 @@ import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -100,15 +104,18 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 }
                 Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // number of lines
-            TextButton(onClick = { e.changeMultiPv(e.multiPv - 1) }, enabled = e.multiPv > 1) { Text("−", fontSize = 20.sp) }
+            QuickButton(vm, 1)
+            QuickButton(vm, 2)
+            // number of lines: − n +, tap the number to type it
+            val linesText = stringResource(R.string.settings_lines)
+            CompactButton("−", enabled = e.multiPv > 1) { e.changeMultiPv(e.multiPv - 1) }
             var askLines by remember { mutableStateOf(false) }
             Text(
-                stringResource(R.string.engine_lines, e.multiPv),
-                Modifier.clickable { askLines = true }.padding(horizontal = 2.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.labelLarge,
+                e.multiPv.toString(),
+                Modifier.clickable { askLines = true }.padding(horizontal = 4.dp, vertical = 8.dp).semantics { contentDescription = linesText },
+                style = MaterialTheme.typography.titleSmall,
             )
-            TextButton(onClick = { e.changeMultiPv(e.multiPv + 1) }, enabled = e.multiPv < EngineFeatures.MAX_LINES) { Text("+", fontSize = 20.sp) }
+            CompactButton("+", enabled = e.multiPv < EngineFeatures.MAX_LINES) { e.changeMultiPv(e.multiPv + 1) }
             if (askLines) LinesDialog(e.multiPv, onDone = { n -> askLines = false; if (n != null) e.changeMultiPv(n) })
             EngineMenu(vm)
         }
@@ -181,7 +188,9 @@ private fun EngineMenu(vm: AppViewModel) {
             item(mark(e.arrowMode == ArrowMode.Relative) + stringResource(R.string.arrows_relative)) { e.changeArrowMode(ArrowMode.Relative) }
             item(mark(e.arrowMode == ArrowMode.Absolute) + stringResource(R.string.arrows_absolute)) { e.changeArrowMode(ArrowMode.Absolute) }
             item(mark(e.arrowMode == ArrowMode.Off) + stringResource(R.string.arrows_off)) { e.changeArrowMode(ArrowMode.Off) }
-            item((if (e.arrowLabels) "☑ " else "☐ ") + stringResource(R.string.arrow_labels), enabled = e.arrowMode != ArrowMode.Off) { e.toggleArrowLabels() }
+            for (l in io.github.patrickric.scidpocket.ArrowLabel.entries) {
+                item(mark(e.arrowLabel == l) + stringResource(R.string.arrow_labels) + ": " + stringResource(arrowLabelName(l)), enabled = e.arrowMode != ArrowMode.Off) { e.changeArrowLabel(l) }
+            }
             HorizontalDivider()
             item(stringResource(R.string.menu_annotate), enabled = !e.annotating && vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.Annotate }
             item(stringResource(R.string.menu_play), enabled = !e.annotating) { vm.dialog = Dialog.Play }
@@ -687,6 +696,124 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 }
                 HorizontalDivider()
             }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------- quick buttons
+
+@Composable
+private fun CompactButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(34.dp).clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, fontSize = 20.sp, color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+    }
+}
+
+internal fun arrowLabelName(l: io.github.patrickric.scidpocket.ArrowLabel): Int = when (l) {
+    io.github.patrickric.scidpocket.ArrowLabel.Difference -> R.string.arrow_label_difference
+    io.github.patrickric.scidpocket.ArrowLabel.Rank -> R.string.arrow_label_rank
+    io.github.patrickric.scidpocket.ArrowLabel.Absolute -> R.string.arrow_label_absolute
+    io.github.patrickric.scidpocket.ArrowLabel.Off -> R.string.arrow_label_off
+}
+
+/** Symbol of a quick action; it shows the current state where there is one. */
+private fun quickSymbol(vm: AppViewModel, a: io.github.patrickric.scidpocket.QuickAction): String = when (a) {
+    io.github.patrickric.scidpocket.QuickAction.Arrows -> "↗"
+    io.github.patrickric.scidpocket.QuickAction.ArrowLabels -> when (vm.engine.arrowLabel) {
+        io.github.patrickric.scidpocket.ArrowLabel.Difference -> "Δ"
+        io.github.patrickric.scidpocket.ArrowLabel.Rank -> "#"
+        io.github.patrickric.scidpocket.ArrowLabel.Absolute -> "±"
+        io.github.patrickric.scidpocket.ArrowLabel.Off -> "∅"
+    }
+    io.github.patrickric.scidpocket.QuickAction.ArrowColors -> if (vm.engine.arrowMode == ArrowMode.Absolute) "◑" else "◐"
+    io.github.patrickric.scidpocket.QuickAction.Autoplay -> if (vm.autoplay) "⏸" else "»"
+    io.github.patrickric.scidpocket.QuickAction.Flip -> "⇅"
+    io.github.patrickric.scidpocket.QuickAction.Figurines -> "♞"
+    io.github.patrickric.scidpocket.QuickAction.QuickMoves -> "☝"
+    io.github.patrickric.scidpocket.QuickAction.Annotate -> "✎"
+    io.github.patrickric.scidpocket.QuickAction.Play -> "⚔"
+    io.github.patrickric.scidpocket.QuickAction.Bookmark -> if (vm.isBookmarked) "★" else "☆"
+}
+
+/** Is the action "on" now (shown in the primary colour)? */
+private fun quickOn(vm: AppViewModel, a: io.github.patrickric.scidpocket.QuickAction): Boolean = when (a) {
+    io.github.patrickric.scidpocket.QuickAction.Arrows -> vm.engine.arrowMode != ArrowMode.Off
+    io.github.patrickric.scidpocket.QuickAction.ArrowLabels -> vm.engine.arrowLabel != io.github.patrickric.scidpocket.ArrowLabel.Off
+    io.github.patrickric.scidpocket.QuickAction.Autoplay -> vm.autoplay
+    io.github.patrickric.scidpocket.QuickAction.Flip -> vm.flipped
+    io.github.patrickric.scidpocket.QuickAction.Figurines -> vm.figurines
+    io.github.patrickric.scidpocket.QuickAction.QuickMoves -> vm.quickMoves
+    io.github.patrickric.scidpocket.QuickAction.Bookmark -> vm.isBookmarked
+    else -> true
+}
+
+/** Name of the action with its state, for the menu and for TalkBack. */
+@Composable
+private fun quickText(vm: AppViewModel, a: io.github.patrickric.scidpocket.QuickAction): String {
+    val on = stringResource(R.string.quick_on)
+    val off = stringResource(R.string.quick_off)
+    return when (a) {
+        io.github.patrickric.scidpocket.QuickAction.Arrows -> stringResource(R.string.quick_arrows) + ": " + if (quickOn(vm, a)) on else off
+        io.github.patrickric.scidpocket.QuickAction.ArrowLabels -> stringResource(R.string.arrow_labels) + ": " + stringResource(arrowLabelName(vm.engine.arrowLabel))
+        io.github.patrickric.scidpocket.QuickAction.ArrowColors -> stringResource(if (vm.engine.arrowMode == ArrowMode.Absolute) R.string.arrows_absolute else R.string.arrows_relative)
+        io.github.patrickric.scidpocket.QuickAction.Autoplay -> stringResource(if (vm.autoplay) R.string.menu_autoplay_stop else R.string.quick_autoplay)
+        io.github.patrickric.scidpocket.QuickAction.Flip -> stringResource(R.string.flip_board)
+        io.github.patrickric.scidpocket.QuickAction.Figurines -> stringResource(R.string.menu_figurines) + ": " + if (vm.figurines) on else off
+        io.github.patrickric.scidpocket.QuickAction.QuickMoves -> stringResource(R.string.settings_quick_moves) + ": " + if (vm.quickMoves) on else off
+        io.github.patrickric.scidpocket.QuickAction.Annotate -> stringResource(R.string.menu_annotate)
+        io.github.patrickric.scidpocket.QuickAction.Play -> stringResource(R.string.menu_play)
+        io.github.patrickric.scidpocket.QuickAction.Bookmark -> stringResource(if (vm.isBookmarked) R.string.menu_bookmark_remove else R.string.menu_bookmark)
+    }
+}
+
+/**
+ * A quick button of the engine line: a tap runs its function, a long press opens all quick settings
+ * (tap = run it, 📌 = put it on this button).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun QuickButton(vm: AppViewModel, slot: Int) {
+    val action = if (slot == 1) vm.quick1 else vm.quick2
+    var menu by remember { mutableStateOf(false) }
+    val description = quickText(vm, action)
+    Box {
+        Box(
+            Modifier.size(36.dp).combinedClickable(onClick = { vm.runQuick(action) }, onLongClick = { menu = true })
+                .semantics { contentDescription = description },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                quickSymbol(vm, action), fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                color = if (quickOn(vm, action)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+            )
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            Text(
+                stringResource(R.string.quick_title, slot), Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+            )
+            for (a in io.github.patrickric.scidpocket.QuickAction.entries) {
+                val assigned = a == action
+                DropdownMenuItem(
+                    leadingIcon = { Text(quickSymbol(vm, a), fontSize = 18.sp, modifier = Modifier.width(24.dp)) },
+                    text = { Text(quickText(vm, a)) },
+                    onClick = { menu = false; vm.runQuick(a) },
+                    trailingIcon = {
+                        val pin = stringResource(R.string.quick_assign, slot)
+                        Box(
+                            Modifier.size(40.dp).clickable { vm.setQuick(slot, a); menu = false }.semantics { contentDescription = pin },
+                            contentAlignment = Alignment.Center,
+                        ) { Text("📌", fontSize = 16.sp, color = Color.Unspecified, modifier = Modifier.alpha(if (assigned) 1f else 0.3f)) }
+                    },
+                )
+            }
+            Text(
+                stringResource(R.string.quick_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

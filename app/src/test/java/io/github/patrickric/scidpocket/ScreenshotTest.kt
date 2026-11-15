@@ -267,4 +267,43 @@ class ScreenshotTest {
         shot("cloud-lichess-online", vm)
         vm.cloud.save()
     }
+
+    /** Different clocks: the user 30 minutes, the engine 1 minute (+0); the engine plays fast. */
+    @Test fun playWithOwnEngineTime() {
+        val vm = AppViewModel(app)
+        vm.engine.startPlay(PlayState(userWhite = false, baseMs = 30 * 60_000, incMs = 0, moveTimeMs = 0, elo = 0, engineBaseMs = 60_000, engineIncMs = 0))
+        org.junit.Assert.assertEquals(60_000L, vm.engine.whiteClockMs)
+        org.junit.Assert.assertEquals(30 * 60_000L, vm.engine.blackClockMs)
+        waitFor(6000)
+        org.junit.Assert.assertEquals("the engine has moved within its short time", 1, vm.game.mainLine().size)
+        // the engine used a few seconds of its minute; now the user's clock runs
+        org.junit.Assert.assertTrue(vm.engine.whiteClockMs in 40_000L..59_000L)
+        org.junit.Assert.assertTrue(vm.engine.blackClockMs in 29 * 60_000L until 30 * 60_000L)
+        vm.engine.stopPlay()
+        vm.engine.shutdown()
+    }
+
+    /** Quick buttons: arrows on/off, numbers cycle, assigning another function. */
+    @Test fun quickButtons() {
+        val vm = AppViewModel(app)
+        val e = vm.engine
+        e.changeArrowMode(ArrowMode.Absolute)
+        vm.runQuick(QuickAction.Arrows)
+        org.junit.Assert.assertEquals(ArrowMode.Off, e.arrowMode)
+        vm.runQuick(QuickAction.Arrows)
+        org.junit.Assert.assertEquals("the colour mode used last comes back", ArrowMode.Absolute, e.arrowMode)
+        e.changeArrowLabel(ArrowLabel.Difference)
+        vm.runQuick(QuickAction.ArrowLabels)
+        org.junit.Assert.assertEquals(ArrowLabel.Rank, e.arrowLabel)
+        vm.setQuick(2, QuickAction.Flip)
+        org.junit.Assert.assertEquals(QuickAction.Flip, vm.quick2)
+        vm.setQuick(2, QuickAction.ArrowLabels)
+        vm.showPanel(Panel.Engine)
+        e.toggleAnalysis()
+        waitFor(3000)
+        org.junit.Assert.assertTrue(e.arrows.isNotEmpty() && e.arrows.all { it.label == it.rank.toString() })
+        shot("engine-quick", vm)
+        e.toggleAnalysis()
+        e.shutdown()
+    }
 }

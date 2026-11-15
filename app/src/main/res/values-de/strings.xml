@@ -234,4 +234,19 @@
     <string name="cloud_columns_chessdb">Bewertung · Gewinnrate</string>
     <string name="cloud_columns_lichess">Bewertung · Tiefe · Variante</string>
     <string name="cloud_hint">Chessdb.cn: alle Züge mit Bewertung und Gewinnrate. Lichess: bis zu fünf Engine-Varianten. Antworten werden gespeichert (5.000 Stellungen je Quelle); die mit Scid vs PC gelieferten Stellungen gehen auch offline.</string>
+    <string name="arrow_label_difference">Differenz</string>
+    <string name="arrow_label_rank">Rang</string>
+    <string name="arrow_label_absolute">Absolut</string>
+    <string name="arrow_label_off">Aus</string>
+    <string name="quick_on">an</string>
+    <string name="quick_off">aus</string>
+    <string name="quick_arrows">Engine-Pfeile</string>
+    <string name="quick_autoplay">Automatisch abspielen</string>
+    <string name="quick_title">Schnelleinstellungen (Taste %1$d)</string>
+    <string name="quick_assign">Auf Taste %1$d legen</string>
+    <string name="quick_hint">Tippen: sofort ausführen. 📌: auf diese Taste legen.</string>
+    <string name="play_own_engine_time">Andere Bedenkzeit für die Engine</string>
+    <string name="play_your_minutes">Du: %1$d Minuten für die Partie</string>
+    <string name="play_engine_minutes">Engine: %1$d Minuten für die Partie</string>
+    <string name="play_engine_increment">Engine: + %1$d Sekunden je Zug</string>
 </resources>

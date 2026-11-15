@@ -36,6 +36,9 @@ import kotlin.math.abs
 /** How engine arrows are coloured (as in Scid vs PC). */
 enum class ArrowMode { Off, Relative, Absolute }
 
+/** Numbers on the engine arrows (Patrick, 15.11.): difference to the best line, rank of the line, score, none. */
+enum class ArrowLabel { Difference, Rank, Absolute, Off }
+
 /** An engine arrow on the board. [color] is 0xRRGGBB, [label] may be empty. */
 class EngineArrow(val from: Int, val to: Int, val color: Int, val label: String, val rank: Int)
 
@@ -44,7 +47,16 @@ class EngineLine(val rank: Int, val scoreText: String, val depth: Int, val san: 
 
 /** A game against the engine. Times in milliseconds. [moveTimeMs] > 0: fixed time per engine move, no clocks. */
 /** [useBook]: the engine plays moves of the opening book while there are any (as in DroidFish). */
-class PlayState(val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int, val useBook: Boolean = false)
+class PlayState(
+    val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int, val useBook: Boolean = false,
+    /** The engine's own time (Patrick 15.11.: "human much time, computer little"); -1 = same as the user's. */
+    engineBaseMs: Long = -1, engineIncMs: Long = -1,
+) {
+    val engineBaseMs = if (engineBaseMs < 0) baseMs else engineBaseMs
+    val engineIncMs = if (engineIncMs < 0) incMs else engineIncMs
+    fun base(white: Boolean) = if (white == userWhite) baseMs else engineBaseMs
+    fun inc(white: Boolean) = if (white == userWhite) incMs else engineIncMs
+}
 
 /**
  * Everything that needs the chess engine: analysis of the current position (arrows, lines),
@@ -78,7 +90,12 @@ class EngineFeatures(
         private set
     var arrowMode by mutableStateOf(ArrowMode.entries[prefs.getInt("arrowMode", ArrowMode.Relative.ordinal).coerceIn(0, 2)])
         private set
-    var arrowLabels by mutableStateOf(prefs.getBoolean("arrowLabels", true))
+    var arrowLabel by mutableStateOf(
+        ArrowLabel.entries.firstOrNull { it.name == prefs.getString("arrowLabel", null) }
+            // before 15.11. the numbers were on/off and followed the colour mode
+            ?: if (!prefs.getBoolean("arrowLabels", true)) ArrowLabel.Off
+            else if (arrowMode == ArrowMode.Absolute) ArrowLabel.Absolute else ArrowLabel.Difference
+    )
         private set
 
     fun changeMultiPv(n: Int) {
@@ -89,15 +106,26 @@ class EngineFeatures(
 
     fun changeArrowMode(mode: ArrowMode) {
         arrowMode = mode
-        prefs.edit().putInt("arrowMode", mode.ordinal).apply()
+        prefs.edit().putInt("arrowMode", mode.ordinal).apply { if (mode != ArrowMode.Off) putInt("arrowModeOn", mode.ordinal) }.apply()
         rebuild()
     }
 
-    fun toggleArrowLabels() {
-        arrowLabels = !arrowLabels
-        prefs.edit().putBoolean("arrowLabels", arrowLabels).apply()
+    /** Arrows on/off; "on" brings back the colour mode used last. */
+    fun toggleArrows() {
+        changeArrowMode(
+            if (arrowMode != ArrowMode.Off) ArrowMode.Off
+            else ArrowMode.entries.getOrElse(prefs.getInt("arrowModeOn", ArrowMode.Relative.ordinal)) { ArrowMode.Relative }.takeIf { it != ArrowMode.Off } ?: ArrowMode.Relative
+        )
+    }
+
+    fun changeArrowLabel(label: ArrowLabel) {
+        arrowLabel = label
+        prefs.edit().putString("arrowLabel", label.name).apply()
         rebuild()
     }
+
+    /** Difference -> rank -> absolute -> off -> difference. */
+    fun cycleArrowLabel() = changeArrowLabel(ArrowLabel.entries[(arrowLabel.ordinal + 1) % ArrowLabel.entries.size])
 
     /** Value of a UCI option as set by the user, or the engine's default. */
     fun optionValue(o: UciOption): String = prefs.getString("uci." + o.name, null) ?: defaultFor(o)
@@ -242,12 +270,15 @@ class EngineFeatures(
             }
             newLines.add(EngineLine(l.multiPv, scoreText(toScore(l, white)), l.depth, Lines.toSan(pos, l.moves, 12), move, color))
             if (arrowMode != ArrowMode.Off && move != null && seen.add(first)) {
-                val label = when {
-                    !arrowLabels -> ""
-                    l.mate != null -> TrafficLight.mateLabel(l.mate!!)
-                    arrowMode == ArrowMode.Absolute -> TrafficLight.tenth((l.cp ?: 0) / 100.0)
-                    si.lines.size < 2 -> ""
-                    else -> TrafficLight.diffLabel(l === best, drop)
+                val label = when (arrowLabel) {
+                    ArrowLabel.Off -> ""
+                    ArrowLabel.Rank -> l.multiPv.toString()
+                    ArrowLabel.Absolute -> if (l.mate != null) TrafficLight.mateLabel(l.mate!!) else TrafficLight.tenth((l.cp ?: 0) / 100.0)
+                    ArrowLabel.Difference -> when {
+                        l.mate != null -> TrafficLight.mateLabel(l.mate!!)
+                        si.lines.size < 2 -> ""
+                        else -> TrafficLight.diffLabel(l === best, drop)
+                    }
                 }
                 newArrows.add(EngineArrow(move.from, move.to, color, label, l.multiPv))
             }
@@ -279,8 +310,8 @@ class EngineFeatures(
         engine?.cancel()
         engine?.newGame()
         play = state
-        whiteClockMs = state.baseMs
-        blackClockMs = state.baseMs
+        whiteClockMs = state.base(true)
+        blackClockMs = state.base(false)
         vm.flipped = !state.userWhite
         startClock()
         playTurn()
@@ -354,7 +385,7 @@ class EngineFeatures(
                     delay(BOOK_MOVE_DELAY)
                     if (id != requestId || play !== p || vm.node !== node) return@launch
                     thinking = false
-                    if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.incMs else blackClockMs += p.incMs }
+                    if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.inc(true) else blackClockMs += p.inc(false) }
                     vm.playMoveFromEngine(bookMove, userChoice = false)
                 }
                 return
@@ -369,8 +400,8 @@ class EngineFeatures(
             p.moveTimeMs > 0 -> "movetime ${p.moveTimeMs}"
             // With UCI_LimitStrength, Stockfish searches several lines but plans its time as at full
             // strength: at 5+3 it took 42 s for the first move (PC, 15.11.2026). So the app sets the time.
-            p.elo > 0 -> "movetime ${limitedMoveTime(own, p.incMs)}"
-            else -> "wtime ${whiteClockMs.coerceAtLeast(50)} btime ${blackClockMs.coerceAtLeast(50)} winc ${p.incMs} binc ${p.incMs}"
+            p.elo > 0 -> "movetime ${limitedMoveTime(own, p.inc(pos.whiteMove))}"
+            else -> "wtime ${whiteClockMs.coerceAtLeast(50)} btime ${blackClockMs.coerceAtLeast(50)} winc ${p.inc(true)} binc ${p.inc(false)}"
         }
         thinking = true
         e.search(SearchRequest(id, positionCommand(node), go, 1, onDone = { best, _ ->
@@ -379,7 +410,7 @@ class EngineFeatures(
                 thinking = false
                 val move = best?.let { Lines.legalMove(pos, it) }
                 if (move != null) {
-                    if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.incMs else blackClockMs += p.incMs }
+                    if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.inc(true) else blackClockMs += p.inc(false) }
                     vm.playMoveFromEngine(move, userChoice = false)
                 }
             }
@@ -393,7 +424,7 @@ class EngineFeatures(
     /** The user has moved in play mode: add the increment to the user's clock. */
     fun onUserMoved(whiteMoved: Boolean) {
         val p = play ?: return
-        if (p.moveTimeMs <= 0) { if (whiteMoved) whiteClockMs += p.incMs else blackClockMs += p.incMs }
+        if (p.moveTimeMs <= 0) { if (whiteMoved) whiteClockMs += p.inc(true) else blackClockMs += p.inc(false) }
     }
 
     // ------------------------------------------------------------------ annotating the whole game

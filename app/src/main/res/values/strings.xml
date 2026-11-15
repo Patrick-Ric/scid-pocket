@@ -235,4 +235,19 @@
     <string name="cloud_columns_chessdb">Score · win rate</string>
     <string name="cloud_columns_lichess">Score · depth · line</string>
     <string name="cloud_hint">Chessdb.cn: all moves with score and win rate. Lichess: up to five engine lines. Answers are kept (5,000 positions per source); the positions that come with Scid vs PC work offline.</string>
+    <string name="arrow_label_difference">difference</string>
+    <string name="arrow_label_rank">rank</string>
+    <string name="arrow_label_absolute">score</string>
+    <string name="arrow_label_off">off</string>
+    <string name="quick_on">on</string>
+    <string name="quick_off">off</string>
+    <string name="quick_arrows">Engine arrows</string>
+    <string name="quick_autoplay">Automatic replay</string>
+    <string name="quick_title">Quick settings (button %1$d)</string>
+    <string name="quick_assign">Put on button %1$d</string>
+    <string name="quick_hint">Tap: run it now. 📌: put it on this button.</string>
+    <string name="play_own_engine_time">Other time for the engine</string>
+    <string name="play_your_minutes">You: %1$d minutes for the game</string>
+    <string name="play_engine_minutes">Engine: %1$d minutes for the game</string>
+    <string name="play_engine_increment">Engine: + %1$d seconds per move</string>
 </resources>

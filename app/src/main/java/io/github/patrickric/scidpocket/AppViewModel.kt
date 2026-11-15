@@ -42,6 +42,9 @@ enum class Panel { Moves, Engine, Tree, Book, Cloud, Games, Graph, Pgn }
 
 enum class FileKind { Dir, Database, Pgn }
 
+/** Functions for the two quick buttons in the engine line (Patrick, 15.11.); long press assigns them. */
+enum class QuickAction { Arrows, ArrowLabels, ArrowColors, Autoplay, Flip, Figurines, QuickMoves, Annotate, Play, Bookmark }
+
 /** One line of the file browser. */
 class FileEntry(val file: File, val kind: FileKind, val complete: Boolean)
 
@@ -93,6 +96,31 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString("panelName", p.name).apply()
         updateTree()
         updateBook()
+    }
+
+    var quick1 by mutableStateOf(QuickAction.entries.firstOrNull { it.name == prefs.getString("quick1", null) } ?: QuickAction.Arrows)
+        private set
+    var quick2 by mutableStateOf(QuickAction.entries.firstOrNull { it.name == prefs.getString("quick2", null) } ?: QuickAction.ArrowLabels)
+        private set
+
+    fun setQuick(slot: Int, a: QuickAction) {
+        if (slot == 1) quick1 = a else quick2 = a
+        prefs.edit().putString("quick$slot", a.name).apply()
+    }
+
+    fun runQuick(a: QuickAction) {
+        when (a) {
+            QuickAction.Arrows -> engine.toggleArrows()
+            QuickAction.ArrowLabels -> engine.cycleArrowLabel()
+            QuickAction.ArrowColors -> engine.changeArrowMode(if (engine.arrowMode == ArrowMode.Absolute) ArrowMode.Relative else ArrowMode.Absolute)
+            QuickAction.Autoplay -> if (autoplay || node.mainChild != null) toggleAutoplay()
+            QuickAction.Flip -> flipped = !flipped
+            QuickAction.Figurines -> toggleFigurines()
+            QuickAction.QuickMoves -> toggleQuickMoves()
+            QuickAction.Annotate -> if (game.root.children.isNotEmpty()) dialog = Dialog.Annotate
+            QuickAction.Play -> dialog = Dialog.Play
+            QuickAction.Bookmark -> toggleBookmark()
+        }
     }
 
     /** Opening books (Polyglot) of the panel "Book" and for the engine when it plays. */

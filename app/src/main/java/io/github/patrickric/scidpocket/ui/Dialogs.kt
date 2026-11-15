@@ -211,6 +211,9 @@ private fun PlayDialog(vm: AppViewModel) {
     var limit by remember { mutableStateOf(false) }
     var elo by remember { mutableStateOf(1600f) }
     var useBook by remember { mutableStateOf(true) }
+    var ownEngineTime by remember { mutableStateOf(false) }
+    var engineMinutes by remember { mutableStateOf(1f) }
+    var engineIncrement by remember { mutableStateOf(0f) }
     AlertDialog(
         onDismissRequest = { vm.dialog = null },
         title = { Text(stringResource(R.string.play_title)) },
@@ -228,10 +231,21 @@ private fun PlayDialog(vm: AppViewModel) {
                     FilterChip(selected = !clock, onClick = { clock = false }, label = { Text(stringResource(R.string.play_per_move)) })
                 }
                 if (clock) {
-                    Text(stringResource(R.string.play_minutes, minutes.toInt()))
+                    Text(stringResource(if (ownEngineTime) R.string.play_your_minutes else R.string.play_minutes, minutes.toInt()))
                     Slider(minutes, { minutes = it.toInt().toFloat() }, valueRange = 1f..60f)
                     Text(stringResource(R.string.play_increment, increment.toInt()))
                     Slider(increment, { increment = it.toInt().toFloat() }, valueRange = 0f..30f)
+                    // different times: e.g. the human 30 minutes, the engine 1 minute
+                    Row(Modifier.fillMaxWidth().clickable { ownEngineTime = !ownEngineTime }, verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(checked = ownEngineTime, onCheckedChange = null)
+                        Text(stringResource(R.string.play_own_engine_time), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (ownEngineTime) {
+                        Text(stringResource(R.string.play_engine_minutes, engineMinutes.toInt()))
+                        Slider(engineMinutes, { engineMinutes = it.toInt().toFloat() }, valueRange = 1f..60f)
+                        Text(stringResource(R.string.play_engine_increment, engineIncrement.toInt()))
+                        Slider(engineIncrement, { engineIncrement = it.toInt().toFloat() }, valueRange = 0f..30f)
+                    }
                 } else {
                     Text(stringResource(R.string.seconds_per_move, perMove))
                     Slider(perMove, { perMove = (it * 2).toInt() / 2f }, valueRange = 0.5f..30f)
@@ -259,6 +273,8 @@ private fun PlayDialog(vm: AppViewModel) {
                         moveTimeMs = if (clock) 0 else (perMove * 1000).toLong(),
                         elo = if (limit) elo.toInt() else 0,
                         useBook = useBook,
+                        engineBaseMs = if (clock && ownEngineTime) engineMinutes.toLong() * 60_000 else -1,
+                        engineIncMs = if (clock && ownEngineTime) engineIncrement.toLong() * 1000 else -1,
                     )
                 )
             }) { Text(stringResource(R.string.play_start)) }
