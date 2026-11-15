@@ -2,6 +2,7 @@ package io.github.patrickric.scidpocket
 
 import android.Manifest
 import android.app.Application
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
@@ -16,9 +17,13 @@ import androidx.lifecycle.viewModelScope
 import io.github.patrickric.scidpocket.chess.GameTree
 import io.github.patrickric.scidpocket.chess.Node
 import io.github.patrickric.scidpocket.chess.PgnReader
+import io.github.patrickric.scidpocket.chess.PgnWriter
 import io.github.patrickric.scidpocket.scidcore.GameHeader
 import io.github.patrickric.scidpocket.scidcore.ScidDatabase
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.petero.droidfish.gamelogic.Move
@@ -30,15 +35,42 @@ import java.io.File
 
 enum class Tab { Board, Database, Analysis, Puzzles, Settings }
 
+enum class FileKind { Dir, Database, Pgn }
+
 /** One line of the file browser. */
-class FileEntry(val file: File, val isDir: Boolean, val complete: Boolean)
+class FileEntry(val file: File, val kind: FileKind, val complete: Boolean)
 
 /** Text for the user. Either a string resource with arguments or (for core errors) plain text. */
 class UiMessage(val resId: Int, vararg val args: Any)
 
+/** A piece that slides to its square: it stands on [square] now and came from [from]. */
+class Slide(val square: Int, val from: Int, val serial: Int)
+
+/** A remembered place: a game of a database. */
+data class Bookmark(val path: String, val game: Int, val ply: Int, val label: String)
+
+/** Questions to the user that the screen shows as dialogs. */
+sealed class Dialog {
+    /** The game has changes that are not saved; [action] runs if the user discards them. */
+    class Discard(val action: () -> Unit) : Dialog()
+    /** Open the database for writing? Asked once per database. [action] runs afterwards. */
+    class MakeWritable(val action: () -> Unit) : Dialog()
+    /** Choose the piece for a pawn promotion; [moves] are the possible moves. */
+    class Promotion(val moves: List<Move>, val animate: Boolean) : Dialog()
+    /** Edit the header data; [thenSaveAsNew] = save as a new game afterwards. */
+    class Headers(val thenSaveAsNew: Boolean) : Dialog()
+    object NewDatabase : Dialog()
+    object GoToGame : Dialog()
+    object GoToMove : Dialog()
+    class ImportPgn(val file: File) : Dialog()
+}
+
 class AppViewModel(app: Application) : AndroidViewModel(app) {
 
+    private val prefs = app.getSharedPreferences("scidpocket", Context.MODE_PRIVATE)
+
     var tab by mutableStateOf(Tab.Board)
+    var dialog: Dialog? by mutableStateOf(null)
 
     // ------------------------------------------------------------------ current game
 
@@ -52,6 +84,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Counts changes of the tree (moves added), so that the move list is drawn again. */
     var treeVersion by mutableIntStateOf(0)
         private set
+
+    /** True if the game was changed since it was loaded or saved. */
+    var modified by mutableStateOf(false)
+        private set
     var flipped by mutableStateOf(false)
     var selectedSquare by mutableIntStateOf(-1)
         private set
@@ -63,6 +99,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Square of the king that is in check in the current position, or -1. */
     var checkSquare by mutableIntStateOf(-1)
         private set
+    var slide: Slide? by mutableStateOf(null)
+        private set
+    private var slideSerial = 0
+
+    /** Variations that are folded in the move list (their first nodes). */
+    var collapsed: Set<Node> by mutableStateOf(emptySet())
+        private set
+
+    /** Show ♘f3 instead of Nf3 in the move list. */
+    var figurines by mutableStateOf(prefs.getBoolean("figurines", false))
+        private set
+
+    fun toggleFigurines() {
+        figurines = !figurines
+        prefs.edit().putBoolean("figurines", figurines).apply()
+    }
 
     private fun select(sq: Int) {
         selectedSquare = sq
@@ -74,31 +126,90 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var gameIndex by mutableIntStateOf(-1)
         private set
 
-    private fun show(newGame: GameTree, index: Int) {
+    private fun show(newGame: GameTree, index: Int, ply: Int = 0) {
+        stopAutoplay()
         game = newGame
         gameIndex = index
+        modified = false
+        collapsed = emptySet()
         treeVersion++
-        goTo(newGame.root)
+        var n = newGame.root
+        repeat(ply) { n = n.mainChild ?: return@repeat }
+        goTo(n)
     }
 
-    fun newGame() = show(GameTree(), -1)
+    /** Runs [action] at once, or after the user agreed to lose the changes of the current game. */
+    fun guarded(action: () -> Unit) {
+        if (modified) dialog = Dialog.Discard(action) else action()
+    }
 
-    fun goTo(n: Node) {
+    fun newGame() = guarded { show(GameTree(), -1) }
+
+    fun goTo(n: Node, animate: Boolean = true) {
+        val old = node
         node = n
         val pos = game.positionAt(n)
         position = pos
         checkSquare = if (MoveGen.inCheck(pos)) pos.getKingSq(pos.whiteMove) else -1
         select(-1)
+        // One move forward or back: the piece slides. Any other jump: no animation.
+        val m = n.move
+        val om = old.move
+        slide = when {
+            !animate -> null
+            n.parent === old && m != null && m.from != m.to -> Slide(m.to, m.from, ++slideSerial)
+            old.parent === n && om != null && om.from != om.to -> Slide(om.from, om.to, ++slideSerial)
+            else -> null
+        }
     }
 
-    fun goBack() { node.parent?.let { goTo(it) } }
+    fun goBack() { stopAutoplay(); node.parent?.let { goTo(it) } }
     fun goForward() { node.mainChild?.let { goTo(it) } }
-    fun goStart() = goTo(game.root)
+    fun goStart() { stopAutoplay(); goTo(game.root, animate = false) }
     fun goEnd() {
+        stopAutoplay()
         var n = node
         while (true) n = n.mainChild ?: break
-        goTo(n)
+        goTo(n, animate = false)
     }
+
+    /** Jumps to White's move number [number] of the main line (or the nearest move there is). */
+    fun goToMoveNumber(number: Int) {
+        val line = game.mainLine()
+        if (line.isEmpty()) return
+        val target = line.firstOrNull { game.moveNumber(it) == "$number." }
+            ?: line.firstOrNull { game.moveNumber(it) == "$number..." }
+            ?: if (number <= game.startPosition.fullMoveCounter) line.first() else line.last()
+        goTo(target, animate = false)
+    }
+
+    // ---- autoplay
+
+    var autoplay by mutableStateOf(false)
+        private set
+    private var autoplayJob: Job? = null
+
+    fun toggleAutoplay() {
+        if (autoplay) { stopAutoplay(); return }
+        if (node.mainChild == null) return
+        autoplay = true
+        autoplayJob = viewModelScope.launch {
+            while (isActive) {
+                delay(AUTOPLAY_MS)
+                val next = node.mainChild ?: break
+                goTo(next)
+            }
+            autoplay = false
+        }
+    }
+
+    private fun stopAutoplay() {
+        autoplayJob?.cancel()
+        autoplayJob = null
+        autoplay = false
+    }
+
+    // ---- entering moves
 
     /** Tap on a square: first tap selects a piece, second tap plays the move. */
     fun onSquareTapped(sq: Int) {
@@ -110,26 +221,121 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         if (sq == selectedSquare) { select(-1); return }
-        val from = selectedSquare
-        val candidates = MoveGen.instance.legalMoves(Position(pos)).filter { it.from == from && it.to == sq }
-        if (candidates.isEmpty()) {
-            select(if (own) sq else -1)
-            return
-        }
-        // Promotion: queen for now (a choice dialog comes with the editing features).
-        val queen = if (pos.whiteMove) Piece.WQUEEN else Piece.BQUEEN
-        val move = candidates.firstOrNull { it.promoteTo == Piece.EMPTY }
-            ?: candidates.firstOrNull { it.promoteTo == queen } ?: candidates[0]
-        playMove(move)
+        if (!tryMove(selectedSquare, sq, animate = true)) select(if (own) sq else -1)
     }
 
-    private fun playMove(move: Move) {
+    /** The user starts to drag the piece on [sq]. */
+    fun onDragStart(sq: Int) {
+        val piece = position.getPiece(sq)
+        if (piece != Piece.EMPTY && Piece.isWhite(piece) == position.whiteMove) select(sq) else select(-1)
+    }
+
+    /** The dragged piece from [from] was dropped on [to] (-1 = outside the board). */
+    fun onDrop(from: Int, to: Int) {
+        if (to == from) return                      // put back: the piece stays selected, like a tap
+        if (to < 0 || !tryMove(from, to, animate = false)) select(-1)
+    }
+
+    private fun tryMove(from: Int, to: Int, animate: Boolean): Boolean {
+        val candidates = MoveGen.instance.legalMoves(Position(position)).filter { it.from == from && it.to == to }
+        if (candidates.isEmpty()) return false
+        if (candidates.size > 1) {                  // promotion: the user chooses the piece
+            select(-1)
+            dialog = Dialog.Promotion(candidates, animate)
+        } else {
+            playMove(candidates[0], animate)
+        }
+        return true
+    }
+
+    /** [piece] is Piece.WQUEEN and so on, in the colour of the side to move. */
+    fun choosePromotion(d: Dialog.Promotion, piece: Int) {
+        dialog = null
+        d.moves.firstOrNull { it.promoteTo == piece }?.let { playMove(it, d.animate) }
+    }
+
+    private fun playMove(move: Move, animate: Boolean) {
+        stopAutoplay()
         val existing = node.children.firstOrNull { it.move == move }
-        if (existing != null) { goTo(existing); return }
+        if (existing != null) { goTo(existing, animate); return }
         val san = TextIO.moveToString(Position(position), move, false, false)
         val child = node.addChild(Move(move), san)
+        modified = true
         treeVersion++
-        goTo(child)
+        goTo(child, animate)
+    }
+
+    // ---- move list
+
+    fun toggleCollapsed(variation: Node) {
+        collapsed = if (variation in collapsed) collapsed - variation else collapsed + variation
+        // The current move must stay visible: leave a folded variation.
+        var n: Node? = node
+        while (n != null) {
+            if (n in collapsed) { n.parent?.let { goTo(it, animate = false) }; break }
+            n = n.parent
+        }
+    }
+
+    val hasVariations: Boolean
+        get() {
+            var found = false
+            fun walk(n: Node) { if (n.children.size > 1) found = true else n.children.forEach { if (!found) walk(it) } }
+            walk(game.root)
+            return found
+        }
+
+    fun collapseAll(fold: Boolean) {
+        if (!fold) { collapsed = emptySet(); return }
+        val all = HashSet<Node>()
+        val stack = ArrayDeque<Node>()
+        stack.add(game.root)
+        while (stack.isNotEmpty()) {
+            val n = stack.removeLast()
+            for (i in 1 until n.children.size) all.add(n.children[i])
+            stack.addAll(n.children)
+        }
+        collapsed = all
+        var n: Node = node
+        while (!n.isMainLine) n = n.parent ?: break
+        if (n !== node) goTo(n, animate = false)
+    }
+
+    // ---- PGN text, header data
+
+    fun currentPgn(wrap: Int = 80): String = PgnWriter.write(game, wrap)
+
+    /** Shows a game given as PGN text (clipboard, shared text). Returns false if there is no game in it. */
+    fun loadPgnText(text: String): Boolean {
+        val tree = try { PgnReader.read(text) } catch (e: Exception) { return false }
+        if (tree.root.children.isEmpty() && tree.headers.isEmpty()) return false
+        guarded {
+            show(tree, -1)
+            tab = Tab.Board
+            reportWarnings(tree)
+        }
+        return true
+    }
+
+    private fun reportWarnings(tree: GameTree) {
+        if (tree.warnings.isEmpty()) return
+        val variant = tree.warnings.firstOrNull { it.startsWith("Variant not supported") }
+        message = if (variant != null) UiMessage(R.string.variant_not_supported, tree.header("Variant"))
+        else UiMessage(R.string.warnings_in_game, tree.warnings.size)
+    }
+
+    fun setHeaders(values: Map<String, String>) {
+        var changed = false
+        for ((k, v) in values) {
+            val value = v.trim()
+            if (value.isEmpty()) {
+                if (game.headers.remove(k) != null) changed = true
+            } else if (game.header(k) != value) {
+                game.headers[k] = value
+                changed = true
+            }
+        }
+        if (changed) { modified = true; treeVersion++ }
     }
 
     // ------------------------------------------------------------------ files
@@ -164,13 +370,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val list = withContext(Dispatchers.IO) {
                 val files = target.listFiles() ?: emptyArray()
                 val dirs = files.filter { it.isDirectory && !it.name.startsWith(".") }
-                    .sortedBy { it.name.lowercase() }.map { FileEntry(it, true, true) }
+                    .sortedBy { it.name.lowercase() }.map { FileEntry(it, FileKind.Dir, true) }
                 val bases = files.filter { it.isFile && it.name.endsWith(".si4", ignoreCase = true) }
                     .sortedBy { it.name.lowercase() }.map {
                         val base = it.path.dropLast(4)
-                        FileEntry(it, false, File("$base.sg4").exists() && File("$base.sn4").exists())
+                        FileEntry(it, FileKind.Database, File("$base.sg4").exists() && File("$base.sn4").exists())
                     }
-                dirs + bases
+                val pgns = files.filter { it.isFile && it.name.endsWith(".pgn", ignoreCase = true) }
+                    .sortedBy { it.name.lowercase() }.map { FileEntry(it, FileKind.Pgn, true) }
+                dirs + bases + pgns
             }
             dir = target
             entries = list
@@ -183,6 +391,57 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return parent.canRead() && parent.listFiles() != null
     }
 
+    // ---- recently opened, bookmarks
+
+    var recent: List<String> by mutableStateOf(prefs.getString("recent", "")!!.split('\n').filter { it.isNotEmpty() })
+        private set
+    var bookmarks: List<Bookmark> by mutableStateOf(readBookmarks())
+        private set
+
+    private fun addRecent(path: String) {
+        recent = (listOf(path) + recent.filter { it != path }).take(8)
+        prefs.edit().putString("recent", recent.joinToString("\n")).apply()
+    }
+
+    fun removeRecent(path: String) {
+        recent = recent.filter { it != path }
+        prefs.edit().putString("recent", recent.joinToString("\n")).apply()
+    }
+
+    private fun readBookmarks(): List<Bookmark> = prefs.getString("bookmarks", "")!!.split('\n').mapNotNull { line ->
+        val p = line.split('\t')
+        if (p.size < 4) null else Bookmark(p[0], p[1].toIntOrNull() ?: return@mapNotNull null, p[2].toIntOrNull() ?: 0, p[3])
+    }
+
+    private fun storeBookmarks(list: List<Bookmark>) {
+        bookmarks = list
+        prefs.edit().putString("bookmarks", list.joinToString("\n") { "${it.path}\t${it.game}\t${it.ply}\t${it.label.replace('\t', ' ').replace('\n', ' ')}" }).apply()
+    }
+
+    val isBookmarked: Boolean get() = dbPath != null && bookmarks.any { it.path == dbPath && it.game == gameIndex }
+
+    /** Sets or removes the bookmark for the loaded game (with the current move). */
+    fun toggleBookmark() {
+        val path = dbPath ?: return
+        if (gameIndex < 0) return
+        if (isBookmarked) {
+            storeBookmarks(bookmarks.filter { !(it.path == path && it.game == gameIndex) })
+            message = UiMessage(R.string.bookmark_removed)
+        } else {
+            val white = game.header("White").ifEmpty { "?" }
+            val black = game.header("Black").ifEmpty { "?" }
+            val mainPly = generateSequence(node) { it.parent }.firstOrNull { it.isMainLine }?.ply ?: 0
+            storeBookmarks((listOf(Bookmark(path, gameIndex, mainPly, "$white – $black")) + bookmarks).take(50))
+            message = UiMessage(R.string.bookmark_set)
+        }
+    }
+
+    fun removeBookmark(b: Bookmark) = storeBookmarks(bookmarks - b)
+
+    fun openBookmark(b: Bookmark) = guarded {
+        if (dbPath == b.path && db != null) loadGameNow(b.game, b.ply) else openDatabaseNow(File(b.path), b.game, b.ply)
+    }
+
     // ------------------------------------------------------------------ database
 
     private var db: ScidDatabase? = null
@@ -190,9 +449,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var dbPath: String? by mutableStateOf(null)
         private set
+    var dbWritable by mutableStateOf(false)
+        private set
     var gameCount by mutableIntStateOf(0)
         private set
     var busy by mutableStateOf(false)
+        private set
+
+    /** Progress of a running PGN import (0..1), or -1 if none runs. */
+    var importProgress by mutableStateOf(-1f)
         private set
     var message: UiMessage? by mutableStateOf(null)
 
@@ -200,39 +465,74 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val pages = mutableStateMapOf<Int, List<GameHeader>>()
     private val pagesLoading = HashSet<Int>()
 
-    fun openDatabase(file: File, thenGame: Int = -1) {
+    /** The game list scrolls to this game when [listJumpSerial] changes. */
+    var listJump by mutableIntStateOf(-1)
+        private set
+    var listJumpSerial by mutableIntStateOf(0)
+        private set
+
+    /** Like [guarded], but only a changed game of the open database is in danger (a new game stays on the board). */
+    private fun guardedDbGame(action: () -> Unit) {
+        if (modified && gameIndex >= 0) dialog = Dialog.Discard(action) else action()
+    }
+
+    fun openDatabase(file: File, thenGame: Int = -1) =
+        if (thenGame >= 0) guarded { openDatabaseNow(file, thenGame, 0) } else guardedDbGame { openDatabaseNow(file, -1, 0) }
+
+    private fun openDatabaseNow(file: File, thenGame: Int, ply: Int, writable: Boolean = false, then: (() -> Unit)? = null) {
         if (busy) return
         busy = true
         viewModelScope.launch {
             try {
+                // A database the user has once opened for writing is opened that way again.
+                val wantWrite = writable || file.path in writableBases()
                 val (opened, count) = withContext(Dispatchers.IO) {
-                    val d = ScidDatabase.open(file.path, readOnly = true)
+                    val current = db
+                    if (current != null && File(current.basePath + ".si4").canonicalPath == file.canonicalPath) {
+                        // The core must not have the same files open twice.
+                        db = null
+                        current.close()
+                    }
+                    val d = try {
+                        ScidDatabase.open(file.path, readOnly = !wantWrite)
+                    } catch (e: Exception) {
+                        if (!wantWrite || writable) throw e
+                        ScidDatabase.open(file.path, readOnly = true)      // remembered as writable, but no longer is
+                    }
                     d to d.gameCount
                 }
-                closeDatabase()
+                val keepGame = then != null
+                closeDatabase(keepGame)
                 db = opened
                 dbName = file.name.removeSuffix(".si4")
                 dbPath = file.path
+                dbWritable = !opened.readOnly
                 gameCount = count
-                if (thenGame in 0 until count) loadGame(thenGame)
+                addRecent(file.path)
+                if (then != null) then()
+                else if (thenGame in 0 until count) loadGameNow(thenGame, ply)
             } catch (e: Exception) {
                 Log.w(TAG, "openDatabase ${file.path}", e)
-                message = UiMessage(R.string.error_open, e.message ?: e.toString())
+                message = UiMessage(if (writable) R.string.error_open_write else R.string.error_open, e.message ?: e.toString())
+                if (db == null) closeDatabase()
             } finally {
                 busy = false
             }
         }
     }
 
-    fun closeDatabase() {
+    fun closeDatabase() = guardedDbGame { closeDatabase(false) }
+
+    private fun closeDatabase(keepGame: Boolean) {
         val old = db
         db = null
         dbName = null
         dbPath = null
+        dbWritable = false
         gameCount = 0
         pages.clear()
         pagesLoading.clear()
-        if (gameIndex >= 0) gameIndex = -1
+        if (!keepGame && gameIndex >= 0) { gameIndex = -1; modified = false }
         if (old != null) viewModelScope.launch(Dispatchers.IO) { old.close() }
     }
 
@@ -259,19 +559,246 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun loadGame(index: Int) {
+    fun loadGame(index: Int) = guarded { loadGameNow(index, 0) }
+
+    private fun loadGameNow(index: Int, ply: Int) {
         val d = db ?: return
         if (index !in 0 until gameCount) return
         viewModelScope.launch {
             try {
                 val tree = withContext(Dispatchers.Default) { PgnReader.read(d.gamePgn(index)) }
                 if (db !== d) return@launch
-                show(tree, index)
+                show(tree, index, ply)
                 tab = Tab.Board
-                if (tree.warnings.isNotEmpty()) message = UiMessage(R.string.warnings_in_game, tree.warnings.size)
+                reportWarnings(tree)
             } catch (e: Exception) {
                 Log.w(TAG, "loadGame $index", e)
                 message = UiMessage(R.string.error_game, e.message ?: e.toString())
+            }
+        }
+    }
+
+    fun jumpInList(index: Int) {
+        listJump = index.coerceIn(0, (gameCount - 1).coerceAtLeast(0))
+        listJumpSerial++
+    }
+
+    /** The game the list should scroll to now, or null. Each jump is handed out once. */
+    fun takeListJump(): Int? = listJump.takeIf { it >= 0 }.also { listJump = -1 }
+
+    fun loadRandomGame() {
+        if (gameCount > 0) loadGame((0 until gameCount).random())
+    }
+
+    // ---- writing
+
+    private fun writableBases(): Set<String> = prefs.getStringSet("writable", emptySet())!!
+
+    /**
+     * Runs [action] with the database open for writing. The first time for a database the user
+     * is asked; the answer is remembered.
+     */
+    fun withWritable(action: () -> Unit) {
+        val path = dbPath ?: return
+        when {
+            dbWritable -> action()
+            path in writableBases() -> reopenWritable(action)
+            else -> dialog = Dialog.MakeWritable { reopenWritable(action) }
+        }
+    }
+
+    private fun reopenWritable(action: () -> Unit) {
+        val path = dbPath ?: return
+        openDatabaseNow(File(path), -1, 0, writable = true) {
+            prefs.edit().putStringSet("writable", writableBases() + path).apply()
+            action()
+        }
+    }
+
+    /** Back to read-only (the question comes again next time). */
+    fun makeReadOnly() {
+        val path = dbPath ?: return
+        prefs.edit().putStringSet("writable", writableBases() - path).apply()
+        if (dbWritable) openDatabaseNow(File(path), -1, 0) { }
+    }
+
+    /** Saves the game: replaces the loaded one, or appends a new one ([asNew] or no game loaded). */
+    fun save(asNew: Boolean) {
+        if (db == null) { message = UiMessage(R.string.save_needs_database); tab = Tab.Database; return }
+        withWritable {
+            val d = db ?: return@withWritable
+            val index = if (asNew || gameIndex < 0) -1 else gameIndex
+            val tree = game
+            busy = true
+            viewModelScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) { d.saveGame(index, PgnWriter.write(tree, 0)) }
+                    if (db !== d) return@launch
+                    gameCount = d.gameCount
+                    pages.clear()
+                    if (game === tree) { gameIndex = result.gameIndex; modified = false }
+                    message = when {
+                        result.warnings.isNotEmpty() -> UiMessage(R.string.saved_with_warnings, result.warnings.lines().first())
+                        index < 0 -> UiMessage(R.string.saved_new, result.gameIndex + 1)
+                        else -> UiMessage(R.string.saved_replaced, result.gameIndex + 1)
+                    }
+                    if (result.warnings.isNotEmpty()) Log.w(TAG, "save warnings: ${result.warnings}")
+                } catch (e: Exception) {
+                    Log.w(TAG, "save", e)
+                    message = UiMessage(R.string.error_save, e.message ?: e.toString())
+                } finally {
+                    busy = false
+                }
+            }
+        }
+    }
+
+    /** Switches the "deleted" mark or the favourite mark of a game. */
+    fun toggleFlag(index: Int, flagBit: Int) {
+        withWritable {
+            val d = db ?: return@withWritable
+            viewModelScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val h = d.headers(index, 1).firstOrNull() ?: return@withContext
+                        d.setFlag(index, flagBit, h.flags and (1 shl flagBit) == 0)
+                    }
+                    if (db === d) { pages.remove(index / PAGE); requestPage(index) }
+                } catch (e: Exception) {
+                    message = UiMessage(R.string.error_save, e.message ?: e.toString())
+                }
+            }
+        }
+    }
+
+    /** Creates a new empty database in the folder of the file browser and opens it for writing. */
+    fun createDatabase(name: String) {
+        val clean = name.trim().removeSuffix(".si4").replace(Regex("[/\\\\:*?\"<>|\\n]"), "_")
+        val folder = dir ?: appDir
+        if (clean.isEmpty()) return
+        val file = File(folder, "$clean.si4")
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { ScidDatabase.create(file.path.removeSuffix(".si4")) }
+                prefs.edit().putStringSet("writable", writableBases() + file.path).apply()
+                browse(folder)
+                // The game on the board stays: it can be saved into the new database right away.
+                openDatabaseNow(file, -1, 0, writable = true) { if (gameIndex >= 0) { gameIndex = -1; modified = true } }
+            } catch (e: Exception) {
+                Log.w(TAG, "createDatabase", e)
+                message = UiMessage(R.string.error_create, e.message ?: e.toString())
+            }
+        }
+    }
+
+    // ---- PGN files
+
+    /** Name of the database a PGN file is imported into: same name, in the same folder if that can be written. */
+    fun importTarget(pgn: File): File {
+        val parent = pgn.parentFile
+        val folder = if (parent != null && parent.canWrite() && !parent.path.startsWith(getApplication<Application>().cacheDir.path)) parent else appDir
+        val name = pgn.name.replace(Regex("\\.pgn$", RegexOption.IGNORE_CASE), "")
+        var target = File(folder, "$name.si4")
+        var n = 2
+        while (target.exists() || File(target.path.dropLast(4) + ".sg4").exists()) target = File(folder, "$name-${n++}.si4")
+        return target
+    }
+
+    private var importing: ScidDatabase? = null
+
+    /** Converts a PGN file into a new Scid database and opens it. */
+    fun importPgn(pgn: File) = guarded {
+        if (busy) return@guarded
+        val target = importTarget(pgn)
+        busy = true
+        importProgress = 0f
+        viewModelScope.launch {
+            val progress = launch {
+                while (isActive) { delay(200); importing?.let { importProgress = it.importProgress.toFloat() } }
+            }
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    ScidDatabase.create(target.path.removeSuffix(".si4"))
+                    val d = ScidDatabase.open(target.path, readOnly = false)
+                    importing = d
+                    try { d.importPgn(pgn.path) } finally { importing = null; d.close() }
+                }
+                progress.cancel()
+                busy = false
+                importProgress = -1f
+                Log.i(TAG, "import ${pgn.path}: ${result.gameIndex} games, warnings: ${result.warnings.take(500)}")
+                if (result.gameIndex == 0) {
+                    withContext(Dispatchers.IO) { for (s in listOf(".si4", ".sg4", ".sn4")) File(target.path.dropLast(4) + s).delete() }
+                    message = UiMessage(R.string.import_empty)
+                } else {
+                    prefs.edit().putStringSet("writable", writableBases() + target.path).apply()
+                    message = if (result.warnings.isEmpty()) UiMessage(R.string.import_done, result.gameIndex, target.name)
+                    else UiMessage(R.string.import_done_warnings, result.gameIndex, target.name, result.warnings.lines().size)
+                    dir?.let { browse(it) }
+                    openDatabaseNow(target, if (result.gameIndex == 1) 0 else -1, 0)
+                    tab = if (result.gameIndex == 1) Tab.Board else Tab.Database
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "importPgn", e)
+                message = UiMessage(R.string.error_import, e.message ?: e.toString())
+            } finally {
+                progress.cancel()
+                busy = false
+                importProgress = -1f
+            }
+        }
+    }
+
+    fun cancelImport() { importing?.cancelImport() }
+
+    /**
+     * PGN text that came from outside (shared text, opened file). One game goes to the board,
+     * several games become a database in the app folder.
+     */
+    fun receivePgn(name: String, text: String) {
+        val games = Regex("^\\s*\\[Event\\s", RegexOption.MULTILINE).findAll(text).take(2).count()
+        if (games <= 1) {
+            if (!loadPgnText(text)) message = UiMessage(R.string.no_pgn_found)
+            return
+        }
+        viewModelScope.launch {
+            val file = withContext(Dispatchers.IO) {
+                val folder = File(getApplication<Application>().cacheDir, "incoming").apply { mkdirs() }
+                val clean = name.replace(Regex("[/\\\\:*?\"<>|\\n]"), "_").ifEmpty { "shared" }
+                File(folder, if (clean.endsWith(".pgn", true)) clean else "$clean.pgn").apply { writeText(text) }
+            }
+            tab = Tab.Database
+            dialog = Dialog.ImportPgn(file)
+        }
+    }
+
+    /** A PGN file handed over by another app (file manager, browser download, share). */
+    fun receiveUri(uri: android.net.Uri) {
+        viewModelScope.launch {
+            try {
+                val app = getApplication<Application>()
+                var name = uri.lastPathSegment?.substringAfterLast('/') ?: "shared"
+                if (uri.scheme == "file") {
+                    val f = File(uri.path ?: "")
+                    if (f.length() > SMALL_PGN) { tab = Tab.Database; dialog = Dialog.ImportPgn(f); return@launch }
+                    name = f.name
+                }
+                // Small files are read as text (one game goes straight to the board); large ones are
+                // copied into the app's cache and offered for conversion.
+                val copy = withContext(Dispatchers.IO) {
+                    val folder = File(app.cacheDir, "incoming").apply { mkdirs() }
+                    val clean = name.replace(Regex("[/\\\\:*?\"<>|\\n]"), "_").ifEmpty { "shared" }
+                    val target = File(folder, if (clean.endsWith(".pgn", true)) clean else "$clean.pgn")
+                    (app.contentResolver.openInputStream(uri) ?: throw java.io.IOException("no data")).use { input ->
+                        target.outputStream().use { input.copyTo(it) }
+                    }
+                    target
+                }
+                if (copy.length() > SMALL_PGN) { tab = Tab.Database; dialog = Dialog.ImportPgn(copy) }
+                else receivePgn(copy.name, withContext(Dispatchers.IO) { ScidDatabase.decode(copy.readBytes()) })
+            } catch (e: Exception) {
+                Log.w(TAG, "receiveUri $uri", e)
+                message = UiMessage(R.string.error_import, e.message ?: e.toString())
             }
         }
     }
@@ -283,6 +810,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val PAGE = 200
+        const val AUTOPLAY_MS = 1500L
+        private const val SMALL_PGN = 512 * 1024L
         private const val TAG = "ScidPocket"
     }
 }

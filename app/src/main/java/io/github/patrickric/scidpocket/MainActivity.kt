@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.patrickric.scidpocket.scidcore.ScidDatabase
 import io.github.patrickric.scidpocket.ui.DatabaseScreen
+import io.github.patrickric.scidpocket.ui.Dialogs
 import io.github.patrickric.scidpocket.ui.GameScreen
 import java.io.File
 
@@ -93,9 +94,23 @@ class MainActivity : ComponentActivity() {
      * opens the database and (optionally) game number 5 (counted from 0).
      */
     private fun handleTestIntent(intent: Intent?) {
-        val path = intent?.getStringExtra("open") ?: return
-        vm.openDatabase(File(path), intent.getIntExtra("game", -1))
-        vm.tab = if (intent.hasExtra("game")) Tab.Board else Tab.Database
+        if (intent == null) return
+        val path = intent.getStringExtra("open")
+        if (path != null) {
+            vm.openDatabase(File(path), intent.getIntExtra("game", -1))
+            vm.tab = if (intent.hasExtra("game")) Tab.Board else Tab.Database
+            return
+        }
+        // A PGN file opened from another app, or a game shared as text.
+        when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data?.let { vm.receiveUri(it) }
+            Intent.ACTION_SEND -> {
+                val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+                @Suppress("DEPRECATION")
+                val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                if (stream != null) vm.receiveUri(stream) else if (!text.isNullOrBlank()) vm.receivePgn("shared", text)
+            }
+        }
     }
 }
 
@@ -131,6 +146,7 @@ private fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
             },
         ) { padding ->
             val m = Modifier.padding(padding)
+            Dialogs(vm)
             when (vm.tab) {
                 Tab.Board -> GameScreen(vm, m)
                 Tab.Database -> DatabaseScreen(vm, onRequestFileAccess, m)

@@ -3,6 +3,7 @@
 #ifndef SCID_API_H
 #define SCID_API_H
 
+#include <atomic>
 #include <cstdint>
 #include <mutex>
 #include <string>
@@ -46,12 +47,22 @@ public:
     // All three files are up to date on disk when this returns.
     uint32_t saveGame(int64_t index, const std::string& pgn, std::string* warnings);
 
+    // Appends all games of a PGN file. Returns the number of games added. Parser messages go to
+    // *warnings. May run for a long time; importProgress() and cancelImport() may be called
+    // from another thread meanwhile (games imported before a cancel are kept).
+    uint32_t importPgn(const std::string& pgnPath, std::string* warnings);
+    double importProgress() const;      // 0..1
+    void cancelImport();
+
     // Sets or clears one flag of a game (flag = Scid IDX_FLAG_* number, for example 3 = deleted).
     void setFlag(uint32_t index, uint32_t flag, bool on);
 
 private:
     Db() {}
     void writeNameFileAtomic();
+    uint32_t storeGame(int64_t index, bool finish);
+    std::atomic<uint64_t> importDone_{0}, importTotal_{0};
+    std::atomic<bool> importCancel_{false};
     DbImpl* d_ = nullptr;
     bool readOnly_ = true;
     std::string basePath_;

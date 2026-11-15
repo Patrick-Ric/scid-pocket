@@ -1,7 +1,9 @@
 package io.github.patrickric.scidpocket.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -15,31 +17,55 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.patrickric.scidpocket.AppViewModel
+import io.github.patrickric.scidpocket.Dialog
 import io.github.patrickric.scidpocket.FileEntry
+import io.github.patrickric.scidpocket.FileKind
 import io.github.patrickric.scidpocket.R
 import io.github.patrickric.scidpocket.scidcore.GameHeader
+import java.io.File
 
 @Composable
 fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
-        if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (vm.importProgress >= 0f) {
+            LinearProgressIndicator(progress = { vm.importProgress }, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.import_running, (vm.importProgress * 100).toInt()), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = vm::cancelImport) { Text(stringResource(R.string.cancel)) }
+            }
+        } else if (vm.busy) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
         if (vm.dbName == null) FileBrowser(vm, onRequestFileAccess) else GameList(vm)
     }
 }
@@ -49,11 +75,10 @@ fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, modifier: 
 @Composable
 private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
     val dir = vm.dir
-    Text(stringResource(R.string.files_title), Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp), style = MaterialTheme.typography.titleLarge)
-    Text(
-        dir?.path ?: "", Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 6.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.files_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        TextButton(onClick = { vm.dialog = Dialog.NewDatabase }) { Text(stringResource(R.string.new_db_button)) }
+    }
     if (!vm.hasFileAccess) {
         Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
             Column(Modifier.padding(14.dp)) {
@@ -65,6 +90,21 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
     }
     // weight(1f): the list gets the height that is left below the header, not the whole screen.
     LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+        if (vm.recent.isNotEmpty()) {
+            item(key = "h-recent") { SectionTitle(stringResource(R.string.recent_title)) }
+            items(vm.recent, key = { "r:$it" }) { path ->
+                val file = File(path)
+                FileRow("♟", file.name.removeSuffix(".si4"), file.parent ?: "", enabled = true, onRemove = { vm.removeRecent(path) }) { vm.openDatabase(file) }
+            }
+        }
+        if (vm.bookmarks.isNotEmpty()) {
+            item(key = "h-bookmarks") { SectionTitle(stringResource(R.string.bookmarks_title)) }
+            items(vm.bookmarks, key = { "b:${it.path}:${it.game}" }) { b ->
+                val info = stringResource(R.string.bookmark_info, File(b.path).name.removeSuffix(".si4"), b.game + 1)
+                FileRow("★", b.label, info, enabled = true, onRemove = { vm.removeBookmark(b) }) { vm.openBookmark(b) }
+            }
+        }
+        item(key = "h-dir") { SectionTitle(dir?.path ?: "") }
         if (dir != null && vm.canGoUp(dir)) {
             item(key = "..") {
                 FileRow("↑", stringResource(R.string.files_parent), null, enabled = true) { dir.parentFile?.let { vm.browse(it) } }
@@ -79,26 +119,35 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
             }
         }
         items(vm.entries, key = { it.file.path }) { e: FileEntry ->
-            if (e.isDir) {
-                FileRow("▸", e.file.name, null, enabled = true) { vm.browse(e.file) }
-            } else {
-                val sizeMb = e.file.length() / 1048576.0
-                val games = ((e.file.length() - 182) / 47).coerceAtLeast(0)      // index: 182 bytes header, 47 per game
-                val info = if (e.complete) {
-                    stringResource(R.string.files_games, games.toInt()) + "  ·  " + String.format("%.1f MB", sizeMb)
-                } else {
-                    stringResource(R.string.files_incomplete)
+            val sizeText = String.format("%.1f MB", e.file.length() / 1048576.0)
+            when (e.kind) {
+                FileKind.Dir -> FileRow("▸", e.file.name, null, enabled = true) { vm.browse(e.file) }
+                FileKind.Database -> {
+                    val games = ((e.file.length() - 182) / 47).coerceAtLeast(0)      // index: 182 bytes header, 47 per game
+                    val info = if (e.complete) stringResource(R.string.files_games, games.toInt()) + "  ·  " + sizeText
+                    else stringResource(R.string.files_incomplete)
+                    FileRow("♟", e.file.name.dropLast(4), info, enabled = e.complete) { vm.openDatabase(e.file) }
                 }
-                FileRow("♟", e.file.name.dropLast(4), info, enabled = e.complete) { vm.openDatabase(e.file) }
+                FileKind.Pgn -> FileRow("≡", e.file.name, stringResource(R.string.files_pgn) + "  ·  " + sizeText, enabled = !vm.busy) {
+                    vm.dialog = Dialog.ImportPgn(e.file)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun FileRow(symbol: String, name: String, info: String?, enabled: Boolean, onClick: () -> Unit) {
+private fun SectionTitle(text: String) {
+    Text(
+        text, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 6.dp),
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun FileRow(symbol: String, name: String, info: String?, enabled: Boolean, onRemove: (() -> Unit)? = null, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).heightIn(min = 52.dp).padding(start = 16.dp, end = if (onRemove == null) 16.dp else 0.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(symbol, Modifier.width(32.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
@@ -107,7 +156,11 @@ private fun FileRow(symbol: String, name: String, info: String?, enabled: Boolea
                 name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (info != null) Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (info != null) Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (onRemove != null) {
+            val remove = stringResource(R.string.remove_from_list)
+            TextButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = remove }) { Text("✕") }
         }
     }
     HorizontalDivider()
@@ -117,12 +170,27 @@ private fun FileRow(symbol: String, name: String, info: String?, enabled: Boolea
 
 @Composable
 private fun ColumnScope.GameList(vm: AppViewModel) {
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(vm.dbName ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.db_games, vm.gameCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val state = stringResource(if (vm.dbWritable) R.string.db_writable else R.string.db_read_only)
+            Text(stringResource(R.string.db_games, vm.gameCount) + "  ·  " + state, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TextButton(onClick = vm::closeDatabase) { Text(stringResource(R.string.close_database)) }
+        var open by remember { mutableStateOf(false) }
+        Box {
+            IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.menu_database)) }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                @Composable
+                fun item(text: Int, enabled: Boolean = true, action: () -> Unit) {
+                    DropdownMenuItem(text = { Text(stringResource(text)) }, enabled = enabled, onClick = { open = false; action() })
+                }
+                item(R.string.menu_goto_game, enabled = vm.gameCount > 0) { vm.dialog = Dialog.GoToGame }
+                item(R.string.menu_random_game, enabled = vm.gameCount > 0) { vm.loadRandomGame() }
+                if (vm.dbWritable) item(R.string.menu_make_read_only) { vm.makeReadOnly() }
+                else item(R.string.menu_make_writable) { vm.withWritable { } }
+                item(R.string.close_database) { vm.closeDatabase() }
+            }
+        }
     }
     HorizontalDivider()
     if (vm.gameCount == 0) {
@@ -131,22 +199,27 @@ private fun ColumnScope.GameList(vm: AppViewModel) {
     }
     // Start the list at the loaded game, so that coming back from the board keeps the place.
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (vm.gameIndex - 2).coerceAtLeast(0))
+    LaunchedEffect(vm.listJumpSerial) { vm.takeListJump()?.let { state.scrollToItem(it) } }
     // Width of the number column: enough for the largest game number of this database.
     val numberWidth = (16 + 9 * vm.gameCount.toString().length).dp
     LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state) {
         items(count = vm.gameCount, key = { it }) { index ->
             val h = vm.header(index)
             if (h == null) LaunchedEffect(index / AppViewModel.PAGE) { vm.requestPage(index) }
-            GameRow(index, h, numberWidth, selected = index == vm.gameIndex) { vm.loadGame(index) }
+            GameRow(vm, index, h, numberWidth, selected = index == vm.gameIndex)
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GameRow(index: Int, h: GameHeader?, numberWidth: Dp, selected: Boolean, onClick: () -> Unit) {
+private fun GameRow(vm: AppViewModel, index: Int, h: GameHeader?, numberWidth: Dp, selected: Boolean) {
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
+    var menu by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().background(background).clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().background(background)
+            .combinedClickable(onClick = { vm.loadGame(index) }, onLongClick = { if (h != null) menu = true })
+            .heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -158,21 +231,33 @@ private fun GameRow(index: Int, h: GameHeader?, numberWidth: Dp, selected: Boole
         } else {
             Column(Modifier.weight(1f)) {
                 Text(
-                    playerText(h.white, h.whiteElo) + " – " + playerText(h.black, h.blackElo),
+                    (if (h.favorite) "★ " else "") + playerText(h.white, h.whiteElo) + " – " + playerText(h.black, h.blackElo),
                     style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    textDecoration = if (h.deleted) TextDecoration.LineThrough else null,
+                    color = if (h.deleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
                 val parts = ArrayList<String>(4)
+                if (h.deleted) parts.add(stringResource(R.string.deleted_mark))
                 if (h.event.isNotBlank() && h.event != "?") parts.add(h.event.trim())
                 if (h.dateText.isNotEmpty()) parts.add(h.dateText)
                 if (h.eco.isNotEmpty()) parts.add(h.eco)
                 parts.add("${(h.plies + 1) / 2}")
-                if (h.deleted) parts.add(stringResource(R.string.deleted_mark))
                 Text(
                     parts.joinToString("  ·  "), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(h.resultText, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (h.favorite) R.string.menu_unfavorite else R.string.menu_favorite)) },
+                    onClick = { menu = false; vm.toggleFlag(index, GameHeader.FLAG_USER_BIT) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (h.deleted) R.string.menu_undelete else R.string.menu_delete)) },
+                    onClick = { menu = false; vm.toggleFlag(index, GameHeader.FLAG_DELETED_BIT) },
+                )
+            }
         }
     }
     HorizontalDivider()

@@ -239,3 +239,40 @@ nur als Vorlage (Bedienung, Abläufe); Grafiken, Töne und Datendateien (Bretter
 **Begründung:** Rückwärts nutzt die Hashtabelle die schon gerechneten Folgestellungen.
 Ohne Vordergrunddienst beendet Android lange Rechnungen, sobald der Bildschirm aus ist.
 **Verworfen:** Analyse nur bei offenem Bildschirm (für eine ganze Partie zu unbequem).
+
+## E24 – Schwerpunkt Betrachten; Wichtig-/Unwichtig-Liste (fest, 15.11.2026, Patrick)
+**Entscheidung (Patrick, sinngemäß im Wortlaut):** Die App soll vor allem zum Betrachten sein;
+einfache wichtige Funktionen wie „Partie speichern“ gehören natürlich dazu.
+**Gestrichen:** Pflege der Datenbank (Kompaktieren, Doppelte finden usw.); „Finde den besten Zug“
+(es gibt den Taktik-Trainer); Eröffnungsbericht, ECO-Browser, Neuerung finden; Material- und
+Zugfolgensuche; Filter mit Statistik.
+**Wichtig:**
+1. Open Base as Tree (Eröffnungsbaum einer Basis).
+2. Cloud: Chess.db und Lichess Eval mit je 5.000 Cache-Stellungen, dazu die rund 210 in
+   Scid vs PC vorgespeicherten Chess.db-Stellungen.
+3. Lichess Broadcast wie in der Lichess-App, aber mit den Speichermöglichkeiten für
+   Partien/Turniere von Scid vs PC.
+4. Gamelist-Fenster.
+5. Engine-Fenster: UCI-Einstellungen, MultiPV, Quick Annotate im Sinn der Annotate-Funktion der
+   Lichess-App, lokal mit Stockfish.
+6. Training: „Spiele von dieser Stellung aus“ mit Zeiteinstellung wie in Scid vs PC.
+7. Engine-Pfeile in Ampelfarben (relativ oder absolut) mit Pfeil-Label wie in Scid vs PC.
+8. Zugeingabe durch Wischen.
+9. Partien nachspielen mit Zeit pro Zug.
+10. PGN-Fenster.
+11. Partie spielen wie in DroidFish oder der Lichess-App.
+12. Eröffnungsbuch wie in DroidFish und/oder Scid vs PC.
+13. Schnelle Zugeingabe wie in DroidFish.
+14. Zuganimation wie in DroidFish, Lichess oder Maia.
+15. Sprache der Oberfläche wie in Scid vs PC.
+16. Score-Graph, eventuell nach der Lichess-App.
+17. Weiteres, was für ein vollständiges Programm sinnvoll ist.
+18. Fensteraufteilung: die beste Lösung für kleine Handy-Bildschirme finden und umsetzen;
+    Umschalten zwischen den Fenstern ohne Platzverlust („Tabs nehmen auch Platz weg, es geht
+    sicher noch besser“).
+**Taktik:** Oberfläche nach dem Taktik-Code der Lichess-App, Aufgaben offline aus Scid vs PC
+(60.161), aufzustocken auf 150.000 aus `/home/pg/Projekte/scid-bench/tactics/pack/out/lichess-plus.si4`
+(rund 600.000 Aufgaben).
+**Arbeitsweise:** selbstständig, ohne Rückfragen; eigene Verbesserungen dort, wo sie sinnvoll sind;
+das Beste der Apps (auch optisch) kombinieren.
+**Folge:** PLAN.md vierte Fassung (Baustufen neu geordnet), Baustufe 8 „Pflege“ entfällt.

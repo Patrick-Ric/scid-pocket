@@ -1,11 +1,19 @@
 package io.github.patrickric.scidpocket.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -23,14 +31,21 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import io.github.patrickric.scidpocket.Slide
+import io.github.patrickric.scidpocket.chess.Arrow
+import io.github.patrickric.scidpocket.chess.SquareMark
 import org.petero.droidfish.gamelogic.Move
 import org.petero.droidfish.gamelogic.Piece
 import org.petero.droidfish.gamelogic.Position
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 // Look of the Lichess board (chessground, colour scheme "brown"), as used by Maia Chess for Android:
 // ref/maia-chess-android/third_party/chessground/lib/src/board_color_scheme.dart:109-131
@@ -44,10 +59,19 @@ private val CheckStops = arrayOf(
     0.0f to Color(0xFFFF0000), 0.25f to Color(0xFFE70000), 0.90f to Color(0x00A90000), 1.0f to Color(0x009E0000),
 )
 
+/** Colours of arrows and marked squares (Lichess brushes): letter of [%cal]/[%csl] -> colour. */
+private fun shapeColor(letter: Char): Color = when (letter.uppercaseChar()) {
+    'R' -> Color(0xAA882020)
+    'Y' -> Color(0xAAE68F00)
+    'B' -> Color(0xAA003088)
+    else -> Color(0xAA15781B)       // G and anything unknown
+}
+
 /**
  * The chess board. Squares are numbered as in DroidFish: a1 = 0, h1 = 7, a8 = 56.
- * [lastMove] is highlighted, [selected] is the square of the piece picked up by a tap (-1 = none),
+ * [lastMove] is highlighted, [selected] is the square of the piece picked up (-1 = none),
  * [targets] are the squares this piece can move to, [checkSquare] is the square of a king in check (-1 = none).
+ * A piece can be moved by two taps ([onSquare]) or by dragging ([onDragStart], [onDrop]; target -1 = outside).
  */
 @Composable
 fun BoardView(
@@ -59,26 +83,91 @@ fun BoardView(
     modifier: Modifier = Modifier,
     targets: Set<Int> = emptySet(),
     checkSquare: Int = -1,
+    arrows: List<Arrow> = emptyList(),
+    marks: List<SquareMark> = emptyList(),
+    slide: Slide? = null,
+    onDragStart: (Int) -> Unit = {},
+    onDrop: (from: Int, to: Int) -> Unit = { _, _ -> },
 ) {
     val onSquareState by rememberUpdatedState(onSquare)
+    val onDragStartState by rememberUpdatedState(onDragStart)
+    val onDropState by rememberUpdatedState(onDrop)
+    val positionState by rememberUpdatedState(position)
     val measurer = rememberTextMeasurer()
+
+    var dragFrom by remember { mutableIntStateOf(-1) }
+    var dragPos by remember { mutableStateOf(Offset.Zero) }
+
+    // Sliding piece: progress runs from 0 to 1 for every new Slide.
+    val progress = remember { Animatable(1f) }
+    var animatedSerial by remember { mutableIntStateOf(slide?.serial ?: 0) }
+    LaunchedEffect(slide?.serial) {
+        if (slide != null) {
+            progress.snapTo(0f)
+            animatedSerial = slide.serial
+            progress.animateTo(1f, tween(150))
+        }
+    }
+    // Until the effect above has started, the piece is drawn at its old square (no flicker).
+    val slideT = if (slide == null) 1f else if (animatedSerial != slide.serial) 0f else progress.value
+
     Canvas(
         modifier
             .aspectRatio(1f)
             .pointerInput(flipped) {
-                detectTapGestures { p ->
+                fun squareAt(p: Offset): Int {
+                    if (p.x < 0 || p.y < 0 || p.x >= size.width || p.y >= size.height) return -1
                     val s = size.width / 8f
                     val col = (p.x / s).toInt().coerceIn(0, 7)
                     val row = (p.y / s).toInt().coerceIn(0, 7)
-                    val x = if (flipped) 7 - col else col
-                    val y = if (flipped) row else 7 - row
-                    onSquareState(Position.getSquare(x, y))
+                    return Position.getSquare(if (flipped) 7 - col else col, if (flipped) row else 7 - row)
+                }
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val from = squareAt(down.position)
+                    val piece = if (from >= 0) positionState.getPiece(from) else Piece.EMPTY
+                    val canDrag = piece != Piece.EMPTY && Piece.isWhite(piece) == positionState.whiteMove
+                    var dragging = false
+                    var last = down.position
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        last = change.position
+                        if (!change.pressed) {
+                            change.consume()
+                            if (dragging) {
+                                dragFrom = -1
+                                onDropState(from, squareAt(last))
+                            } else if (from >= 0) {
+                                onSquareState(from)
+                            }
+                            break
+                        }
+                        if (!dragging && canDrag && (last - down.position).getDistance() > viewConfiguration.touchSlop) {
+                            dragging = true
+                            dragFrom = from
+                            onDragStartState(from)
+                        }
+                        if (dragging) {
+                            dragPos = last
+                            if (change.positionChange() != Offset.Zero) change.consume()
+                        }
+                    }
+                    if (dragFrom >= 0) dragFrom = -1          // gesture cancelled
                 }
             }
     ) {
         val s = size.width / 8f
         val labelStyle = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold)
         val pad = s * 0.04f
+        fun topLeftOf(sq: Int): Offset {
+            val x = Position.getX(sq)
+            val y = Position.getY(sq)
+            return Offset((if (flipped) 7 - x else x) * s, (if (flipped) y else 7 - y) * s)
+        }
+        fun centerOf(sq: Int): Offset = topLeftOf(sq) + Offset(s / 2, s / 2)
+
+        // 1. squares with their highlights
         for (row in 0 until 8) {
             for (col in 0 until 8) {
                 val x = if (flipped) 7 - col else col
@@ -105,22 +194,73 @@ fun BoardView(
                     val layout = measurer.measure(('a' + x).toString(), labelStyle.copy(color = labelColor))
                     drawText(layout, topLeft = topLeft + Offset(pad, s - layout.size.height))
                 }
-                val piece = position.getPiece(sq)
-                if (piece != Piece.EMPTY) drawPiece(piece, topLeft, s)
-                if (sq in targets) {
-                    val center = topLeft + Offset(s / 2, s / 2)
-                    if (piece == Piece.EMPTY) {
-                        drawCircle(ValidMoveTint, s / 6, center)
-                    } else {
-                        // Capture: the corners of the square are tinted (square minus circle).
-                        val corners = Path().apply {
-                            fillType = PathFillType.EvenOdd
-                            addRect(Rect(topLeft, Size(s, s)))
-                            addOval(Rect(center, s * 0.58f))
-                        }
-                        clipRect(topLeft.x, topLeft.y, topLeft.x + s, topLeft.y + s) { drawPath(corners, ValidMoveTint) }
-                    }
+            }
+        }
+
+        // 2. pieces (the sliding and the dragged piece come last, above the others)
+        for (sq in 0 until 64) {
+            val piece = position.getPiece(sq)
+            if (piece == Piece.EMPTY || sq == dragFrom) continue
+            if (slide != null && slideT < 1f && sq == slide.square) continue
+            drawPiece(piece, topLeftOf(sq), s)
+        }
+
+        // 3. dots on the squares the selected piece can go to
+        for (sq in targets) {
+            val topLeft = topLeftOf(sq)
+            val center = topLeft + Offset(s / 2, s / 2)
+            if (position.getPiece(sq) == Piece.EMPTY) {
+                drawCircle(ValidMoveTint, s / 6, center)
+            } else {
+                // Capture: the corners of the square are tinted (square minus circle).
+                val corners = Path().apply {
+                    fillType = PathFillType.EvenOdd
+                    addRect(Rect(topLeft, Size(s, s)))
+                    addOval(Rect(center, s * 0.58f))
                 }
+                clipRect(topLeft.x, topLeft.y, topLeft.x + s, topLeft.y + s) { drawPath(corners, ValidMoveTint) }
+            }
+        }
+
+        // 4. marked squares and arrows from the comment ([%csl], [%cal])
+        for (m in marks) {
+            drawCircle(shapeColor(m.color), s * 0.45f, centerOf(m.square), style = Stroke(s * 0.065f))
+        }
+        for (a in arrows) {
+            if (a.from == a.to) continue
+            val color = shapeColor(a.color)
+            val from = centerOf(a.from)
+            val to = centerOf(a.to)
+            val angle = atan2(to.y - from.y, to.x - from.x)
+            val dir = Offset(cos(angle), sin(angle))
+            val head = s * 0.42f
+            val shaftEnd = to - dir * (head * 0.85f)
+            drawLine(color, from + dir * (s * 0.3f), shaftEnd, strokeWidth = s * 0.16f, cap = StrokeCap.Butt)
+            val normal = Offset(-dir.y, dir.x)
+            val base = to - dir * head
+            drawPath(Path().apply {
+                moveTo(to.x, to.y)
+                lineTo(base.x + normal.x * head * 0.55f, base.y + normal.y * head * 0.55f)
+                lineTo(base.x - normal.x * head * 0.55f, base.y - normal.y * head * 0.55f)
+                close()
+            }, color)
+        }
+
+        // 5. the piece that slides, the piece under the finger
+        if (slide != null && slideT < 1f) {
+            val piece = position.getPiece(slide.square)
+            if (piece != Piece.EMPTY && slide.square != dragFrom) {
+                val a = topLeftOf(slide.from)
+                val b = topLeftOf(slide.square)
+                drawPiece(piece, a + (b - a) * slideT, s)
+            }
+        }
+        if (dragFrom >= 0) {
+            val piece = position.getPiece(dragFrom)
+            if (piece != Piece.EMPTY) {
+                // Larger and above the finger, so that it is not hidden by it.
+                val big = s * 1.6f
+                drawPiece(piece, dragPos - Offset(big / 2, big * 0.9f), big)
             }
         }
     }
@@ -157,7 +297,8 @@ private val SHAPES: Array<List<Shape>> by lazy {
     }
 }
 
-private fun DrawScope.drawPiece(piece: Int, topLeft: Offset, squareSize: Float) {
+/** Draws one piece (Piece.WKING ...) into the square at [topLeft]. Also used by the promotion dialog. */
+internal fun DrawScope.drawPiece(piece: Int, topLeft: Offset, squareSize: Float) {
     val k = squareSize / PIECE_VIEWBOX
     withTransform({
         translate(topLeft.x, topLeft.y)

@@ -27,6 +27,8 @@ data class GameHeader(
     val variationCount: Int, val commentCount: Int,
 ) {
     val deleted: Boolean get() = flags and FLAG_DELETED != 0
+    /** The user flag of Scid, shown in the app as "favourite". */
+    val favorite: Boolean get() = flags and (1 shl FLAG_USER_BIT) != 0
     val hasStartPosition: Boolean get() = flags and FLAG_START != 0
     val resultText: String get() = RESULT_TEXT[result and 3]
     val dateText: String
@@ -101,16 +103,39 @@ class ScidDatabase private constructor(private var handle: Long, val basePath: S
         return SaveResult(number, warnings[0]?.let { decodeText(it) } ?: "")
     }
 
+    /**
+     * Appends all games of a PGN file (as "import PGN file" of Scid vs PC does). Returns the number
+     * of games added. May run long; [importProgress] and [cancelImport] work from other threads.
+     */
+    fun importPgn(pgnPath: String): SaveResult {
+        val warnings = arrayOfNulls<ByteArray>(1)
+        val h = synchronized(this) { handle }
+        importing = true
+        try {
+            val n = synchronized(importLock) { ScidNative.importPgn(h, pgnPath.toByteArray(Charsets.UTF_8), warnings) }
+            return SaveResult(n, warnings[0]?.let { decodeText(it) } ?: "")
+        } finally {
+            importing = false
+        }
+    }
+
+    /** Progress of a running [importPgn], 0..1. */
+    val importProgress: Double get() = if (importing) ScidNative.importProgress(handle) else 0.0
+    fun cancelImport() { if (importing) ScidNative.cancelImport(handle) }
+
+    @Volatile private var importing = false
+    private val importLock = Any()
+
     /** Sets or clears a flag of a game, for example [GameHeader.FLAG_DELETED_BIT]. */
     fun setFlag(index: Int, flagBit: Int, on: Boolean) = synchronized(this) { ScidNative.setFlag(handle, index, flagBit, on) }
 
-    override fun close() = synchronized(this) {
+    override fun close() = synchronized(importLock) { synchronized(this) {
         if (handle != 0L) {
             val h = handle
             handle = 0
             ScidNative.close(h)
         }
-    }
+    } }
 
     companion object {
         /** Creates a new empty database (three files). Fails if it already exists. */
@@ -124,6 +149,9 @@ class ScidDatabase private constructor(private var handle: Long, val basePath: S
         }
 
         val coreVersion: String get() = ScidNative.coreVersion()
+
+        /** Bytes of a text file -> text: UTF-8 if it is valid UTF-8, otherwise Latin-1/CP1252. */
+        fun decode(bytes: ByteArray): String = decodeText(bytes)
 
         private val cp1252: Charset = Charset.forName("windows-1252")
 
@@ -163,6 +191,9 @@ internal object ScidNative {
     @JvmStatic external fun gamePgn(handle: Long, index: Int): ByteArray
     @JvmStatic external fun create(path: ByteArray)
     @JvmStatic external fun saveGame(handle: Long, index: Int, pgn: ByteArray, warningsOut: Array<ByteArray?>): Int
+    @JvmStatic external fun importPgn(handle: Long, path: ByteArray, warningsOut: Array<ByteArray?>): Int
+    @JvmStatic external fun importProgress(handle: Long): Double
+    @JvmStatic external fun cancelImport(handle: Long)
     @JvmStatic external fun setFlag(handle: Long, index: Int, flag: Int, on: Boolean)
     @JvmStatic external fun coreVersion(): String
 }

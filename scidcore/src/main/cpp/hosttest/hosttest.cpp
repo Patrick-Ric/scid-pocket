@@ -7,6 +7,7 @@
 //   hosttest copy  <src> <dst> [step]   creates <dst> and saves every step-th game of <src> into it (via PGN text)
 //   hosttest save  <base> <index|-1> <pgnfile>   saves the PGN text of the file as game <index> (-1 = append)
 //   hosttest flag  <base> <index> <flag> <0|1>
+//   hosttest import <base> <pgnfile>    appends all games of the PGN file (creates <base> if it is not there)
 //   hosttest all   <base> [step]        decodes every step-th game, prints a checksum (speed and crash test)
 #include "scid_api.h"
 
@@ -51,6 +52,18 @@ int main(int argc, char** argv) {
             printf("games copied: %u (with parser warnings: %u), %.0f ms\n", done, warned, ms);
             delete dst;
             delete src;
+            return 0;
+        }
+        if (cmd == "import" && argc >= 4) {
+            try { Db::create(argv[2]); } catch (const Error&) {}
+            Db* dst = Db::open(argv[2], false);
+            std::string warn;
+            auto t0 = std::chrono::steady_clock::now();
+            uint32_t n = dst->importPgn(argv[3], &warn);
+            double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            printf("imported %u games in %.0f ms, games now: %u\n", n, ms, dst->gameCount());
+            if (!warn.empty()) printf("warnings: %.2000s\n", warn.c_str());
+            delete dst;
             return 0;
         }
         const bool writing = cmd == "save" || cmd == "flag";

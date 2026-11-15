@@ -165,10 +165,7 @@ static void noCharsetGuessing(PgnParser& parser) {
 uint32_t Db::saveGame(int64_t index, const std::string& pgn, std::string* warnings) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (readOnly_) throw Error{ERR_ReadOnly, "database is open read-only"};
-    Index& idx = d_->idx;
-    NameBase& nb = d_->nb;
-    const bool replaceMode = index >= 0;
-    if (replaceMode && (uint64_t)index >= idx.GetNumGames()) throw Error{ERR_BadArgument, "game number out of range"};
+    if (index >= 0 && (uint64_t)index >= d_->idx.GetNumGames()) throw Error{ERR_BadArgument, "game number out of range"};
 
     // PGN text -> Game (as sc_game_import does: text without tags is read as moves only)
     Game* game = d_->game;
@@ -187,7 +184,17 @@ uint32_t Db::saveGame(int64_t index, const std::string& pgn, std::string* warnin
     }
     check(err, "cannot read PGN text");
     if (warnings && parser.ErrorCount() > 0) *warnings = parser.ErrorMessages();
+    return storeGame(index, true);
+}
 
+// Stores d_->game. index < 0: append. finish = false leaves out the name file and the index
+// header (used by importPgn, which writes them once at the end).
+uint32_t Db::storeGame(int64_t index, bool finish) {
+    Index& idx = d_->idx;
+    NameBase& nb = d_->nb;
+    Game* game = d_->game;
+    const bool replaceMode = index >= 0;
+    errorT err;
     d_->bbuf.Empty();
     IndexEntry iE;
     iE.Init();
@@ -241,12 +248,95 @@ uint32_t Db::saveGame(int64_t index, const std::string& pgn, std::string* warnin
         nb.IncFrequency(NAME_ROUND, oldCopy.GetRound(), -1);
     }
 
-    d_->gf.FlushAll();
-    writeNameFileAtomic();
+    if (finish) {
+        d_->gf.FlushAll();
+        writeNameFileAtomic();
+    }
     check(idx.WriteEntries(&iE, gNumber, 1), "cannot write index file (.si4)");
-    check(idx.WriteHeader(), "cannot write index header (.si4)");
+    if (finish) check(idx.WriteHeader(), "cannot write index header (.si4)");
     return gNumber;
 }
+
+// True if the whole file is valid UTF-8 (read in pieces, so that huge files need no memory).
+static bool fileIsUtf8(const std::string& path) {
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) return false;
+    std::string buf, rest;
+    buf.resize(1 << 20);
+    bool ok = true;
+    while (ok) {
+        size_t n = fread(&buf[0], 1, buf.size(), f);
+        if (n == 0) break;
+        std::string chunk = rest + buf.substr(0, n);
+        // Do not cut a character in two: keep an unfinished one at the end for the next round.
+        size_t cut = chunk.size();
+        for (int back = 1; back <= 4 && back <= (int)chunk.size(); back++) {
+            unsigned char c = (unsigned char)chunk[chunk.size() - back];
+            if ((c & 0xC0) == 0x80) continue;                       // continuation byte: look further back
+            int need = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 1;
+            if (need > back) cut = chunk.size() - back;
+            break;
+        }
+        rest = chunk.substr(cut);
+        chunk.resize(cut);
+        ok = isValidUtf8(chunk);
+    }
+    fclose(f);
+    return ok && rest.empty();
+}
+
+// Follows sc_base_import() in tkscid.cpp of Scid vs PC. Order of the disk writes as in saveGame:
+// all game data, then the name file, and the index header (which holds the number of games)
+// last. Until the header is written, a crash leaves the database as it was before the import.
+uint32_t Db::importPgn(const std::string& pgnPath, std::string* warnings) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (readOnly_) throw Error{ERR_ReadOnly, "database is open read-only"};
+    struct stat st;
+    if (stat(pgnPath.c_str(), &st) != 0) throw Error{ERROR_FileOpen, "cannot open PGN file"};
+    const bool utf8 = fileIsUtf8(pgnPath);
+    MFile pgnFile;
+    check(pgnFile.Open(pgnPath.c_str(), FMODE_ReadOnly), "cannot open PGN file");
+    PgnParser parser(&pgnFile);
+    if (utf8) noCharsetGuessing(parser);
+    parser.IgnorePreGameText();
+    importTotal_ = st.st_size > 0 ? (uint64_t)st.st_size : 1;
+    importDone_ = 0;
+    importCancel_ = false;
+    uint32_t count = 0;
+    Error failure{0, ""};
+    Game* game = d_->game;
+    while (true) {
+        game->Clear();
+        if (parser.ParseGame(game) == ERROR_NotFound) break;
+        try {
+            storeGame(-1, false);
+        } catch (const Error& e) {
+            failure = e;                 // for example: database full. Keep what was imported so far.
+            break;
+        }
+        count++;
+        if (count % 100 == 0) {
+            importDone_ = parser.BytesUsed();
+            if (importCancel_) break;
+        }
+    }
+    pgnFile.Close();
+    d_->gf.FlushAll();
+    writeNameFileAtomic();
+    check(d_->idx.WriteHeader(), "cannot write index header (.si4)");
+    importDone_ = importTotal_.load();
+    if (warnings && parser.ErrorCount() > 0) *warnings = parser.ErrorMessages();
+    if (failure.code != 0 && count == 0) throw failure;
+    return count;
+}
+
+double Db::importProgress() const {
+    const uint64_t total = importTotal_;
+    return total == 0 ? 0.0 : (double)importDone_ / (double)total;
+}
+
+void Db::cancelImport() { importCancel_ = true; }
+
 
 void Db::setFlag(uint32_t index, uint32_t flag, bool on) {
     std::lock_guard<std::mutex> lock(mutex_);

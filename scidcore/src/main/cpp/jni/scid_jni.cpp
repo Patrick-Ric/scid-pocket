@@ -106,6 +106,25 @@ JNI_FN(jint, saveGame)(JNIEnv* env, jclass, jlong handle, jint index, jbyteArray
     });
 }
 
+JNI_FN(jint, importPgn)(JNIEnv* env, jclass, jlong handle, jbyteArray path, jobjectArray warningsOut) {
+    return guarded<jint>(env, -1, [&] {
+        std::string warnings;
+        uint32_t n = db(env, handle)->importPgn(bytes(env, path), &warnings);
+        if (!warnings.empty() && warningsOut && env->GetArrayLength(warningsOut) > 0) {
+            env->SetObjectArrayElement(warningsOut, 0, toArray(env, warnings));
+        }
+        return (jint)n;
+    });
+}
+
+JNI_FN(jdouble, importProgress)(JNIEnv* env, jclass, jlong handle) {
+    return guarded<jdouble>(env, 0.0, [&] { return (jdouble)db(env, handle)->importProgress(); });
+}
+
+JNI_FN(void, cancelImport)(JNIEnv* env, jclass, jlong handle) {
+    guarded<int>(env, 0, [&] { db(env, handle)->cancelImport(); return 0; });
+}
+
 JNI_FN(void, setFlag)(JNIEnv* env, jclass, jlong handle, jint index, jint flag, jboolean on) {
     guarded<int>(env, 0, [&] {
         if (index < 0 || flag < 0) throw Error{scidapi::ERR_BadArgument, "negative game number or flag"};
