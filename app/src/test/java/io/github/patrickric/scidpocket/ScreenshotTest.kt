@@ -28,7 +28,7 @@ class ScreenshotTest {
 
     private fun shot(name: String, vm: AppViewModel) {
         settle()
-        captureRoboImage(File(shots, "$name.png").path) { AppRoot(vm) {} }
+        captureRoboImage(File(shots, "$name.png").path) { AppRoot(vm, {}) }
     }
 
     /** Lets engine results (posted from other threads) arrive for [ms] milliseconds. */
@@ -125,6 +125,12 @@ class ScreenshotTest {
         for (m in listOf("e4", "c5", "Nf3", "d6")) { vm.playSan(m); waitFor(600) }
         org.junit.Assert.assertNotNull(vm.tree)
         shot("tree", vm)
+    }
+
+    @Test fun settingsScreen() {
+        val vm = AppViewModel(app)
+        vm.tab = Tab.Settings
+        shot("settings", vm)
     }
 
     @Test fun playAgainstEngine() {

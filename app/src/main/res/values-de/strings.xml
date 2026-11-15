@@ -192,4 +192,17 @@
     <string name="tree_empty">Diese Stellung kommt in der Datenbank nicht vor.</string>
     <string name="tree_end">(Ende)</string>
     <string name="tree_best_games">Beste Partien mit dieser Stellung</string>
+    <string name="settings_language">Sprache</string>
+    <string name="language_system">wie das System</string>
+    <string name="settings_moves">Züge</string>
+    <string name="settings_quick_moves">Schnelle Zugeingabe</string>
+    <string name="settings_quick_moves_text">Ein Tipp genügt, wenn die Figur nur einen Zug hat oder nur eine Figur auf das Feld ziehen kann (wie in DroidFish).</string>
+    <string name="settings_replay">Automatisches Abspielen: Zeit je Zug</string>
+    <string name="seconds_short">%1$.1f s</string>
+    <string name="settings_arrows">Farben der Engine-Pfeile</string>
+    <string name="arrows_relative_short">relativ zum besten Zug</string>
+    <string name="arrows_absolute_short">nach Bewertung</string>
+    <string name="settings_lines">Anzahl der Varianten</string>
+    <string name="settings_about">Über Scid Pocket</string>
+    <string name="settings_license">Freie Software unter der GPL-3.0 oder später. Datenbank-Kern aus Scid vs PC, Schachregeln aus DroidFish, Engine Stockfish, Brett und Figuren im Lichess-Aussehen.</string>
 </resources>

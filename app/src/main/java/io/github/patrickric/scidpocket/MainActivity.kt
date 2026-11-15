@@ -20,6 +20,10 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.rememberCoroutineScope
 import io.github.patrickric.scidpocket.ui.MenuButton
+import io.github.patrickric.scidpocket.ui.SettingsScreen
+import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -68,10 +72,21 @@ class MainActivity : ComponentActivity() {
 
     private val legacyPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refreshFileAccess() }
 
+    /** The language chosen in the settings (if any) replaces the system language for this screen. */
+    override fun attachBaseContext(newBase: Context) {
+        val code = newBase.getSharedPreferences("scidpocket", Context.MODE_PRIVATE).getString("language", "") ?: ""
+        if (code.isEmpty()) { super.attachBaseContext(newBase); return }
+        val config = Configuration(newBase.resources.configuration)
+        // Plain "en" lets Android pick the pseudo-locale resources of the libraries (en-XB, with hidden
+        // direction marks, seen on the Moto G30); a country avoids that. The app's English is British.
+        config.setLocale(Locale.forLanguageTag(if (code == "en") "en-GB" else code))
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { AppRoot(vm, ::requestFileAccess) }
+        setContent { AppRoot(vm, ::requestFileAccess, onLanguage = { vm.changeLanguage(it); recreate() }) }
         if (savedInstanceState == null) handleTestIntent(intent)
     }
 
@@ -125,7 +140,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
+internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLanguage: (String) -> Unit = {}) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val colors = when {
@@ -180,7 +195,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
                     Tab.Board -> GameScreen(vm, openMenu, m)
                     Tab.Database -> DatabaseScreen(vm, onRequestFileAccess, openMenu, m)
                     Tab.Analysis, Tab.Puzzles -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m, openMenu)
-                    Tab.Settings -> Placeholder(R.string.tab_settings, 6, R.string.settings_planned, m, openMenu, showVersions = true)
+                    Tab.Settings -> SettingsScreen(vm, openMenu, onLanguage, m)
                 }
             }
         }
@@ -189,7 +204,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
 
 /** Screen of an area that is planned but not built yet (see PLAN.md). */
 @Composable
-private fun Placeholder(title: Int, stage: Int, text: Int, modifier: Modifier, onMenu: () -> Unit, showVersions: Boolean = false) {
+private fun Placeholder(title: Int, stage: Int, text: Int, modifier: Modifier, onMenu: () -> Unit) {
   Column(modifier.fillMaxSize()) {
     MenuButton(onMenu)
     Column(
@@ -200,11 +215,6 @@ private fun Placeholder(title: Int, stage: Int, text: Int, modifier: Modifier, o
         Text(stringResource(title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.coming_soon, stage), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         Text(stringResource(text), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (showVersions) {
-            val core = remember { try { ScidDatabase.coreVersion } catch (e: Throwable) { e.toString() } }
-            Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.scid_core, core), style = MaterialTheme.typography.bodySmall)
-        }
     }
 }
 }

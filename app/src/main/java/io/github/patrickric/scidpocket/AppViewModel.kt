@@ -139,6 +139,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var figurines by mutableStateOf(prefs.getBoolean("figurines", false))
         private set
 
+    /**
+     * Quick move entry as in DroidFish: a tap plays the move at once if it is the only legal move
+     * of the tapped piece, or the only legal move to the tapped square.
+     */
+    var quickMoves by mutableStateOf(prefs.getBoolean("quickMoves", false))
+        private set
+
+    fun toggleQuickMoves() {
+        quickMoves = !quickMoves
+        prefs.edit().putBoolean("quickMoves", quickMoves).apply()
+    }
+
+    /** Language of the app: "" = as the system, else "de" or "en". Takes effect when the screen is built again. */
+    var language by mutableStateOf(prefs.getString("language", "")!!)
+        private set
+
+    fun changeLanguage(code: String) {
+        language = code
+        prefs.edit().putString("language", code).commit()
+    }
+
     fun toggleFigurines() {
         figurines = !figurines
         prefs.edit().putBoolean("figurines", figurines).apply()
@@ -242,6 +263,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var autoplaySeconds by mutableStateOf(prefs.getFloat("autoplaySeconds", 1.5f))
         private set
 
+    fun changeAutoplaySeconds(seconds: Float) {
+        autoplaySeconds = seconds.coerceIn(0.2f, 60f)
+        prefs.edit().putFloat("autoplaySeconds", autoplaySeconds).apply()
+    }
+
     fun startAutoplay(seconds: Float) {
         autoplaySeconds = seconds.coerceIn(0.2f, 60f)
         prefs.edit().putFloat("autoplaySeconds", autoplaySeconds).apply()
@@ -277,6 +303,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val piece = pos.getPiece(sq)
         val own = piece != Piece.EMPTY && Piece.isWhite(piece) == pos.whiteMove
         if (selectedSquare < 0) {
+            if (quickMoves) {
+                val legal = MoveGen.instance.legalMoves(Position(pos))
+                val candidates = if (own) legal.filter { it.from == sq } else legal.filter { it.to == sq }
+                val distinct = if (own) candidates.map { it.to }.distinct() else candidates.map { it.from }.distinct()
+                if (distinct.size == 1) {
+                    val m = candidates[0]
+                    if (tryMove(m.from, m.to, animate = true)) return
+                }
+            }
             if (own) select(sq)
             return
         }

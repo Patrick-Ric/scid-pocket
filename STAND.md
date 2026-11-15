@@ -40,6 +40,14 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   spielt den Zug. Auf dem Moto G30 mit der Caissabase: 0,3-0,8 s je Stellung; das erste Mal nach
   dem Öffnen lädt der Kern den ganzen Index (einmalig rund 11 s, Speicher dann rund 320 MB).
 
+- **Schnelle Zugeingabe wie DroidFish (13), Sprachwahl (15), Einstellungen-Bildschirm** (15.11. abends,
+  Opus): Schalter „Schnelle Zugeingabe“ (ein Tipp genügt, wenn die Figur nur einen Zug hat oder nur
+  eine Figur auf das Feld kann; geprüft: e4/e5/Ke2 mit einem Tipp, f3 mit drei Kandidaten tut nichts,
+  Sc6 normal mit zwei Tipps). Sprache System/Deutsch/English (`attachBaseContext` in MainActivity;
+  „English“ wird intern en-GB, weil reines „en“ auf dem Handy die Pseudo-Sprache en-XB der
+  Bibliotheken mit unsichtbaren Richtungszeichen lieferte). Einstellungen: Sprache, Züge,
+  Abspielzeit, Engine-Pfeile, Variantenzahl, UCI-Optionen, Versionen. Schalterzeilen ganz antippbar.
+
 ### Fertig, nur am PC geprüft (Bilder aus `app/build/shots/`, noch nicht auf dem Gerät ausgelöst)
 - **Partie analysieren (Quick Annotate, 5):** rückwärts, [%eval] an jedem Zug, ?!/?/?? nach
   Lichess-Regel, bessere Variante bei Fehlern, Tags WhiteAccuracy/BlackAccuracy. Zeit je Zug wählbar.
@@ -66,8 +74,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 ### Als Nächstes (Reihenfolge nach E24)
 1. (erledigt: Eröffnungsbaum.) Offen dazu: Hinweis „Index wird geladen“ beim ersten Mal; Baum
    einer ZWEITEN Basis als Referenz, während die Partie aus einer anderen stammt.
-2. Schnelle Zugeingabe wie DroidFish (13), Einstellungen-Bildschirm (Sprache wie Scid vs PC = 15,
-   Brett/Engine-Vorgaben), Eröffnungsbuch (12).
+2. (erledigt: schnelle Zugeingabe, Einstellungen, Sprache de/en.) Offen: Eröffnungsbuch (12);
+   weitere Sprachen wie in Scid vs PC (KI-Übersetzung, siehe Scid-i18n-Plan).
 3. Taktik-Trainer (150.000 Aufgaben aus `scid-bench/tactics/pack/out/lichess-plus.si4`, Oberfläche
    nach der Lichess-App).
 4. Cloud: Chess.db + Lichess Eval mit Cache (2), Lichess Broadcast (3). Ab da Internet-Berechtigung.
