@@ -651,11 +651,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         gameCount = 0
         pages.clear()
         pagesLoading.clear()
-        treeJob?.cancel()
-        old?.cancelTree()
-        tree = null
-        treeBestGames = emptyList()
-        treeBusy = false
+        if (refDb == null) {
+            treeJob?.cancel()
+            old?.cancelTree()
+            tree = null
+            treeBestGames = emptyList()
+            treeBusy = false
+            treeLoadingIndex = false
+        }
+        old?.let { warmTrees.remove(it) }
         if (!keepGame && gameIndex >= 0) { gameIndex = -1; modified = false }
         if (old != null) viewModelScope.launch(Dispatchers.IO) { old.close() }
     }
@@ -672,16 +676,76 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     private var treeJob: Job? = null
 
+    /**
+     * Reference base for the tree: the tree comes from this base while the games come from another
+     * (as "Open base as tree" in Scid vs PC). null = the tree of the open base.
+     */
+    var treeRefPath: String? by mutableStateOf(prefs.getString("treeRef", null)?.takeIf { File(it).exists() })
+        private set
+    private var refDb: ScidDatabase? = null
+    /** Bases whose index the core has loaded once (the first tree search of a big base takes long). */
+    private val warmTrees = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<ScidDatabase, Boolean>())
+    /** The tree search runs for the first time in this base: the core loads the whole index. */
+    var treeLoadingIndex by mutableStateOf(false)
+        private set
+
+    /** Name of the base the tree comes from. */
+    val treeBaseName: String? get() = treeRefPath?.let { File(it).name.removeSuffix(".si4") } ?: dbName
+
+    /** [path] = null: tree of the open base; else the tree comes from this base. */
+    fun setTreeBase(path: String?) {
+        val p = path?.takeIf { it != dbPath }
+        if (p == treeRefPath && (p == null || refDb != null)) return
+        treeJob?.cancel()
+        refDb?.let { old -> old.cancelTree(); warmTrees.remove(old); viewModelScope.launch(Dispatchers.IO) { old.close() } }
+        refDb = null
+        treeRefPath = p
+        prefs.edit().apply { if (p == null) remove("treeRef") else putString("treeRef", p) }.apply()
+        tree = null
+        treeBestGames = emptyList()
+        treeBusy = false
+        updateTree()
+    }
+
+    private suspend fun treeDb(): ScidDatabase? {
+        val ref = treeRefPath ?: return db
+        refDb?.let { return it }
+        return try {
+            withContext(Dispatchers.IO) { ScidDatabase.open(ref, readOnly = true) }.also { refDb = it }
+        } catch (e: Exception) {
+            Log.w(TAG, "tree base $ref", e)
+            message = UiMessage(R.string.error_open, e.message ?: e.toString())
+            treeRefPath = null
+            prefs.edit().remove("treeRef").apply()
+            db
+        }
+    }
+
+    /** Opens a game of the tree's "best games": from the open base, or from the reference base. */
+    fun openTreeGame(index: Int) {
+        val ref = treeRefPath
+        if (ref == null) loadGame(index) else guarded { openDatabaseNow(File(ref), index, 0) }
+    }
+
     /** Searches the tree for the current position, if the tree panel is shown and a database is open. */
     fun updateTree() {
-        val d = db
-        if (panel != Panel.Tree || d == null || tab != Tab.Board) return
+        if (panel != Panel.Tree || tab != Tab.Board) return
+        if (db == null && treeRefPath == null) return
+        if (treeRefPath != null && refDb == null) {
+            viewModelScope.launch { if (treeDb() != null) updateTreeWith(treeDb()!!) }
+            return
+        }
+        updateTreeWith((refDb ?: db) ?: return)
+    }
+
+    private fun updateTreeWith(d: ScidDatabase) {
         val fen = TextIO.toFEN(position)
         if (tree?.fen == fen && !treeBusy) return
         treeJob?.cancel()
         d.cancelTree()
         treeBusy = true
         treeProgress = 0f
+        treeLoadingIndex = d !in warmTrees
         treeJob = viewModelScope.launch {
             val progress = launch { while (isActive) { delay(150); treeProgress = d.treeProgress.toFloat() } }
             try {
@@ -691,16 +755,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     Log.i(TAG, "tree: ${r.total} games, ${r.moves.size} moves, ${(System.nanoTime() - t0) / 1_000_000} ms")
                     r to r.bestGames.take(25).mapNotNull { g -> d.headers(g, 1).firstOrNull() }
                 }
-                if (result != null && db === d) {
+                if (result != null && (refDb ?: db) === d) {
                     tree = result.first
                     treeBestGames = result.second
+                    warmTrees.add(d)
                 }
                 treeBusy = false
+                treeLoadingIndex = false
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "tree", e)
                 treeBusy = false
+                treeLoadingIndex = false
                 message = UiMessage(R.string.error_open, e.message ?: e.toString())
             } finally {
                 progress.cancel()
@@ -986,6 +1053,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     override fun onCleared() {
         engine.shutdown()
         if (puzzlesUsed) puzzles.close()
+        refDb?.close()
+        refDb = null
         db?.close()
         db = null
     }

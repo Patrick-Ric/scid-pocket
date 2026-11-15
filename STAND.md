@@ -103,8 +103,10 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Reihenfolge nach E24)
-1. (erledigt: Eröffnungsbaum.) Offen dazu: Hinweis „Index wird geladen“ beim ersten Mal; Baum
-   einer ZWEITEN Basis als Referenz, während die Partie aus einer anderen stammt.
+1. (erledigt: Eröffnungsbaum, Ladehinweis, Referenzbasis.) Baum-Kopf: Name der Basis antippen ->
+   offene Basis oder eine zuletzt geöffnete als Referenz („⇄ Caissabase“), gemerkt in prefs „treeRef“;
+   „beste Partien“ öffnen dann die Referenzbasis. Erste Suche je Basis: Hinweis „Index wird geladen“
+   (Moto G30, Caissabase als Referenz zu einer Carlsen-Partie: rund 16 s, danach 422.144 Partien nach 1.e4 e5).
 2. (erledigt: schnelle Zugeingabe, Einstellungen, Sprache de/en.) Offen: Eröffnungsbuch (12);
    weitere Sprachen wie in Scid vs PC (KI-Übersetzung, siehe Scid-i18n-Plan).
 3. (erledigt: Taktik-Trainer.) Offen dazu: Aufgaben-Statistik/Dashboard, Puzzle Streak/Storm.

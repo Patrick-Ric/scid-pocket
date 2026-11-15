@@ -412,7 +412,7 @@ fun GamesPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
 @Composable
 fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
-        if (vm.dbName == null) {
+        if (vm.dbName == null && vm.treeRefPath == null) {
             Text(
                 stringResource(R.string.tree_no_database), Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -423,13 +423,50 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         val tree = vm.tree
         val dim = MaterialTheme.colorScheme.onSurfaceVariant
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                (vm.dbName ?: "") + (if (tree != null) "  ·  " + stringResource(R.string.tree_games, tree.total) else ""),
-                Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            // name of the tree's base; tap = choose another base (reference tree as in Scid vs PC)
+            var choose by remember { mutableStateOf(false) }
+            Box(Modifier.weight(1f)) {
+                Text(
+                    (if (vm.treeRefPath != null) "⇄ " else "") + (vm.treeBaseName ?: "") + " ▾" +
+                        (if (tree != null) "  ·  " + stringResource(R.string.tree_games, tree.total) else ""),
+                    Modifier.clickable { choose = true }.padding(vertical = 4.dp),
+                    style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
+                    Text(
+                        stringResource(R.string.tree_base_title), Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    )
+                    val open = vm.dbPath
+                    if (open != null) {
+                        DropdownMenuItem(
+                            text = { Text((if (vm.treeRefPath == null) "● " else "○ ") + stringResource(R.string.tree_base_open, vm.dbName ?: "")) },
+                            onClick = { choose = false; vm.setTreeBase(null) },
+                        )
+                    }
+                    for (path in vm.recent.filter { it != open }) {
+                        DropdownMenuItem(
+                            text = { Text((if (vm.treeRefPath == path) "● " else "○ ") + java.io.File(path).name.removeSuffix(".si4")) },
+                            onClick = { choose = false; vm.setTreeBase(path) },
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.tree_base_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
+                        style = MaterialTheme.typography.bodySmall, color = dim,
+                    )
+                }
+            }
             Text(stringResource(R.string.tree_columns), style = MaterialTheme.typography.labelSmall, color = dim)
         }
         if (vm.treeBusy) LinearProgressIndicator(progress = { vm.treeProgress }, modifier = Modifier.fillMaxWidth()) else HorizontalDivider()
+        if (vm.treeLoadingIndex) {
+            // The first search in a base loads its whole index (Caissabase on the Moto G30: about 11 s).
+            Text(
+                stringResource(R.string.tree_loading_index), Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.bodyMedium, color = dim,
+            )
+        }
         if (tree == null) return@Column
         val whiteToMove = vm.position.whiteMove
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -469,7 +506,7 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.labelLarge, color = dim,
                 )
                 for (h in vm.treeBestGames) {
-                    Row(Modifier.fillMaxWidth().clickable { vm.loadGame(h.index) }.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { vm.openTreeGame(h.index) }.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 h.white + (if (h.whiteElo > 0) " (${h.whiteElo})" else "") + " – " + h.black + (if (h.blackElo > 0) " (${h.blackElo})" else ""),

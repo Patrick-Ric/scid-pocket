@@ -211,4 +211,8 @@
     <string name="puzzle_not_rated">Erneut gespielt: Die Wertung ändert sich nicht.</string>
     <string name="puzzle_info">Aufgabe %1$s · Wertung %2$d</string>
     <string name="puzzle_hint_unrated">Mit Hinweis: Die Wertung ändert sich nicht.</string>
+    <string name="tree_base_title">Baum aus der Basis</string>
+    <string name="tree_base_open">%1$s (offene Basis)</string>
+    <string name="tree_base_hint">Eine andere Basis als Referenz: Der Baum kommt aus ihr, während du Partien der offenen Basis ansiehst. Weitere Basen erscheinen hier, sobald du sie einmal geöffnet hast.</string>
+    <string name="tree_loading_index">Der Index der Basis wird geladen (nur bei der ersten Suche nach dem Öffnen; bei Millionen Partien dauert das einige Sekunden) …</string>
 </resources>
