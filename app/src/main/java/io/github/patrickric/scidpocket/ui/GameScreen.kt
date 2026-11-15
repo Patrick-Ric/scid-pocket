@@ -4,6 +4,21 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import io.github.patrickric.scidpocket.EngineFeatures
+import io.github.patrickric.scidpocket.Panel
+import io.github.patrickric.scidpocket.chess.analysis.Analysis
+import io.github.patrickric.scidpocket.chess.analysis.Score
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,9 +79,9 @@ import org.petero.droidfish.gamelogic.Piece
 import org.petero.droidfish.gamelogic.Position
 
 @Composable
-fun GameScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
+fun GameScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
-        GameHeaderBar(vm)
+        GameHeaderBar(vm, onMenu)
         val note = remember(vm.node, vm.treeVersion) { vm.node.annotation }
         BoardView(
             position = vm.position,
@@ -79,71 +94,144 @@ fun GameScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
             arrows = note.arrows,
             marks = note.marks,
             slide = vm.slide,
+            engineArrows = vm.engine.arrows,
             onDragStart = vm::onDragStart,
             onDrop = vm::onDrop,
             modifier = Modifier.fillMaxWidth(),
         )
-        InfoBar(vm.position, note)
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            NavButton("⏮", stringResource(R.string.go_start), Modifier.weight(1f), vm::goStart)
-            NavButton("◀", stringResource(R.string.go_back), Modifier.weight(1.4f), vm::goBack)
-            NavButton("▶", stringResource(R.string.go_forward), Modifier.weight(1.4f), vm::goForward)
-            NavButton("⏭", stringResource(R.string.go_end), Modifier.weight(1f), vm::goEnd)
-            NavButton("⇅", stringResource(R.string.flip_board), Modifier.weight(1f)) { vm.flipped = !vm.flipped }
-        }
-        val linkColor = MaterialTheme.colorScheme.onSurface
-        val variationColor = MaterialTheme.colorScheme.onSurfaceVariant
-        val commentColor = MaterialTheme.colorScheme.tertiary
-        val currentBackground = MaterialTheme.colorScheme.primaryContainer
-        // treeVersion and node are read here so that the text is rebuilt when they change.
-        val moveText = remember(vm.game, vm.treeVersion, vm.node, vm.collapsed, vm.figurines) {
-            buildMoveText(
-                vm.game, vm.node, vm.collapsed, vm.figurines,
-                linkColor, variationColor, commentColor, currentBackground, vm::goTo, vm::toggleCollapsed,
-            )
-        }
-        if (moveText.text.isEmpty()) {
-            Text(
-                stringResource(R.string.no_game_info),
-                Modifier.padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            val scroll = rememberScrollState()
-            var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-            // Keep the current move in view (when stepping through the game or during autoplay).
-            LaunchedEffect(moveText.currentOffset, layout) {
-                val l = layout ?: return@LaunchedEffect
-                if (moveText.currentOffset < 0 || moveText.currentOffset > l.layoutInput.text.length) return@LaunchedEffect
-                val line = l.getLineForOffset(moveText.currentOffset)
-                val top = l.getLineTop(line)
-                val bottom = l.getLineBottom(line)
-                val view = scroll.viewportSize
-                if (view > 0 && (top < scroll.value || bottom > scroll.value + view)) {
-                    scroll.animateScrollTo((top - view / 3f).toInt().coerceAtLeast(0))
+        // Score of the position: from the running engine, else from the comment of the move.
+        val score = vm.engine.score ?: note.eval?.let { e -> if (e.mate != null) Score(0.0, e.mate!!) else Score(e.pawns ?: 0.0) }
+        EvalBar(score)
+        InfoBar(vm, note, score)
+        ControlRow(vm)
+        HorizontalDivider()
+        PanelPager(vm, Modifier.weight(1f))
+    }
+}
+
+/** Thin bar below the board: White's winning chances from the left (as the gauge of Lichess, lying down). */
+@Composable
+private fun EvalBar(score: Score?) {
+    val share = if (score == null) 0.5f else (Analysis.winPercent(score) / 100.0).toFloat()
+    val animated by animateFloatAsState(share, label = "eval")
+    Canvas(Modifier.fillMaxWidth().height(5.dp)) {
+        drawRect(Color(0xFF404040))
+        if (score != null) drawRect(Color(0xFFF2F2F2), size = Size(size.width * animated, size.height))
+        drawLine(Color(0xFFFF9800), Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 1.dp.toPx())
+    }
+}
+
+/** One row: step through the game, engine on/off, and the button that names and switches the panel below. */
+@Composable
+private fun ControlRow(vm: AppViewModel) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NavButton("⏮", stringResource(R.string.go_start), vm::goStart)
+        NavButton("◀", stringResource(R.string.go_back), vm::goBack)
+        NavButton("▶", stringResource(R.string.go_forward), vm::goForward)
+        NavButton("⏭", stringResource(R.string.go_end), vm::goEnd)
+        val engineText = stringResource(R.string.engine_analysis)
+        FilledIconToggleButton(
+            checked = vm.engine.analysing, onCheckedChange = { vm.engine.toggleAnalysis() }, enabled = !vm.engine.annotating,
+            modifier = Modifier.semantics { contentDescription = engineText },
+        ) { Text("⚙", fontSize = 18.sp) }
+        Spacer(Modifier.weight(1f))
+        var open by remember { mutableStateOf(false) }
+        Box {
+            val switchText = stringResource(R.string.panel_switch)
+            TextButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = switchText }) {
+                Text(stringResource(panelName(vm.panel)) + " ▾", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                for (p in Panel.entries) {
+                    DropdownMenuItem(
+                        text = { Text((if (p == vm.panel) "● " else "○ ") + stringResource(panelName(p))) },
+                        onClick = { open = false; vm.showPanel(p) },
+                    )
                 }
             }
-            Text(
-                moveText.text,
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
-                onTextLayout = { layout = it },
-            )
+        }
+    }
+}
+
+internal fun panelName(p: Panel): Int = when (p) {
+    Panel.Moves -> R.string.panel_moves
+    Panel.Engine -> R.string.panel_engine
+    Panel.Games -> R.string.panel_games
+    Panel.Graph -> R.string.panel_graph
+    Panel.Pgn -> R.string.panel_pgn
+}
+
+/** The panels below the board; swipe sideways to change. */
+@Composable
+private fun PanelPager(vm: AppViewModel, modifier: Modifier) {
+    val pager = rememberPagerState(initialPage = vm.panel.ordinal) { Panel.entries.size }
+    LaunchedEffect(vm.panel) { if (pager.currentPage != vm.panel.ordinal) pager.animateScrollToPage(vm.panel.ordinal) }
+    LaunchedEffect(pager.settledPage) { if (pager.settledPage != vm.panel.ordinal && !pager.isScrollInProgress) vm.showPanel(Panel.entries[pager.settledPage]) }
+    HorizontalPager(pager, modifier.fillMaxWidth(), beyondViewportPageCount = 0) { page ->
+        when (Panel.entries[page]) {
+            Panel.Moves -> MovesPanel(vm)
+            Panel.Engine -> EnginePanel(vm)
+            Panel.Games -> GamesPanel(vm)
+            Panel.Graph -> GraphPanel(vm)
+            Panel.Pgn -> PgnPanel(vm)
         }
     }
 }
 
 @Composable
-private fun GameHeaderBar(vm: AppViewModel) {
+private fun MovesPanel(vm: AppViewModel) {
+    val linkColor = MaterialTheme.colorScheme.onSurface
+    val variationColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val commentColor = MaterialTheme.colorScheme.tertiary
+    val currentBackground = MaterialTheme.colorScheme.primaryContainer
+    // treeVersion and node are read here so that the text is rebuilt when they change.
+    val moveText = remember(vm.game, vm.treeVersion, vm.node, vm.collapsed, vm.figurines) {
+        buildMoveText(
+            vm.game, vm.node, vm.collapsed, vm.figurines,
+            linkColor, variationColor, commentColor, currentBackground, vm::goTo, vm::toggleCollapsed,
+        )
+    }
+    if (moveText.text.isEmpty()) {
+        Text(
+            stringResource(R.string.no_game_info),
+            Modifier.fillMaxSize().padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
+        val scroll = rememberScrollState()
+        var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+        // Keep the current move in view (when stepping through the game or during autoplay).
+        LaunchedEffect(moveText.currentOffset, layout) {
+            val l = layout ?: return@LaunchedEffect
+            if (moveText.currentOffset < 0 || moveText.currentOffset > l.layoutInput.text.length) return@LaunchedEffect
+            val line = l.getLineForOffset(moveText.currentOffset)
+            val top = l.getLineTop(line)
+            val bottom = l.getLineBottom(line)
+            val view = scroll.viewportSize
+            if (view > 0 && (top < scroll.value || bottom > scroll.value + view)) {
+                scroll.animateScrollTo((top - view / 3f).toInt().coerceAtLeast(0))
+            }
+        }
+        Text(
+            moveText.text,
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+            onTextLayout = { layout = it },
+        )
+    }
+}
+
+@Composable
+private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
     val g = vm.game
     val white = g.header("White")
     val black = g.header("Black")
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        MenuButton(onMenu)
         vm.treeVersion          // read, so that edited header data is drawn again
         Column(Modifier.weight(1f)) {
             val names = if (white.isBlankName() && black.isBlankName()) {
@@ -155,7 +243,7 @@ private fun GameHeaderBar(vm: AppViewModel) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val details = listOf(g.header("Result"), g.header("Event").trim(), g.header("Date").replace(".??", "").replace("????", ""))
                 .filter { it.isNotEmpty() && it != "?" && it != "*" }.joinToString("  ·  ")
-            val number = if (vm.gameIndex >= 0) stringResource(R.string.game_number, vm.gameIndex + 1, vm.gameCount) else ""
+            val number = if (vm.gameIndex >= 0) stringResource(R.string.game_number_short, vm.gameIndex + 1, vm.gameCount) else ""
             val changed = if (vm.modified) stringResource(R.string.not_saved) else ""
             val line2 = listOf(changed, number, details).filter { it.isNotEmpty() }.joinToString("  ·  ")
             if (line2.isNotEmpty()) {
@@ -168,8 +256,8 @@ private fun GameHeaderBar(vm: AppViewModel) {
         if (vm.gameIndex >= 0) {
             val prev = stringResource(R.string.previous_game)
             val next = stringResource(R.string.next_game)
-            TextButton(onClick = { vm.loadGame(vm.gameIndex - 1) }, enabled = vm.gameIndex > 0, modifier = Modifier.semantics { contentDescription = prev }) { Text("‹", fontSize = 22.sp) }
-            TextButton(onClick = { vm.loadGame(vm.gameIndex + 1) }, enabled = vm.gameIndex < vm.gameCount - 1, modifier = Modifier.semantics { contentDescription = next }) { Text("›", fontSize = 22.sp) }
+            IconButton(onClick = { vm.loadGame(vm.gameIndex - 1) }, enabled = vm.gameIndex > 0, modifier = Modifier.width(36.dp).semantics { contentDescription = prev }) { Text("‹", fontSize = 24.sp) }
+            IconButton(onClick = { vm.loadGame(vm.gameIndex + 1) }, enabled = vm.gameIndex < vm.gameCount - 1, modifier = Modifier.width(36.dp).semantics { contentDescription = next }) { Text("›", fontSize = 24.sp) }
         }
         GameMenu(vm)
     }
@@ -199,31 +287,21 @@ private fun GameMenu(vm: AppViewModel) {
             item(R.string.menu_headers) { vm.dialog = Dialog.Headers(thenSaveAsNew = false) }
             item(R.string.menu_new_game) { vm.newGame() }
             HorizontalDivider()
+            item(R.string.flip_board) { vm.flipped = !vm.flipped }
             item(R.string.menu_goto_move, enabled = vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.GoToMove }
-            item(if (vm.autoplay) R.string.menu_autoplay_stop else R.string.menu_autoplay, enabled = vm.autoplay || vm.node.mainChild != null) { vm.toggleAutoplay() }
+            if (vm.autoplay) item(R.string.menu_autoplay_stop) { vm.toggleAutoplay() }
+            else item(R.string.menu_autoplay, enabled = vm.node.mainChild != null) { vm.dialog = Dialog.Replay }
             if (vm.gameIndex >= 0) item(if (vm.isBookmarked) R.string.menu_bookmark_remove else R.string.menu_bookmark) { vm.toggleBookmark() }
+            HorizontalDivider()
+            if (vm.engine.play != null) item(R.string.play_stop) { vm.engine.stopPlay() }
+            else item(R.string.menu_play, enabled = !vm.engine.annotating) { vm.dialog = Dialog.Play }
+            item(R.string.menu_annotate, enabled = !vm.engine.annotating && vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.Annotate }
             HorizontalDivider()
             item(if (vm.figurines) R.string.menu_letters else R.string.menu_figurines) { vm.toggleFigurines() }
             if (remember(vm.game, vm.treeVersion) { vm.hasVariations }) {
                 item(if (vm.collapsed.isEmpty()) R.string.menu_fold_all else R.string.menu_unfold_all) { vm.collapseAll(vm.collapsed.isEmpty()) }
             }
-            HorizontalDivider()
-            item(R.string.menu_copy_pgn) {
-                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("PGN", vm.currentPgn()))
-                vm.message = UiMessage(R.string.pgn_copied)
-            }
-            item(R.string.menu_paste_pgn) {
-                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
-                if (text.isBlank()) vm.message = UiMessage(R.string.no_pgn_found) else vm.receivePgn("clipboard", text)
-            }
-            item(R.string.menu_share) {
-                val send = Intent(Intent.ACTION_SEND).setType("application/x-chess-pgn")
-                    .putExtra(Intent.EXTRA_TEXT, vm.currentPgn())
-                    .putExtra(Intent.EXTRA_SUBJECT, vm.game.header("White") + " - " + vm.game.header("Black"))
-                context.startActivity(Intent.createChooser(send, shareTitle))
-            }
+            item(R.string.menu_share) { sharePgn(context, vm, shareTitle) }
         }
     }
 }
@@ -232,8 +310,8 @@ private fun player(name: String, elo: String): String =
     if (elo.isEmpty() || elo == "0" || elo == "?") name else "$name ($elo)"
 
 @Composable
-private fun NavButton(symbol: String, description: String, modifier: Modifier, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.semantics { contentDescription = description }) {
+private fun NavButton(symbol: String, description: String, onClick: () -> Unit) {
+    FilledTonalIconButton(onClick = onClick, modifier = Modifier.width(54.dp).semantics { contentDescription = description }) {
         Text(symbol, fontSize = 18.sp)
     }
 }
@@ -264,28 +342,29 @@ internal fun materialDifference(pos: Position): Pair<String, String> {
     return white.toString() to black.toString()
 }
 
-internal fun evalText(e: Eval): String = when {
-    e.mate != null -> "#${e.mate}"
-    else -> { val p = e.pawns ?: 0.0; (if (p > 0) "+" else "") + Eval.formatPawns(p) }
-}
-
+/** One line below the board: material difference on the left; clocks or score and move times on the right. */
 @Composable
-private fun InfoBar(pos: Position, note: CommentData) {
+private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
+    val pos = vm.position
     val (white, black) = remember(pos) { materialDifference(pos) }
     val whiteLabel = stringResource(R.string.white_short)
     val blackLabel = stringResource(R.string.black_short)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         val material = listOfNotNull(
             white.takeIf { it.isNotEmpty() }?.let { "$whiteLabel $it" },
             black.takeIf { it.isNotEmpty() }?.let { "$blackLabel $it" },
         ).joinToString("   ")
         Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val right = listOfNotNull(
-            note.eval?.let { evalText(it) },
+        val e = vm.engine
+        val play = e.play
+        val right = if (play != null && play.moveTimeMs <= 0) {
+            "♔ " + EngineFeatures.clockText(e.whiteClockMs) + "   ♚ " + EngineFeatures.clockText(e.blackClockMs)
+        } else listOfNotNull(
+            score?.takeIf { play == null }?.let { EngineFeatures.scoreText(it) },
             note.clock?.let { "⏱ " + CommentData.formatTime(it) },
             note.moveTime?.let { "Δ " + CommentData.formatTime(it) },
         ).joinToString("   ")
-        Text(right, style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(right, style = MaterialTheme.typography.bodyMedium, maxLines = 1, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

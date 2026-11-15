@@ -1,0 +1,514 @@
+package io.github.patrickric.scidpocket
+
+import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.patrickric.scidpocket.chess.CommentData
+import io.github.patrickric.scidpocket.chess.Eval
+import io.github.patrickric.scidpocket.chess.Lines
+import io.github.patrickric.scidpocket.chess.Node
+import io.github.patrickric.scidpocket.chess.analysis.Analysis
+import io.github.patrickric.scidpocket.chess.analysis.Score
+import io.github.patrickric.scidpocket.chess.analysis.TrafficLight
+import io.github.patrickric.scidpocket.uci.PvLine
+import io.github.patrickric.scidpocket.uci.SearchInfo
+import io.github.patrickric.scidpocket.uci.SearchRequest
+import io.github.patrickric.scidpocket.uci.UciEngine
+import io.github.patrickric.scidpocket.uci.UciOption
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.petero.droidfish.gamelogic.Move
+import org.petero.droidfish.gamelogic.MoveGen
+import org.petero.droidfish.gamelogic.Position
+import org.petero.droidfish.gamelogic.TextIO
+import kotlin.math.abs
+
+/** How engine arrows are coloured (as in Scid vs PC). */
+enum class ArrowMode { Off, Relative, Absolute }
+
+/** An engine arrow on the board. [color] is 0xRRGGBB, [label] may be empty. */
+class EngineArrow(val from: Int, val to: Int, val color: Int, val label: String, val rank: Int)
+
+/** One line of the engine for the list below the board. */
+class EngineLine(val rank: Int, val scoreText: String, val depth: Int, val san: String, val firstMove: Move?, val color: Int)
+
+/** A game against the engine. Times in milliseconds. [moveTimeMs] > 0: fixed time per engine move, no clocks. */
+class PlayState(val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int)
+
+/**
+ * Everything that needs the chess engine: analysis of the current position (arrows, lines),
+ * playing against the engine, and annotating a whole game.
+ * All state is read and written on the main thread; engine callbacks are posted there.
+ */
+class EngineFeatures(
+    private val vm: AppViewModel,
+    private val prefs: SharedPreferences,
+    private val scope: CoroutineScope,
+    private val enginePath: String,
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private var engine: UciEngine? = null
+    private var requestId = 0
+
+    var engineName by mutableStateOf("")
+        private set
+    var options: List<UciOption> by mutableStateOf(emptyList())
+        private set
+
+    /** Problem with the engine (cannot start, crashed), for the engine panel. */
+    var error: String? by mutableStateOf(null)
+        private set
+
+    // ------------------------------------------------------------------ settings
+
+    var analysing by mutableStateOf(false)
+        private set
+    var multiPv by mutableIntStateOf(prefs.getInt("multipv", 3))
+        private set
+    var arrowMode by mutableStateOf(ArrowMode.entries[prefs.getInt("arrowMode", ArrowMode.Relative.ordinal).coerceIn(0, 2)])
+        private set
+    var arrowLabels by mutableStateOf(prefs.getBoolean("arrowLabels", true))
+        private set
+
+    fun changeMultiPv(n: Int) {
+        multiPv = n.coerceIn(1, 5)
+        prefs.edit().putInt("multipv", multiPv).apply()
+        restartAnalysis()
+    }
+
+    fun changeArrowMode(mode: ArrowMode) {
+        arrowMode = mode
+        prefs.edit().putInt("arrowMode", mode.ordinal).apply()
+        rebuild()
+    }
+
+    fun toggleArrowLabels() {
+        arrowLabels = !arrowLabels
+        prefs.edit().putBoolean("arrowLabels", arrowLabels).apply()
+        rebuild()
+    }
+
+    /** Value of a UCI option as set by the user, or the engine's default. */
+    fun optionValue(o: UciOption): String = prefs.getString("uci." + o.name, null) ?: defaultFor(o)
+
+    private fun defaultFor(o: UciOption): String = when (o.name) {
+        // Half of the cores, at most 4; 64 MB hash (ARCHITEKTUR.md 4.3).
+        "Threads" -> (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4).toString()
+        "Hash" -> "64"
+        else -> o.default
+    }
+
+    fun setOption(o: UciOption, value: String) {
+        val e = prefs.edit()
+        if (value == o.default && o.name != "Threads" && o.name != "Hash") e.remove("uci." + o.name) else e.putString("uci." + o.name, value)
+        e.apply()
+        engine?.setOption(o.name, value)
+        optionsVersion++
+        restartAnalysis()
+    }
+
+    var optionsVersion by mutableIntStateOf(0)
+        private set
+
+    /** Options the app sets itself; they are not offered in the options dialog. */
+    private val hiddenOptions = setOf("MultiPV", "UCI_Chess960", "Ponder", "UCI_ShowWDL", "Debug Log File", "EvalFile", "NumaPolicy", "nodestime", "UCI_LimitStrength", "UCI_Elo", "Clear Hash")
+
+    // ------------------------------------------------------------------ engine process
+
+    private fun ensureEngine(): UciEngine? {
+        engine?.let { if (it.isAlive) return it }
+        return try {
+            val e = UciEngine(listOf(enginePath))
+            e.start()
+            e.onDied = { main.post { if (engine === e) { engine = null; error = "engine stopped"; analysing = false; info = null; rebuild() } } }
+            engine = e
+            engineName = e.name
+            options = e.options.values.filter { it.name !in hiddenOptions && it.type != "button" }
+            for (o in e.options.values) {
+                if (o.name in hiddenOptions) continue
+                val v = prefs.getString("uci." + o.name, null) ?: if (o.name == "Threads" || o.name == "Hash") defaultFor(o) else null
+                if (v != null) e.setOption(o.name, v)
+            }
+            error = null
+            e
+        } catch (ex: Exception) {
+            Log.w(TAG, "engine start $enginePath", ex)
+            error = ex.message ?: ex.toString()
+            null
+        }
+    }
+
+    /** Loads the engine's name and options without searching (for the options dialog). */
+    fun loadEngineInfo() { if (options.isEmpty()) ensureEngine() }
+
+    fun shutdown() {
+        engine?.quit()
+        engine = null
+    }
+
+    // ------------------------------------------------------------------ analysis of the current position
+
+    /** Newest result for the current position (null while there is none yet). */
+    var info: SearchInfo? by mutableStateOf(null)
+        private set
+    var lines: List<EngineLine> by mutableStateOf(emptyList())
+        private set
+    var arrows: List<EngineArrow> by mutableStateOf(emptyList())
+        private set
+
+    /** Score of the best line from White's view, for the bar next to the board; null = unknown. */
+    var score: Score? by mutableStateOf(null)
+        private set
+
+    private var infoPosition: Position? = null
+
+    fun toggleAnalysis() {
+        if (analysing) {
+            analysing = false
+            engine?.cancel()
+            clearResult()
+        } else {
+            if (play != null) stopPlay()
+            if (ensureEngine() == null) return
+            analysing = true
+            onPositionChanged()
+        }
+    }
+
+    private fun restartAnalysis() { if (analysing) onPositionChanged() }
+
+    private fun clearResult() {
+        info = null
+        infoPosition = null
+        lines = emptyList()
+        arrows = emptyList()
+        score = null
+    }
+
+    /** "position" text for the engine: start position plus the moves, so that it sees repetitions. */
+    private fun positionCommand(node: Node): String {
+        val moves = vm.game.uciMovesTo(node)
+        val startFen = TextIO.toFEN(vm.game.startPosition)
+        return if (moves == null) "fen " + TextIO.toFEN(vm.game.positionAt(node))
+        else (if (startFen == TextIO.startPosFEN) "startpos" else "fen $startFen") + (if (moves.isEmpty()) "" else " moves " + moves.joinToString(" "))
+    }
+
+    /** Called by the view model after every change of the position. */
+    fun onPositionChanged() {
+        if (annotating) return
+        if (play != null) { playTurn(); return }
+        if (!analysing) return
+        clearResult()
+        val e = ensureEngine() ?: run { analysing = false; return }
+        val pos = Position(vm.position)
+        if (MoveGen.instance.legalMoves(Position(pos)).isEmpty()) { e.cancel(); return }
+        val id = ++requestId
+        e.setOption("UCI_LimitStrength", "false")
+        e.search(SearchRequest(id, positionCommand(vm.node), "infinite", multiPv, onInfo = { si ->
+            main.post { if (si.requestId == requestId && analysing) { info = si; infoPosition = pos; rebuild() } }
+        }))
+    }
+
+    private fun rebuild() {
+        val si = info
+        val pos = infoPosition
+        if (si == null || pos == null || si.lines.isEmpty()) { lines = emptyList(); arrows = emptyList(); score = null; return }
+        val white = pos.whiteMove
+        val best = si.lines[0]
+        score = toScore(best, white)
+        val newLines = ArrayList<EngineLine>()
+        val newArrows = ArrayList<EngineArrow>()
+        val seen = HashSet<String>()
+        for (l in si.lines) {
+            val first = l.moves.firstOrNull() ?: continue
+            val move = Lines.legalMove(pos, first)
+            val moverMate = l.mate ?: 0
+            val drop = if (best.mate != null || l.mate != null) 0.0 else ((best.cp ?: 0) - (l.cp ?: 0)) / 100.0
+            val color = when (arrowMode) {
+                ArrowMode.Absolute -> TrafficLight.absoluteColor((l.cp ?: 0) / 100.0, moverMate)
+                else -> if (l.mate == null && best.mate != null && best.mate!! > 0) TrafficLight.evalColor(-5.0)   // misses a mate
+                        else TrafficLight.dropColor(drop.coerceAtLeast(0.0), moverMate)
+            }
+            newLines.add(EngineLine(l.multiPv, scoreText(toScore(l, white)), l.depth, Lines.toSan(pos, l.moves, 12), move, color))
+            if (arrowMode != ArrowMode.Off && move != null && seen.add(first)) {
+                val label = when {
+                    !arrowLabels -> ""
+                    l.mate != null -> TrafficLight.mateLabel(l.mate!!)
+                    arrowMode == ArrowMode.Absolute -> TrafficLight.tenth((l.cp ?: 0) / 100.0)
+                    si.lines.size < 2 -> ""
+                    else -> TrafficLight.diffLabel(l === best, drop)
+                }
+                newArrows.add(EngineArrow(move.from, move.to, color, label, l.multiPv))
+            }
+        }
+        lines = newLines
+        arrows = newArrows
+    }
+
+    /** Plays the first move of an engine line on the board. */
+    fun playLine(line: EngineLine) { line.firstMove?.let { vm.playMoveFromEngine(it, userChoice = true) } }
+
+    // ------------------------------------------------------------------ playing against the engine
+
+    var play: PlayState? by mutableStateOf(null)
+        private set
+    var whiteClockMs by mutableLongStateOf(0)
+        private set
+    var blackClockMs by mutableLongStateOf(0)
+        private set
+    var thinking by mutableStateOf(false)
+        private set
+    private var clockJob: Job? = null
+    private var turnStartedAt = 0L
+
+    /** Starts a game against the engine from the current position. */
+    fun startPlay(state: PlayState) {
+        if (ensureEngine() == null) { vm.message = UiMessage(R.string.engine_error, error ?: ""); return }
+        if (analysing) { analysing = false; clearResult() }
+        engine?.cancel()
+        engine?.newGame()
+        play = state
+        whiteClockMs = state.baseMs
+        blackClockMs = state.baseMs
+        vm.flipped = !state.userWhite
+        startClock()
+        playTurn()
+    }
+
+    fun stopPlay() {
+        play = null
+        thinking = false
+        clockJob?.cancel()
+        clockJob = null
+        engine?.cancel()
+    }
+
+    private fun startClock() {
+        clockJob?.cancel()
+        val p = play ?: return
+        if (p.moveTimeMs > 0) return
+        turnStartedAt = System.currentTimeMillis()
+        clockJob = scope.launch {
+            var last = System.currentTimeMillis()
+            while (isActive && play != null) {
+                delay(100)
+                val now = System.currentTimeMillis()
+                val spent = now - last
+                last = now
+                if (gameOverText(vm.position) != null || vm.node.children.isNotEmpty()) continue     // clocks stand still
+                if (vm.position.whiteMove) whiteClockMs -= spent else blackClockMs -= spent
+                if (whiteClockMs <= 0 || blackClockMs <= 0) {
+                    val whiteLost = whiteClockMs <= 0
+                    if (whiteLost) whiteClockMs = 0 else blackClockMs = 0
+                    vm.finishGame(if (whiteLost) "0-1" else "1-0", UiMessage(if (whiteLost == p.userWhite) R.string.play_you_lost_time else R.string.play_engine_lost_time))
+                    stopPlay()
+                }
+            }
+        }
+    }
+
+    /** Returns the result ("1-0", "0-1", "1/2-1/2") if the game is over in [pos], else null. */
+    fun gameOverText(pos: Position): String? {
+        if (MoveGen.instance.legalMoves(Position(pos)).isNotEmpty()) return if (pos.halfMoveClock >= 100) "1/2-1/2" else null
+        return if (MoveGen.inCheck(pos)) (if (pos.whiteMove) "0-1" else "1-0") else "1/2-1/2"
+    }
+
+    /** Called after every move in play mode: lets the engine move if it is its turn. */
+    private fun playTurn() {
+        val p = play ?: return
+        val pos = Position(vm.position)
+        val over = gameOverText(pos)
+        if (over != null) {
+            if (vm.node.children.isEmpty()) {
+                val msg = when {
+                    over == "1/2-1/2" -> R.string.play_draw
+                    (over == "1-0") == p.userWhite -> R.string.play_you_won
+                    else -> R.string.play_you_lost
+                }
+                vm.finishGame(over, UiMessage(msg))
+                stopPlay()
+            }
+            return
+        }
+        // The engine only moves at the end of the line (the user may step back and look).
+        if (pos.whiteMove == p.userWhite || vm.node.children.isNotEmpty()) { thinking = false; engine?.cancel(); return }
+        val e = ensureEngine() ?: run { stopPlay(); return }
+        val id = ++requestId
+        val node = vm.node
+        if (p.elo > 0) { e.setOption("UCI_LimitStrength", "true"); e.setOption("UCI_Elo", p.elo.toString()) }
+        else e.setOption("UCI_LimitStrength", "false")
+        val go = if (p.moveTimeMs > 0) "movetime ${p.moveTimeMs}"
+        else "wtime ${whiteClockMs.coerceAtLeast(50)} btime ${blackClockMs.coerceAtLeast(50)} winc ${p.incMs} binc ${p.incMs}"
+        thinking = true
+        e.search(SearchRequest(id, positionCommand(node), go, 1, onDone = { best, _ ->
+            main.post {
+                if (id != requestId || play !== p || vm.node !== node) return@post
+                thinking = false
+                val move = best?.let { Lines.legalMove(pos, it) }
+                if (move != null) {
+                    if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.incMs else blackClockMs += p.incMs }
+                    vm.playMoveFromEngine(move, userChoice = false)
+                }
+            }
+        }))
+    }
+
+    /** The user has moved in play mode: add the increment to the user's clock. */
+    fun onUserMoved(whiteMoved: Boolean) {
+        val p = play ?: return
+        if (p.moveTimeMs <= 0) { if (whiteMoved) whiteClockMs += p.incMs else blackClockMs += p.incMs }
+    }
+
+    // ------------------------------------------------------------------ annotating the whole game
+
+    var annotating by mutableStateOf(false)
+        private set
+
+    /** Progress of the annotation, 0..1. */
+    var annotateProgress by mutableStateOf(0f)
+        private set
+    private var annotateJob: Job? = null
+
+    fun cancelAnnotate() { annotateJob?.cancel() }
+
+    /**
+     * Analyses the main line (from the last position to the first, so that the hash table helps),
+     * writes [%eval] to every move, marks inaccuracies, mistakes and blunders with ?!, ?, ?? as
+     * Lichess does, and adds the engine's better line as a variation for mistakes and blunders.
+     */
+    fun annotate(moveTimeMs: Long) {
+        if (annotating) return
+        val e = ensureEngine() ?: run { vm.message = UiMessage(R.string.engine_error, error ?: ""); return }
+        val game = vm.game
+        val nodes = game.mainLine()
+        if (nodes.isEmpty()) return
+        if (play != null) stopPlay()
+        val wasAnalysing = analysing
+        analysing = false
+        clearResult()
+        annotating = true
+        annotateProgress = 0f
+        annotateJob = scope.launch {
+            // positions[i] = position before move i; positions[n] = final position
+            val all = listOf(game.root) + nodes
+            val results = arrayOfNulls<PvLine>(all.size)
+            val whiteToMove = BooleanArray(all.size)
+            var done = false
+            try {
+                e.cancel()
+                e.newGame()
+                e.setOption("UCI_LimitStrength", "false")
+                for (i in all.indices.reversed()) {
+                    val pos = game.positionAt(all[i])
+                    whiteToMove[i] = pos.whiteMove
+                    if (MoveGen.instance.legalMoves(Position(pos)).isNotEmpty()) {
+                        val id = ++requestId
+                        val answer = CompletableDeferred<SearchInfo>()
+                        e.search(SearchRequest(id, positionCommand(all[i]), "movetime $moveTimeMs", 1, onDone = { _, si -> answer.complete(si) }))
+                        results[i] = answer.await().best ?: throw IllegalStateException("engine gave no result")
+                    }
+                    annotateProgress = (all.size - i).toFloat() / all.size
+                }
+                done = true
+            } catch (ex: Exception) {
+                e.cancel()
+                if (ex !is kotlinx.coroutines.CancellationException) { Log.w(TAG, "annotate", ex); vm.message = UiMessage(R.string.engine_error, ex.message ?: "") }
+            } finally {
+                annotating = false
+                if (done && vm.game === game) applyAnnotation(all, results, whiteToMove)
+                if (wasAnalysing && play == null) { analysing = true; onPositionChanged() }
+            }
+        }
+    }
+
+    private fun applyAnnotation(all: List<Node>, results: Array<PvLine?>, whiteToMove: BooleanArray) {
+        val game = vm.game
+        // score of every position from White's view; positions without moves: mate or stalemate
+        val scores = Array(all.size) { i ->
+            val r = results[i]
+            if (r != null) toScore(r, whiteToMove[i])
+            else {
+                val pos = game.positionAt(all[i])
+                if (MoveGen.inCheck(pos)) Score(0.0, if (pos.whiteMove) -1 else 1) else Score(0.0)
+            }
+        }
+        var marks = 0
+        for (i in 1 until all.size) {
+            val node = all[i]
+            val s = scores[i]
+            val eval = if (s.mate != 0) Eval(null, mateForComment(s, results[i] == null), results[i]?.depth) else Eval(s.pawns, null, results[i]?.depth)
+            node.commentAfter = CommentData.parse(node.commentAfter).copy(eval = eval).format()
+            val whiteMoved = whiteToMove[i - 1]
+            val judgement = Analysis.judge(scores[i - 1], s, whiteMoved)
+            node.nags.removeAll { it in 1..6 }
+            if (judgement != null) {
+                node.nags.add(0, judgement.nag)
+                marks++
+                // The engine's line from the position before the move, if it starts with another move.
+                val better = results[i - 1]
+                val parent = node.parent
+                if (better != null && parent != null && judgement.nag != 6) {
+                    val pos = game.positionAt(parent)
+                    val firstMove = better.moves.firstOrNull()?.let { Lines.legalMove(pos, it) }
+                    if (firstMove != null && firstMove != node.move && parent.children.none { it.move == firstMove }) {
+                        var at: Node = parent
+                        val p = Position(pos)
+                        val ui = org.petero.droidfish.gamelogic.UndoInfo()
+                        for ((k, u) in better.moves.take(6).withIndex()) {
+                            val m = Lines.legalMove(p, u) ?: break
+                            val child = at.addChild(Move(m), io.github.patrickric.scidpocket.chess.San.of(p, m))
+                            if (k == 0) child.commentAfter = CommentData(eval = scores[i - 1].let { b -> if (b.mate != 0) Eval(null, b.mate, null) else Eval(b.pawns, null, null) }).format()
+                            p.makeMove(m, ui)
+                            at = child
+                        }
+                    }
+                }
+            }
+        }
+        val pawns = scores.map<Score, Double?> { it.asPawns.coerceIn(-10.0, 10.0) }
+        val (wa, ba) = Analysis.gameAccuracy(pawns, game.startPosition.whiteMove)
+        if (wa != null) game.headers["WhiteAccuracy"] = String.format(java.util.Locale.ROOT, "%.1f", wa)
+        if (ba != null) game.headers["BlackAccuracy"] = String.format(java.util.Locale.ROOT, "%.1f", ba)
+        game.headers["Annotator"] = "Scid Pocket, $engineName"
+        vm.treeChanged()
+        vm.message = UiMessage(R.string.annotate_done, marks)
+    }
+
+    /** Mate distance for "[%eval #n]": Lichess writes #-0 never; a mated side on the board gets #0-like extreme. */
+    private fun mateForComment(s: Score, onBoard: Boolean): Int = if (onBoard) (if (s.mate > 0) 1 else -1) else s.mate
+
+    // ------------------------------------------------------------------ helpers
+
+    /** Engine score (side to move) -> White's view. */
+    private fun toScore(l: PvLine, whiteToMove: Boolean): Score {
+        val sign = if (whiteToMove) 1 else -1
+        return if (l.mate != null) Score(0.0, (if (l.mate == 0) -1 else l.mate!!) * sign) else Score((l.cp ?: 0) / 100.0 * sign)
+    }
+
+    companion object {
+        private const val TAG = "ScidPocket"
+
+        /** "+0.35", "-1.20", "#5", "#-3" (White's view). */
+        fun scoreText(s: Score): String = when {
+            s.mate != 0 -> "#" + s.mate
+            else -> (if (s.pawns > 0) "+" else if (s.pawns < 0) "−" else "") + String.format(java.util.Locale.ROOT, "%.2f", abs(s.pawns))
+        }
+
+        fun clockText(ms: Long): String {
+            val total = (ms.coerceAtLeast(0) + 999) / 1000
+            return if (ms < 10_000) String.format(java.util.Locale.ROOT, "0:%04.1f", ms.coerceAtLeast(0) / 1000.0)
+            else if (total >= 3600) String.format(java.util.Locale.ROOT, "%d:%02d:%02d", total / 3600, total / 60 % 60, total % 60)
+            else String.format(java.util.Locale.ROOT, "%d:%02d", total / 60, total % 60)
+        }
+    }
+}

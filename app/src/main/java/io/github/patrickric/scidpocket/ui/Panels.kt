@@ -1,0 +1,368 @@
+package io.github.patrickric.scidpocket.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.patrickric.scidpocket.AppViewModel
+import io.github.patrickric.scidpocket.ArrowMode
+import io.github.patrickric.scidpocket.Dialog
+import io.github.patrickric.scidpocket.EngineFeatures
+import io.github.patrickric.scidpocket.R
+import io.github.patrickric.scidpocket.Tab
+import io.github.patrickric.scidpocket.UiMessage
+import io.github.patrickric.scidpocket.chess.Node
+import io.github.patrickric.scidpocket.chess.analysis.Analysis
+import io.github.patrickric.scidpocket.chess.analysis.Judgement
+import io.github.patrickric.scidpocket.chess.analysis.Score
+import io.github.patrickric.scidpocket.chess.annotation
+
+// ---------------------------------------------------------------------------- engine panel
+
+@Composable
+fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val e = vm.engine
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val description = stringResource(R.string.engine_analysis)
+            Switch(checked = e.analysing, onCheckedChange = { e.toggleAnalysis() }, enabled = !e.annotating)
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(
+                    if (e.engineName.isEmpty()) description else e.engineName.removePrefix("Stockfish dev-").let { if (it != e.engineName) "Stockfish $it" else it },
+                    style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                val info = e.info
+                val status = when {
+                    e.error != null -> stringResource(R.string.engine_error, e.error ?: "")
+                    e.annotating -> stringResource(R.string.annotate_running, (e.annotateProgress * 100).toInt())
+                    e.play != null -> stringResource(if (e.thinking) R.string.play_engine_thinks else R.string.play_your_move)
+                    info != null -> stringResource(R.string.engine_status, info.depth, formatNodes(info.nps))
+                    e.analysing -> stringResource(R.string.engine_starting)
+                    else -> stringResource(R.string.engine_off)
+                }
+                Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            // number of lines
+            TextButton(onClick = { e.changeMultiPv(e.multiPv - 1) }, enabled = e.multiPv > 1) { Text("−", fontSize = 20.sp) }
+            Text(stringResource(R.string.engine_lines, e.multiPv), style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = { e.changeMultiPv(e.multiPv + 1) }, enabled = e.multiPv < 5) { Text("+", fontSize = 20.sp) }
+            EngineMenu(vm)
+        }
+        if (e.annotating) {
+            LinearProgressIndicator(progress = { e.annotateProgress }, modifier = Modifier.fillMaxWidth())
+            TextButton(onClick = e::cancelAnnotate, modifier = Modifier.padding(start = 8.dp)) { Text(stringResource(R.string.cancel)) }
+        }
+        val play = e.play
+        if (play != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (play.moveTimeMs <= 0) {
+                    Text("♔ " + EngineFeatures.clockText(e.whiteClockMs), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
+                    Spacer(Modifier.width(20.dp))
+                    Text("♚ " + EngineFeatures.clockText(e.blackClockMs), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
+                } else {
+                    Text(stringResource(R.string.play_fixed_time, play.moveTimeMs / 1000f), style = MaterialTheme.typography.bodyLarge)
+                }
+                Spacer(Modifier.weight(1f))
+                Button(onClick = e::stopPlay) { Text(stringResource(R.string.play_stop)) }
+            }
+        }
+        HorizontalDivider()
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            if (e.lines.isEmpty() && !e.analysing && play == null && !e.annotating) {
+                Text(
+                    stringResource(R.string.engine_hint), Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            for (line in e.lines) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { e.playLine(line) }.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Box(Modifier.padding(top = 5.dp).size(12.dp).background(Color(0xFF000000L or line.color.toLong()), CircleShape))
+                    Text(
+                        line.scoreText, Modifier.width(64.dp).padding(start = 8.dp),
+                        style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1,
+                    )
+                    Text(
+                        line.san, Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(line.depth.toString(), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider()
+            }
+        }
+    }
+}
+
+private fun formatNodes(n: Long): String = when {
+    n >= 1_000_000 -> String.format(java.util.Locale.ROOT, "%.1f M", n / 1_000_000.0)
+    n >= 1000 -> "${n / 1000} k"
+    else -> n.toString()
+}
+
+@Composable
+private fun EngineMenu(vm: AppViewModel) {
+    val e = vm.engine
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.menu_engine)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            @Composable
+            fun item(text: String, enabled: Boolean = true, action: () -> Unit) {
+                DropdownMenuItem(text = { Text(text) }, enabled = enabled, onClick = { open = false; action() })
+            }
+            fun mark(on: Boolean) = if (on) "● " else "○ "
+            item(mark(e.arrowMode == ArrowMode.Relative) + stringResource(R.string.arrows_relative)) { e.changeArrowMode(ArrowMode.Relative) }
+            item(mark(e.arrowMode == ArrowMode.Absolute) + stringResource(R.string.arrows_absolute)) { e.changeArrowMode(ArrowMode.Absolute) }
+            item(mark(e.arrowMode == ArrowMode.Off) + stringResource(R.string.arrows_off)) { e.changeArrowMode(ArrowMode.Off) }
+            item((if (e.arrowLabels) "☑ " else "☐ ") + stringResource(R.string.arrow_labels), enabled = e.arrowMode != ArrowMode.Off) { e.toggleArrowLabels() }
+            HorizontalDivider()
+            item(stringResource(R.string.menu_annotate), enabled = !e.annotating && vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.Annotate }
+            item(stringResource(R.string.menu_play), enabled = !e.annotating) { vm.dialog = Dialog.Play }
+            item(stringResource(R.string.menu_engine_options)) { e.loadEngineInfo(); vm.dialog = Dialog.EngineOptions }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------- score graph
+
+private class GraphData(val nodes: List<Node>, val scores: List<Score?>, val judgements: List<Judgement?>, val clocks: List<Double?>)
+
+private fun graphData(vm: AppViewModel): GraphData {
+    val nodes = vm.game.mainLine()
+    val notes = nodes.map { it.annotation }
+    val scores = notes.map { n -> n.eval?.let { e -> if (e.mate != null) Score(0.0, if (e.mate == 0) 0 else e.mate!!) else Score(e.pawns ?: 0.0) } }
+    val startWhite = vm.game.startPosition.whiteMove
+    val judgements = nodes.indices.map { i ->
+        val before = if (i == 0) (if (scores[0] != null) Score(0.15) else null) else scores[i - 1]
+        val after = scores[i]
+        if (before == null || after == null) null else Analysis.judge(before, after, (i % 2 == 0) == startWhite)
+    }
+    return GraphData(nodes, scores, judgements, notes.map { it.clock })
+}
+
+@Composable
+fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val data = remember(vm.game, vm.treeVersion) { graphData(vm) }
+    val known = data.scores.count { it != null }
+    Column(modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        if (known < 2) {
+            Text(stringResource(R.string.graph_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            if (vm.engine.annotating) {
+                LinearProgressIndicator(progress = { vm.engine.annotateProgress }, modifier = Modifier.fillMaxWidth())
+            } else {
+                Button(onClick = { vm.dialog = Dialog.Annotate }, enabled = data.nodes.isNotEmpty()) { Text(stringResource(R.string.menu_annotate)) }
+            }
+            return@Column
+        }
+        // accuracy and number of mistakes per side
+        val startWhite = vm.game.startPosition.whiteMove
+        val pawns = listOf<Double?>(if (vm.game.header("FEN").isEmpty()) 0.15 else data.scores.firstOrNull()?.asPawns) + data.scores.map { it?.asPawns?.coerceIn(-10.0, 10.0) }
+        val enough = known >= 0.85 * data.nodes.size
+        val (wa, ba) = if (enough) Analysis.gameAccuracy(pawns, startWhite) else (null to null)
+        fun count(white: Boolean, j: Judgement) = data.judgements.withIndex().count { (i, x) -> x == j && ((i % 2 == 0) == startWhite) == white }
+        for (white in listOf(true, false)) {
+            val acc = if (white) wa else ba
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (white) "♔" else "♚", Modifier.width(22.dp), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (acc != null) stringResource(R.string.graph_accuracy, acc) else "–",
+                    Modifier.width(132.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    stringResource(R.string.graph_mistakes, count(white, Judgement.Inaccuracy), count(white, Judgement.Mistake), count(white, Judgement.Blunder)),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
+    }
+}
+
+/** Curve of the winning percentage (as on Lichess): White's share is white, Black's is dark. Tap or drag jumps to the move. */
+@Composable
+private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
+    // In a variation the line stands at the main line move the variation left from.
+    val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
+    val currentIndex = data.nodes.indexOfFirst { it === mainNode }
+    val dataState by rememberUpdatedState(data)
+    val line = MaterialTheme.colorScheme.primary
+    val mid = MaterialTheme.colorScheme.outline
+    Canvas(
+        modifier
+            .background(Color(0xFF3A3A3A))
+            .pointerInput(Unit) {
+                fun jump(x: Float) {
+                    val n = dataState.nodes.size
+                    if (n == 0) return
+                    val i = ((x / size.width) * n).toInt().coerceIn(0, n - 1)
+                    vm.goTo(dataState.nodes[i], animate = false)
+                }
+                detectTapGestures { jump(it.x) }
+            }
+            .pointerInput(Unit) {
+                detectDragGestures { change, _ ->
+                    val n = dataState.nodes.size
+                    if (n > 0) vm.goTo(dataState.nodes[((change.position.x / size.width) * n).toInt().coerceIn(0, n - 1)], animate = false)
+                }
+            }
+    ) {
+        val n = data.nodes.size
+        if (n == 0) return@Canvas
+        val w = size.width
+        val h = size.height
+        fun x(i: Int) = (i + 0.5f) / n * w
+        // points with a score; gaps are bridged by straight lines
+        val pts = data.scores.mapIndexedNotNull { i, s -> s?.let { Offset(x(i), (h * (1 - Analysis.winPercent(it) / 100.0)).toFloat()) } }
+        if (pts.isNotEmpty()) {
+            val area = Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, pts.first().y)
+                for (p in pts) lineTo(p.x, p.y)
+                lineTo(w, pts.last().y)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(area, Color(0xFFE8E8E8))
+            val curve = Path().apply {
+                moveTo(0f, pts.first().y)
+                for (p in pts) lineTo(p.x, p.y)
+                lineTo(w, pts.last().y)
+            }
+            drawPath(curve, line, style = Stroke(2.dp.toPx()))
+        }
+        drawLine(mid, Offset(0f, h / 2), Offset(w, h / 2), 1.dp.toPx())
+        // mistakes and blunders as dots
+        for ((i, j) in data.judgements.withIndex()) {
+            val s = data.scores[i] ?: continue
+            val color = when (j) {
+                Judgement.Blunder -> Color(0xFFDB3031)
+                Judgement.Mistake -> Color(0xFFE69F00)
+                Judgement.Inaccuracy -> Color(0xFF56B4E9)
+                null -> continue
+            }
+            val at = Offset(x(i), (h * (1 - Analysis.winPercent(s) / 100.0)).toFloat())
+            drawCircle(Color.Black, 4.5.dp.toPx(), at)
+            drawCircle(color, 3.5.dp.toPx(), at)
+        }
+        if (currentIndex >= 0) {
+            drawLine(Color(0xFFFF9800), Offset(x(currentIndex), 0f), Offset(x(currentIndex), h), 2.dp.toPx())
+        }
+        drawRect(mid, Offset.Zero, Size(w, h), style = Stroke(1.dp.toPx()))
+    }
+}
+
+// ---------------------------------------------------------------------------- PGN panel
+
+@Composable
+fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val pgn = remember(vm.game, vm.treeVersion) { vm.currentPgn(60) }
+    val shareTitle = stringResource(R.string.menu_share)
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            TextButton(onClick = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("PGN", vm.currentPgn()))
+                vm.message = UiMessage(R.string.pgn_copied)
+            }) { Text(stringResource(R.string.pgn_copy)) }
+            TextButton(onClick = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
+                if (text.isBlank()) vm.message = UiMessage(R.string.no_pgn_found) else vm.receivePgn("clipboard", text)
+            }) { Text(stringResource(R.string.pgn_paste)) }
+            TextButton(onClick = { sharePgn(context, vm, shareTitle) }) { Text(stringResource(R.string.pgn_share)) }
+        }
+        HorizontalDivider()
+        SelectionContainer(Modifier.weight(1f)) {
+            Text(
+                pgn,
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 17.sp),
+            )
+        }
+    }
+}
+
+internal fun sharePgn(context: Context, vm: AppViewModel, title: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("application/x-chess-pgn")
+        .putExtra(Intent.EXTRA_TEXT, vm.currentPgn())
+        .putExtra(Intent.EXTRA_SUBJECT, vm.game.header("White") + " - " + vm.game.header("Black"))
+    context.startActivity(Intent.createChooser(send, title))
+}
+
+// ---------------------------------------------------------------------------- game list panel
+
+@Composable
+fun GamesPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize()) {
+        if (vm.dbName == null) {
+            Text(
+                stringResource(R.string.games_panel_empty), Modifier.padding(16.dp),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = { vm.tab = Tab.Database }, modifier = Modifier.padding(start = 16.dp)) { Text(stringResource(R.string.tab_database)) }
+        } else {
+            GameList(vm, compact = true)
+        }
+    }
+}

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -55,7 +56,7 @@ import io.github.patrickric.scidpocket.scidcore.GameHeader
 import java.io.File
 
 @Composable
-fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, modifier: Modifier = Modifier) {
+fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
         if (vm.importProgress >= 0f) {
             LinearProgressIndicator(progress = { vm.importProgress }, modifier = Modifier.fillMaxWidth())
@@ -66,16 +67,23 @@ fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, modifier: 
         } else if (vm.busy) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-        if (vm.dbName == null) FileBrowser(vm, onRequestFileAccess) else GameList(vm)
+        if (vm.dbName == null) FileBrowser(vm, onRequestFileAccess, onMenu) else GameList(vm, compact = false, onMenu = onMenu)
     }
+}
+
+/** The button that opens the main menu (drawer). */
+@Composable
+internal fun MenuButton(onMenu: () -> Unit) {
+    IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu_main)) }
 }
 
 // ---------------------------------------------------------------------------- file browser
 
 @Composable
-private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
+private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () -> Unit, onMenu: () -> Unit) {
     val dir = vm.dir
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 6.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        MenuButton(onMenu)
         Text(stringResource(R.string.files_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
         TextButton(onClick = { vm.dialog = Dialog.NewDatabase }) { Text(stringResource(R.string.new_db_button)) }
     }
@@ -168,13 +176,23 @@ private fun FileRow(symbol: String, name: String, info: String?, enabled: Boolea
 
 // ---------------------------------------------------------------------------- game list
 
+/** The games of the open database. [compact]: as a panel below the board (one header line). */
 @Composable
-private fun ColumnScope.GameList(vm: AppViewModel) {
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(vm.dbName ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val state = stringResource(if (vm.dbWritable) R.string.db_writable else R.string.db_read_only)
-            Text(stringResource(R.string.db_games, vm.gameCount) + "  ·  " + state, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun ColumnScope.GameList(vm: AppViewModel, compact: Boolean, onMenu: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(start = if (onMenu == null) 16.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onMenu != null) MenuButton(onMenu)
+        val state = stringResource(if (vm.dbWritable) R.string.db_writable else R.string.db_read_only)
+        val counts = stringResource(R.string.db_games, vm.gameCount) + "  ·  " + state
+        if (compact) {
+            Text(
+                (vm.dbName ?: "") + "  ·  " + counts, Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Column(Modifier.weight(1f)) {
+                Text(vm.dbName ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(counts, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         var open by remember { mutableStateOf(false) }
         Box {
@@ -206,20 +224,20 @@ private fun ColumnScope.GameList(vm: AppViewModel) {
         items(count = vm.gameCount, key = { it }) { index ->
             val h = vm.header(index)
             if (h == null) LaunchedEffect(index / AppViewModel.PAGE) { vm.requestPage(index) }
-            GameRow(vm, index, h, numberWidth, selected = index == vm.gameIndex)
+            GameRow(vm, index, h, numberWidth, selected = index == vm.gameIndex, compact = compact)
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GameRow(vm: AppViewModel, index: Int, h: GameHeader?, numberWidth: Dp, selected: Boolean) {
+private fun GameRow(vm: AppViewModel, index: Int, h: GameHeader?, numberWidth: Dp, selected: Boolean, compact: Boolean) {
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
     var menu by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().background(background)
             .combinedClickable(onClick = { vm.loadGame(index) }, onLongClick = { if (h != null) menu = true })
-            .heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+            .heightIn(min = if (compact) 44.dp else 56.dp).padding(horizontal = 12.dp, vertical = if (compact) 3.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

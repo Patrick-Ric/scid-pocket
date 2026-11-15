@@ -36,6 +36,9 @@ import java.io.File
 
 enum class Tab { Board, Database, Analysis, Puzzles, Settings }
 
+/** The panels below the board. The user switches by swiping or with the panel button. */
+enum class Panel { Moves, Engine, Games, Graph, Pgn }
+
 enum class FileKind { Dir, Database, Pgn }
 
 /** One line of the file browser. */
@@ -64,6 +67,13 @@ sealed class Dialog {
     object GoToGame : Dialog()
     object GoToMove : Dialog()
     class ImportPgn(val file: File) : Dialog()
+    /** Start a game against the engine from the current position. */
+    object Play : Dialog()
+    /** Analyse and annotate the whole game. */
+    object Annotate : Dialog()
+    object EngineOptions : Dialog()
+    /** Play the game automatically: seconds per move. */
+    object Replay : Dialog()
 }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -71,6 +81,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("scidpocket", Context.MODE_PRIVATE)
 
     var tab by mutableStateOf(Tab.Board)
+
+    /** The panel shown below the board. */
+    var panel by mutableStateOf(Panel.entries[prefs.getInt("panel", 0).coerceIn(0, Panel.entries.size - 1)])
+        private set
+
+    fun showPanel(p: Panel) {
+        panel = p
+        prefs.edit().putInt("panel", p.ordinal).apply()
+    }
+
+    /** Analysis, play against the engine, annotation. */
+    val engine = EngineFeatures(
+        this, prefs, viewModelScope,
+        System.getProperty("scidpocket.engine") ?: (app.applicationInfo.nativeLibraryDir + "/libstockfish.so"),
+    )
     var dialog: Dialog? by mutableStateOf(null)
 
     // ------------------------------------------------------------------ current game
@@ -129,6 +154,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun show(newGame: GameTree, index: Int, ply: Int = 0) {
         stopAutoplay()
+        if (engine.play != null) engine.stopPlay()
+        engine.cancelAnnotate()
         game = newGame
         gameIndex = index
         modified = false
@@ -162,7 +189,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             old.parent === n && om != null && om.from != om.to -> Slide(om.from, om.to, ++slideSerial)
             else -> null
         }
+        engine.onPositionChanged()
     }
+
+    /** The tree was changed from outside this class (annotation): mark as changed and draw again. */
+    fun treeChanged() {
+        modified = true
+        treeVersion++
+        goTo(node, animate = false)
+    }
+
+    /** Sets the result of the game on the board (end of a game against the engine). */
+    fun finishGame(result: String, text: UiMessage) {
+        game.headers["Result"] = result
+        modified = true
+        treeVersion++
+        message = text
+    }
+
+    /** A move chosen in the engine panel ([userChoice]) or played by the engine as the opponent. */
+    fun playMoveFromEngine(move: Move, userChoice: Boolean) = playMove(move, animate = true, byUser = userChoice)
 
     fun goBack() { stopAutoplay(); node.parent?.let { goTo(it) } }
     fun goForward() { node.mainChild?.let { goTo(it) } }
@@ -188,6 +234,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     var autoplay by mutableStateOf(false)
         private set
+
+    /** Seconds per move when the game is played automatically. */
+    var autoplaySeconds by mutableStateOf(prefs.getFloat("autoplaySeconds", 1.5f))
+        private set
+
+    fun startAutoplay(seconds: Float) {
+        autoplaySeconds = seconds.coerceIn(0.2f, 60f)
+        prefs.edit().putFloat("autoplaySeconds", autoplaySeconds).apply()
+        if (!autoplay) toggleAutoplay()
+    }
     private var autoplayJob: Job? = null
 
     fun toggleAutoplay() {
@@ -196,7 +252,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         autoplay = true
         autoplayJob = viewModelScope.launch {
             while (isActive) {
-                delay(AUTOPLAY_MS)
+                delay((autoplaySeconds * 1000).toLong())
                 val next = node.mainChild ?: break
                 goTo(next)
             }
@@ -255,8 +311,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         d.moves.firstOrNull { it.promoteTo == piece }?.let { playMove(it, d.animate) }
     }
 
-    private fun playMove(move: Move, animate: Boolean) {
+    private fun playMove(move: Move, animate: Boolean, byUser: Boolean = true) {
         stopAutoplay()
+        if (byUser && engine.play != null) engine.onUserMoved(position.whiteMove)
         val existing = node.children.firstOrNull { it.move == move }
         if (existing != null) { goTo(existing, animate); return }
         val san = San.of(Position(position), move)
@@ -805,13 +862,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        engine.shutdown()
         db?.close()
         db = null
     }
 
     companion object {
         const val PAGE = 200
-        const val AUTOPLAY_MS = 1500L
         private const val SMALL_PGN = 512 * 1024L
         private const val TAG = "ScidPocket"
     }

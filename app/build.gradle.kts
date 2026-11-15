@@ -54,6 +54,7 @@ android {
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("java.library.path", rootProject.file("scidcore/build/host").absolutePath)
                 it.systemProperty("scidpocket.root", rootProject.projectDir.absolutePath)
+                it.systemProperty("scidpocket.engine", rootProject.file("engines/build/host/stockfish").absolutePath)
                 it.maxHeapSize = "2g"
             }
         }
@@ -87,6 +88,8 @@ kotlin {
 dependencies {
     implementation(project(":chess"))
     implementation(project(":scidcore"))
+    implementation(project(":uci"))
+    implementation(project(":engines"))
 
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.ui:ui")

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import io.github.patrickric.scidpocket.EngineArrow
 import io.github.patrickric.scidpocket.Slide
 import io.github.patrickric.scidpocket.chess.Arrow
 import io.github.patrickric.scidpocket.chess.SquareMark
@@ -90,6 +91,7 @@ fun BoardView(
     arrows: List<Arrow> = emptyList(),
     marks: List<SquareMark> = emptyList(),
     slide: Slide? = null,
+    engineArrows: List<EngineArrow> = emptyList(),
     onDragStart: (Int) -> Unit = {},
     onDrop: (from: Int, to: Int) -> Unit = { _, _ -> },
 ) {
@@ -250,6 +252,39 @@ fun BoardView(
                 lineTo(base.x - normal.x * head * 0.55f, base.y - normal.y * head * 0.55f)
                 close()
             }, color)
+        }
+
+        // 4b. engine arrows in traffic light colours, the best line on top; labels as in Scid vs PC
+        for (a in engineArrows.sortedByDescending { it.rank }) {
+            if (a.from == a.to) continue
+            val color = Color(0xD0000000L or a.color.toLong())
+            val from = centerOf(a.from)
+            val to = centerOf(a.to)
+            val angle = atan2(to.y - from.y, to.x - from.x)
+            val dir = Offset(cos(angle), sin(angle))
+            val width = s * (if (a.rank == 1) 0.17f else 0.12f)
+            val head = width * 2.6f
+            drawLine(Color(0x70000000), from + dir * (s * 0.28f), to - dir * (head * 0.8f), strokeWidth = width + s * 0.03f, cap = StrokeCap.Butt)
+            drawLine(color, from + dir * (s * 0.3f), to - dir * (head * 0.85f), strokeWidth = width, cap = StrokeCap.Butt)
+            val normal = Offset(-dir.y, dir.x)
+            val base = to - dir * head
+            drawPath(Path().apply {
+                moveTo(to.x, to.y)
+                lineTo(base.x + normal.x * head * 0.6f, base.y + normal.y * head * 0.6f)
+                lineTo(base.x - normal.x * head * 0.6f, base.y - normal.y * head * 0.6f)
+                close()
+            }, color)
+        }
+        for (a in engineArrows.sortedByDescending { it.rank }) {
+            if (a.label.isEmpty() || a.from == a.to) continue
+            val from = centerOf(a.from)
+            val to = centerOf(a.to)
+            val at = from + (to - from) * 0.58f
+            val layout = measurer.measure(a.label, TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.Black))
+            val r = maxOf(layout.size.width, layout.size.height) / 2f + s * 0.035f
+            drawCircle(Color(0xFF000000L or a.color.toLong()), r, at)
+            drawCircle(Color(0xB0000000), r, at, style = Stroke(s * 0.015f))
+            drawText(layout, topLeft = at - Offset(layout.size.width / 2f, layout.size.height / 2f))
         }
 
         // 5. the piece that slides, the piece under the finger

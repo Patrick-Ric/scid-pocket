@@ -12,7 +12,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import io.github.patrickric.scidpocket.PlayState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -56,6 +60,16 @@ fun Dialogs(vm: AppViewModel) {
         Dialog.GoToGame -> TextInput(vm, R.string.goto_game_title, R.string.goto_game_label, "", number = true, R.string.goto_ok, stringResource(R.string.goto_game_range, vm.gameCount)) {
             it.toIntOrNull()?.let { n -> vm.jumpInList(n - 1) }
         }
+        Dialog.Play -> PlayDialog(vm)
+        Dialog.Annotate -> ChoiceDialog(
+            vm, R.string.annotate_title, stringResource(R.string.annotate_text), R.string.annotate_start,
+            listOf(0.3f, 1f, 2f, 5f), 1f, { stringResource(R.string.seconds_per_move, it) },
+        ) { vm.engine.annotate((it * 1000).toLong()); vm.showPanel(io.github.patrickric.scidpocket.Panel.Graph) }
+        Dialog.Replay -> ChoiceDialog(
+            vm, R.string.replay_title, stringResource(R.string.replay_text), R.string.replay_start,
+            listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f), vm.autoplaySeconds, { stringResource(R.string.seconds_per_move, it) },
+        ) { vm.startAutoplay(it) }
+        Dialog.EngineOptions -> EngineOptionsDialog(vm)
         Dialog.GoToMove -> TextInput(vm, R.string.goto_move_title, R.string.goto_move_label, "", number = true, R.string.goto_ok) {
             it.toIntOrNull()?.let { n -> vm.goToMoveNumber(n) }
         }
@@ -159,5 +173,140 @@ private fun HeadersDialog(vm: AppViewModel, d: Dialog.Headers) {
             }) { Text(stringResource(if (d.thenSaveAsNew) R.string.menu_save else R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** A question with one value to choose from a few (chips). */
+@Composable
+private fun ChoiceDialog(
+    vm: AppViewModel, title: Int, text: String, ok: Int, choices: List<Float>, initial: Float,
+    label: @Composable (Float) -> String, action: (Float) -> Unit,
+) {
+    var value by remember { mutableStateOf(if (initial in choices) initial else choices[choices.size / 2]) }
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = { Text(stringResource(title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(text)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (c in choices) FilterChip(selected = value == c, onClick = { value = c }, label = { Text(label(c)) })
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { vm.dialog = null; action(value) }) { Text(stringResource(ok)) } },
+        dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Game against the engine from the current position: colour, time, strength (as "Play from this position" of Scid vs PC). */
+@Composable
+private fun PlayDialog(vm: AppViewModel) {
+    var userWhite by remember { mutableStateOf(vm.position.whiteMove) }
+    var clock by remember { mutableStateOf(true) }
+    var minutes by remember { mutableStateOf(5f) }
+    var increment by remember { mutableStateOf(3f) }
+    var perMove by remember { mutableStateOf(2f) }
+    var limit by remember { mutableStateOf(false) }
+    var elo by remember { mutableStateOf(1600f) }
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = { Text(stringResource(R.string.play_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.play_text), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.play_color), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = userWhite, onClick = { userWhite = true }, label = { Text(stringResource(R.string.header_white)) })
+                    FilterChip(selected = !userWhite, onClick = { userWhite = false }, label = { Text(stringResource(R.string.header_black)) })
+                }
+                Text(stringResource(R.string.play_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = clock, onClick = { clock = true }, label = { Text(stringResource(R.string.play_clock)) })
+                    FilterChip(selected = !clock, onClick = { clock = false }, label = { Text(stringResource(R.string.play_per_move)) })
+                }
+                if (clock) {
+                    Text(stringResource(R.string.play_minutes, minutes.toInt()))
+                    Slider(minutes, { minutes = it.toInt().toFloat() }, valueRange = 1f..60f)
+                    Text(stringResource(R.string.play_increment, increment.toInt()))
+                    Slider(increment, { increment = it.toInt().toFloat() }, valueRange = 0f..30f)
+                } else {
+                    Text(stringResource(R.string.seconds_per_move, perMove))
+                    Slider(perMove, { perMove = (it * 2).toInt() / 2f }, valueRange = 0.5f..30f)
+                }
+                Text(stringResource(R.string.play_strength), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = !limit, onClick = { limit = false }, label = { Text(stringResource(R.string.play_full)) })
+                    FilterChip(selected = limit, onClick = { limit = true }, label = { Text(stringResource(R.string.play_elo, elo.toInt())) })
+                }
+                if (limit) Slider(elo, { elo = (it / 10).toInt() * 10f }, valueRange = 1320f..3190f)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                vm.dialog = null
+                vm.engine.startPlay(
+                    PlayState(
+                        userWhite,
+                        baseMs = if (clock) minutes.toLong() * 60_000 else 0,
+                        incMs = if (clock) increment.toLong() * 1000 else 0,
+                        moveTimeMs = if (clock) 0 else (perMove * 1000).toLong(),
+                        elo = if (limit) elo.toInt() else 0,
+                    )
+                )
+            }) { Text(stringResource(R.string.play_start)) }
+        },
+        dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** All options the engine offers (UCI "option" lines), each with the editor that fits its type. */
+@Composable
+private fun EngineOptionsDialog(vm: AppViewModel) {
+    val e = vm.engine
+    e.optionsVersion      // read: values are drawn again after a change
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = { Text(stringResource(R.string.menu_engine_options)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (e.options.isEmpty()) Text(e.error ?: stringResource(R.string.engine_starting))
+                Text(e.engineName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                for (o in e.options) {
+                    val value = e.optionValue(o)
+                    when (o.type) {
+                        "check" -> Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(o.name, Modifier.weight(1f))
+                            Switch(checked = value == "true", onCheckedChange = { e.setOption(o, it.toString()) })
+                        }
+                        "combo" -> Column {
+                            Text(o.name, style = MaterialTheme.typography.labelLarge)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                for (c in o.choices) FilterChip(selected = value == c, onClick = { e.setOption(o, c) }, label = { Text(c) })
+                            }
+                        }
+                        else -> {
+                            var text by remember(o.name) { mutableStateOf(value) }
+                            val number = o.type == "spin"
+                            val range = if (number && o.min != null && o.max != null) "${o.min} – ${o.max}" else null
+                            OutlinedTextField(
+                                text,
+                                { new ->
+                                    text = if (number) new.filter { it.isDigit() || it == '-' }.take(12) else new
+                                    if (number) {
+                                        val n = text.toLongOrNull()
+                                        if (n != null && (o.min == null || n >= o.min!!) && (o.max == null || n <= o.max!!)) e.setOption(o, n.toString())
+                                    } else e.setOption(o, text)
+                                },
+                                label = { Text(o.name) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                supportingText = range?.let { { Text(it) } },
+                                keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.ok)) } },
     )
 }

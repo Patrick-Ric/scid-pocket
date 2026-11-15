@@ -71,6 +71,26 @@ class GameTree(val startPosition: Position = TextIO.readFEN(TextIO.startPosFEN))
         return pos
     }
 
+    /** The nodes from the first move to [node] (empty for the root). */
+    fun pathTo(node: Node): List<Node> {
+        val path = ArrayList<Node>()
+        var n: Node? = node
+        while (n != null && !n.isRoot) { path.add(n); n = n.parent }
+        path.reverse()
+        return path
+    }
+
+    /** The moves that lead to [node] in UCI notation ("e2e4"); null moves end the list (engines do not know them). */
+    fun uciMovesTo(node: Node): List<String>? {
+        val list = ArrayList<String>()
+        for (n in pathTo(node)) {
+            val m = n.move ?: return null
+            if (m.from == m.to) return null
+            list.add(TextIO.moveToUCIString(m))
+        }
+        return list
+    }
+
     /** All nodes of the main line, without the root. */
     fun mainLine(): List<Node> {
         val list = ArrayList<Node>()
@@ -99,5 +119,35 @@ object San {
         if (move.from == move.to) return "--"
         val s = TextIO.moveToString(pos, move, false, false)
         return if (move.promoteTo != org.petero.droidfish.gamelogic.Piece.EMPTY) PROMOTION.replace(s, "$1=$2") else s
+    }
+}
+
+/** Helpers for lines of moves that come from an engine. */
+object Lines {
+    /**
+     * Turns UCI moves into SAN with move numbers ("12.Nf3 Nc6 13.Bb5"), starting from [start].
+     * Stops at the first move that is not legal. At most [maxMoves] moves.
+     */
+    fun toSan(start: Position, uci: List<String>, maxMoves: Int = 99): String {
+        val pos = Position(start)
+        val ui = UndoInfo()
+        val sb = StringBuilder()
+        var first = true
+        for (u in uci.take(maxMoves)) {
+            val move = legalMove(pos, u) ?: break
+            if (sb.isNotEmpty()) sb.append(' ')
+            if (pos.whiteMove) sb.append(pos.fullMoveCounter).append('.')
+            else if (first) sb.append(pos.fullMoveCounter).append("...")
+            sb.append(San.of(pos, move))
+            pos.makeMove(move, ui)
+            first = false
+        }
+        return sb.toString()
+    }
+
+    /** The legal move of [pos] written as [uci], or null. */
+    fun legalMove(pos: Position, uci: String): Move? {
+        val m = TextIO.UCIstringToMove(uci) ?: return null
+        return org.petero.droidfish.gamelogic.MoveGen.instance.legalMoves(Position(pos)).firstOrNull { it == m }
     }
 }

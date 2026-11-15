@@ -14,37 +14,57 @@ Sicherung: `tools/backup.sh` schreibt Git-Bündel und Archiv nach `/home/pg/Proj
 **Patricks neue Vorgaben vom 15.11. stehen in ENTSCHEIDUNGEN.md E24** (Schwerpunkt Betrachten, keine
 Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fensteraufteilung).
 
-Fertig und am PC geprüft (alles committet):
-- `chess`: `PgnWriter`, `Annotations.kt` (`CommentData`: eval/clk/emt/cal/csl), `PgnReader.readAll`,
-  Chess960-Erkennung, Tag-Wert auf neuer Zeile. Rundlauf lesen→schreiben→lesen: 50 Lichess-Partien
-  + 30 mit Varianten/Pfeilen gleich; Massentest 96.563 Partien weiter 0 Probleme.
-- `chess/analysis/Analysis.kt`: Gewinnprozent, `gameAccuracy`, Lichess-Einstufung, Ampelfarben
-  (`TrafficLight`), Pfeil-Label. Gegen Werte aus dem Tcl-Code von Scid vs PC geprüft
-  (`tools/gen-tl-table.tcl` → `chess/src/test/resources/scid-formulas.txt`, 375 Zeilen, alle gleich).
-- `scid_api.cpp`: `importPgn` (nach `sc_base_import`), Ergebnis Byte für Byte wie tcscid-Import
-  (Carlsen.pgn 3905 Partien u. a.). `hosttest import <basis> <pgn>`.
-- Stockfish 19 lite: `tools/fetch-engines.sh` + `tools/build-engines.sh` bauen ohne Änderung für PC
-  (`engines/build/host/stockfish`) und arm64 (`engines/src/main/jniLibs/arm64-v8a/libstockfish.so`, 2,2 MB).
-- `uci`: `UciEngine` (eigener Prozess, MultiPV, neue Suche ersetzt alte, veraltete Ergebnisse werden
-  nie ausgegeben). Test gegen die PC-Engine: 30 schnelle Stellungswechsel, kein veraltetes Ergebnis.
+### Fertig UND auf dem Moto G30 geprüft (15.11., alles committet)
+- **Baustufe 2 abgenommen:** PGN-Datei umwandeln (Carlsen.pgn, 3905 Partien), Partie ändern und
+  ersetzen, neue Partie mit Partiedaten speichern, Variante anlegen, Favorit/gelöscht, Ziehen,
+  Umwandlungsauswahl (Unterverwandlung), geteilten PGN-Text annehmen, Zuletzt geöffnet. Die auf dem
+  Handy geschriebene Basis: alle 3906 Partien in tcscid Byte für Byte gleich (`tools/compare-tcscid.sh`).
+- **Engine (Wichtig-Liste 5, 7):** Stockfish 19 lite läuft als eigener Prozess (`libstockfish.so`
+  aus dem Bibliotheksordner; AGP packt die Datei aus `engines/src/main/jniLibs` von selbst ein).
+  1,3 Mio. Stellungen/s, Tiefe 18 nach wenigen Sekunden. Dauer-Analyse mit 1-5 Varianten,
+  Ampelpfeile relativ/absolut mit Zahlen wie in Scid vs PC („+“, Zehntelbauern, „M7“/„-M2“),
+  Zeile antippen spielt den Zug, UCI-Optionen-Dialog (alle Optionen der Engine).
+- **Gegen die Engine spielen (6, 11):** von der Brettstellung aus, Farbe, Uhr (Minuten + Zuschlag)
+  oder feste Zeit je Zug, volle Stärke oder Elo 1320-3190. Auf dem Gerät mit fester Zeit gespielt.
+- **Fensteraufteilung (18), E25:** keine untere Leiste mehr. Brett oben; darunter EINE Zeile
+  (⏮ ◀ ▶ ⏭, Engine-Schalter ⚙, rechts der Name des Bereichs mit Auswahlliste); darunter der
+  Bereich, der sich seitlich WISCHEN lässt: Züge, Engine, Partien, Graph, PGN. Hauptbereiche
+  (Brett, Datenbank, Aufgaben, Einstellungen) in einer Schublade hinter ☰ oben links.
+  Dünner Bewertungsbalken direkt unter dem Brett.
 
-Gebaut, aber NICHT auf dem Gerät geprüft (Handy war ab 15.11. nicht mehr per USB erreichbar):
-- Oberfläche Baustufe 2: Speichern/Als neu speichern, Partiedaten-Dialog, neue Basis, Schreibschutz
-  mit einmaliger Nachfrage, Favorit/gelöscht (lang drücken), Ziehen, Umwandlungsauswahl, Zuganimation,
-  Pfeile/Markierungen aus Kommentaren, Materialanzeige, Bewertung/Uhr des Zuges, Autoplay, Varianten
-  einklappen, Figurensymbole, PGN-Datei umwandeln, PGN kopieren/einfügen/teilen/annehmen,
-  Zuletzt geöffnet, Lesezeichen, Gehe zu Partie/Zug, zufällige Partie.
-- **Gerätetest nachholen:** `./gradlew assembleFast`, installieren, jede Funktion oben einmal
-  auslösen; danach eine gespeicherte und eine ersetzte Partie vom Handy holen und mit
-  `tools/compare-tcscid.sh` bzw. tcscid öffnen (Abnahme Baustufe 2).
+### Fertig, nur am PC geprüft (Bilder aus `app/build/shots/`, noch nicht auf dem Gerät ausgelöst)
+- **Partie analysieren (Quick Annotate, 5):** rückwärts, [%eval] an jedem Zug, ?!/?/?? nach
+  Lichess-Regel, bessere Variante bei Fehlern, Tags WhiteAccuracy/BlackAccuracy. Zeit je Zug wählbar.
+- **Bewertungsgraph (16):** Gewinnprozent wie Lichess, Punkte für Fehler, Genauigkeit und
+  Fehlerzahlen je Seite, Antippen/Ziehen springt zum Zug. Nutzt [%eval] aus Lichess-Partien sofort.
+- **PGN-Fenster (10)**, **Partieliste als Bereich unter dem Brett (4)**, **Abspielen mit Zeit je Zug (9)**.
 
-Funde:
+### Werkzeuge (neu)
+- **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
+  alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
+  echter Datenbank (`libscidjni.so` für den PC aus `tools/hosttest.sh`) und echter PC-Engine.
+  Vor jeder Arbeit an der Oberfläche benutzen und die Bilder ansehen.
+- **Handy fernsteuern:** `tools/phone.sh shot|tap|tapx|long|texts|sq|drag` (siehe Kopf der Datei).
+- `tools/fetch-engines.sh`, `tools/build-engines.sh [host|android|all]`, `tools/backup.sh`,
+  `tools/gen-tl-table.tcl` (Vergleichswerte aus dem Tcl-Code von Scid vs PC).
+- Module: `chess` (Regeln, PGN, `analysis/Analysis.kt`), `uci` (`UciEngine`), `scidcore`, `engines`, `app`
+  (`AppViewModel`, `EngineFeatures`, `ui/GameScreen|Panels|BoardView|DatabaseScreen|Dialogs`).
+
+### Funde
 - Scid vs PC liest Tags nicht, deren Wert auf der nächsten Zeile steht (`[Opening\n"..."]`, so in
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-Als Nächstes (Reihenfolge):
-(wird unten laufend fortgeschrieben)
+### Als Nächstes (Reihenfolge nach E24)
+1. Eröffnungsbaum einer Basis („Open Base as Tree“, Nr. 1): Suchschleife in `scid_api.cpp` nach
+   `sc_tree_search` (tkscid.cpp), Bereich „Baum“ unter dem Brett.
+2. Schnelle Zugeingabe wie DroidFish (13), Einstellungen-Bildschirm (Sprache wie Scid vs PC = 15,
+   Brett/Engine-Vorgaben), Eröffnungsbuch (12).
+3. Taktik-Trainer (150.000 Aufgaben aus `scid-bench/tactics/pack/out/lichess-plus.si4`, Oberfläche
+   nach der Lichess-App).
+4. Cloud: Chess.db + Lichess Eval mit Cache (2), Lichess Broadcast (3). Ab da Internet-Berechtigung.
+5. Partieanalyse als Vordergrunddienst (läuft sonst nur bei offenem Bildschirm sicher).
+6. Auf dem Gerät noch auslösen: Partie analysieren, Graph, Uhr-Modus beim Spielen, Abspielen.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 

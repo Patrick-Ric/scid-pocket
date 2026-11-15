@@ -276,3 +276,16 @@ Zugfolgensuche; Filter mit Statistik.
 **Arbeitsweise:** selbstständig, ohne Rückfragen; eigene Verbesserungen dort, wo sie sinnvoll sind;
 das Beste der Apps (auch optisch) kombinieren.
 **Folge:** PLAN.md vierte Fassung (Baustufen neu geordnet), Baustufe 8 „Pflege“ entfällt.
+
+## E25 – Fensteraufteilung: Brett fest, darunter wischbare Bereiche, Hauptmenü als Schublade (15.11.2026)
+**Entscheidung:** Keine untere Navigationsleiste und keine Tab-Zeile. Das Brett steht immer oben.
+Darunter eine einzige Bedienzeile (vier Schritt-Knöpfe, Engine-Schalter, rechts der Name des
+aktuellen Bereichs als Knopf mit Auswahlliste). Der Bereich darunter (Züge, Engine, Partien,
+Graph, PGN, später Baum) wechselt durch seitliches Wischen oder über die Auswahlliste. Die
+Hauptbereiche (Brett, Datenbank, Aufgaben, Einstellungen) liegen in einer Schublade hinter ☰.
+**Begründung:** Auf 720x1600 nimmt das Brett die volle Breite. Eine untere Leiste kostet rund
+80 dp, eine Tab-Zeile rund 48 dp. Der Bereichsname in der ohnehin nötigen Bedienzeile kostet
+nichts, und Wischen ist die schnellste Geste. Die Schublade öffnet sich nur über den Knopf,
+nicht durch Wischen vom Rand: Wischen gehört dem Brett (Figuren ziehen) und den Bereichen.
+**Verworfen:** untere Leiste (Platz), Tab-Zeile (Platz, Patrick: „Tabs nehmen auch Platz weg“),
+Schublade mit Randwischen (stört das Ziehen von Figuren auf der a-Linie).

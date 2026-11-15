@@ -11,6 +11,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.patrickric.scidpocket.ui.MenuButton
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -133,53 +143,57 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
                 if (vm.message === message) vm.message = null
             }
         }
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbar) },
-            bottomBar = {
-                NavigationBar {
-                    TabItem(vm, Tab.Board, R.string.tab_board) { Icon(Icons.Filled.Home, null) }
-                    TabItem(vm, Tab.Database, R.string.tab_database) { Icon(Icons.AutoMirrored.Filled.List, null) }
-                    TabItem(vm, Tab.Analysis, R.string.tab_analysis) { Icon(Icons.Filled.Search, null) }
-                    TabItem(vm, Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
-                    TabItem(vm, Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
+        // Main areas are in a drawer (button at the top left), so that no bar takes room from the
+        // board and the panels. The drawer does not react to swipes on the screen (they belong to
+        // the board and to the panels); it opens with the button only.
+        val drawer = rememberDrawerState(DrawerValue.Closed)
+        val scope = rememberCoroutineScope()
+        val openMenu: () -> Unit = { scope.launch { drawer.open() } }
+        BackHandler(enabled = drawer.isOpen || vm.tab != Tab.Board) {
+            if (drawer.isOpen) scope.launch { drawer.close() } else vm.tab = Tab.Board
+        }
+        ModalNavigationDrawer(
+            drawerState = drawer,
+            gesturesEnabled = drawer.isOpen,
+            drawerContent = {
+                ModalDrawerSheet(Modifier.width(280.dp)) {
+                    Text(stringResource(R.string.app_name), Modifier.padding(start = 28.dp, top = 20.dp, bottom = 12.dp), style = MaterialTheme.typography.titleLarge)
+                    @Composable
+                    fun entry(tab: Tab, label: Int, icon: @Composable () -> Unit) {
+                        NavigationDrawerItem(
+                            label = { Text(stringResource(label)) }, icon = icon, selected = vm.tab == tab,
+                            onClick = { vm.tab = tab; scope.launch { drawer.close() } },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    }
+                    entry(Tab.Board, R.string.tab_board) { Icon(Icons.Filled.Home, null) }
+                    entry(Tab.Database, R.string.tab_database) { Icon(Icons.AutoMirrored.Filled.List, null) }
+                    entry(Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
+                    entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
                 }
             },
-        ) { padding ->
-            val m = Modifier.padding(padding)
-            Dialogs(vm)
-            when (vm.tab) {
-                Tab.Board -> GameScreen(vm, m)
-                Tab.Database -> DatabaseScreen(vm, onRequestFileAccess, m)
-                Tab.Analysis -> Placeholder(R.string.tab_analysis, 3, R.string.analysis_planned, m)
-                Tab.Puzzles -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m)
-                Tab.Settings -> Placeholder(R.string.tab_settings, 6, R.string.settings_planned, m, showVersions = true)
+        ) {
+            Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+                val m = Modifier.padding(padding)
+                Dialogs(vm)
+                when (vm.tab) {
+                    Tab.Board -> GameScreen(vm, openMenu, m)
+                    Tab.Database -> DatabaseScreen(vm, onRequestFileAccess, openMenu, m)
+                    Tab.Analysis, Tab.Puzzles -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m, openMenu)
+                    Tab.Settings -> Placeholder(R.string.tab_settings, 6, R.string.settings_planned, m, openMenu, showVersions = true)
+                }
             }
         }
     }
 }
 
-@Composable
-private fun androidx.compose.foundation.layout.RowScope.TabItem(vm: AppViewModel, tab: Tab, label: Int, icon: @Composable () -> Unit) {
-    NavigationBarItem(
-        selected = vm.tab == tab,
-        onClick = { vm.tab = tab },
-        icon = icon,
-        label = {
-            // Long words ("Einstellungen") shrink instead of being cut off.
-            BasicText(
-                stringResource(label), maxLines = 1,
-                style = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current),
-                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
-            )
-        },
-    )
-}
-
 /** Screen of an area that is planned but not built yet (see PLAN.md). */
 @Composable
-private fun Placeholder(title: Int, stage: Int, text: Int, modifier: Modifier, showVersions: Boolean = false) {
+private fun Placeholder(title: Int, stage: Int, text: Int, modifier: Modifier, onMenu: () -> Unit, showVersions: Boolean = false) {
+  Column(modifier.fillMaxSize()) {
+    MenuButton(onMenu)
     Column(
-        modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -192,4 +206,5 @@ private fun Placeholder(title: Int, stage: Int, text: Int, modifier: Modifier, s
             Text(stringResource(R.string.scid_core, core), style = MaterialTheme.typography.bodySmall)
         }
     }
+}
 }
