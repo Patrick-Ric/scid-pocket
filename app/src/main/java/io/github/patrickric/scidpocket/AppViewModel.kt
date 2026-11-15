@@ -38,7 +38,7 @@ import java.io.File
 enum class Tab { Board, Database, Analysis, Puzzles, Settings }
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
-enum class Panel { Moves, Engine, Tree, Games, Graph, Pgn }
+enum class Panel { Moves, Engine, Tree, Book, Games, Graph, Pgn }
 
 enum class FileKind { Dir, Database, Pgn }
 
@@ -84,14 +84,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var tab by mutableStateOf(Tab.Board)
 
     /** The panel shown below the board. */
-    var panel by mutableStateOf(Panel.entries[prefs.getInt("panel", 0).coerceIn(0, Panel.entries.size - 1)])
+    // stored by name: a new panel must not change the panel the user had chosen
+    var panel by mutableStateOf(Panel.entries.firstOrNull { it.name == prefs.getString("panelName", null) } ?: Panel.Moves)
         private set
 
     fun showPanel(p: Panel) {
         panel = p
-        prefs.edit().putInt("panel", p.ordinal).apply()
+        prefs.edit().putString("panelName", p.name).apply()
         updateTree()
+        updateBook()
     }
+
+    /** Opening books (Polyglot) of the panel "Book" and for the engine when it plays. */
+    val books = OpeningBooks(app, prefs, viewModelScope)
+
+    fun updateBook() { if (panel == Panel.Book && tab == Tab.Board) books.update(position) }
+
+    fun selectBook(book: String) { books.select(book); updateBook() }
 
     /** Analysis, play against the engine, annotation. */
     /** The puzzle trainer (built when the puzzle area is opened the first time). */
@@ -236,6 +245,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         engine.onPositionChanged()
         updateTree()
+        updateBook()
     }
 
     /** The tree was changed from outside this class (annotation): mark as changed and draw again. */

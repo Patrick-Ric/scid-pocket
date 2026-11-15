@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
@@ -209,6 +210,7 @@ private fun PlayDialog(vm: AppViewModel) {
     var perMove by remember { mutableStateOf(2f) }
     var limit by remember { mutableStateOf(false) }
     var elo by remember { mutableStateOf(1600f) }
+    var useBook by remember { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = { vm.dialog = null },
         title = { Text(stringResource(R.string.play_title)) },
@@ -240,6 +242,10 @@ private fun PlayDialog(vm: AppViewModel) {
                     FilterChip(selected = limit, onClick = { limit = true }, label = { Text(stringResource(R.string.play_elo, elo.toInt())) })
                 }
                 if (limit) Slider(elo, { elo = (it / 10).toInt() * 10f }, valueRange = 1320f..3190f)
+                Row(Modifier.fillMaxWidth().clickable { useBook = !useBook }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(checked = useBook, onCheckedChange = null)
+                    Text(stringResource(R.string.play_use_book, vm.books.label(vm.books.selected)), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                }
             }
         },
         confirmButton = {
@@ -252,6 +258,7 @@ private fun PlayDialog(vm: AppViewModel) {
                         incMs = if (clock) increment.toLong() * 1000 else 0,
                         moveTimeMs = if (clock) 0 else (perMove * 1000).toLong(),
                         elo = if (limit) elo.toInt() else 0,
+                        useBook = useBook,
                     )
                 )
             }) { Text(stringResource(R.string.play_start)) }

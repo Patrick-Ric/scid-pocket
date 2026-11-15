@@ -189,7 +189,7 @@
     <string name="panel_tree">Tree</string>
     <string name="tree_no_database">The tree shows which moves were played in this position in the open database. Open a database first.</string>
     <string name="tree_games">%1$d games</string>
-    <string name="tree_columns">Count · Result · Score · Elo</string>
+    <string name="tree_columns">Games · share · result · score · Elo</string>
     <string name="tree_empty">This position does not occur in the database.</string>
     <string name="tree_end">(end)</string>
     <string name="tree_best_games">Best games with this position</string>
@@ -216,4 +216,10 @@
     <string name="tree_base_open">%1$s (open base)</string>
     <string name="tree_base_hint">Another base as reference: the tree comes from it while you look at games of the open base. More bases appear here after you have opened them once.</string>
     <string name="tree_loading_index">The index of the base is loaded (only for the first search after opening; for millions of games this takes a few seconds) …</string>
+    <string name="panel_book">Book</string>
+    <string name="book_columns">Share · weight</string>
+    <string name="book_empty">No book moves in this position.</string>
+    <string name="book_choose">Opening book</string>
+    <string name="book_hint">The four books of Scid vs PC come with the app. Further Polyglot books (.bin) are found in the folder scid and in the folder of the open base.</string>
+    <string name="play_use_book">Engine plays from the opening book (%1$s)</string>
 </resources>

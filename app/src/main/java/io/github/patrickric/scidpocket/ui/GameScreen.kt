@@ -162,6 +162,7 @@ internal fun panelName(p: Panel): Int = when (p) {
     Panel.Moves -> R.string.panel_moves
     Panel.Engine -> R.string.panel_engine
     Panel.Tree -> R.string.panel_tree
+    Panel.Book -> R.string.panel_book
     Panel.Games -> R.string.panel_games
     Panel.Graph -> R.string.panel_graph
     Panel.Pgn -> R.string.panel_pgn
@@ -178,6 +179,7 @@ private fun PanelPager(vm: AppViewModel, modifier: Modifier) {
             Panel.Moves -> MovesPanel(vm)
             Panel.Engine -> EnginePanel(vm)
             Panel.Tree -> TreePanel(vm)
+            Panel.Book -> BookPanel(vm)
             Panel.Games -> GamesPanel(vm)
             Panel.Graph -> GraphPanel(vm)
             Panel.Pgn -> PgnPanel(vm)

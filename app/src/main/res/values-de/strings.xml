@@ -188,7 +188,7 @@
     <string name="panel_tree">Baum</string>
     <string name="tree_no_database">Der Baum zeigt, welche Züge in der geöffneten Datenbank in dieser Stellung gespielt wurden. Dazu muss eine Datenbank geöffnet sein.</string>
     <string name="tree_games">%1$d Partien</string>
-    <string name="tree_columns">Anzahl · Ergebnis · Erfolg · Elo</string>
+    <string name="tree_columns">Anzahl · Anteil · Ergebnis · Erfolg · Elo</string>
     <string name="tree_empty">Diese Stellung kommt in der Datenbank nicht vor.</string>
     <string name="tree_end">(Ende)</string>
     <string name="tree_best_games">Beste Partien mit dieser Stellung</string>
@@ -215,4 +215,10 @@
     <string name="tree_base_open">%1$s (offene Basis)</string>
     <string name="tree_base_hint">Eine andere Basis als Referenz: Der Baum kommt aus ihr, während du Partien der offenen Basis ansiehst. Weitere Basen erscheinen hier, sobald du sie einmal geöffnet hast.</string>
     <string name="tree_loading_index">Der Index der Basis wird geladen (nur bei der ersten Suche nach dem Öffnen; bei Millionen Partien dauert das einige Sekunden) …</string>
+    <string name="panel_book">Buch</string>
+    <string name="book_columns">Anteil · Gewicht</string>
+    <string name="book_empty">Keine Buchzüge in dieser Stellung.</string>
+    <string name="book_choose">Eröffnungsbuch</string>
+    <string name="book_hint">Die vier Bücher von Scid vs PC sind dabei. Weitere Polyglot-Bücher (.bin) werden im Ordner scid und im Ordner der offenen Basis gefunden.</string>
+    <string name="play_use_book">Engine spielt aus dem Eröffnungsbuch (%1$s)</string>
 </resources>

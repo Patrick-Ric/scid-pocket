@@ -67,7 +67,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 
 - **Taktik-Trainer (E24 Taktik), 15.11. abends (Opus), auf dem Moto G30 geprüft:**
   - Daten: die ersten 150.000 Aufgaben von `scid-bench/tactics/pack/out/lichess-plus.si4`
-    (`tools/make-puzzles.sh`, rund 10 min; Ergebnis `build/puzzle-assets/puzzles/puzzles.s?4`, 18,9 MB,
+    (`tools/make-puzzles.sh`, rund 10 min; Ergebnis `build/extra-assets/puzzles/puzzles.s?4`, 18,9 MB,
     NICHT im Git, wird als Asset eingepackt; APK 10,6 MB). Alle 150.000 Partien Byte für Byte gleich mit
     der Quelle (md5 über `hosttest pgns`). Alle 73 Themen (seltenstes 137), Wertungen 200-3200.
     **Vor `assembleFast` auf einem neuen Rechner zuerst `tools/make-puzzles.sh` laufen lassen.**
@@ -85,6 +85,18 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - Texte aus den Übersetzungen der Lichess-App (`tools/gen-puzzle-strings.py` ->
     `res/values*/puzzle_strings.xml`); Beschreibung „Umwandlung“ fehlt dort, eigener Text.
   - Test `ScreenshotTest.puzzles` spielt echte Aufgaben (falsch, richtig, Hinweis, Lösung).
+
+- **Eröffnungsbuch (12), 15.11. abends (Opus), nur am PC geprüft:** Polyglot-Leser
+  `chess/.../PolyglotBook.kt` (Hash + Zufallstabelle unverändert aus DroidFish als
+  `org/petero/droidfish/book/PolyglotHash.java`); Test mit allen Schlüsseln der Polyglot-Spezifikation
+  (auch En passant) und gm2600.bin. Die vier Bücher von Scid vs PC (gm2600, Elo2400, Performance,
+  varied; 5,8 MB) als Assets (`tools/make-puzzles.sh` kopiert sie nach `build/extra-assets/books`),
+  weitere .bin aus /sdcard/scid und dem Ordner der offenen Basis. Bereich „Buch“ unter dem Brett
+  (einzeilig: Zug, Balken, Anteil, Gewicht; Antippen spielt), Auswahl im Kopf. Spielen gegen die
+  Engine: „Engine spielt aus dem Eröffnungsbuch“ (Standard an), Buchzug nach 0,4 s. APK 14,2 MB.
+  Gemerkter Bereich jetzt per Name (prefs „panelName“), nicht mehr per Nummer.
+- **Baum einzeilig (Patrick 15.11.):** Zug, Anzahl, Anteil, schmaler Ergebnisbalken (44 dp), Erfolg, Elo;
+  das Durchschnittsjahr entfällt dafür.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
@@ -107,8 +119,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
    offene Basis oder eine zuletzt geöffnete als Referenz („⇄ Caissabase“), gemerkt in prefs „treeRef“;
    „beste Partien“ öffnen dann die Referenzbasis. Erste Suche je Basis: Hinweis „Index wird geladen“
    (Moto G30, Caissabase als Referenz zu einer Carlsen-Partie: rund 16 s, danach 422.144 Partien nach 1.e4 e5).
-2. (erledigt: schnelle Zugeingabe, Einstellungen, Sprache de/en.) Offen: Eröffnungsbuch (12);
-   weitere Sprachen wie in Scid vs PC (KI-Übersetzung, siehe Scid-i18n-Plan).
+2. (erledigt: schnelle Zugeingabe, Einstellungen, Sprache de/en, Eröffnungsbuch.) Offen: Buch auf
+   dem Gerät prüfen; weitere Sprachen wie in Scid vs PC (KI-Übersetzung, siehe Scid-i18n-Plan).
 3. (erledigt: Taktik-Trainer.) Offen dazu: Aufgaben-Statistik/Dashboard, Puzzle Streak/Storm.
 4. Cloud: Chess.db + Lichess Eval mit Cache (2), Lichess Broadcast (3). Ab da Internet-Berechtigung.
 5. Partieanalyse als Vordergrunddienst (läuft sonst nur bei offenem Bildschirm sicher).

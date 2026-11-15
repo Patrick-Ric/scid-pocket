@@ -40,6 +40,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -475,28 +477,33 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
             for (m in tree.moves) {
                 val end = m.san == "[end]"
+                // One line per move (Patrick, 15.11.): move, games, share, narrow result bar, score, Elo.
                 Row(
-                    Modifier.fillMaxWidth().clickable(enabled = !end) { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 5.dp),
+                    Modifier.fillMaxWidth().clickable(enabled = !end) { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         if (end) stringResource(R.string.tree_end) else if (vm.figurines) figurine(m.san) else m.san,
-                        Modifier.width(62.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        Modifier.width(56.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
                         color = if (end) dim else MaterialTheme.colorScheme.onSurface,
                     )
-                    Column(Modifier.width(74.dp)) {
-                        Text(String.format("%,d", m.total), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                        Text(String.format("%.1f %%", m.total * 100.0 / tree.total.coerceAtLeast(1)), style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1)
-                    }
+                    Text(String.format("%,d", m.total), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    Text(
+                        String.format("%.1f%%", m.total * 100.0 / tree.total.coerceAtLeast(1)), Modifier.width(52.dp),
+                        style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
+                    )
                     // results: White wins | draws | Black wins
-                    ResultBar(m.whiteWins, m.draws + m.noResult, m.blackWins, Modifier.weight(1f).height(16.dp))
+                    ResultBar(m.whiteWins, m.draws + m.noResult, m.blackWins, Modifier.padding(start = 8.dp).width(44.dp).height(9.dp))
                     // score from the point of view of the side to move, as it helps to choose a move
                     val score = if (whiteToMove) m.whiteScore else 100 - m.whiteScore
-                    Text(String.format("%.0f %%", score), Modifier.width(50.dp).padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1)
-                    Column(Modifier.width(40.dp), horizontalAlignment = Alignment.End) {
-                        Text(if (m.averageElo > 0) m.averageElo.toString() else "–", style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                        Text(if (m.averageYear > 0) m.averageYear.toString() else "", style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1)
-                    }
+                    Text(
+                        String.format("%.0f%%", score), Modifier.width(44.dp), style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium, maxLines = 1, textAlign = TextAlign.End,
+                    )
+                    Text(
+                        if (m.averageElo > 0) m.averageElo.toString() else "–", Modifier.width(44.dp),
+                        style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
+                    )
                 }
                 HorizontalDivider()
             }
@@ -534,5 +541,81 @@ private fun ResultBar(white: Int, draws: Int, black: Int, modifier: Modifier) {
         drawRect(Color(0xFF9A9A9A), Offset(w, 0f), Size(d, size.height))
         drawRect(Color(0xFF2B2B2B), Offset(w + d, 0f), Size(size.width - w - d, size.height))
         drawRect(outline, size = size, style = Stroke(1.dp.toPx()))
+    }
+}
+
+// ---------------------------------------------------------------------------- opening book
+
+/** Moves of the opening book (Polyglot), one line each: move, share as bar and number, weight. Tap = play. */
+@Composable
+fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val b = vm.books
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    LaunchedEffect(Unit) { vm.updateBook() }
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            var choose by remember { mutableStateOf(false) }
+            Box(Modifier.weight(1f)) {
+                Text(
+                    b.label(b.selected) + " ▾", Modifier.clickable { choose = true }.padding(vertical = 4.dp),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
+                    Text(
+                        stringResource(R.string.book_choose), Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    )
+                    val list = remember(choose) { b.available(listOf(vm.dbPath?.let { java.io.File(it).parentFile })) }
+                    for (book in list) {
+                        DropdownMenuItem(
+                            text = { Text((if (book == b.selected) "● " else "○ ") + b.label(book)) },
+                            onClick = { choose = false; vm.selectBook(book) },
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.book_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
+                        style = MaterialTheme.typography.bodySmall, color = dim,
+                    )
+                }
+            }
+            Text(stringResource(R.string.book_columns), style = MaterialTheme.typography.labelSmall, color = dim)
+        }
+        HorizontalDivider()
+        val err = b.error
+        if (err != null) {
+            Text(stringResource(R.string.engine_error, err), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+            return@Column
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            if (b.moves.isEmpty() && b.movesFen.isNotEmpty()) {
+                Text(stringResource(R.string.book_empty), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
+            }
+            val barColor = MaterialTheme.colorScheme.primary
+            val track = MaterialTheme.colorScheme.surfaceVariant
+            for (m in b.moves) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (vm.figurines) figurine(m.san) else m.san, Modifier.width(64.dp),
+                        style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    )
+                    Canvas(Modifier.weight(1f).height(9.dp)) {
+                        drawRect(track)
+                        drawRect(barColor, size = Size(size.width * m.share.toFloat(), size.height))
+                    }
+                    Text(
+                        String.format("%.1f%%", m.share * 100), Modifier.width(58.dp),
+                        style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, textAlign = TextAlign.End,
+                    )
+                    Text(
+                        m.weight.toString(), Modifier.width(56.dp),
+                        style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
+                    )
+                }
+                HorizontalDivider()
+            }
+        }
     }
 }

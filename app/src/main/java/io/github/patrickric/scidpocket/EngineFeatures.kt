@@ -43,7 +43,8 @@ class EngineArrow(val from: Int, val to: Int, val color: Int, val label: String,
 class EngineLine(val rank: Int, val scoreText: String, val depth: Int, val san: String, val firstMove: Move?, val color: Int)
 
 /** A game against the engine. Times in milliseconds. [moveTimeMs] > 0: fixed time per engine move, no clocks. */
-class PlayState(val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int)
+/** [useBook]: the engine plays moves of the opening book while there are any (as in DroidFish). */
+class PlayState(val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int, val useBook: Boolean = false)
 
 /**
  * Everything that needs the chess engine: analysis of the current position (arrows, lines),
@@ -342,9 +343,25 @@ class EngineFeatures(
         }
         // The engine only moves at the end of the line (the user may step back and look).
         if (pos.whiteMove == p.userWhite || vm.node.children.isNotEmpty()) { thinking = false; engine?.cancel(); return }
+        val node = vm.node
+        if (p.useBook) {
+            val bookMove = vm.books.pick(pos)
+            if (bookMove != null) {
+                val id = ++requestId
+                thinking = true
+                // a short pause, so that the move is seen as an answer
+                scope.launch {
+                    delay(BOOK_MOVE_DELAY)
+                    if (id != requestId || play !== p || vm.node !== node) return@launch
+                    thinking = false
+                    if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.incMs else blackClockMs += p.incMs }
+                    vm.playMoveFromEngine(bookMove, userChoice = false)
+                }
+                return
+            }
+        }
         val e = ensureEngine() ?: run { stopPlay(); return }
         val id = ++requestId
-        val node = vm.node
         if (p.elo > 0) { e.setOption("UCI_LimitStrength", "true"); e.setOption("UCI_Elo", p.elo.toString()) }
         else e.setOption("UCI_LimitStrength", "false")
         val own = if (pos.whiteMove) whiteClockMs else blackClockMs
@@ -508,6 +525,7 @@ class EngineFeatures(
     companion object {
         /** Most engine lines the user can choose (Scid vs PC allows more, but on a phone screen ten is plenty). */
         const val MAX_LINES = 10
+        const val BOOK_MOVE_DELAY = 400L
         private const val TAG = "ScidPocket"
 
         /** "+0.35", "-1.20", "#5", "#-3" (White's view). */

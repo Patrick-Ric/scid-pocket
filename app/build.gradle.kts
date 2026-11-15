@@ -54,7 +54,8 @@ android {
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("java.library.path", rootProject.file("scidcore/build/host").absolutePath)
                 it.systemProperty("scidpocket.root", rootProject.projectDir.absolutePath)
-                it.systemProperty("scidpocket.puzzles", rootProject.file("build/puzzle-assets/puzzles/puzzles").absolutePath)
+                it.systemProperty("scidpocket.puzzles", rootProject.file("build/extra-assets/puzzles/puzzles").absolutePath)
+                it.systemProperty("scidpocket.books", rootProject.file("build/extra-assets/books").absolutePath)
                 it.systemProperty("scidpocket.engine", rootProject.file("engines/build/host/stockfish").absolutePath)
                 it.maxHeapSize = "2g"
             }
@@ -62,7 +63,7 @@ android {
     }
 
     // The puzzle package (150000 Lichess puzzles as Scid base, 19 MB) is made by tools/make-puzzles.sh.
-    sourceSets["main"].assets.srcDir(rootProject.file("build/puzzle-assets"))
+    sourceSets["main"].assets.srcDir(rootProject.file("build/extra-assets"))
 
     dependenciesInfo {
         includeInApk = false
