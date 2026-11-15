@@ -46,6 +46,19 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                // Screenshot tests on the PC (Robolectric + Roborazzi): pictures go to app/build/shots/.
+                it.systemProperty("roborazzi.test.record", "true")
+                it.systemProperty("java.library.path", rootProject.file("scidcore/build/host").absolutePath)
+                it.systemProperty("scidpocket.root", rootProject.projectDir.absolutePath)
+                it.maxHeapSize = "2g"
+            }
+        }
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -87,4 +100,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.79.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.79.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.test:core:1.7.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

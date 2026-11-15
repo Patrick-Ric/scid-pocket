@@ -124,4 +124,5 @@
     <string name="menu_unfavorite">Favorit entfernen</string>
     <string name="menu_delete">Als gelöscht markieren</string>
     <string name="menu_undelete">Löschmarkierung entfernen</string>
+    <string name="board_description">Schachbrett</string>
 </resources>

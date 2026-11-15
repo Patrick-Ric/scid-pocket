@@ -190,7 +190,7 @@ object PgnReader {
                         line.dead = true
                         continue
                     }
-                    val san = if (move.from == move.to) "--" else TextIO.moveToString(line.pos, move, false, false)
+                    val san = San.of(line.pos, move)
                     val node = line.node.addChild(move, san)
                     if (move.from == move.to) line.pos.setWhiteMove(!line.pos.whiteMove) else line.pos.makeMove(move, ui)
                     if (line.pendingComment.isNotEmpty()) {

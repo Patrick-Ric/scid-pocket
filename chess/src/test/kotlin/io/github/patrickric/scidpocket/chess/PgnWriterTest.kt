@@ -76,6 +76,12 @@ class PgnWriterTest {
         assertEquals(listOf("e4", "c5"), games[0].mainLine().map { it.san })
     }
 
+    @Test fun promotionHasEqualsSign() {
+        val g = PgnReader.read("[FEN \"8/4P1k1/8/8/8/8/6K1/8 w - - 0 1\"]\n\n1. e8N+ Kf8 *")
+        assertEquals(listOf("e8=N+", "Kf8"), g.mainLine().map { it.san })
+        assertTrue(PgnWriter.write(g, 0).endsWith("1. e8=N+ Kf8 *\n"))
+    }
+
     @Test fun fenGame() {
         val g = PgnReader.read("[FEN \"1rbr2k1/p4ppB/1pp1p3/8/8/5Q2/q1P1N1PP/3RK3 b - - 0 21\"]\n\n21...Kxh7 22.Qh5+ Kg8 23.Rxd8# *")
         val text = PgnWriter.write(g, 0)

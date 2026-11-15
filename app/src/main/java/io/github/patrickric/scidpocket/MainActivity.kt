@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
+internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val colors = when {

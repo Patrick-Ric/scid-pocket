@@ -89,3 +89,15 @@ class GameTree(val startPosition: Position = TextIO.readFEN(TextIO.startPosFEN))
         return if (halfFromStart % 2 == 0) "$full." else "$full..."
     }
 }
+
+/** Standard algebraic notation as PGN wants it. */
+object San {
+    private val PROMOTION = Regex("([a-h][18])([QRBN])")
+
+    /** SAN of [move] in [pos] (the position before the move), with "=" for promotions: "e8=Q+". */
+    fun of(pos: Position, move: Move): String {
+        if (move.from == move.to) return "--"
+        val s = TextIO.moveToString(pos, move, false, false)
+        return if (move.promoteTo != org.petero.droidfish.gamelogic.Piece.EMPTY) PROMOTION.replace(s, "$1=$2") else s
+    }
+}

@@ -32,7 +32,11 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import io.github.patrickric.scidpocket.R
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -94,6 +98,7 @@ fun BoardView(
     val onDropState by rememberUpdatedState(onDrop)
     val positionState by rememberUpdatedState(position)
     val measurer = rememberTextMeasurer()
+    val boardDescription = stringResource(R.string.board_description)
 
     var dragFrom by remember { mutableIntStateOf(-1) }
     var dragPos by remember { mutableStateOf(Offset.Zero) }
@@ -114,6 +119,7 @@ fun BoardView(
     Canvas(
         modifier
             .aspectRatio(1f)
+            .semantics { contentDescription = boardDescription }
             .pointerInput(flipped) {
                 fun squareAt(p: Offset): Int {
                     if (p.x < 0 || p.y < 0 || p.x >= size.width || p.y >= size.height) return -1

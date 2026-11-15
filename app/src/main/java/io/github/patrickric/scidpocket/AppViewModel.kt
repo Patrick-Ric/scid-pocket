@@ -18,6 +18,7 @@ import io.github.patrickric.scidpocket.chess.GameTree
 import io.github.patrickric.scidpocket.chess.Node
 import io.github.patrickric.scidpocket.chess.PgnReader
 import io.github.patrickric.scidpocket.chess.PgnWriter
+import io.github.patrickric.scidpocket.chess.San
 import io.github.patrickric.scidpocket.scidcore.GameHeader
 import io.github.patrickric.scidpocket.scidcore.ScidDatabase
 import kotlinx.coroutines.Dispatchers
@@ -258,7 +259,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         stopAutoplay()
         val existing = node.children.firstOrNull { it.move == move }
         if (existing != null) { goTo(existing, animate); return }
-        val san = TextIO.moveToString(Position(position), move, false, false)
+        val san = San.of(Position(position), move)
         val child = node.addChild(Move(move), san)
         modified = true
         treeVersion++

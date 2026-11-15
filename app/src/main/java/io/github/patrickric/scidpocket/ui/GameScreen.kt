@@ -322,15 +322,18 @@ private fun buildMoveText(
         val plainLink = TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.None))
         val bracketStyle = SpanStyle(color = variationColor, fontWeight = FontWeight.Bold)
 
-        fun comment(raw: String) {
-            if (raw.isEmpty()) return
+        /** Appends the visible part of a comment; returns false if there is nothing to show. */
+        fun comment(raw: String): Boolean {
+            if (raw.isEmpty()) return false
             val shown = if (raw.contains("[%")) CommentData.parse(raw).text else raw
-            if (shown.isEmpty()) return
+            if (shown.isEmpty()) return false
             withStyle(commentStyle) { append(shown) }
             append(' ')
+            return true
         }
 
-        fun move(n: Node, forceNumber: Boolean, depth: Int) {
+        /** Returns true if a comment was shown after the move (then the next move needs its number). */
+        fun move(n: Node, forceNumber: Boolean, depth: Int): Boolean {
             comment(n.commentBefore)
             val number = game.moveNumber(n)
             val white = !number.endsWith("...")
@@ -352,7 +355,7 @@ private fun buildMoveText(
                 }
             }
             append(' ')
-            comment(n.commentAfter)
+            return comment(n.commentAfter)
         }
 
         fun line(start: Node, depth: Int, firstNeedsNumber: Boolean) {
@@ -360,8 +363,7 @@ private fun buildMoveText(
             var force = firstNeedsNumber
             while (true) {
                 val main = parent.mainChild ?: break
-                move(main, force, depth)
-                force = main.commentAfter.isNotEmpty()
+                force = move(main, force, depth)
                 for (i in 1 until parent.children.size) {
                     val v = parent.children[i]
                     if (v in collapsed) {
@@ -373,8 +375,8 @@ private fun buildMoveText(
                         withLink(LinkAnnotation.Clickable("fold", styles = plainLink, linkInteractionListener = { onFold(v) })) {
                             withStyle(bracketStyle) { append("( ") }
                         }
-                        move(v, true, depth + 1)
-                        line(v, depth + 1, v.commentAfter.isNotEmpty())
+                        val commented = move(v, true, depth + 1)
+                        line(v, depth + 1, commented)
                         withStyle(bracketStyle) { append(") ") }
                     }
                     force = true
