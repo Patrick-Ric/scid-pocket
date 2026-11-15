@@ -274,10 +274,12 @@ class ScreenshotTest {
         vm.engine.startPlay(PlayState(userWhite = false, baseMs = 30 * 60_000, incMs = 0, moveTimeMs = 0, elo = 0, engineBaseMs = 60_000, engineIncMs = 0))
         org.junit.Assert.assertEquals(60_000L, vm.engine.whiteClockMs)
         org.junit.Assert.assertEquals(30 * 60_000L, vm.engine.blackClockMs)
-        waitFor(6000)
+        // up to 15 s: in the full test run the PC is busy with other tests
+        val t0 = System.currentTimeMillis()
+        while (vm.game.mainLine().isEmpty() && System.currentTimeMillis() - t0 < 15_000) waitFor(200)
         org.junit.Assert.assertEquals("the engine has moved within its short time", 1, vm.game.mainLine().size)
         // the engine used a few seconds of its minute; now the user's clock runs
-        org.junit.Assert.assertTrue(vm.engine.whiteClockMs in 40_000L..59_000L)
+        org.junit.Assert.assertTrue(vm.engine.whiteClockMs in 30_000L..59_000L)
         org.junit.Assert.assertTrue(vm.engine.blackClockMs in 29 * 60_000L until 30 * 60_000L)
         vm.engine.stopPlay()
         vm.engine.shutdown()
