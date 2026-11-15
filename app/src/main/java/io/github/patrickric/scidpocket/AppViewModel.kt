@@ -21,6 +21,7 @@ import io.github.patrickric.scidpocket.chess.PgnWriter
 import io.github.patrickric.scidpocket.chess.San
 import io.github.patrickric.scidpocket.scidcore.GameHeader
 import io.github.patrickric.scidpocket.scidcore.ScidDatabase
+import io.github.patrickric.scidpocket.scidcore.TreeResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,7 +38,7 @@ import java.io.File
 enum class Tab { Board, Database, Analysis, Puzzles, Settings }
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
-enum class Panel { Moves, Engine, Games, Graph, Pgn }
+enum class Panel { Moves, Engine, Tree, Games, Graph, Pgn }
 
 enum class FileKind { Dir, Database, Pgn }
 
@@ -89,6 +90,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun showPanel(p: Panel) {
         panel = p
         prefs.edit().putInt("panel", p.ordinal).apply()
+        updateTree()
     }
 
     /** Analysis, play against the engine, annotation. */
@@ -190,6 +192,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             else -> null
         }
         engine.onPositionChanged()
+        updateTree()
     }
 
     /** The tree was changed from outside this class (annotation): mark as changed and draw again. */
@@ -567,6 +570,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 dbWritable = !opened.readOnly
                 gameCount = count
                 addRecent(file.path)
+                updateTree()
                 if (then != null) then()
                 else if (thenGame in 0 until count) loadGameNow(thenGame, ply)
             } catch (e: Exception) {
@@ -590,8 +594,67 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         gameCount = 0
         pages.clear()
         pagesLoading.clear()
+        treeJob?.cancel()
+        old?.cancelTree()
+        tree = null
+        treeBestGames = emptyList()
+        treeBusy = false
         if (!keepGame && gameIndex >= 0) { gameIndex = -1; modified = false }
         if (old != null) viewModelScope.launch(Dispatchers.IO) { old.close() }
+    }
+
+    // ---- opening tree of the open database
+
+    var tree: TreeResult? by mutableStateOf(null)
+        private set
+    var treeBestGames: List<GameHeader> by mutableStateOf(emptyList())
+        private set
+    var treeBusy by mutableStateOf(false)
+        private set
+    var treeProgress by mutableStateOf(0f)
+        private set
+    private var treeJob: Job? = null
+
+    /** Searches the tree for the current position, if the tree panel is shown and a database is open. */
+    fun updateTree() {
+        val d = db
+        if (panel != Panel.Tree || d == null || tab != Tab.Board) return
+        val fen = TextIO.toFEN(position)
+        if (tree?.fen == fen && !treeBusy) return
+        treeJob?.cancel()
+        d.cancelTree()
+        treeBusy = true
+        treeProgress = 0f
+        treeJob = viewModelScope.launch {
+            val progress = launch { while (isActive) { delay(150); treeProgress = d.treeProgress.toFloat() } }
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    val t0 = System.nanoTime()
+                    val r = d.tree(fen) ?: return@withContext null
+                    Log.i(TAG, "tree: ${r.total} games, ${r.moves.size} moves, ${(System.nanoTime() - t0) / 1_000_000} ms")
+                    r to r.bestGames.take(25).mapNotNull { g -> d.headers(g, 1).firstOrNull() }
+                }
+                if (result != null && db === d) {
+                    tree = result.first
+                    treeBestGames = result.second
+                }
+                treeBusy = false
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "tree", e)
+                treeBusy = false
+                message = UiMessage(R.string.error_open, e.message ?: e.toString())
+            } finally {
+                progress.cancel()
+            }
+        }
+    }
+
+    /** Plays a move of the tree (SAN) on the board. */
+    fun playSan(san: String) {
+        val move = try { TextIO.stringToMove(Position(position), san) } catch (e: RuntimeException) { null } ?: return
+        if (MoveGen.instance.legalMoves(Position(position)).any { it == move }) playMove(move, animate = true)
     }
 
     fun header(index: Int): GameHeader? = pages[index / PAGE]?.getOrNull(index % PAGE)
@@ -694,6 +757,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     if (db !== d) return@launch
                     gameCount = d.gameCount
                     pages.clear()
+                    this@AppViewModel.tree = null
+                    updateTree()
                     if (game === tree) { gameIndex = result.gameIndex; modified = false }
                     message = when {
                         result.warnings.isNotEmpty() -> UiMessage(R.string.saved_with_warnings, result.warnings.lines().first())

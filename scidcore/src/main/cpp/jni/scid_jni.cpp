@@ -125,6 +125,23 @@ JNI_FN(void, cancelImport)(JNIEnv* env, jclass, jlong handle) {
     guarded<int>(env, 0, [&] { db(env, handle)->cancelImport(); return 0; });
 }
 
+// Returns null if the search was cancelled.
+JNI_FN(jbyteArray, tree)(JNIEnv* env, jclass, jlong handle, jbyteArray fen) {
+    return guarded<jbyteArray>(env, nullptr, [&]() -> jbyteArray {
+        std::string out;
+        if (!db(env, handle)->tree(bytes(env, fen), out)) return nullptr;
+        return toArray(env, out);
+    });
+}
+
+JNI_FN(jdouble, treeProgress)(JNIEnv* env, jclass, jlong handle) {
+    return guarded<jdouble>(env, 0.0, [&] { return (jdouble)db(env, handle)->treeProgress(); });
+}
+
+JNI_FN(void, cancelTree)(JNIEnv* env, jclass, jlong handle) {
+    guarded<int>(env, 0, [&] { db(env, handle)->cancelTree(); return 0; });
+}
+
 JNI_FN(void, setFlag)(JNIEnv* env, jclass, jlong handle, jint index, jint flag, jboolean on) {
     guarded<int>(env, 0, [&] {
         if (index < 0 || flag < 0) throw Error{scidapi::ERR_BadArgument, "negative game number or flag"};

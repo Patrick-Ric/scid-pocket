@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <map>
 #include <mutex>
 #include <string>
 
@@ -54,6 +55,13 @@ public:
     double importProgress() const;      // 0..1
     void cancelImport();
 
+    // Opening tree: all moves played in the position [fen] in this database, with statistics.
+    // Text result (see scid_api.cpp). Returns false if cancelTree() was called meanwhile.
+    // Results are cached; treeProgress() and cancelTree() may be called from another thread.
+    bool tree(const std::string& fen, std::string& out);
+    double treeProgress() const;
+    void cancelTree();
+
     // Sets or clears one flag of a game (flag = Scid IDX_FLAG_* number, for example 3 = deleted).
     void setFlag(uint32_t index, uint32_t flag, bool on);
 
@@ -63,6 +71,10 @@ private:
     uint32_t storeGame(int64_t index, bool finish);
     std::atomic<uint64_t> importDone_{0}, importTotal_{0};
     std::atomic<bool> importCancel_{false};
+    std::map<std::string, std::string> treeCache_;
+    std::atomic<uint32_t> treeDone_{0}, treeTotal_{0};
+    std::atomic<bool> treeCancel_{false};
+    bool treeIsStart_ = false;
     DbImpl* d_ = nullptr;
     bool readOnly_ = true;
     std::string basePath_;

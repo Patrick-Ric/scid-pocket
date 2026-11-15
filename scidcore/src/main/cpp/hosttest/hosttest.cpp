@@ -8,6 +8,7 @@
 //   hosttest save  <base> <index|-1> <pgnfile>   saves the PGN text of the file as game <index> (-1 = append)
 //   hosttest flag  <base> <index> <flag> <0|1>
 //   hosttest import <base> <pgnfile>    appends all games of the PGN file (creates <base> if it is not there)
+//   hosttest tree  <base> <fen>         opening tree of the position
 //   hosttest all   <base> [step]        decodes every step-th game, prints a checksum (speed and crash test)
 #include "scid_api.h"
 
@@ -121,6 +122,13 @@ int main(int argc, char** argv) {
             uint32_t g = db->saveGame(atoll(argv[3]), pgn, &warn);
             printf("saved as game %u, games now: %u\n", g, db->gameCount());
             if (!warn.empty()) printf("warnings: %s\n", warn.c_str());
+        } else if (cmd == "tree" && argc >= 4) {
+            std::string out;
+            auto t0 = std::chrono::steady_clock::now();
+            db->tree(argv[3], out);
+            double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            fputs(out.c_str(), stdout);
+            fprintf(stderr, "%.0f ms\n", ms);
         } else if (cmd == "flag" && argc >= 6) {
             db->setFlag(atoi(argv[3]), atoi(argv[4]), atoi(argv[5]) != 0);
         } else if (cmd == "all") {

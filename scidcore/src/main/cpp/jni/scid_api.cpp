@@ -10,9 +10,15 @@
 #include "tokens.h"
 #include "dstring.h"
 #include "mfile.h"
+#include "stored.h"
+#include "matsig.h"
+#include "position.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <vector>
 #include <cstring>
+#include <thread>
 #include <string>
 #include <sys/stat.h>
 
@@ -254,6 +260,7 @@ uint32_t Db::storeGame(int64_t index, bool finish) {
     }
     check(idx.WriteEntries(&iE, gNumber, 1), "cannot write index file (.si4)");
     if (finish) check(idx.WriteHeader(), "cannot write index header (.si4)");
+    treeCache_.clear();
     return gNumber;
 }
 
@@ -347,6 +354,207 @@ void Db::setFlag(uint32_t index, uint32_t flag, bool on) {
     check(d_->idx.WriteEntries(&ie, index, 1), "cannot write index file (.si4)");
     check(d_->idx.WriteHeader(), "cannot write index header (.si4)");
 }
+
+// ---- opening tree ---------------------------------------------------------------------
+// Follows sc_tree_search() and treeMatchGame()/treeAddGame() in tkscid.cpp of Scid vs PC:
+// the same shortcuts (stored lines, home pawn signature, material signature) decide which
+// games must be decoded at all.
+
+static std::mutex treeGlobalMutex;      // StoredLine keeps its games in static variables
+
+struct TreeNode {
+    simpleMoveT sm;
+    char san[16];
+    uint32_t freq[NUM_RESULT_TYPES] = {0, 0, 0, 0};
+    uint32_t total = 0, eloCount = 0, perfCount = 0, yearCount = 0;
+    uint64_t eloSum = 0, perfSum = 0, yearSum = 0;
+};
+
+bool Db::tree(const std::string& fen, std::string& out) {
+    out.clear();
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto cached = treeCache_.find(fen);
+    if (cached != treeCache_.end()) { out = cached->second; return true; }
+    std::lock_guard<std::mutex> global(treeGlobalMutex);
+    treeCancel_ = false;
+    treeDone_ = 0;
+
+    Position pos;
+    if (pos.ReadFromFEN(fen.c_str()) != OK) throw Error{ERR_BadArgument, "bad FEN for tree search"};
+    Index& idx = d_->idx;
+    const uint32_t numGames = idx.GetNumGames();
+    treeTotal_ = numGames ? numGames : 1;
+    const matSigT msig = matsig_Make(pos.GetMaterial());
+    const uint hpSig = pos.GetHPSig();
+    StoredLine storedLine(&pos);
+    {
+        Position start;
+        start.StdStart();
+        char a[120], b[120];
+        start.PrintFEN(a, FEN_COMPACT);
+        pos.PrintFEN(b, FEN_COMPACT);
+        // (compared below through isStartPos)
+        treeIsStart_ = strcmp(a, b) == 0;
+    }
+    const bool isStartPos = treeIsStart_;
+
+    // The index must be in memory before the threads start (FetchEntry loads it on first use).
+    if (numGames > 0 && idx.FetchEntry(0) == NULL) throw Error{ERROR_FileRead, "cannot read index"};
+
+    const size_t BEST = 40;
+    typedef std::pair<uint32_t, uint32_t> EloGame;          // (mean Elo, game number)
+    struct Part {
+        std::vector<TreeNode> nodes;
+        std::vector<EloGame> best;                          // min-heap of the BEST strongest games
+        uint32_t total = 0;
+        int error = 0;
+    };
+    const bool whiteToMove = pos.GetToMove() == WHITE;
+    std::atomic<uint32_t> done{0};
+
+    // Searches the games [from, to). Each thread has its own game file handle, buffer and Game.
+    auto searchRange = [&](uint32_t from, uint32_t to, Part& part, GFile* gf, ByteBuffer* bbuf, Game* game) {
+        auto cmp = [](const EloGame& x, const EloGame& y) { return x > y; };
+        simpleMoveT sm;
+        for (uint32_t i = from; i < to; i++) {
+            if ((i & 0x3FF) == 0) {
+                done += 0x400;
+                if (treeCancel_) return;
+            }
+            IndexEntry* ie = idx.FetchEntry(i);
+            if (ie->GetLength() == 0) continue;
+            uint ply = 0;
+            if (!storedLine.CanMatch(ie->GetStoredLineCode(), &ply, &sm)) continue;
+            bool found = ply > 0;
+            if (!isStartPos && ie->GetNumHalfMoves() == 0) continue;
+            if (!found && !ie->GetStartFlag()) {
+                if (hpSig != HPSIG_StdStart && !hpSig_PossibleMatch(hpSig, ie->GetHomePawnData())) continue;
+            }
+            if (!found && msig != MATSIG_StdStart
+                && !matsig_isReachable(msig, ie->GetFinalMatSig(), ie->GetPromotionsFlag(), ie->GetUnderPromoFlag())) continue;
+            if (!found) {
+                bbuf->Empty();
+                if (gf->ReadGame(bbuf, ie->GetOffset(), ie->GetLength()) != OK) { part.error = ERROR_FileRead; return; }
+                if (!game->ExactMatch(&pos, bbuf, &sm)) continue;
+            }
+            size_t n = 0;
+            for (; n < part.nodes.size(); n++) {
+                const simpleMoveT& o = part.nodes[n].sm;
+                if (o.from == sm.from && o.to == sm.to && o.promote == sm.promote) break;
+            }
+            if (n == part.nodes.size()) {
+                part.nodes.emplace_back();
+                part.nodes[n].sm = sm;
+                part.nodes[n].san[0] = 0;
+            }
+            TreeNode& node = part.nodes[n];
+            const uint32_t w = ie->GetWhiteElo(), b = ie->GetBlackElo();
+            const uint32_t elo = whiteToMove ? w : b;
+            const uint32_t oppElo = whiteToMove ? b : w;
+            const uint32_t year = ie->GetYear();
+            node.total++;
+            node.freq[ie->GetResult()]++;
+            if (elo > 0) { node.eloSum += elo; node.eloCount++; }
+            if (oppElo > 0) { node.perfSum += oppElo; node.perfCount++; }
+            if (year != 0) { node.yearSum += year; node.yearCount++; }
+            part.total++;
+            const uint32_t mean = (w > 0 && b > 0) ? (w + b) / 2 : (w > b ? w : b) * 3 / 4;
+            if (part.best.size() < BEST) { part.best.emplace_back(mean, i); std::push_heap(part.best.begin(), part.best.end(), cmp); }
+            else if (EloGame(mean, i) > part.best.front()) {
+                std::pop_heap(part.best.begin(), part.best.end(), cmp);
+                part.best.back() = EloGame(mean, i);
+                std::push_heap(part.best.begin(), part.best.end(), cmp);
+            }
+        }
+    };
+
+    // Small databases: one thread. Large ones: up to 4 threads (the phone's fast cores).
+    unsigned threads = numGames < 60000 ? 1 : std::min(4u, std::max(1u, std::thread::hardware_concurrency()));
+    std::vector<Part> parts(threads);
+    if (threads == 1) {
+        searchRange(0, numGames, parts[0], &d_->gf, &d_->bbuf, d_->game);
+    } else {
+        std::vector<std::thread> pool;
+        // Many small blocks handed out in turn: the games of one opening are not spread evenly.
+        std::atomic<uint32_t> next{0};
+        const uint32_t BLOCK = 20000;
+        for (unsigned t = 0; t < threads; t++) {
+            pool.emplace_back([&, t] {
+                GFile gf;
+                if (gf.Open(basePath_.c_str(), FMODE_ReadOnly) != OK) { parts[t].error = ERROR_FileOpen; return; }
+                ByteBuffer bbuf;
+                bbuf.SetBufferSize(BBUF_SIZE);
+                Game* game = new Game;
+                while (!treeCancel_ && parts[t].error == 0) {
+                    const uint32_t from = next.fetch_add(BLOCK);
+                    if (from >= numGames) break;
+                    searchRange(from, std::min(numGames, from + BLOCK), parts[t], &gf, &bbuf, game);
+                    treeDone_ = std::min(numGames, done.load());
+                }
+                delete game;
+                gf.Close();
+            });
+        }
+        for (auto& th : pool) th.join();
+    }
+    if (treeCancel_) return false;
+
+    // Merge the parts.
+    std::vector<TreeNode> nodes;
+    std::vector<EloGame> best;
+    uint32_t totalCount = 0;
+    for (Part& part : parts) {
+        if (part.error != 0) throw Error{part.error, "tree search: cannot read game file"};
+        totalCount += part.total;
+        best.insert(best.end(), part.best.begin(), part.best.end());
+        for (const TreeNode& pn : part.nodes) {
+            size_t n = 0;
+            for (; n < nodes.size(); n++) {
+                const simpleMoveT& o = nodes[n].sm;
+                if (o.from == pn.sm.from && o.to == pn.sm.to && o.promote == pn.sm.promote) break;
+            }
+            if (n == nodes.size()) { nodes.push_back(pn); continue; }
+            TreeNode& node = nodes[n];
+            node.total += pn.total;
+            for (uint r = 0; r < NUM_RESULT_TYPES; r++) node.freq[r] += pn.freq[r];
+            node.eloSum += pn.eloSum; node.eloCount += pn.eloCount;
+            node.perfSum += pn.perfSum; node.perfCount += pn.perfCount;
+            node.yearSum += pn.yearSum; node.yearCount += pn.yearCount;
+        }
+    }
+    for (TreeNode& node : nodes) {
+        if (node.sm.from == NULL_SQUARE) strcpy(node.san, "[end]");
+        else pos.MakeSANString(&node.sm, node.san, SAN_CHECKTEST);
+    }
+    if (best.size() > BEST) {
+        std::partial_sort(best.begin(), best.begin() + BEST, best.end(), [](const EloGame& x, const EloGame& y) { return x > y; });
+        best.resize(BEST);
+    }
+    treeDone_ = numGames;
+
+    std::sort(nodes.begin(), nodes.end(), [](const TreeNode& x, const TreeNode& y) { return x.total > y.total; });
+    std::sort(best.begin(), best.end(), [](const EloGame& x, const EloGame& y) { return x > y; });
+    // Text result: first line "T <games>", then one line per move, then "G <game numbers of the best games>".
+    char line[400];
+    snprintf(line, sizeof line, "T %u\n", totalCount);
+    out += line;
+    for (const TreeNode& nd : nodes) {
+        snprintf(line, sizeof line, "M %s %u %u %u %u %u %llu %u %llu %u %llu %u\n", nd.san, nd.total,
+                 nd.freq[RESULT_White], nd.freq[RESULT_Black], nd.freq[RESULT_Draw], nd.freq[RESULT_None],
+                 (unsigned long long)nd.eloSum, nd.eloCount, (unsigned long long)nd.perfSum, nd.perfCount,
+                 (unsigned long long)nd.yearSum, nd.yearCount);
+        out += line;
+    }
+    out += "G";
+    for (auto& g : best) { snprintf(line, sizeof line, " %u", g.second); out += line; }
+    out += "\n";
+    if (treeCache_.size() >= 300) treeCache_.clear();
+    treeCache_[fen] = out;
+    return true;
+}
+
+double Db::treeProgress() const { const uint32_t t = treeTotal_; return t == 0 ? 0.0 : (double)treeDone_ / t; }
+void Db::cancelTree() { treeCancel_ = true; }
 
 uint32_t Db::gameCount() {
     std::lock_guard<std::mutex> lock(mutex_);

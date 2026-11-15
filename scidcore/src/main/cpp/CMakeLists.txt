@@ -27,10 +27,11 @@ set_target_properties(scid PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED ON C
                       POSITION_INDEPENDENT_CODE ON)
 target_compile_options(scid PRIVATE -w -fno-strict-aliasing)
 find_package(ZLIB REQUIRED)
+find_package(Threads REQUIRED)
 target_link_libraries(scid PUBLIC ZLIB::ZLIB)
 
 add_library(scidapi STATIC jni/scid_api.cpp)
-target_link_libraries(scidapi PUBLIC scid)
+target_link_libraries(scidapi PUBLIC scid Threads::Threads)
 target_include_directories(scidapi PUBLIC jni)
 set_target_properties(scidapi PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
 target_compile_options(scidapi PRIVATE -Wall -Wno-register -Wno-deprecated-register)

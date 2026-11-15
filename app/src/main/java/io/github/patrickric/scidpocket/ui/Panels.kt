@@ -366,3 +366,97 @@ fun GamesPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         }
     }
 }
+
+// ---------------------------------------------------------------------------- opening tree
+
+/** The moves played in the current position in the open database ("Open base as tree" of Scid vs PC). */
+@Composable
+fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize()) {
+        if (vm.dbName == null) {
+            Text(
+                stringResource(R.string.tree_no_database), Modifier.padding(16.dp),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = { vm.tab = Tab.Database }, modifier = Modifier.padding(start = 16.dp)) { Text(stringResource(R.string.tab_database)) }
+            return@Column
+        }
+        val tree = vm.tree
+        val dim = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                (vm.dbName ?: "") + (if (tree != null) "  ·  " + stringResource(R.string.tree_games, tree.total) else ""),
+                Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(stringResource(R.string.tree_columns), style = MaterialTheme.typography.labelSmall, color = dim)
+        }
+        if (vm.treeBusy) LinearProgressIndicator(progress = { vm.treeProgress }, modifier = Modifier.fillMaxWidth()) else HorizontalDivider()
+        if (tree == null) return@Column
+        val whiteToMove = vm.position.whiteMove
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            if (tree.moves.isEmpty()) {
+                Text(stringResource(R.string.tree_empty), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
+            }
+            for (m in tree.moves) {
+                val end = m.san == "[end]"
+                Row(
+                    Modifier.fillMaxWidth().clickable(enabled = !end) { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (end) stringResource(R.string.tree_end) else if (vm.figurines) figurine(m.san) else m.san,
+                        Modifier.width(62.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        color = if (end) dim else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Column(Modifier.width(74.dp)) {
+                        Text(String.format("%,d", m.total), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                        Text(String.format("%.1f %%", m.total * 100.0 / tree.total.coerceAtLeast(1)), style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1)
+                    }
+                    // results: White wins | draws | Black wins
+                    ResultBar(m.whiteWins, m.draws + m.noResult, m.blackWins, Modifier.weight(1f).height(16.dp))
+                    // score from the point of view of the side to move, as it helps to choose a move
+                    val score = if (whiteToMove) m.whiteScore else 100 - m.whiteScore
+                    Text(String.format("%.0f %%", score), Modifier.width(50.dp).padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1)
+                    Column(Modifier.width(40.dp), horizontalAlignment = Alignment.End) {
+                        Text(if (m.averageElo > 0) m.averageElo.toString() else "–", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        Text(if (m.averageYear > 0) m.averageYear.toString() else "", style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1)
+                    }
+                }
+                HorizontalDivider()
+            }
+            if (vm.treeBestGames.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.tree_best_games), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelLarge, color = dim,
+                )
+                for (h in vm.treeBestGames) {
+                    Row(Modifier.fillMaxWidth().clickable { vm.loadGame(h.index) }.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                h.white + (if (h.whiteElo > 0) " (${h.whiteElo})" else "") + " – " + h.black + (if (h.blackElo > 0) " (${h.blackElo})" else ""),
+                                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(listOf(h.event.trim(), h.dateText).filter { it.isNotEmpty() && it != "?" }.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Text(h.resultText, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
+                    }
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResultBar(white: Int, draws: Int, black: Int, modifier: Modifier) {
+    val total = (white + draws + black).coerceAtLeast(1).toFloat()
+    val outline = MaterialTheme.colorScheme.outline
+    Canvas(modifier) {
+        val w = size.width * white / total
+        val d = size.width * draws / total
+        drawRect(Color(0xFFF4F4F4), size = Size(w, size.height))
+        drawRect(Color(0xFF9A9A9A), Offset(w, 0f), Size(d, size.height))
+        drawRect(Color(0xFF2B2B2B), Offset(w + d, 0f), Size(size.width - w - d, size.height))
+        drawRect(outline, size = size, style = Stroke(1.dp.toPx()))
+    }
+}

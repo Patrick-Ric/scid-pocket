@@ -186,4 +186,11 @@
     <string name="pgn_paste">Paste</string>
     <string name="pgn_share">Share</string>
     <string name="games_panel_empty">No database is open.</string>
+    <string name="panel_tree">Tree</string>
+    <string name="tree_no_database">The tree shows which moves were played in this position in the open database. Open a database first.</string>
+    <string name="tree_games">%1$d games</string>
+    <string name="tree_columns">Count · Result · Score · Elo</string>
+    <string name="tree_empty">This position does not occur in the database.</string>
+    <string name="tree_end">(end)</string>
+    <string name="tree_best_games">Best games with this position</string>
 </resources>

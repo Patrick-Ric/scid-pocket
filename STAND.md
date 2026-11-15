@@ -32,6 +32,14 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (Brett, Datenbank, Aufgaben, Einstellungen) in einer Schublade hinter ☰ oben links.
   Dünner Bewertungsbalken direkt unter dem Brett.
 
+- **Eröffnungsbaum (1) „Open Base as Tree“:** `Db::tree(fen)` in `scid_api.cpp` nach `sc_tree_search`
+  (gleiche Abkürzungen: Stored Lines, Bauern- und Materialsignatur), bis 4 Threads, Ergebnis-Cache.
+  **Abnahme `tools/compare-tree.sh <basis>`: Zugzahlen für 10 Stellungen gleich mit tcscid**
+  (Caissabase 3,9 Mio. Partien: 171 Zugzeilen; Bundesliga_all: 68). Bereich „Baum“ unter dem Brett:
+  Zug, Anzahl, Anteil, Ergebnisbalken, Erfolg der Seite am Zug, Elo, Jahr, beste Partien; Antippen
+  spielt den Zug. Auf dem Moto G30 mit der Caissabase: 0,3-0,8 s je Stellung; das erste Mal nach
+  dem Öffnen lädt der Kern den ganzen Index (einmalig rund 11 s, Speicher dann rund 320 MB).
+
 ### Fertig, nur am PC geprüft (Bilder aus `app/build/shots/`, noch nicht auf dem Gerät ausgelöst)
 - **Partie analysieren (Quick Annotate, 5):** rückwärts, [%eval] an jedem Zug, ?!/?/?? nach
   Lichess-Regel, bessere Variante bei Fehlern, Tags WhiteAccuracy/BlackAccuracy. Zeit je Zug wählbar.
@@ -56,8 +64,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Reihenfolge nach E24)
-1. Eröffnungsbaum einer Basis („Open Base as Tree“, Nr. 1): Suchschleife in `scid_api.cpp` nach
-   `sc_tree_search` (tkscid.cpp), Bereich „Baum“ unter dem Brett.
+1. (erledigt: Eröffnungsbaum.) Offen dazu: Hinweis „Index wird geladen“ beim ersten Mal; Baum
+   einer ZWEITEN Basis als Referenz, während die Partie aus einer anderen stammt.
 2. Schnelle Zugeingabe wie DroidFish (13), Einstellungen-Bildschirm (Sprache wie Scid vs PC = 15,
    Brett/Engine-Vorgaben), Eröffnungsbuch (12).
 3. Taktik-Trainer (150.000 Aufgaben aus `scid-bench/tactics/pack/out/lichess-plus.si4`, Oberfläche

@@ -114,6 +114,19 @@ class ScreenshotTest {
         shot("database", vm)
     }
 
+    @Test fun treePanel() {
+        val bases = File("/home/pg/Downloads/Schach/scid SI4/Bundesliga_all.si4")
+        org.junit.Assume.assumeTrue(bases.exists())
+        val vm = AppViewModel(app)
+        vm.showPanel(Panel.Tree)
+        vm.openDatabase(bases)
+        waitFor(1500)
+        vm.tab = Tab.Board
+        for (m in listOf("e4", "c5", "Nf3", "d6")) { vm.playSan(m); waitFor(600) }
+        org.junit.Assert.assertNotNull(vm.tree)
+        shot("tree", vm)
+    }
+
     @Test fun playAgainstEngine() {
         val vm = AppViewModel(app)
         vm.showPanel(Panel.Engine)
