@@ -44,6 +44,15 @@ class CloudFeatures(private val context: Context, private val prefs: SharedPrefe
         private set
     var online by mutableStateOf(prefs.getBoolean("cloudOnline", true))
         private set
+    /** Days after which a cached position is asked again (1, 30 or 365 as in Scid vs PC). */
+    var maxAgeDays by mutableStateOf(prefs.getInt("cloudMaxAge", MAX_AGE_DAYS.toInt()))
+        private set
+
+    fun changeMaxAge(days: Int) {
+        maxAgeDays = days
+        prefs.edit().putInt("cloudMaxAge", days).apply()
+        shownPos?.let { refresh(it, force = true) }
+    }
     var status by mutableStateOf(CloudStatus.Off)
         private set
     /** Time (seconds) the shown data was received. */
@@ -58,6 +67,8 @@ class CloudFeatures(private val context: Context, private val prefs: SharedPrefe
     private class Entry(val time: Long, val moves: String)
     private val cache = HashMap<String, Entry>()
     private val nodata = HashMap<String, Long>()
+    /** Time of the entries that come with the app: those are not written to the user's cache file. */
+    private val bundled = HashMap<String, Long>()
     private var loaded = false
     private var changed = false
     private var blockedUntil = 0L
@@ -100,7 +111,7 @@ class CloudFeatures(private val context: Context, private val prefs: SharedPrefe
             when {
                 entry != null -> {
                     show(p, k, CloudStatus.Cache)
-                    if (!online || now - entry.time < MAX_AGE_DAYS * 86400) return@launch
+                    if (!online || now - entry.time < maxAgeDays * 86400L) return@launch
                 }
                 !online -> { show(p, k, CloudStatus.Off); return@launch }
                 nodata[k]?.let { now - it < 600 } == true -> { show(p, k, CloudStatus.Unknown); return@launch }
@@ -165,14 +176,20 @@ class CloudFeatures(private val context: Context, private val prefs: SharedPrefe
     /** The positions of Scid vs PC first, then the user's cache (newer entries win). */
     private fun load() {
         loaded = true
-        val texts = ArrayList<String>()
-        try { context.assets.open("books/cloud.dat").use { texts.add(it.readBytes().toString(Charsets.UTF_8)) } } catch (e: Exception) { Log.i(TAG, "no cloud.dat in assets") }
-        System.getProperty("scidpocket.books")?.let { d -> File(d, "cloud.dat").takeIf { it.exists() }?.let { texts.add(it.readText()) } }
-        if (userFile.exists()) texts.add(userFile.readText())
-        for (t in texts) for (line in t.lineSequence()) {
+        // chessdb.cn positions of Scid vs PC, and the Lichess evaluations of the same positions
+        // (tools/prefill-lichess.py); then the user's cache (newer entries win)
+        val texts = ArrayList<Pair<String, Boolean>>()
+        for (name in listOf("cloud.dat", "cloud-lichess.dat")) {
+            val file = System.getProperty("scidpocket.books")?.let { File(it, name) }?.takeIf { it.exists() }
+            if (file != null) texts.add(file.readText() to true)
+            else try { context.assets.open("books/$name").use { texts.add(it.readBytes().toString(Charsets.UTF_8) to true) } } catch (e: Exception) { Log.i(TAG, "no $name in assets") }
+        }
+        if (userFile.exists()) texts.add(userFile.readText() to false)
+        for ((t, isBundled) in texts) for (line in t.lineSequence()) {
             val f = line.split('\t')
             if (f.size < 3) continue
             val time = f[1].toLongOrNull() ?: continue
+            if (isBundled) bundled[f[0]] = time
             val old = cache[f[0]]
             if (old == null || old.time < time) cache[f[0]] = Entry(time, f[2])
         }
@@ -190,6 +207,7 @@ class CloudFeatures(private val context: Context, private val prefs: SharedPrefe
         val n = IntArray(2)
         val sb = StringBuilder()
         for ((k, e) in cache.entries.sortedByDescending { it.value.time }) {
+            if (bundled[k] == e.time) continue          // comes with the app anyway
             val i = if (k.startsWith("L:")) 1 else 0
             if (++n[i] > CACHE_SIZE) continue
             sb.append(k).append('\t').append(e.time).append('\t').append(e.moves).append('\n')

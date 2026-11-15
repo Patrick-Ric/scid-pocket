@@ -118,6 +118,21 @@ class EngineFeatures(
         )
     }
 
+    /** Folder of the Syzygy tablebases (as DroidFish: SyzygyPath of the engine); "" = none. */
+    var syzygyPath by mutableStateOf(prefs.getString("syzygyPath", "") ?: "")
+        private set
+
+    fun changeSyzygyPath(path: String) {
+        syzygyPath = path.trim()
+        prefs.edit().putString("syzygyPath", syzygyPath).apply()
+        engine?.setOption("SyzygyPath", syzygyPath.ifEmpty { "<empty>" })
+        restartAnalysis()
+    }
+
+    /** Number of Syzygy files (.rtbw = win/draw/loss, .rtbz = distance to zero) in [path]. */
+    fun syzygyFiles(path: String = syzygyPath): Int =
+        path.split(':').sumOf { p -> java.io.File(p).listFiles { f -> f.name.endsWith(".rtbw") || f.name.endsWith(".rtbz") }?.size ?: 0 }
+
     /** Engine lines over several lines (false = one line, cut off at the edge; Patrick 15.11.). */
     var wrapLines by mutableStateOf(prefs.getBoolean("wrapLines", false))
         private set
@@ -159,7 +174,7 @@ class EngineFeatures(
         private set
 
     /** Options the app sets itself; they are not offered in the options dialog. */
-    private val hiddenOptions = setOf("MultiPV", "UCI_Chess960", "Ponder", "UCI_ShowWDL", "Debug Log File", "EvalFile", "NumaPolicy", "nodestime", "UCI_LimitStrength", "UCI_Elo", "Clear Hash")
+    private val hiddenOptions = setOf("SyzygyPath", "MultiPV", "UCI_Chess960", "Ponder", "UCI_ShowWDL", "Debug Log File", "EvalFile", "NumaPolicy", "nodestime", "UCI_LimitStrength", "UCI_Elo", "Clear Hash")
 
     // ------------------------------------------------------------------ engine process
 
@@ -172,6 +187,8 @@ class EngineFeatures(
             engine = e
             engineName = e.name
             options = e.options.values.filter { it.name !in hiddenOptions && it.type != "button" }
+            // Syzygy tablebases (Patrick 15.11.: only this format), folder chosen in the drawer
+            if (e.options.keys.any { it.equals("SyzygyPath", ignoreCase = true) } && syzygyPath.isNotEmpty()) e.setOption("SyzygyPath", syzygyPath)
             for (o in e.options.values) {
                 if (o.name in hiddenOptions) continue
                 val v = prefs.getString("uci." + o.name, null) ?: if (o.name == "Threads" || o.name == "Hash") defaultFor(o) else null

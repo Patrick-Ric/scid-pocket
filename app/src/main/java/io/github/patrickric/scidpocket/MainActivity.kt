@@ -208,6 +208,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     entry(Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
                     entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
+                    action(stringResource(R.string.drawer_syzygy, vm.engine.syzygyFiles()), "♚") { vm.dialog = Dialog.Syzygy }
                     // opening book for the panel "Book" and for the engine when it plays
                     var books by remember { mutableStateOf(false) }
                     NavigationDrawerItem(

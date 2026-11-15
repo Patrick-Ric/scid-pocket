@@ -62,6 +62,10 @@ fun Dialogs(vm: AppViewModel) {
             it.toIntOrNull()?.let { n -> vm.jumpInList(vm.rowOf(n - 1)) }
         }
         Dialog.Play -> PlayDialog(vm)
+        Dialog.Syzygy -> TextInput(
+            vm, R.string.syzygy_title, R.string.syzygy_folder, vm.engine.syzygyPath.ifEmpty { "/sdcard/syzygy" }, number = false, R.string.goto_ok,
+            stringResource(R.string.syzygy_hint, vm.engine.syzygyFiles(vm.engine.syzygyPath.ifEmpty { "/sdcard/syzygy" })),
+        ) { vm.engine.changeSyzygyPath(it) }
         Dialog.Annotate -> ChoiceDialog(
             vm, R.string.annotate_title, stringResource(R.string.annotate_text), R.string.annotate_start,
             listOf(0.3f, 1f, 2f, 5f), 1f, { stringResource(R.string.seconds_per_move, it) },

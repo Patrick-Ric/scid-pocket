@@ -73,6 +73,7 @@ sealed class Dialog {
     class ImportPgn(val file: File) : Dialog()
     /** Start a game against the engine from the current position. */
     object Play : Dialog()
+    object Syzygy : Dialog()
     /** Analyse and annotate the whole game. */
     object Annotate : Dialog()
     object EngineOptions : Dialog()

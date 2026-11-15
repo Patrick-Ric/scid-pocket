@@ -26,6 +26,15 @@ class ScreenshotTest {
 
     private fun settle() = Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
 
+    /** View models of this test; their engines are stopped afterwards, so that no engine of an
+     *  earlier test keeps the processor busy (the play tests failed in the full run because of that). */
+    private val vms = ArrayList<AppViewModel>()
+    private fun newVm() = AppViewModel(app).also { vms.add(it) }
+
+    @org.junit.After fun stopEngines() {
+        for (vm in vms) { vm.engine.stopPlay(); vm.engine.cancelAnnotate(); vm.engine.shutdown() }
+    }
+
     private fun shot(name: String, vm: AppViewModel) {
         settle()
         captureRoboImage(File(shots, "$name.png").path) { AppRoot(vm, {}) }
@@ -44,7 +53,7 @@ class ScreenshotTest {
     }
 
     @Test fun boardWithGame() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         lichessGame(vm)
         vm.showPanel(Panel.Moves)
         repeat(23) { vm.goForward() }
@@ -52,13 +61,13 @@ class ScreenshotTest {
     }
 
     @Test fun boardEmpty() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.showPanel(Panel.Moves)
         shot("board-empty", vm)
     }
 
     @Test fun enginePanel() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         lichessGame(vm)
         vm.showPanel(Panel.Engine)
         repeat(30) { vm.goForward() }
@@ -73,7 +82,7 @@ class ScreenshotTest {
     }
 
     @Test fun graphAndPgnPanel() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         lichessGame(vm)
         repeat(40) { vm.goForward() }
         vm.showPanel(Panel.Graph)
@@ -83,7 +92,7 @@ class ScreenshotTest {
     }
 
     @Test fun annotateShortGame() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.loadPgnText("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke8 8. Bxd5 Qe7 9. Bxc6+ bxc6 10. Qxc6+ Kd8 11. Qxa8 *")
         vm.showPanel(Panel.Graph)
         vm.engine.annotate(150)
@@ -98,7 +107,7 @@ class ScreenshotTest {
     }
 
     @Test fun gamesPanelAndDatabase() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         val base = File(shots, "shotbase")
         for (e in listOf(".si4", ".sg4", ".sn4")) File(base.path + e).delete()
         io.github.patrickric.scidpocket.scidcore.ScidDatabase.create(base.path)
@@ -118,7 +127,7 @@ class ScreenshotTest {
     @Test fun treePanel() {
         val bases = File("/home/pg/Downloads/Schach/scid SI4/Bundesliga_all.si4")
         org.junit.Assume.assumeTrue(bases.exists())
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.showPanel(Panel.Tree)
         vm.openDatabase(bases)
         waitFor(1500)
@@ -129,13 +138,13 @@ class ScreenshotTest {
     }
 
     @Test fun settingsScreen() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.tab = Tab.Settings
         shot("settings", vm)
     }
 
     @Test fun playAgainstEngine() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.showPanel(Panel.Engine)
         vm.engine.startPlay(PlayState(userWhite = false, baseMs = 0, incMs = 0, moveTimeMs = 500, elo = 1500))
         waitFor(3000)
@@ -145,7 +154,7 @@ class ScreenshotTest {
     }
 
     @Test fun playWithClockAsBlack() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.showPanel(Panel.Graph)
         vm.engine.startPlay(PlayState(userWhite = false, baseMs = 300_000, incMs = 3000, moveTimeMs = 0, elo = 1600))
         waitFor(9000)          // the app gives the limited engine 300 s / 60 + 3 s / 2 = 6.5 s
@@ -155,7 +164,7 @@ class ScreenshotTest {
 
     /** Plays real puzzles of the package: wrong move, right moves, solution, theme list. */
     @Test fun puzzles() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.tab = Tab.Puzzles
         val p = vm.puzzles
         vm.openPuzzles()
@@ -217,7 +226,7 @@ class ScreenshotTest {
     }
 
     @Test fun openingBook() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.selectBook("gm2600.bin")
         vm.showPanel(Panel.Book)
         waitFor(1000)
@@ -235,7 +244,7 @@ class ScreenshotTest {
 
     /** Cloud panel without network: the chessdb.cn positions of Scid vs PC (books/cloud.dat). */
     @Test fun cloudOffline() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         if (vm.cloud.online) vm.cloud.toggleOnline()
         vm.cloud.changeSource(CloudSource.Chessdb)
         vm.showPanel(Panel.Cloud)
@@ -244,13 +253,19 @@ class ScreenshotTest {
         org.junit.Assert.assertTrue(vm.cloud.lines.size >= 15)
         org.junit.Assert.assertEquals("e4", vm.cloud.lines[0].san)
         shot("cloud", vm)
+        // the Lichess evaluations of the same positions come with the app (tools/prefill-lichess.py)
+        vm.cloud.changeSource(CloudSource.Lichess)
+        waitFor(800)
+        org.junit.Assert.assertEquals(CloudStatus.Cache, vm.cloud.status)
+        org.junit.Assert.assertEquals(5, vm.cloud.lines.size)
+        shot("cloud-lichess-offline", vm)
     }
 
     /** Real queries (one per source). Runs only with -Dscidpocket.online=1, so normal test runs stay offline. */
     @Test fun cloudOnline() {
         org.junit.Assume.assumeTrue(System.getProperty("scidpocket.online") == "1")
         org.robolectric.shadows.ShadowLog.stream = System.out
-        val vm = AppViewModel(app)
+        val vm = newVm()
         if (!vm.cloud.online) vm.cloud.toggleOnline()
         vm.cloud.changeSource(CloudSource.Chessdb)
         vm.showPanel(Panel.Cloud)
@@ -270,7 +285,7 @@ class ScreenshotTest {
 
     /** Different clocks: the user 30 minutes, the engine 1 minute (+0); the engine plays fast. */
     @Test fun playWithOwnEngineTime() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.engine.startPlay(PlayState(userWhite = false, baseMs = 30 * 60_000, incMs = 0, moveTimeMs = 0, elo = 0, engineBaseMs = 60_000, engineIncMs = 0))
         org.junit.Assert.assertEquals(60_000L, vm.engine.whiteClockMs)
         org.junit.Assert.assertEquals(30 * 60_000L, vm.engine.blackClockMs)
@@ -287,7 +302,7 @@ class ScreenshotTest {
 
     /** Quick buttons: arrows on/off, numbers cycle, assigning another function. */
     @Test fun quickButtons() {
-        val vm = AppViewModel(app)
+        val vm = newVm()
         val e = vm.engine
         e.changeArrowMode(ArrowMode.Absolute)
         vm.runQuick(QuickAction.Arrows)
@@ -313,7 +328,7 @@ class ScreenshotTest {
     @Test fun headerSearch() {
         val base = File("/home/pg/Downloads/Schach/scid SI4/Bundesliga_all.si4")
         org.junit.Assume.assumeTrue(base.exists())
-        val vm = AppViewModel(app)
+        val vm = newVm()
         vm.openDatabase(base)
         waitFor(1500)
         val names = kotlinx.coroutines.runBlocking { vm.nameSuggestions(0, "kas") }

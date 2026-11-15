@@ -275,4 +275,10 @@
     <string name="engine_wrap_lines">Wrap the engine lines</string>
     <string name="puzzle_themes_short">Themes</string>
     <string name="drawer_book">Opening book: %1$s</string>
+    <string name="cloud_max_age">Ask the server again after</string>
+    <plurals name="cloud_days"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
+    <string name="syzygy_title">Syzygy tablebases</string>
+    <string name="syzygy_folder">Folder of the .rtbw/.rtbz files</string>
+    <string name="syzygy_hint">The engine uses the Syzygy tablebases in this folder (several folders: separated by ":"). Found now: %1$d files. Empty = no tablebases.</string>
+    <string name="drawer_syzygy">Tablebases (Syzygy): %1$d files</string>
 </resources>

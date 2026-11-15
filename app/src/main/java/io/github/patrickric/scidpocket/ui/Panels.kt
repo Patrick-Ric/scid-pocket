@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -735,8 +736,16 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     io.github.patrickric.scidpocket.CloudStatus.Unknown -> stringResource(R.string.cloud_status_unknown)
                     io.github.patrickric.scidpocket.CloudStatus.Off -> stringResource(R.string.cloud_status_off)
                 }
+                // symbol: where the shown data comes from (Patrick 15.11.)
+                val symbol = when (c.status) {
+                    io.github.patrickric.scidpocket.CloudStatus.Online -> "🌐"
+                    io.github.patrickric.scidpocket.CloudStatus.Cache -> "💾"
+                    io.github.patrickric.scidpocket.CloudStatus.Offline -> "💾⚠"
+                    io.github.patrickric.scidpocket.CloudStatus.Wait -> "⏳"
+                    else -> "⚠"
+                }
                 Text(
-                    c.source.label + " ▾  ·  " + status, Modifier.clickable { choose = true }.padding(vertical = 4.dp),
+                    c.source.label + " ▾  ·  " + symbol + " " + status, Modifier.clickable { choose = true }.padding(vertical = 4.dp),
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
@@ -745,6 +754,17 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     }
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text((if (c.online) "☑ " else "☐ ") + stringResource(R.string.cloud_online)) }, onClick = { choose = false; c.toggleOnline() })
+                    Text(
+                        stringResource(R.string.cloud_max_age), Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    )
+                    for (days in listOf(1, 30, 365)) {
+                        DropdownMenuItem(
+                            text = { Text((if (c.maxAgeDays == days) "● " else "○ ") + pluralStringResource(R.plurals.cloud_days, days, days)) },
+                            onClick = { choose = false; c.changeMaxAge(days) },
+                        )
+                    }
+                    HorizontalDivider()
                     DropdownMenuItem(text = { Text(stringResource(R.string.cloud_clear, c.cacheCount)) }, onClick = { choose = false; c.clearCache() })
                     Text(
                         stringResource(R.string.cloud_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
