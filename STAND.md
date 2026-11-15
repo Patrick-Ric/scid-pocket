@@ -109,6 +109,14 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     Die App speichert winrate + drawrate/2. Scid vs PC zeigt den Wert laut `cloud.tcl` ungerechnet an
     -> vermutlich falsche Gewinnraten in Scid vs PC; NICHT in der GUI nachgewiesen.
   - Lichess-Rochade „e1h1“ -> e1g1 (wie Scid vs PC). Tests `CloudFormatTest` mit echten Antworten.
+  - Geprüft 15.11. 22:40: Handy OFFLINE (Flugmodus, WLAN aus): mitgelieferte Stellungen erscheinen,
+    unbekannte -> „Keine Verbindung“. ONLINE nur am PC: `./gradlew :app:testDebugUnitTest --tests
+    '*cloudOnline' -Dscidpocket.online=1` (1.h4 a5: chessdb 1,8 s, Lichess 0,6 s; erster Lauf: chessdb
+    über 15 s, Stellung dort offenbar neu). Online auf dem Handy steht aus (braucht WLAN).
+  - Patricks Frage 15.11.: mehr Stellungen fest einbauen. Liste dafür: `scid-bench/clouddb/prefill/counts.txt`
+    (14.052 Stellungen mit Häufigkeit; Platz 5000 = 88 Partien), Abfrageskript `make.tcl` (1 je Sekunde).
+- **Buch auf dem Handy geprüft (15.11. 22:38):** Bereich Buch, Buchwechsel, Spielen als Schwarz mit Buch
+  (Engine: 1.d4 und 2.c4 je nach rund 1 s aus „Performance“).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
