@@ -1,8 +1,50 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-14, ca. 16:45.
-**Phase B läuft. Baustufe 1 ist fertig und auf dem Moto G30 geprüft.** si4-Schreiben (Baustufe 2)
-ist in der Datenbankschicht fertig, aber noch ohne Oberfläche.
+Letzte Änderung: 2026-11-15.
+
+## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
+> Lies /home/pg/Projekte/schach-android/STAND.md (zuerst Abschnitt 0 und 0a) und ENTSCHEIDUNGEN.md E24
+> (meine Wichtig-Liste). Mach dort weiter, wo Abschnitt 0a „Als Nächstes“ steht. Arbeite selbstständig
+> ohne Rückfragen, sichere regelmäßig mit `tools/backup.sh` und halte STAND.md aktuell. Wenn das
+> Moto G30 per USB dranhängt (`adb devices`), hole zuerst den Gerätetest aus Abschnitt 0a nach.
+
+Sicherung: `tools/backup.sh` schreibt Git-Bündel und Archiv nach `/home/pg/Projekte/schach-android-backup/`.
+
+## 0a. STAND 15.11.2026 (neuester Stand, gilt vor Abschnitt 0)
+**Patricks neue Vorgaben vom 15.11. stehen in ENTSCHEIDUNGEN.md E24** (Schwerpunkt Betrachten, keine
+Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fensteraufteilung).
+
+Fertig und am PC geprüft (alles committet):
+- `chess`: `PgnWriter`, `Annotations.kt` (`CommentData`: eval/clk/emt/cal/csl), `PgnReader.readAll`,
+  Chess960-Erkennung, Tag-Wert auf neuer Zeile. Rundlauf lesen→schreiben→lesen: 50 Lichess-Partien
+  + 30 mit Varianten/Pfeilen gleich; Massentest 96.563 Partien weiter 0 Probleme.
+- `chess/analysis/Analysis.kt`: Gewinnprozent, `gameAccuracy`, Lichess-Einstufung, Ampelfarben
+  (`TrafficLight`), Pfeil-Label. Gegen Werte aus dem Tcl-Code von Scid vs PC geprüft
+  (`tools/gen-tl-table.tcl` → `chess/src/test/resources/scid-formulas.txt`, 375 Zeilen, alle gleich).
+- `scid_api.cpp`: `importPgn` (nach `sc_base_import`), Ergebnis Byte für Byte wie tcscid-Import
+  (Carlsen.pgn 3905 Partien u. a.). `hosttest import <basis> <pgn>`.
+- Stockfish 19 lite: `tools/fetch-engines.sh` + `tools/build-engines.sh` bauen ohne Änderung für PC
+  (`engines/build/host/stockfish`) und arm64 (`engines/src/main/jniLibs/arm64-v8a/libstockfish.so`, 2,2 MB).
+- `uci`: `UciEngine` (eigener Prozess, MultiPV, neue Suche ersetzt alte, veraltete Ergebnisse werden
+  nie ausgegeben). Test gegen die PC-Engine: 30 schnelle Stellungswechsel, kein veraltetes Ergebnis.
+
+Gebaut, aber NICHT auf dem Gerät geprüft (Handy war ab 15.11. nicht mehr per USB erreichbar):
+- Oberfläche Baustufe 2: Speichern/Als neu speichern, Partiedaten-Dialog, neue Basis, Schreibschutz
+  mit einmaliger Nachfrage, Favorit/gelöscht (lang drücken), Ziehen, Umwandlungsauswahl, Zuganimation,
+  Pfeile/Markierungen aus Kommentaren, Materialanzeige, Bewertung/Uhr des Zuges, Autoplay, Varianten
+  einklappen, Figurensymbole, PGN-Datei umwandeln, PGN kopieren/einfügen/teilen/annehmen,
+  Zuletzt geöffnet, Lesezeichen, Gehe zu Partie/Zug, zufällige Partie.
+- **Gerätetest nachholen:** `./gradlew assembleFast`, installieren, jede Funktion oben einmal
+  auslösen; danach eine gespeicherte und eine ersetzte Partie vom Handy holen und mit
+  `tools/compare-tcscid.sh` bzw. tcscid öffnen (Abnahme Baustufe 2).
+
+Funde:
+- Scid vs PC liest Tags nicht, deren Wert auf der nächsten Zeile steht (`[Opening\n"..."]`, so in
+  `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
+  (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
+
+Als Nächstes (Reihenfolge):
+(wird unten laufend fortgeschrieben)
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 

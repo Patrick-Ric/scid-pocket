@@ -23,3 +23,5 @@ keystore.properties
 # Test bases and screenshots from the phone
 /shots/
 /*.apk
+/engines/src/main/jniLibs/
+/engines/*.log
