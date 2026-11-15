@@ -142,4 +142,13 @@ class ScreenshotTest {
         shot("play", vm)
         vm.engine.shutdown()
     }
+
+    @Test fun playWithClockAsBlack() {
+        val vm = AppViewModel(app)
+        vm.showPanel(Panel.Graph)
+        vm.engine.startPlay(PlayState(userWhite = false, baseMs = 300_000, incMs = 3000, moveTimeMs = 0, elo = 1600))
+        waitFor(9000)          // the app gives the limited engine 300 s / 60 + 3 s / 2 = 6.5 s
+        org.junit.Assert.assertEquals("the engine has made its first move", 1, vm.game.mainLine().size)
+        vm.engine.shutdown()
+    }
 }

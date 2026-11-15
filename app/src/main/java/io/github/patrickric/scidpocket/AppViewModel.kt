@@ -529,7 +529,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun removeBookmark(b: Bookmark) = storeBookmarks(bookmarks - b)
 
+    /** The database tab shows the file list (recent databases, bookmarks) although a database is open. */
+    var browsingFiles by mutableStateOf(false)
+
     fun openBookmark(b: Bookmark) = guarded {
+        browsingFiles = false
         if (dbPath == b.path && db != null) loadGameNow(b.game, b.ply) else openDatabaseNow(File(b.path), b.game, b.ply)
     }
 
@@ -572,6 +576,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun openDatabaseNow(file: File, thenGame: Int, ply: Int, writable: Boolean = false, then: (() -> Unit)? = null) {
         if (busy) return
+        browsingFiles = false
         busy = true
         viewModelScope.launch {
             try {

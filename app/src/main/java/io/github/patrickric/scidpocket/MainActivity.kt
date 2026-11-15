@@ -165,7 +165,11 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
         val scope = rememberCoroutineScope()
         val openMenu: () -> Unit = { scope.launch { drawer.open() } }
         BackHandler(enabled = drawer.isOpen || vm.tab != Tab.Board) {
-            if (drawer.isOpen) scope.launch { drawer.close() } else vm.tab = Tab.Board
+            when {
+                drawer.isOpen -> scope.launch { drawer.close() }
+                vm.tab == Tab.Database && vm.browsingFiles && vm.dbName != null -> vm.browsingFiles = false
+                else -> vm.tab = Tab.Board
+            }
         }
         ModalNavigationDrawer(
             drawerState = drawer,

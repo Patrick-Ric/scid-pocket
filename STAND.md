@@ -48,12 +48,22 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Bibliotheken mit unsichtbaren Richtungszeichen lieferte). Einstellungen: Sprache, Züge,
   Abspielzeit, Engine-Pfeile, Variantenzahl, UCI-Optionen, Versionen. Schalterzeilen ganz antippbar.
 
-### Fertig, nur am PC geprüft (Bilder aus `app/build/shots/`, noch nicht auf dem Gerät ausgelöst)
-- **Partie analysieren (Quick Annotate, 5):** rückwärts, [%eval] an jedem Zug, ?!/?/?? nach
-  Lichess-Regel, bessere Variante bei Fehlern, Tags WhiteAccuracy/BlackAccuracy. Zeit je Zug wählbar.
-- **Bewertungsgraph (16):** Gewinnprozent wie Lichess, Punkte für Fehler, Genauigkeit und
-  Fehlerzahlen je Seite, Antippen/Ziehen springt zum Zug. Nutzt [%eval] aus Lichess-Partien sofort.
-- **PGN-Fenster (10)**, **Partieliste als Bereich unter dem Brett (4)**, **Abspielen mit Zeit je Zug (9)**.
+- **Gerätetest 15.11. abends (Opus) bestanden:** Partie analysieren (Caissabase 3800001, 0,3 s/Zug),
+  Graph mit Genauigkeit und Sprung per Tippen, Spielen mit Uhr, Abspielen mit Zeit je Zug,
+  Lesezeichen (Stellung pixelgleich wieder da), PGN kopieren/neue Partie/einfügen, Partien-Bereich.
+  Dabei behoben:
+  - **Spielen mit Uhr und Elo-Begrenzung:** Stockfish rechnet mit UCI_LimitStrength mehrere Varianten,
+    teilt die Zeit aber wie bei voller Stärke ein: bei 5+3 42 s für den ersten Zug (PC gemessen;
+    ohne Begrenzung 12 s). Auf dem Handy sah das aus wie „zieht nie“. Jetzt gibt die App bei
+    begrenzter Stärke `movetime` = Restzeit/60 + Zuschlag/2 vor (5+3: 6,5 s). Test `playWithClockAsBlack`.
+  - Genauigkeit „94,5 %“ brach auf dem Handy um (feste Breite 132 dp); PGN-Bereich schnitt die
+    Zugzeilen ab (fest 60 Spalten + waagrechtes Rollen) -> jetzt Umbruch am Bildschirmrand.
+  - Abspielen: ▶ wird während des Abspielens zu ⏸ (vorher nur über das Partie-Menü anzuhalten).
+  - Lesezeichen/Zuletzt geöffnet waren nur nach „Datenbank schließen“ erreichbar -> Eintrag
+    „Datenbanken und Lesezeichen“ im Datenbank-Menü, Zurück führt zur Partienliste.
+  - Titel: Partien ohne Spielernamen (Lichess-Aufgaben) hießen „Neue Partie“ -> Ereignis bzw. „Partie N“.
+  - Einstellungen ohne Doppelungen (Patrick): Variantenzahl, Pfeile, Abspielzeit, Figurensymbole
+    bleiben an ihrem Platz; „3 Var.“ im Engine-Bereich antippen -> Zahl eingeben (1-10).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
@@ -80,7 +90,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
    nach der Lichess-App).
 4. Cloud: Chess.db + Lichess Eval mit Cache (2), Lichess Broadcast (3). Ab da Internet-Berechtigung.
 5. Partieanalyse als Vordergrunddienst (läuft sonst nur bei offenem Bildschirm sicher).
-6. Auf dem Gerät noch auslösen: Partie analysieren, Graph, Uhr-Modus beim Spielen, Abspielen.
+6. (erledigt: Gerätetests Analyse, Graph, Uhr, Abspielen, Lesezeichen, PGN.)
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 

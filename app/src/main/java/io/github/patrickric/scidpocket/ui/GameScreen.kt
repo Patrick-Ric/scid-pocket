@@ -130,7 +130,9 @@ private fun ControlRow(vm: AppViewModel) {
     ) {
         NavButton("⏮", stringResource(R.string.go_start), vm::goStart)
         NavButton("◀", stringResource(R.string.go_back), vm::goBack)
-        NavButton("▶", stringResource(R.string.go_forward), vm::goForward)
+        // During automatic replay the forward button becomes the pause button.
+        if (vm.autoplay) NavButton("⏸", stringResource(R.string.menu_autoplay_stop), vm::toggleAutoplay)
+        else NavButton("▶", stringResource(R.string.go_forward), vm::goForward)
         NavButton("⏭", stringResource(R.string.go_end), vm::goEnd)
         val engineText = stringResource(R.string.engine_analysis)
         FilledIconToggleButton(
@@ -236,14 +238,20 @@ private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
         MenuButton(onMenu)
         vm.treeVersion          // read, so that edited header data is drawn again
         Column(Modifier.weight(1f)) {
-            val names = if (white.isBlankName() && black.isBlankName()) {
-                stringResource(R.string.new_game)
-            } else {
-                player(white, g.header("WhiteElo")) + " – " + player(black, g.header("BlackElo"))
+            val event = g.header("Event").trim()
+            val noNames = white.isBlankName() && black.isBlankName()
+            // A game from a base without player names (e.g. a Lichess puzzle) is not a "new game":
+            // its event (the puzzle themes) or its number names it instead.
+            val eventAsTitle = noNames && vm.gameIndex >= 0 && !event.isBlankName()
+            val names = when {
+                !noNames -> player(white, g.header("WhiteElo")) + " – " + player(black, g.header("BlackElo"))
+                eventAsTitle -> event
+                vm.gameIndex >= 0 -> stringResource(R.string.game_number_title, vm.gameIndex + 1)
+                else -> stringResource(R.string.new_game)
             }
             val title = if (vm.modified) "● $names" else names
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val details = listOf(g.header("Result"), g.header("Event").trim(), g.header("Date").replace(".??", "").replace("????", ""))
+            val details = listOf(g.header("Result"), if (eventAsTitle) "" else event, g.header("Date").replace(".??", "").replace("????", ""))
                 .filter { it.isNotEmpty() && it != "?" && it != "*" }.joinToString("  ·  ")
             val number = if (vm.gameIndex >= 0) stringResource(R.string.game_number_short, vm.gameIndex + 1, vm.gameCount) else ""
             val changed = if (vm.modified) stringResource(R.string.not_saved) else ""

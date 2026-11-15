@@ -7,10 +7,10 @@ import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -260,7 +260,9 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 Text(if (white) "♔" else "♚", Modifier.width(22.dp), style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (acc != null) stringResource(R.string.graph_accuracy, acc) else "–",
-                    Modifier.width(132.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                    // no fixed width: "Genauigkeit 94,5 %" did not fit into 132 dp on the Moto G30
+                    Modifier.widthIn(min = 132.dp).padding(end = 12.dp), style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
                 )
                 Text(
                     stringResource(R.string.graph_mistakes, count(white, Judgement.Inaccuracy), count(white, Judgement.Mistake), count(white, Judgement.Blunder)),
@@ -351,7 +353,9 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
 @Composable
 fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val pgn = remember(vm.game, vm.treeVersion) { vm.currentPgn(60) }
+    // Moves as one long line, broken by the text view at the screen edge (a fixed 60 columns did not
+    // fit on the Moto G30 and cut the lines off). "12. e4" stays together.
+    val pgn = remember(vm.game, vm.treeVersion) { vm.currentPgn(0).replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0") }
     val shareTitle = stringResource(R.string.menu_share)
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -371,7 +375,7 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         SelectionContainer(Modifier.weight(1f)) {
             Text(
                 pgn,
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 17.sp),
             )
         }

@@ -67,7 +67,7 @@ fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, onMenu: ()
         } else if (vm.busy) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-        if (vm.dbName == null) FileBrowser(vm, onRequestFileAccess, onMenu) else GameList(vm, compact = false, onMenu = onMenu)
+        if (vm.dbName == null || vm.browsingFiles) FileBrowser(vm, onRequestFileAccess, onMenu) else GameList(vm, compact = false, onMenu = onMenu)
     }
 }
 
@@ -86,6 +86,13 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
         MenuButton(onMenu)
         Text(stringResource(R.string.files_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
         TextButton(onClick = { vm.dialog = Dialog.NewDatabase }) { Text(stringResource(R.string.new_db_button)) }
+    }
+    // A database is still open: one tap leads back to its game list.
+    val open = vm.dbName
+    if (open != null) {
+        TextButton(onClick = { vm.browsingFiles = false }, modifier = Modifier.padding(start = 8.dp)) {
+            Text(stringResource(R.string.back_to_games, open), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
     if (!vm.hasFileAccess) {
         Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
@@ -202,6 +209,7 @@ internal fun ColumnScope.GameList(vm: AppViewModel, compact: Boolean, onMenu: ((
                 fun item(text: Int, enabled: Boolean = true, action: () -> Unit) {
                     DropdownMenuItem(text = { Text(stringResource(text)) }, enabled = enabled, onClick = { open = false; action() })
                 }
+                item(R.string.menu_files_bookmarks) { vm.browsingFiles = true }
                 item(R.string.menu_goto_game, enabled = vm.gameCount > 0) { vm.dialog = Dialog.GoToGame }
                 item(R.string.menu_random_game, enabled = vm.gameCount > 0) { vm.loadRandomGame() }
                 if (vm.dbWritable) item(R.string.menu_make_read_only) { vm.makeReadOnly() }

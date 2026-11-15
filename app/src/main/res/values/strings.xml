@@ -180,7 +180,7 @@
     <string name="play_you_lost_time">Your time is up.</string>
     <string name="play_engine_lost_time">The engine ran out of time – you won!</string>
     <string name="graph_empty">This game has no scores yet. The analysis adds them; then the graph shows the course of the game and the accuracy.</string>
-    <string name="graph_accuracy">Accuracy %1$.1f %%</string>
+    <string name="graph_accuracy">Accuracy %1$.1f %%</string>
     <string name="graph_mistakes">\?! %1$d   ? %2$d   ?? %3$d</string>
     <string name="pgn_copy">Copy</string>
     <string name="pgn_paste">Paste</string>
@@ -202,4 +202,7 @@
     <string name="settings_about">About Scid Pocket</string>
     <string name="settings_license">Free software under the GPL-3.0 or later. Database core from Scid vs PC, chess rules from DroidFish, engine Stockfish, board and pieces in the Lichess look.</string>
     <string name="lines_range">1 to %1$d</string>
+    <string name="game_number_title">Game %1$d</string>
+    <string name="menu_files_bookmarks">Databases and bookmarks</string>
+    <string name="back_to_games">← Back to the games of %1$s</string>
 </resources>

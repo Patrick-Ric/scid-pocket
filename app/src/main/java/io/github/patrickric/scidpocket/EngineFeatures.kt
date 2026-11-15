@@ -347,8 +347,14 @@ class EngineFeatures(
         val node = vm.node
         if (p.elo > 0) { e.setOption("UCI_LimitStrength", "true"); e.setOption("UCI_Elo", p.elo.toString()) }
         else e.setOption("UCI_LimitStrength", "false")
-        val go = if (p.moveTimeMs > 0) "movetime ${p.moveTimeMs}"
-        else "wtime ${whiteClockMs.coerceAtLeast(50)} btime ${blackClockMs.coerceAtLeast(50)} winc ${p.incMs} binc ${p.incMs}"
+        val own = if (pos.whiteMove) whiteClockMs else blackClockMs
+        val go = when {
+            p.moveTimeMs > 0 -> "movetime ${p.moveTimeMs}"
+            // With UCI_LimitStrength, Stockfish searches several lines but plans its time as at full
+            // strength: at 5+3 it took 42 s for the first move (PC, 15.11.2026). So the app sets the time.
+            p.elo > 0 -> "movetime ${limitedMoveTime(own, p.incMs)}"
+            else -> "wtime ${whiteClockMs.coerceAtLeast(50)} btime ${blackClockMs.coerceAtLeast(50)} winc ${p.incMs} binc ${p.incMs}"
+        }
         thinking = true
         e.search(SearchRequest(id, positionCommand(node), go, 1, onDone = { best, _ ->
             main.post {
@@ -362,6 +368,10 @@ class EngineFeatures(
             }
         }))
     }
+
+    /** Time per move for an engine with limited strength: about what a club player spends at this time control. */
+    private fun limitedMoveTime(remainingMs: Long, incMs: Long): Long =
+        (remainingMs / 60 + incMs / 2).coerceAtMost(remainingMs / 8).coerceAtLeast(50)
 
     /** The user has moved in play mode: add the increment to the user's clock. */
     fun onUserMoved(whiteMoved: Boolean) {
