@@ -245,4 +245,26 @@ class ScreenshotTest {
         org.junit.Assert.assertEquals("e4", vm.cloud.lines[0].san)
         shot("cloud", vm)
     }
+
+    /** Real queries (one per source). Runs only with -Dscidpocket.online=1, so normal test runs stay offline. */
+    @Test fun cloudOnline() {
+        org.junit.Assume.assumeTrue(System.getProperty("scidpocket.online") == "1")
+        org.robolectric.shadows.ShadowLog.stream = System.out
+        val vm = AppViewModel(app)
+        if (!vm.cloud.online) vm.cloud.toggleOnline()
+        vm.cloud.changeSource(CloudSource.Chessdb)
+        vm.showPanel(Panel.Cloud)
+        for (sq in listOf("h2", "h4", "a7", "a5")) vm.onSquareTapped(org.petero.droidfish.gamelogic.TextIO.getSquare(sq))
+        val t0 = System.currentTimeMillis()
+        while (vm.cloud.status != CloudStatus.Online && System.currentTimeMillis() - t0 < 15000) waitFor(200)
+        println("chessdb: ${vm.cloud.status} in ${System.currentTimeMillis() - t0} ms: " + vm.cloud.lines.take(3))
+        org.junit.Assert.assertEquals(CloudStatus.Online, vm.cloud.status)
+        shot("cloud-chessdb-online", vm)
+        vm.cloud.changeSource(CloudSource.Lichess)
+        val t1 = System.currentTimeMillis()
+        while (vm.cloud.status == CloudStatus.Wait && System.currentTimeMillis() - t1 < 15000) waitFor(200)
+        println("lichess: ${vm.cloud.status} in ${System.currentTimeMillis() - t1} ms: " + vm.cloud.lines.take(2))
+        shot("cloud-lichess-online", vm)
+        vm.cloud.save()
+    }
 }

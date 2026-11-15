@@ -457,9 +457,13 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         stringResource(R.string.tree_base_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
                         style = MaterialTheme.typography.bodySmall, color = dim,
                     )
+                    // the column names live here, so that the header line keeps room for the number of games
+                    Text(
+                        stringResource(R.string.tree_columns), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
+                        style = MaterialTheme.typography.labelMedium, color = dim,
+                    )
                 }
             }
-            Text(stringResource(R.string.tree_columns), style = MaterialTheme.typography.labelSmall, color = dim)
         }
         if (vm.treeBusy) LinearProgressIndicator(progress = { vm.treeProgress }, modifier = Modifier.fillMaxWidth()) else HorizontalDivider()
         if (vm.treeLoadingIndex) {

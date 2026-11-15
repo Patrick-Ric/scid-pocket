@@ -188,7 +188,7 @@
     <string name="panel_tree">Baum</string>
     <string name="tree_no_database">Der Baum zeigt, welche Züge in der geöffneten Datenbank in dieser Stellung gespielt wurden. Dazu muss eine Datenbank geöffnet sein.</string>
     <string name="tree_games">%1$d Partien</string>
-    <string name="tree_columns">Anzahl · Anteil · Ergebnis · Erfolg · Elo</string>
+    <string name="tree_columns">Spalten: Anzahl · Anteil · Ergebnis · Erfolg · Elo</string>
     <string name="tree_empty">Diese Stellung kommt in der Datenbank nicht vor.</string>
     <string name="tree_end">(Ende)</string>
     <string name="tree_best_games">Beste Partien mit dieser Stellung</string>
