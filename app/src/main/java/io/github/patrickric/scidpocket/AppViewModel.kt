@@ -38,7 +38,7 @@ import java.io.File
 enum class Tab { Board, Database, Analysis, Puzzles, Settings }
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
-enum class Panel { Moves, Engine, Tree, Book, Games, Graph, Pgn }
+enum class Panel { Moves, Engine, Tree, Book, Cloud, Games, Graph, Pgn }
 
 enum class FileKind { Dir, Database, Pgn }
 
@@ -98,7 +98,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Opening books (Polyglot) of the panel "Book" and for the engine when it plays. */
     val books = OpeningBooks(app, prefs, viewModelScope)
 
-    fun updateBook() { if (panel == Panel.Book && tab == Tab.Board) books.update(position) }
+    fun updateBook() {
+        if (tab != Tab.Board) return
+        if (panel == Panel.Book) books.update(position)
+        if (panel == Panel.Cloud) cloud.refresh(position)
+    }
+
+    /** Cloud evaluations (chessdb.cn, Lichess) of the panel "Cloud". */
+    val cloud = CloudFeatures(app, prefs, viewModelScope)
 
     fun selectBook(book: String) { books.select(book); updateBook() }
 
@@ -1063,6 +1070,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     override fun onCleared() {
         engine.shutdown()
         if (puzzlesUsed) puzzles.close()
+        cloud.save()
         refDb?.close()
         refDb = null
         db?.close()

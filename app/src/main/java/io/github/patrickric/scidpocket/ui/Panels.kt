@@ -619,3 +619,70 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         }
     }
 }
+
+// ---------------------------------------------------------------------------- cloud
+
+/** Cloud evaluations (chessdb.cn or Lichess), as the cloud window of Scid vs PC. Tap = play the move. */
+@Composable
+fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val c = vm.cloud
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    LaunchedEffect(Unit) { vm.updateBook() }
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            var choose by remember { mutableStateOf(false) }
+            Box(Modifier.weight(1f)) {
+                val date = if (c.statusTime > 0) java.text.SimpleDateFormat("yyyy.MM.dd", java.util.Locale.ROOT).format(java.util.Date(c.statusTime * 1000)) else ""
+                val status = when (c.status) {
+                    io.github.patrickric.scidpocket.CloudStatus.Cache -> stringResource(R.string.cloud_status_cache, date)
+                    io.github.patrickric.scidpocket.CloudStatus.Wait -> stringResource(R.string.cloud_status_wait)
+                    io.github.patrickric.scidpocket.CloudStatus.Online -> stringResource(R.string.cloud_status_online)
+                    io.github.patrickric.scidpocket.CloudStatus.Offline -> stringResource(R.string.cloud_status_offline, date)
+                    io.github.patrickric.scidpocket.CloudStatus.NoConnection -> stringResource(R.string.cloud_status_no_connection)
+                    io.github.patrickric.scidpocket.CloudStatus.Unknown -> stringResource(R.string.cloud_status_unknown)
+                    io.github.patrickric.scidpocket.CloudStatus.Off -> stringResource(R.string.cloud_status_off)
+                }
+                Text(
+                    c.source.label + " ▾  ·  " + status, Modifier.clickable { choose = true }.padding(vertical = 4.dp),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
+                    for (s in io.github.patrickric.scidpocket.CloudSource.entries) {
+                        DropdownMenuItem(text = { Text((if (s == c.source) "● " else "○ ") + s.label) }, onClick = { choose = false; c.changeSource(s) })
+                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text((if (c.online) "☑ " else "☐ ") + stringResource(R.string.cloud_online)) }, onClick = { choose = false; c.toggleOnline() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.cloud_clear, c.cacheCount)) }, onClick = { choose = false; c.clearCache() })
+                    Text(
+                        stringResource(R.string.cloud_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
+                        style = MaterialTheme.typography.bodySmall, color = dim,
+                    )
+                }
+            }
+        }
+        if (c.status == io.github.patrickric.scidpocket.CloudStatus.Wait) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
+        val lichess = c.source == io.github.patrickric.scidpocket.CloudSource.Lichess
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            for (l in c.lines) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { vm.playSan(l.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        (if (vm.figurines) figurine(l.san) else l.san) + l.mark, Modifier.width(64.dp),
+                        style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    )
+                    Text(l.score, Modifier.width(58.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, textAlign = TextAlign.End)
+                    Text(l.info, Modifier.width(if (lichess) 34.dp else 64.dp), style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End)
+                    if (lichess) {
+                        Text(
+                            l.pv, Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodySmall,
+                            color = dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                HorizontalDivider()
+            }
+        }
+    }
+}

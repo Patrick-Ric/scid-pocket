@@ -98,6 +98,18 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 - **Baum einzeilig (Patrick 15.11.):** Zug, Anzahl, Anteil, schmaler Ergebnisbalken (44 dp), Erfolg, Elo;
   das Durchschnittsjahr entfällt dafür.
 
+- **Cloud (2), 15.11. abends (Opus), nur am PC geprüft:** `CloudFeatures.kt` nach `cloud.tcl` von Scid vs PC
+  (Patricks Code): Bereich „Cloud“, Quelle Chessdb.cn oder Lichess (Kopf antippen), Zwischenspeicher im
+  Format von Scid vs PC (`files/cloud.dat`, 5.000 Stellungen je Quelle, 365 Tage), mitgelieferte
+  Stellungen aus `books/cloud.dat` von Scid vs PC (offline, Test `cloudOffline`), 300 ms Wartezeit,
+  „keine Daten“ 10 min, 429 -> 1 min Pause, Schalter Online, Cache leeren. **App hat jetzt die
+  Internet-Berechtigung** (nur für diesen Bereich). Abfragen über https (Android sperrt http).
+  - **Fund chessdb.cn (15.11., per curl):** `winrate` ist jetzt die reine Gewinnquote, dazu `drawrate`,
+    `lossrate` (1.e4: winrate 1.73, drawrate 96.40). Früher erwartete Punktzahl (cloud.dat: 50.08).
+    Die App speichert winrate + drawrate/2. Scid vs PC zeigt den Wert laut `cloud.tcl` ungerechnet an
+    -> vermutlich falsche Gewinnraten in Scid vs PC; NICHT in der GUI nachgewiesen.
+  - Lichess-Rochade „e1h1“ -> e1g1 (wie Scid vs PC). Tests `CloudFormatTest` mit echten Antworten.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

@@ -21,13 +21,10 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
 | Schnelle Zugeingabe, Sprache System/Deutsch/English, Einstellungen | 13, 15 | ja |
 | Taktik-Trainer: 150.000 Aufgaben, Ablauf und Oberfläche nach der Lichess-App | Taktik | ja |
 | Eröffnungsbuch (Polyglot, Bücher von Scid vs PC) | 12 | nur PC |
+| Cloud: Chessdb.cn und Lichess Eval mit Zwischenspeicher | 2 | nur PC |
 
 ## Offen, in dieser Reihenfolge
-1. **Cloud (2):** Chess.db (chessdb.cn) und Lichess Cloud Eval mit je 5.000 Stellungen Zwischenspeicher,
-   dazu die vorgespeicherten Stellungen von Scid vs PC (`books/cloud.dat` in Scid vs PC, 134 KB;
-   Format vor Gebrauch prüfen). Ab hier hat die App die Internet-Berechtigung.
-   **Fertig, wenn:** dieselbe Stellung offline aus dem Zwischenspeicher kommt und die Zahlen mit
-   der Cloud-Ansicht von Scid vs PC übereinstimmen.
+1. Buch und Cloud auf dem Gerät prüfen (online und offline).
 2. **Lichess Broadcast (3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit Speichern
    von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
 3. **Partieanalyse als Vordergrunddienst:** läuft weiter bei ausgeschaltetem Bildschirm.

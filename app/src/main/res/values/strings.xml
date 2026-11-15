@@ -222,4 +222,17 @@
     <string name="book_choose">Opening book</string>
     <string name="book_hint">The four books of Scid vs PC come with the app. Further Polyglot books (.bin) are found in the folder scid and in the folder of the open base.</string>
     <string name="play_use_book">Engine plays from the opening book (%1$s)</string>
+    <string name="panel_cloud">Cloud</string>
+    <string name="cloud_status_cache">Cache %1$s</string>
+    <string name="cloud_status_wait">Asking the server</string>
+    <string name="cloud_status_online">Online</string>
+    <string name="cloud_status_offline">Offline/cache %1$s</string>
+    <string name="cloud_status_no_connection">No connection</string>
+    <string name="cloud_status_unknown">Position unknown</string>
+    <string name="cloud_status_off">Offline, not in the cache</string>
+    <string name="cloud_online">Ask the server for positions not in the cache</string>
+    <string name="cloud_clear">Clear the cache (%1$d positions)</string>
+    <string name="cloud_columns_chessdb">Score · win rate</string>
+    <string name="cloud_columns_lichess">Score · depth · line</string>
+    <string name="cloud_hint">Chessdb.cn: all moves with score and win rate. Lichess: up to five engine lines. Answers are kept (5,000 positions per source); the positions that come with Scid vs PC work offline.</string>
 </resources>

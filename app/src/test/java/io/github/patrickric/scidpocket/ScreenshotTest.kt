@@ -232,4 +232,17 @@ class ScreenshotTest {
         vm.engine.stopPlay()
         vm.engine.shutdown()
     }
+
+    /** Cloud panel without network: the chessdb.cn positions of Scid vs PC (books/cloud.dat). */
+    @Test fun cloudOffline() {
+        val vm = AppViewModel(app)
+        if (vm.cloud.online) vm.cloud.toggleOnline()
+        vm.cloud.changeSource(CloudSource.Chessdb)
+        vm.showPanel(Panel.Cloud)
+        waitFor(1500)
+        org.junit.Assert.assertEquals(CloudStatus.Cache, vm.cloud.status)
+        org.junit.Assert.assertTrue(vm.cloud.lines.size >= 15)
+        org.junit.Assert.assertEquals("e4", vm.cloud.lines[0].san)
+        shot("cloud", vm)
+    }
 }
