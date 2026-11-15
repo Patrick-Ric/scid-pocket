@@ -7,6 +7,9 @@ import org.petero.droidfish.gamelogic.TextIO
  * Comments are written exactly as stored in the tree, so reading and writing again changes
  * nothing but blanks and line breaks.
  */
+/** Where a move stands in the written PGN text: [start] until [end] (exclusive). */
+data class MoveSpan(val start: Int, val end: Int, val node: Node)
+
 object PgnWriter {
 
     private val ROSTER = listOf("Event", "Site", "Date", "Round", "White", "Black", "Result")
@@ -16,7 +19,7 @@ object PgnWriter {
      * @param wrap column at which lines of moves are broken (0 = one long line). Breaks are only
      *             made between moves and comments, never inside a comment.
      */
-    fun write(game: GameTree, wrap: Int = 80): String {
+    fun write(game: GameTree, wrap: Int = 80, spans: MutableList<MoveSpan>? = null): String {
         val sb = StringBuilder()
         val headers = LinkedHashMap<String, String>()
         for (name in ROSTER) headers[name] = game.headers[name] ?: ROSTER_DEFAULT[name] ?: "?"
@@ -41,6 +44,7 @@ object PgnWriter {
         sb.append('\n')
 
         val out = Tokens(sb, wrap)
+        out.spans = spans
         comment(out, game.root.commentAfter)
         line(game, out, game.root)
         out.add(headers["Result"]?.takeIf { it in RESULTS } ?: "*")
@@ -87,6 +91,8 @@ object PgnWriter {
         } else {
             out.add(text)
         }
+        // the SAN is at the end of what was just written
+        out.spans?.add(MoveSpan(out.sb.length - n.san.length, out.sb.length, n))
         for (nag in n.nags) out.add("$$nag")
         comment(out, n.commentAfter)
     }
@@ -99,6 +105,7 @@ object PgnWriter {
 
     /** Collects tokens into lines of at most [wrap] characters. */
     private class Tokens(val sb: StringBuilder, val wrap: Int) {
+        var spans: MutableList<MoveSpan>? = null
         private var column = 0
         private var glueNext = false
 

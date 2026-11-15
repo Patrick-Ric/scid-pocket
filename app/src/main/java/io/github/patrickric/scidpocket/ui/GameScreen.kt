@@ -124,6 +124,9 @@ private fun EvalBar(score: Score?) {
 /** One row: step through the game, engine on/off, and the button that names and switches the panel below. */
 @Composable
 private fun ControlRow(vm: AppViewModel) {
+    // Quick buttons in the free space (Patrick 15.11.): two on phones of normal width, one on small ones.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val quickButtons = if (maxWidth >= 400.dp) 2 else 1
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -139,6 +142,8 @@ private fun ControlRow(vm: AppViewModel) {
             checked = vm.engine.analysing, onCheckedChange = { vm.engine.toggleAnalysis() }, enabled = !vm.engine.annotating,
             modifier = Modifier.semantics { contentDescription = engineText },
         ) { Text("⚙", fontSize = 18.sp) }
+        QuickButton(vm, 1)
+        if (quickButtons >= 2) QuickButton(vm, 2)
         Spacer(Modifier.weight(1f))
         var open by remember { mutableStateOf(false) }
         Box {
@@ -155,6 +160,7 @@ private fun ControlRow(vm: AppViewModel) {
                 }
             }
         }
+    }
     }
 }
 
@@ -240,6 +246,12 @@ private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
     val black = g.header("Black")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MenuButton(onMenu)
+        if (vm.analysingPuzzle) {
+            // a puzzle on the analysis board: back to the puzzle trainer with one tap
+            TextButton(onClick = vm::backToPuzzles, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)) {
+                Text("← " + stringResource(R.string.tab_puzzles), maxLines = 1)
+            }
+        }
         vm.treeVersion          // read, so that edited header data is drawn again
         Column(Modifier.weight(1f)) {
             val event = g.header("Event").trim()
@@ -328,7 +340,7 @@ private fun player(name: String, elo: String): String =
 
 @Composable
 private fun NavButton(symbol: String, description: String, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, modifier = Modifier.width(54.dp).semantics { contentDescription = description }) {
+    FilledTonalIconButton(onClick = onClick, modifier = Modifier.width(50.dp).semantics { contentDescription = description }) {
         Text(symbol, fontSize = 18.sp)
     }
 }

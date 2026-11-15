@@ -25,6 +25,11 @@ import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -164,9 +169,10 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
         val drawer = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
         val openMenu: () -> Unit = { scope.launch { drawer.open() } }
-        BackHandler(enabled = drawer.isOpen || vm.tab != Tab.Board) {
+        BackHandler(enabled = drawer.isOpen || vm.tab != Tab.Board || vm.analysingPuzzle) {
             when {
                 drawer.isOpen -> scope.launch { drawer.close() }
+                vm.tab == Tab.Board && vm.analysingPuzzle -> vm.backToPuzzles()
                 vm.tab == Tab.Database && vm.browsingFiles && vm.dbName != null -> vm.browsingFiles = false
                 else -> vm.tab = Tab.Board
             }
@@ -185,10 +191,39 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                             modifier = Modifier.padding(horizontal = 12.dp),
                         )
                     }
+                    @Composable
+                    fun action(label: String, symbol: String, run: () -> Unit) {
+                        NavigationDrawerItem(
+                            label = { Text(label) }, icon = { Text(symbol, fontSize = 20.sp) }, selected = false,
+                            onClick = { scope.launch { drawer.close() }; run() },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    }
+                    // the most used actions first (Patrick 15.11.)
+                    action(stringResource(R.string.menu_new_game), "＋") { vm.newGame(); vm.tab = Tab.Board }
+                    action(stringResource(R.string.menu_play), "⚔") { vm.tab = Tab.Board; vm.dialog = Dialog.Play }
+                    androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                     entry(Tab.Board, R.string.tab_board) { Icon(Icons.Filled.Home, null) }
                     entry(Tab.Database, R.string.tab_database) { Icon(Icons.AutoMirrored.Filled.List, null) }
                     entry(Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
                     entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
+                    androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
+                    // opening book for the panel "Book" and for the engine when it plays
+                    var books by remember { mutableStateOf(false) }
+                    NavigationDrawerItem(
+                        label = { Text(stringResource(R.string.drawer_book, vm.books.label(vm.books.selected))) },
+                        icon = { Text("📖", fontSize = 18.sp) }, selected = false, onClick = { books = !books },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    if (books) {
+                        for (b in remember { vm.books.available(listOf(vm.dbPath?.let { java.io.File(it).parentFile })) }) {
+                            Text(
+                                (if (b == vm.books.selected) "● " else "○ ") + vm.books.label(b),
+                                Modifier.fillMaxWidth().clickable { vm.selectBook(b); books = false }.padding(start = 64.dp, top = 8.dp, bottom = 8.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
                 }
             },
         ) {

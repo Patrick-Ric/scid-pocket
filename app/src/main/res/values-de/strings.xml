@@ -270,4 +270,8 @@
     <string name="filter_info">Filter: %1$,d von %2$,d</string>
     <string name="filter_reset">Filter aufheben</string>
     <string name="menu_search">Suchen …</string>
+    <string name="engine_info_line">Tiefe %1$s · Knoten %2$s (%3$s kn/s) · Hash %4$s · TB-Treffer %5$s</string>
+    <string name="engine_wrap_lines">Engine-Varianten umbrechen</string>
+    <string name="puzzle_themes_short">Themen</string>
+    <string name="drawer_book">Eröffnungsbuch: %1$s</string>
 </resources>

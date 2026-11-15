@@ -271,4 +271,8 @@
     <string name="filter_info">Filter: %1$,d of %2$,d</string>
     <string name="filter_reset">Reset filter</string>
     <string name="menu_search">Search …</string>
+    <string name="engine_info_line">Depth %1$s · Nodes %2$s (%3$s kn/s) · Hash %4$s · TB hits %5$s</string>
+    <string name="engine_wrap_lines">Wrap the engine lines</string>
+    <string name="puzzle_themes_short">Themes</string>
+    <string name="drawer_book">Opening book: %1$s</string>
 </resources>

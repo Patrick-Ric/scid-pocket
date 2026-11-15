@@ -203,17 +203,19 @@ private fun ChoiceDialog(
 /** Game against the engine from the current position: colour, time, strength (as "Play from this position" of Scid vs PC). */
 @Composable
 private fun PlayDialog(vm: AppViewModel) {
+    // the choices of the last game are offered again (Patrick 15.11.); the colour follows the position
+    val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("scidpocket", android.content.Context.MODE_PRIVATE)
     var userWhite by remember { mutableStateOf(vm.position.whiteMove) }
-    var clock by remember { mutableStateOf(true) }
-    var minutes by remember { mutableStateOf(5f) }
-    var increment by remember { mutableStateOf(3f) }
-    var perMove by remember { mutableStateOf(2f) }
-    var limit by remember { mutableStateOf(false) }
-    var elo by remember { mutableStateOf(1600f) }
-    var useBook by remember { mutableStateOf(true) }
-    var ownEngineTime by remember { mutableStateOf(false) }
-    var engineMinutes by remember { mutableStateOf(1f) }
-    var engineIncrement by remember { mutableStateOf(0f) }
+    var clock by remember { mutableStateOf(prefs.getBoolean("play.clock", true)) }
+    var minutes by remember { mutableStateOf(prefs.getFloat("play.minutes", 5f)) }
+    var increment by remember { mutableStateOf(prefs.getFloat("play.increment", 3f)) }
+    var perMove by remember { mutableStateOf(prefs.getFloat("play.perMove", 2f)) }
+    var limit by remember { mutableStateOf(prefs.getBoolean("play.limit", false)) }
+    var elo by remember { mutableStateOf(prefs.getFloat("play.elo", 1600f)) }
+    var useBook by remember { mutableStateOf(prefs.getBoolean("play.book", true)) }
+    var ownEngineTime by remember { mutableStateOf(prefs.getBoolean("play.ownEngineTime", false)) }
+    var engineMinutes by remember { mutableStateOf(prefs.getFloat("play.engineMinutes", 1f)) }
+    var engineIncrement by remember { mutableStateOf(prefs.getFloat("play.engineIncrement", 0f)) }
     AlertDialog(
         onDismissRequest = { vm.dialog = null },
         title = { Text(stringResource(R.string.play_title)) },
@@ -265,6 +267,10 @@ private fun PlayDialog(vm: AppViewModel) {
         confirmButton = {
             TextButton(onClick = {
                 vm.dialog = null
+                prefs.edit().putBoolean("play.clock", clock).putFloat("play.minutes", minutes).putFloat("play.increment", increment)
+                    .putFloat("play.perMove", perMove).putBoolean("play.limit", limit).putFloat("play.elo", elo).putBoolean("play.book", useBook)
+                    .putBoolean("play.ownEngineTime", ownEngineTime).putFloat("play.engineMinutes", engineMinutes)
+                    .putFloat("play.engineIncrement", engineIncrement).apply()
                 vm.engine.startPlay(
                     PlayState(
                         userWhite,

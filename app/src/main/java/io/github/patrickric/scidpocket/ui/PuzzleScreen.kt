@@ -179,6 +179,8 @@ private fun ColumnScope.PuzzleBody(vm: AppViewModel, p: PuzzleTrainer) {
     HorizontalDivider()
     // Bottom bar as in the Lichess app: symbol above a short label.
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        // the themes (as the Lichess app and Scid vs PC) are always one tap away
+        BarButton("☰", stringResource(R.string.puzzle_themes_short), weight = 0.8f, onClick = { p.showThemes = true })
         if (!p.done) {
             BarButton("💡", stringResource(R.string.puzzle_hint), enabled = p.hintSquare < 0 && p.feedback != Feedback.Loading, onClick = p::hint)
             BarButton("⚑", stringResource(R.string.puzzle_solution), onClick = p::showSolution)

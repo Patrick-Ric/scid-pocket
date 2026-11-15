@@ -118,6 +118,15 @@ class EngineFeatures(
         )
     }
 
+    /** Engine lines over several lines (false = one line, cut off at the edge; Patrick 15.11.). */
+    var wrapLines by mutableStateOf(prefs.getBoolean("wrapLines", false))
+        private set
+
+    fun toggleWrapLines() {
+        wrapLines = !wrapLines
+        prefs.edit().putBoolean("wrapLines", wrapLines).apply()
+    }
+
     fun changeArrowLabel(label: ArrowLabel) {
         arrowLabel = label
         prefs.edit().putString("arrowLabel", label.name).apply()

@@ -25,7 +25,11 @@ data class PvLine(
 )
 
 /** State of a search: the lines found so far (sorted by rank) and the counters of the newest info. */
-data class SearchInfo(val requestId: Int, val lines: List<PvLine>, val depth: Int, val nodes: Long, val nps: Long, val timeMs: Long) {
+/** [hashFull] in per mille, [tbHits] tablebase hits; -1 = the engine did not say. */
+data class SearchInfo(
+    val requestId: Int, val lines: List<PvLine>, val depth: Int, val nodes: Long, val nps: Long, val timeMs: Long,
+    val hashFull: Int = -1, val tbHits: Long = -1,
+) {
     val best: PvLine? get() = lines.firstOrNull()
 }
 
@@ -75,6 +79,8 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
     private var nodes = 0L
     private var nps = 0L
     private var timeMs = 0L
+    private var hashFull = -1
+    private var tbHits = -1L
     private var lastInfoAt = 0L
     private var currentMultiPv = 1
     private var dead = false
@@ -194,7 +200,7 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
             sendLocked("setoption name MultiPV value ${r.multiPv}")
         }
         lines.clear()
-        depth = 0; nodes = 0; nps = 0; timeMs = 0; lastInfoAt = 0
+        depth = 0; nodes = 0; nps = 0; timeMs = 0; lastInfoAt = 0; hashFull = -1; tbHits = -1
         running = r
         stopSent = false
         cancelled = false
@@ -213,7 +219,7 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
         }
     }
 
-    private fun snapshot(id: Int) = SearchInfo(id, lines.values.sortedBy { it.multiPv }, depth, nodes, nps, timeMs)
+    private fun snapshot(id: Int) = SearchInfo(id, lines.values.sortedBy { it.multiPv }, depth, nodes, nps, timeMs, hashFull, tbHits)
 
     // ------------------------------------------------------------------ reader thread
 
@@ -260,6 +266,8 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
         var n = -1L
         var speed = -1L
         var time = -1L
+        var hash = -1
+        var tb = -1L
         while (i < t.size) {
             when (t[i]) {
                 "depth" -> d = t.getOrNull(++i)?.toIntOrNull() ?: -1
@@ -268,6 +276,8 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
                 "nodes" -> n = t.getOrNull(++i)?.toLongOrNull() ?: -1
                 "nps" -> speed = t.getOrNull(++i)?.toLongOrNull() ?: -1
                 "time" -> time = t.getOrNull(++i)?.toLongOrNull() ?: -1
+                "hashfull" -> hash = t.getOrNull(++i)?.toIntOrNull() ?: -1
+                "tbhits" -> tb = t.getOrNull(++i)?.toLongOrNull() ?: -1
                 "score" -> {
                     val kind = t.getOrNull(++i)
                     val v = t.getOrNull(++i)?.toIntOrNull()
@@ -290,6 +300,8 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
             if (n >= 0) nodes = n
             if (speed >= 0) nps = speed
             if (time >= 0) timeMs = time
+            if (hash >= 0) hashFull = hash
+            if (tb >= 0) tbHits = tb
             val moves = pv
             if (moves == null || moves.isEmpty() || d < 0 || (cp == null && mate == null)) return
             // Bounds of the first line are shown only until an exact score arrives (they jump around).

@@ -37,6 +37,8 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
    Partieliste (Spieler, Ereignis), Zeitgraph aus [%clk], Querformat, Töne, Symbol, README,
    weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichnung „AI translated“).
 5. Aufgaben: Übersicht/Statistik, Serie und Sturm (wie Lichess).
+6. **Endspieldatenbanken: nur Syzygy** (Patrick 15.11.), Umsetzung nach DroidFish ansehen
+   (Pfad für die Engine `SyzygyPath`, Anzeige der TB-Treffer in der Infozeile).
 
 ## Gestrichen (E24)
 Pflege der Datenbank (Kompaktieren, Doppelte, Namen bearbeiten, Sortieren der Basis),

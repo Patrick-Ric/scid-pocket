@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -82,6 +83,7 @@ import io.github.patrickric.scidpocket.chess.annotation
 // ---------------------------------------------------------------------------- engine panel
 
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val e = vm.engine
     Column(modifier.fillMaxSize()) {
@@ -104,8 +106,9 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 }
                 Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            QuickButton(vm, 1)
-            QuickButton(vm, 2)
+            // fixed toggles (Patrick 15.11.): arrows on/off, numbers on the arrows
+            ToggleQuick(vm, io.github.patrickric.scidpocket.QuickAction.Arrows)
+            ToggleQuick(vm, io.github.patrickric.scidpocket.QuickAction.ArrowLabels)
             // number of lines: − n +, tap the number to type it
             val linesText = stringResource(R.string.settings_lines)
             CompactButton("−", enabled = e.multiPv > 1) { e.changeMultiPv(e.multiPv - 1) }
@@ -147,7 +150,9 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
             for (line in e.lines) {
                 Row(
-                    Modifier.fillMaxWidth().clickable { e.playLine(line) }.padding(horizontal = 12.dp, vertical = 7.dp),
+                    // tap: play the move; long press: one line / wrapped (Patrick 15.11.)
+                    Modifier.fillMaxWidth().combinedClickable(onClick = { e.playLine(line) }, onLongClick = { e.toggleWrapLines() })
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Box(Modifier.padding(top = 5.dp).size(12.dp).background(Color(0xFF000000L or line.color.toLong()), CircleShape))
@@ -155,16 +160,46 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         line.scoreText, Modifier.width(64.dp).padding(start = 8.dp),
                         style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1,
                     )
+                    // one line, cut off at the edge (default), or the whole line wrapped
                     Text(
                         line.san, Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                        maxLines = if (e.wrapLines) 6 else 1, softWrap = e.wrapLines,
+                        overflow = if (e.wrapLines) TextOverflow.Ellipsis else TextOverflow.Clip,
                     )
                     Text(line.depth.toString(), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 HorizontalDivider()
             }
         }
+        // Information line as in the engine window of Scid vs PC (analysis.tcl): depth/selective
+        // depth, nodes, speed, hash, tablebase hits. Fixed at the bottom of the panel.
+        val si = e.info
+        if (si != null && e.analysing) {
+            HorizontalDivider()
+            val sel = si.best?.selDepth ?: 0
+            Text(
+                stringResource(
+                    R.string.engine_info_line,
+                    if (sel > 0) "${si.depth}/$sel" else si.depth.toString(),
+                    nodeText(si.nodes), (si.nps / 1000).toString(),
+                    if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–",
+                    if (si.tbHits >= 0) si.tbHits.toString() else "–",
+                ),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
+}
+
+/** Nodes as k, M or G (as Scid vs PC counts in K). */
+private fun nodeText(n: Long): String = when {
+    n >= 1_000_000_000 -> String.format(java.util.Locale.ROOT, "%.1fG", n / 1e9)
+    n >= 1_000_000 -> String.format(java.util.Locale.ROOT, "%.1fM", n / 1e6)
+    n >= 1000 -> "${n / 1000}k"
+    else -> n.toString()
 }
 
 private fun formatNodes(n: Long): String = when {
@@ -191,6 +226,8 @@ private fun EngineMenu(vm: AppViewModel) {
             for (l in io.github.patrickric.scidpocket.ArrowLabel.entries) {
                 item(mark(e.arrowLabel == l) + stringResource(R.string.arrow_labels) + ": " + stringResource(arrowLabelName(l)), enabled = e.arrowMode != ArrowMode.Off) { e.changeArrowLabel(l) }
             }
+            HorizontalDivider()
+            item((if (e.wrapLines) "☑ " else "☐ ") + stringResource(R.string.engine_wrap_lines)) { e.toggleWrapLines() }
             HorizontalDivider()
             item(stringResource(R.string.menu_annotate), enabled = !e.annotating && vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.Annotate }
             item(stringResource(R.string.menu_play), enabled = !e.annotating) { vm.dialog = Dialog.Play }
@@ -364,32 +401,75 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
 @Composable
 fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    // Moves as one long line, broken by the text view at the screen edge (a fixed 60 columns did not
-    // fit on the Moto G30 and cut the lines off). "12. e4" stays together.
-    val pgn = remember(vm.game, vm.treeVersion) { vm.currentPgn(0).replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0") }
+    // Moves as one long line, broken by the text view at the screen edge. Each move can be tapped
+    // (as in Scid vs PC), the current move is marked. "12. e4" stays together (no-break space,
+    // same length, so the positions of the moves stay right).
+    val current = vm.node
+    val currentBackground = MaterialTheme.colorScheme.primaryContainer
+    val moveColor = MaterialTheme.colorScheme.onSurface
+    val data = remember(vm.game, vm.treeVersion) {
+        val spans = ArrayList<io.github.patrickric.scidpocket.chess.MoveSpan>()
+        val text = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, spans).replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0")
+        text to spans
+    }
+    val (pgn, spans) = data
+    val annotated = remember(pgn, current, currentBackground) {
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(pgn)
+            val plain = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = moveColor))
+            for (sp in spans) {
+                val node = sp.node
+                addLink(androidx.compose.ui.text.LinkAnnotation.Clickable("move", plain) { vm.goTo(node) }, sp.start, sp.end)
+                if (node === current) addStyle(androidx.compose.ui.text.SpanStyle(background = currentBackground, fontWeight = FontWeight.Bold), sp.start, sp.end)
+            }
+        }
+    }
+    val currentStart = spans.firstOrNull { it.node === current }?.start ?: -1
     val shareTitle = stringResource(R.string.menu_share)
     Column(modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            TextButton(onClick = {
+        // small buttons as in the engine line (Patrick 15.11.)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            SmallSymbolButton("⧉", stringResource(R.string.pgn_copy)) {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("PGN", vm.currentPgn()))
                 vm.message = UiMessage(R.string.pgn_copied)
-            }) { Text(stringResource(R.string.pgn_copy)) }
-            TextButton(onClick = {
+            }
+            SmallSymbolButton("📋", stringResource(R.string.pgn_paste)) {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
                 if (text.isBlank()) vm.message = UiMessage(R.string.no_pgn_found) else vm.receivePgn("clipboard", text)
-            }) { Text(stringResource(R.string.pgn_paste)) }
-            TextButton(onClick = { sharePgn(context, vm, shareTitle) }) { Text(stringResource(R.string.pgn_share)) }
+            }
+            val shareText = stringResource(R.string.pgn_share)
+            Box(Modifier.size(36.dp).clickable { sharePgn(context, vm, shareTitle) }.semantics { contentDescription = shareText }, contentAlignment = Alignment.Center) {
+                Icon(androidx.compose.material.icons.Icons.Filled.Share, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            }
         }
         HorizontalDivider()
-        SelectionContainer(Modifier.weight(1f)) {
-            Text(
-                pgn,
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 17.sp),
-            )
+        val scroll = rememberScrollState()
+        var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+        // keep the current move in view
+        LaunchedEffect(currentStart, layout) {
+            val l = layout ?: return@LaunchedEffect
+            if (currentStart < 0 || currentStart > pgn.length) return@LaunchedEffect
+            val line = l.getLineForOffset(currentStart)
+            val top = l.getLineTop(line)
+            val bottom = l.getLineBottom(line)
+            val view = scroll.viewportSize
+            if (view > 0 && (top < scroll.value || bottom > scroll.value + view)) scroll.animateScrollTo((top - view / 3f).toInt().coerceAtLeast(0))
         }
+        Text(
+            annotated,
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 18.sp),
+            onTextLayout = { layout = it },
+        )
+    }
+}
+
+@Composable
+private fun SmallSymbolButton(symbol: String, description: String, onClick: () -> Unit) {
+    Box(Modifier.size(36.dp).clickable(onClick = onClick).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        Text(symbol, fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -769,13 +849,28 @@ private fun quickText(vm: AppViewModel, a: io.github.patrickric.scidpocket.Quick
     }
 }
 
+/** A button of the engine line with a fixed function: a tap runs it. */
+@Composable
+private fun ToggleQuick(vm: AppViewModel, action: io.github.patrickric.scidpocket.QuickAction) {
+    val description = quickText(vm, action)
+    Box(
+        Modifier.size(36.dp).clickable { vm.runQuick(action) }.semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            quickSymbol(vm, action), fontSize = 19.sp, fontWeight = FontWeight.Bold,
+            color = if (quickOn(vm, action)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+        )
+    }
+}
+
 /**
- * A quick button of the engine line: a tap runs its function, a long press opens all quick settings
- * (tap = run it, 📌 = put it on this button).
+ * A quick button next to the step buttons below the board: a tap runs its function, a long press
+ * opens all quick settings (tap = run it, 📌 = put it on this button).
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun QuickButton(vm: AppViewModel, slot: Int) {
+internal fun QuickButton(vm: AppViewModel, slot: Int) {
     val action = if (slot == 1) vm.quick1 else vm.quick2
     var menu by remember { mutableStateOf(false) }
     val description = quickText(vm, action)

@@ -98,14 +98,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         updateBook()
     }
 
-    var quick1 by mutableStateOf(QuickAction.entries.firstOrNull { it.name == prefs.getString("quick1", null) } ?: QuickAction.Arrows)
+    // the quick buttons next to the step buttons (long press: choose the function)
+    var quick1 by mutableStateOf(QuickAction.entries.firstOrNull { it.name == prefs.getString("navQuick1", null) } ?: QuickAction.Flip)
         private set
-    var quick2 by mutableStateOf(QuickAction.entries.firstOrNull { it.name == prefs.getString("quick2", null) } ?: QuickAction.ArrowLabels)
+    var quick2 by mutableStateOf(QuickAction.entries.firstOrNull { it.name == prefs.getString("navQuick2", null) } ?: QuickAction.Autoplay)
         private set
 
     fun setQuick(slot: Int, a: QuickAction) {
         if (slot == 1) quick1 = a else quick2 = a
-        prefs.edit().putString("quick$slot", a.name).apply()
+        prefs.edit().putString("navQuick$slot", a.name).apply()
     }
 
     fun runQuick(a: QuickAction) {
@@ -149,6 +150,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         puzzles.start()
     }
 
+    /** The board shows a puzzle for analysis: one tap leads back to the puzzles (Patrick 15.11.). */
+    var analysingPuzzle by mutableStateOf(false)
+
     /** Shows the current puzzle on the main board, at the position the trainer shows, for analysis. */
     fun analysePuzzle() {
         val (pgn, ply) = puzzles.analysisData() ?: return
@@ -156,8 +160,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         guarded {
             show(tree, -1, ply)
             flipped = puzzles.flipped
+            analysingPuzzle = true
             tab = Tab.Board
         }
+    }
+
+    fun backToPuzzles() {
+        analysingPuzzle = false
+        tab = Tab.Puzzles
     }
 
     val engine = EngineFeatures(
@@ -242,6 +252,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private fun show(newGame: GameTree, index: Int, ply: Int = 0) {
+        analysingPuzzle = false
         stopAutoplay()
         if (engine.play != null) engine.stopPlay()
         engine.cancelAnnotate()
