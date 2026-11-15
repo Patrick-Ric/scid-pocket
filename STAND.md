@@ -123,6 +123,9 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
    dem Gerät prüfen; weitere Sprachen wie in Scid vs PC (KI-Übersetzung, siehe Scid-i18n-Plan).
 3. (erledigt: Taktik-Trainer.) Offen dazu: Aufgaben-Statistik/Dashboard, Puzzle Streak/Storm.
 4. Cloud: Chess.db + Lichess Eval mit Cache (2), Lichess Broadcast (3). Ab da Internet-Berechtigung.
+   Die vorgespeicherten Cloud-Stellungen von Scid vs PC liegen vermutlich in
+   `scid-bench/svn-head/books/cloud.dat` (134 KB; Format noch nicht geprüft).
+   PLAN.md ist seit 15.11. abends die vierte Fassung (nach E24).
 5. Partieanalyse als Vordergrunddienst (läuft sonst nur bei offenem Bildschirm sicher).
 6. (erledigt: Gerätetests Analyse, Graph, Uhr, Abspielen, Lesezeichen, PGN.)
 
@@ -225,7 +228,7 @@ Neue Android-Schach-App aus Scid vs PC + Scid on the go + DroidFish. Auftrag im 
 | FUNKTIONSKATALOG.md | dritte Fassung: Scid vs PC Menü für Menü + Lichess Mobile, rund 125 Funktionen mit Nutzen, Machbarkeit, Baustufe |
 | ARCHITEKTUR.md | Module, JNI, Engine, PGN, Analyse, Tests |
 | ENTSCHEIDUNGEN.md | E1 bis E23 mit Begründung und Alternativen |
-| PLAN.md | Baustufen 0 bis 10 mit Abnahmeprüfung, Abgabeliste für Opus |
+| PLAN.md | vierte Fassung nach E24: erledigt, offen (Reihenfolge), gestrichen |
 | probe/ | Machbarkeitsprobe: Scid-Kern ohne Tcl auf dem PC (`./build.sh`, dann `./probe <basis> [nr]`) |
 | ref/ | (dazu `maia-chess-android` für das Brett und `lichess-mobile`, Stand 44fbd5d vom 13.11.2026) Klone: `scidonthego` (ca19e06, 2020-03-15), `droidfish` (06948d5, 2024-02-25). Nur lesen. |
 
