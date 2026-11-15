@@ -8,6 +8,7 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <vector>
 
 namespace scidapi {
 
@@ -64,6 +65,16 @@ public:
 
     // Sets or clears one flag of a game (flag = Scid IDX_FLAG_* number, for example 3 = deleted).
     void setFlag(uint32_t index, uint32_t flag, bool on);
+
+    // Header search as "General search" of Scid vs PC (matchGameHeader in tkscid.cpp), reduced to:
+    // White, Black (contained, ignoring case and non-letters; "..." with * ? = pattern), ignore colours,
+    // Elo ranges, results, half-move range, date range, event. [params]: lines "key=value".
+    // [filter]: games to look at (AND with the current filter); empty = all. Returns the matches.
+    std::vector<uint32_t> search(const std::string& params, const std::vector<uint32_t>& filter);
+
+    // Names (0 = player, 1 = event, 2 = site) starting with [prefix] (case ignored), most frequent
+    // first, as "frequency TAB name TAB peak Elo" lines (as "sc_name match -freq -elo").
+    std::string nameMatches(int type, const std::string& prefix, uint32_t max);
 
 private:
     Db() {}

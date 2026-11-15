@@ -131,6 +131,19 @@ int main(int argc, char** argv) {
             double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
             fputs(out.c_str(), stdout);
             fprintf(stderr, "%.0f ms\n", ms);
+        } else if (cmd == "search" && argc >= 4) {
+            // search <base> "key=value;key=value": number of matches and the first ten game numbers
+            std::string params = argv[3];
+            for (char& c : params) if (c == ';') c = '\n';
+            auto t0 = std::chrono::steady_clock::now();
+            std::vector<uint32_t> r = db->search(params, {});
+            double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            printf("%zu", r.size());
+            for (size_t i = 0; i < r.size() && i < 10; i++) printf(" %u", r[i] + 1);
+            printf("\n");
+            fprintf(stderr, "%.0f ms\n", ms);
+        } else if (cmd == "names" && argc >= 5) {
+            fputs(db->nameMatches(atoi(argv[3]), argv[4], 10).c_str(), stdout);
         } else if (cmd == "flag" && argc >= 6) {
             db->setFlag(atoi(argv[3]), atoi(argv[4]), atoi(argv[5]) != 0);
         } else if (cmd == "all") {

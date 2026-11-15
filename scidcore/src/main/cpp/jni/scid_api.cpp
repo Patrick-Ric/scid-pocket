@@ -21,6 +21,7 @@
 #include <thread>
 #include <string>
 #include <sys/stat.h>
+#include <strings.h>
 
 // The Scid core is used unchanged. PgnParser always guesses the character set of its input,
 // separately for every game, and "converts" the tags and comments when the guess is not UTF-8.
@@ -43,6 +44,9 @@ struct DbImpl {
     TextBuffer tbuf;
     Game* game = nullptr;
     bool idxOpen = false, gfOpen = false;
+    // Highest Elo of each player in the base (NameBase::AddElo), as Scid vs PC computes it when it
+    // opens a base (recalcFlagCounts in tkscid.cpp). Searched games without Elo use it.
+    bool peakElo = false;
 
     ~DbImpl() {
         if (gfOpen) gf.Close();
@@ -196,6 +200,7 @@ uint32_t Db::saveGame(int64_t index, const std::string& pgn, std::string* warnin
 // Stores d_->game. index < 0: append. finish = false leaves out the name file and the index
 // header (used by importPgn, which writes them once at the end).
 uint32_t Db::storeGame(int64_t index, bool finish) {
+    d_->peakElo = false;           // a saved game may bring a new highest Elo
     Index& idx = d_->idx;
     NameBase& nb = d_->nb;
     Game* game = d_->game;
@@ -646,4 +651,167 @@ std::string coreVersion() {
     return std::string("Scid vs PC ") + SCID_VERSION_STRING + " (" + SCID_VERSION_DATE + ")";
 }
 
+
+// ---------------------------------------------------------------- header search
+
+namespace {
+// Glob match with * and ?, case-sensitive like Tcl_StringMatch (which is not in the shim).
+bool globMatch(const char* s, const char* p) {
+    while (*p) {
+        if (*p == '*') {
+            p++;
+            if (!*p) return true;
+            for (; *s; s++) if (globMatch(s, p)) return true;
+            return false;
+        }
+        if (!*s) return false;
+        if (*p != '?' && *p != *s) return false;
+        p++; s++;
+    }
+    return *s == 0;
+}
+
+// Which names of [nt] match [search] (as in sc_search_header): "..." = pattern, else contained.
+std::vector<bool> matchNames(NameBase& nb, nameT nt, std::string search) {
+    idNumberT n = nb.GetNumNames(nt);
+    std::vector<bool> m(n, false);
+    bool wildcard = search.size() >= 2 && search.front() == '"' && search.back() == '"';
+    if (wildcard) search = search.substr(1, search.size() - 2);
+    for (idNumberT i = 0; i < n; i++) {
+        const char* name = nb.GetName(nt, i);
+        m[i] = wildcard ? globMatch(name, search.c_str()) : strAlphaContains(name, search.c_str());
+    }
+    return m;
+}
+
+struct HeaderSearch {
+    std::vector<bool> white, black, event;
+    bool hasWhite = false, hasBlack = false, hasEvent = false;
+    dateT dateMin = 0, dateMax = DATE_MAKE(YEAR_MAX, 12, 31);
+    bool results[NUM_RESULT_TYPES] = {true, true, true, true};
+    int wMin = 0, wMax = 4000, bMin = 0, bMax = 4000;
+    uint32_t hmMin = 0, hmMax = 9999;
+
+    // matchGameHeader of tkscid.cpp, reduced to the fields above
+    bool match(IndexEntry* ie, NameBase& nb, bool swapped) const {
+        const bool* res = results;
+        bool flipped[NUM_RESULT_TYPES];
+        if (swapped) {
+            flipped[RESULT_None] = results[RESULT_None];
+            flipped[RESULT_White] = results[RESULT_Black];
+            flipped[RESULT_Draw] = results[RESULT_Draw];
+            flipped[RESULT_Black] = results[RESULT_White];
+            res = flipped;
+        }
+        if (!res[ie->GetResult()]) return false;
+        uint32_t hm = ie->GetNumHalfMoves();
+        if (hm < hmMin || hm > hmMax) return false;
+        dateT date = ie->GetDate();
+        if (date < dateMin || date > dateMax) return false;
+        int we = ie->GetWhiteElo(), be = ie->GetBlackElo();
+        if (we == 0) we = nb.GetElo(ie->GetWhite());
+        if (be == 0) be = nb.GetElo(ie->GetBlack());
+        int w1 = swapped ? bMin : wMin, w2 = swapped ? bMax : wMax;
+        int b1 = swapped ? wMin : bMin, b2 = swapped ? wMax : bMax;
+        if (we < w1 || we > w2 || be < b1 || be > b2) return false;
+        if (hasEvent && !event[ie->GetEvent()]) return false;
+        const std::vector<bool>& mw = swapped ? black : white;
+        const std::vector<bool>& mb = swapped ? white : black;
+        bool hw = swapped ? hasBlack : hasWhite, hb = swapped ? hasWhite : hasBlack;
+        if (hw && !mw[ie->GetWhite()]) return false;
+        if (hb && !mb[ie->GetBlack()]) return false;
+        return true;
+    }
+};
+}  // namespace
+
+// Computes the highest Elo of each player once (see DbImpl::peakElo). The caller holds mutex_.
+static void ensurePeakElo(DbImpl* d) {
+    if (d->peakElo) return;
+    uint32_t n = d->idx.GetNumGames();
+    for (uint32_t g = 0; g < n; g++) {
+        IndexEntry* ie = d->idx.FetchEntry(g);
+        if (ie == NULL) continue;
+        if (ie->GetWhiteElo() > 0) d->nb.AddElo(ie->GetWhite(), ie->GetWhiteElo());
+        if (ie->GetBlackElo() > 0) d->nb.AddElo(ie->GetBlack(), ie->GetBlackElo());
+    }
+    d->peakElo = true;
+}
+
+std::vector<uint32_t> Db::search(const std::string& params, const std::vector<uint32_t>& filter) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    ensurePeakElo(d_);
+    Index& idx = d_->idx;
+    NameBase& nb = d_->nb;
+    HeaderSearch h;
+    bool ignoreColors = false;
+    size_t pos = 0;
+    while (pos < params.size()) {
+        size_t end = params.find('\n', pos);
+        if (end == std::string::npos) end = params.size();
+        std::string line = params.substr(pos, end - pos);
+        pos = end + 1;
+        size_t eq = line.find('=');
+        if (eq == std::string::npos) continue;
+        std::string k = line.substr(0, eq), v = line.substr(eq + 1);
+        if (v.empty()) continue;
+        if (k == "white") { h.white = matchNames(nb, NAME_PLAYER, v); h.hasWhite = true; }
+        else if (k == "black") { h.black = matchNames(nb, NAME_PLAYER, v); h.hasBlack = true; }
+        else if (k == "event") { h.event = matchNames(nb, NAME_EVENT, v); h.hasEvent = true; }
+        else if (k == "ignoreColors") ignoreColors = v == "1";
+        else if (k == "dateMin") h.dateMin = date_EncodeFromString(v.c_str());
+        else if (k == "dateMax") h.dateMax = date_EncodeFromString(v.c_str());
+        else if (k == "wEloMin") h.wMin = atoi(v.c_str());
+        else if (k == "wEloMax") h.wMax = atoi(v.c_str());
+        else if (k == "bEloMin") h.bMin = atoi(v.c_str());
+        else if (k == "bEloMax") h.bMax = atoi(v.c_str());
+        else if (k == "hmMin") h.hmMin = atoi(v.c_str());
+        else if (k == "hmMax") h.hmMax = atoi(v.c_str());
+        else if (k == "results") {           // e.g. "1=0*": the results to find
+            for (uint32_t r = 0; r < NUM_RESULT_TYPES; r++) h.results[r] = false;
+            for (char c : v) {
+                if (c == '1') h.results[RESULT_White] = true;
+                else if (c == '0') h.results[RESULT_Black] = true;
+                else if (c == '=') h.results[RESULT_Draw] = true;
+                else if (c == '*') h.results[RESULT_None] = true;
+            }
+        }
+    }
+    std::vector<uint32_t> out;
+    uint32_t n = idx.GetNumGames();
+    auto test = [&](uint32_t g) {
+        IndexEntry* ie = idx.FetchEntry(g);
+        if (ie == NULL) return;
+        if (h.match(ie, nb, false) || (ignoreColors && h.match(ie, nb, true))) out.push_back(g);
+    };
+    if (filter.empty()) { for (uint32_t g = 0; g < n; g++) test(g); }
+    else { for (uint32_t g : filter) if (g < n) test(g); }
+    return out;
+}
+
+std::string Db::nameMatches(int type, const std::string& prefix, uint32_t max) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    ensurePeakElo(d_);
+    NameBase& nb = d_->nb;
+    nameT nt = type == 1 ? NAME_EVENT : type == 2 ? NAME_SITE : NAME_PLAYER;
+    idNumberT n = nb.GetNumNames(nt);
+    std::vector<std::pair<uint32_t, idNumberT>> found;      // (frequency, id)
+    for (idNumberT i = 0; i < n; i++) {
+        const char* name = nb.GetName(nt, i);
+        if (strncasecmp(name, prefix.c_str(), prefix.size()) == 0) found.push_back({nb.GetFrequency(nt, i), i});
+    }
+    std::sort(found.begin(), found.end(), [&](const std::pair<uint32_t, idNumberT>& a, const std::pair<uint32_t, idNumberT>& b) {
+        if (a.first != b.first) return a.first > b.first;
+        return strcmp(nb.GetName(nt, a.second), nb.GetName(nt, b.second)) < 0;
+    });
+    std::string out;
+    for (size_t i = 0; i < found.size() && i < max; i++) {
+        idNumberT id = found[i].second;
+        out += std::to_string(found[i].first) + "\t" + nb.GetName(nt, id) + "\t" +
+               std::to_string(nt == NAME_PLAYER ? nb.GetElo(id) : 0) + "\n";
+    }
+    return out;
+}
+
 }  // namespace scidapi
+
