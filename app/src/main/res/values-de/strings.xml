@@ -204,4 +204,11 @@
     <string name="game_number_title">Partie %1$d</string>
     <string name="menu_files_bookmarks">Datenbanken und Lesezeichen</string>
     <string name="back_to_games">← Zurück zu den Partien von %1$s</string>
+    <string name="puzzle_retry">Erneut versuchen</string>
+    <string name="puzzle_preparing">Aufgaben werden vorbereitet … %1$d %%</string>
+    <string name="puzzle_preparing_text">Nur beim ersten Mal: 150.000 Lichess-Aufgaben werden entpackt und nach Thema und Wertung sortiert.</string>
+    <string name="puzzle_menu">Menü der Aufgaben</string>
+    <string name="puzzle_not_rated">Erneut gespielt: Die Wertung ändert sich nicht.</string>
+    <string name="puzzle_info">Aufgabe %1$s · Wertung %2$d</string>
+    <string name="puzzle_hint_unrated">Mit Hinweis: Die Wertung ändert sich nicht.</string>
 </resources>

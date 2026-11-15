@@ -198,7 +198,8 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                 when (vm.tab) {
                     Tab.Board -> GameScreen(vm, openMenu, m)
                     Tab.Database -> DatabaseScreen(vm, onRequestFileAccess, openMenu, m)
-                    Tab.Analysis, Tab.Puzzles -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m, openMenu)
+                    Tab.Puzzles -> io.github.patrickric.scidpocket.ui.PuzzleScreen(vm, openMenu, m)
+                    Tab.Analysis -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m, openMenu)
                     Tab.Settings -> SettingsScreen(vm, openMenu, onLanguage, m)
                 }
             }

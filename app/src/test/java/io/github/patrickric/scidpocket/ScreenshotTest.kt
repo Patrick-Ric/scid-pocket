@@ -34,7 +34,8 @@ class ScreenshotTest {
     /** Lets engine results (posted from other threads) arrive for [ms] milliseconds. */
     private fun waitFor(ms: Long) {
         val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) { Thread.sleep(50); settle() }
+        // The clock of the main looper also moves on, so that coroutine delays (puzzle trainer) end.
+        while (System.currentTimeMillis() < end) { Thread.sleep(50); Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50)) }
     }
 
     private fun lichessGame(vm: AppViewModel) {
@@ -150,5 +151,68 @@ class ScreenshotTest {
         waitFor(9000)          // the app gives the limited engine 300 s / 60 + 3 s / 2 = 6.5 s
         org.junit.Assert.assertEquals("the engine has made its first move", 1, vm.game.mainLine().size)
         vm.engine.shutdown()
+    }
+
+    /** Plays real puzzles of the package: wrong move, right moves, solution, theme list. */
+    @Test fun puzzles() {
+        val vm = AppViewModel(app)
+        vm.tab = Tab.Puzzles
+        val p = vm.puzzles
+        vm.openPuzzles()
+        val t0 = System.currentTimeMillis()
+        while (p.preparing >= 0f && p.error == null && System.currentTimeMillis() - t0 < 60_000) waitFor(200)
+        org.junit.Assert.assertNull(p.error)
+        org.junit.Assert.assertEquals(150_000, p.count)
+        println("puzzle index built in ${System.currentTimeMillis() - t0} ms")
+        org.junit.Assert.assertEquals(150_000, p.themeCounts[0])
+        waitFor(800)                                    // the opponent's first move
+        org.junit.Assert.assertEquals(1, p.node.ply)
+        shot("puzzle-turn", vm)
+
+        // a wrong move: any legal move that is not the solution and not a mate
+        val pos = p.position
+        val right = p.node.mainChild!!.move!!
+        val legal = org.petero.droidfish.gamelogic.MoveGen.instance.legalMoves(org.petero.droidfish.gamelogic.Position(pos))
+        val wrong = legal.first { it != right && it.promoteTo == org.petero.droidfish.gamelogic.Piece.EMPTY }
+        p.onSquare(wrong.from); p.onSquare(wrong.to)
+        org.junit.Assert.assertEquals(io.github.patrickric.scidpocket.puzzle.Feedback.NotTheMove, p.feedback)
+        shot("puzzle-wrong", vm)
+        waitFor(1000)
+        org.junit.Assert.assertEquals(1, p.node.ply)    // taken back
+
+        // now the solution, move by move as a user would play it
+        while (!p.done) {
+            val m = p.node.mainChild!!.move!!
+            p.onSquare(m.from); p.onSquare(m.to)
+            p.promotion?.let { c -> p.choosePromotion(c.first { it == m }) }
+            waitFor(700)
+        }
+        org.junit.Assert.assertEquals(io.github.patrickric.scidpocket.puzzle.Feedback.Complete, p.feedback)
+        org.junit.Assert.assertTrue("failed puzzle lowers the rating", p.ratingDiff < 0)
+        shot("puzzle-complete", vm)
+
+        // next puzzle solved without mistakes
+        p.next()
+        waitFor(800)
+        while (!p.done) {
+            val m = p.node.mainChild!!.move!!
+            p.onSquare(m.from); p.onSquare(m.to)
+            p.promotion?.let { c -> p.choosePromotion(c.first { it == m }) }
+            waitFor(700)
+        }
+        org.junit.Assert.assertEquals(io.github.patrickric.scidpocket.puzzle.Feedback.Success, p.feedback)
+        org.junit.Assert.assertTrue(p.ratingDiff > 0)
+        shot("puzzle-success", vm)
+
+        p.next(); waitFor(800); p.hint()
+        shot("puzzle-hint", vm)
+        p.showSolution(); waitFor(6000)
+        org.junit.Assert.assertTrue(p.done)
+        org.junit.Assert.assertEquals("hint: not rated (as Lichess)", 0, p.ratingDiff)
+        org.junit.Assert.assertEquals(io.github.patrickric.scidpocket.puzzle.Feedback.Complete, p.feedback)
+
+        p.showThemes = true
+        shot("puzzle-themes", vm)
+        p.close()
     }
 }

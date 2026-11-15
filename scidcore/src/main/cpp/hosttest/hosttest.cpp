@@ -39,7 +39,9 @@ int main(int argc, char** argv) {
             Db* src = Db::open(argv[2], true);
             Db::create(argv[3]);
             Db* dst = Db::open(argv[3], false);
+            // copy <src> <dst> [step] [limit]: limit = only the first games (puzzle package of the app)
             uint32_t step = argc >= 5 ? atoi(argv[4]) : 1, n = src->gameCount(), done = 0, warned = 0;
+            if (argc >= 6 && (uint32_t)atoi(argv[5]) < n) n = atoi(argv[5]);
             auto t0 = std::chrono::steady_clock::now();
             std::string pgn, warn;
             for (uint32_t g = 0; g < n; g += step) {

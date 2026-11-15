@@ -205,4 +205,11 @@
     <string name="game_number_title">Game %1$d</string>
     <string name="menu_files_bookmarks">Databases and bookmarks</string>
     <string name="back_to_games">← Back to the games of %1$s</string>
+    <string name="puzzle_retry">Try again</string>
+    <string name="puzzle_preparing">Preparing the puzzles … %1$d %%</string>
+    <string name="puzzle_preparing_text">Only the first time: 150,000 Lichess puzzles are unpacked and sorted by theme and rating.</string>
+    <string name="puzzle_menu">Puzzle menu</string>
+    <string name="puzzle_not_rated">Played again: the rating does not change.</string>
+    <string name="puzzle_info">Puzzle %1$s · rating %2$d</string>
+    <string name="puzzle_hint_unrated">Hint used: the rating does not change.</string>
 </resources>

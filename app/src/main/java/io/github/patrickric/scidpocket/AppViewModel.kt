@@ -94,6 +94,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Analysis, play against the engine, annotation. */
+    /** The puzzle trainer (built when the puzzle area is opened the first time). */
+    val puzzles by lazy {
+        io.github.patrickric.scidpocket.puzzle.PuzzleTrainer(app, viewModelScope, System.getProperty("scidpocket.puzzles")?.let { File(it) })
+    }
+    private var puzzlesUsed = false
+
+    fun openPuzzles() {
+        puzzlesUsed = true
+        puzzles.start()
+    }
+
+    /** Shows the current puzzle on the main board, at the position the trainer shows, for analysis. */
+    fun analysePuzzle() {
+        val (pgn, ply) = puzzles.analysisData() ?: return
+        val tree = try { PgnReader.read(pgn) } catch (e: Exception) { return }
+        guarded {
+            show(tree, -1, ply)
+            flipped = puzzles.flipped
+            tab = Tab.Board
+        }
+    }
+
     val engine = EngineFeatures(
         this, prefs, viewModelScope,
         System.getProperty("scidpocket.engine") ?: (app.applicationInfo.nativeLibraryDir + "/libstockfish.so"),
@@ -963,6 +985,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         engine.shutdown()
+        if (puzzlesUsed) puzzles.close()
         db?.close()
         db = null
     }

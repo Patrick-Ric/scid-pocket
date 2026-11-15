@@ -65,6 +65,27 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - Einstellungen ohne Doppelungen (Patrick): Variantenzahl, Pfeile, Abspielzeit, Figurensymbole
     bleiben an ihrem Platz; „3 Var.“ im Engine-Bereich antippen -> Zahl eingeben (1-10).
 
+- **Taktik-Trainer (E24 Taktik), 15.11. abends (Opus), auf dem Moto G30 geprüft:**
+  - Daten: die ersten 150.000 Aufgaben von `scid-bench/tactics/pack/out/lichess-plus.si4`
+    (`tools/make-puzzles.sh`, rund 10 min; Ergebnis `build/puzzle-assets/puzzles/puzzles.s?4`, 18,9 MB,
+    NICHT im Git, wird als Asset eingepackt; APK 10,6 MB). Alle 150.000 Partien Byte für Byte gleich mit
+    der Quelle (md5 über `hosttest pgns`). Alle 73 Themen (seltenstes 137), Wertungen 200-3200.
+    **Vor `assembleFast` auf einem neuen Rechner zuerst `tools/make-puzzles.sh` laufen lassen.**
+  - Beim ersten Öffnen: Kopie nach `files/puzzles/` und Index (Wertung + Themen-Bits, `index-v1.bin`):
+    Handy rund 9 s einmalig, danach 0,4 s. PC-Test: Index 0,9 s.
+  - Ablauf nach lichess-mobile `puzzle_controller.dart`: Gegnerzug nach 0,5 s, jedes Matt gilt,
+    falscher Zug wird gezeigt und zurückgenommen, Hinweis = ungewertet (wie Lichess), Lösung = verloren,
+    gewertet wird am Ende. Glicko-2 (Start 1500/500/0,09, tau 0,75, Aufgaben-RD 80 angenommen;
+    Test mit Glickmans Rechenbeispiel). Auswahl: Thema + Wertung ± 100..800 um eigene Wertung +
+    Schwierigkeit (5 Stufen wie Lichess), noch nicht gespielte zuerst (`played.bin`).
+  - Oberfläche (`ui/PuzzleScreen.kt`): Brett oben wie im Hauptbildschirm, Rückmeldung mit Symbol,
+    nach der Aufgabe Kennung/Wertung/Themen, Verlauf als grüne/rote Kästchen (antippen = nochmal,
+    ungewertet), untere Leiste wie Lichess (Hinweis, Lösung; danach ◀ ▶, Analysebrett, Weiter),
+    Themenliste mit Lichess-Gruppen und Anzahl, Menü: Schwierigkeit, sofort weiter, Brett drehen.
+  - Texte aus den Übersetzungen der Lichess-App (`tools/gen-puzzle-strings.py` ->
+    `res/values*/puzzle_strings.xml`); Beschreibung „Umwandlung“ fehlt dort, eigener Text.
+  - Test `ScreenshotTest.puzzles` spielt echte Aufgaben (falsch, richtig, Hinweis, Lösung).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -86,8 +107,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
    einer ZWEITEN Basis als Referenz, während die Partie aus einer anderen stammt.
 2. (erledigt: schnelle Zugeingabe, Einstellungen, Sprache de/en.) Offen: Eröffnungsbuch (12);
    weitere Sprachen wie in Scid vs PC (KI-Übersetzung, siehe Scid-i18n-Plan).
-3. Taktik-Trainer (150.000 Aufgaben aus `scid-bench/tactics/pack/out/lichess-plus.si4`, Oberfläche
-   nach der Lichess-App).
+3. (erledigt: Taktik-Trainer.) Offen dazu: Aufgaben-Statistik/Dashboard, Puzzle Streak/Storm.
 4. Cloud: Chess.db + Lichess Eval mit Cache (2), Lichess Broadcast (3). Ab da Internet-Berechtigung.
 5. Partieanalyse als Vordergrunddienst (läuft sonst nur bei offenem Bildschirm sicher).
 6. (erledigt: Gerätetests Analyse, Graph, Uhr, Abspielen, Lesezeichen, PGN.)
