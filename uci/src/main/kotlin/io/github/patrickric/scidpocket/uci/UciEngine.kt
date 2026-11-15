@@ -29,6 +29,8 @@ data class PvLine(
 data class SearchInfo(
     val requestId: Int, val lines: List<PvLine>, val depth: Int, val nodes: Long, val nps: Long, val timeMs: Long,
     val hashFull: Int = -1, val tbHits: Long = -1,
+    /** The reply the engine expects ("bestmove e2e4 ponder e7e5"), only in the final info. */
+    val ponder: String? = null,
 ) {
     val best: PvLine? get() = lines.firstOrNull()
 }
@@ -129,6 +131,11 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
             }
         }
         replaced?.onDone?.invoke(null, SearchInfo(replaced!!.id, emptyList(), 0, 0, 0, 0))
+    }
+
+    /** The user played the move the engine was pondering on: the "go ponder" search becomes a normal one. */
+    fun ponderHit() {
+        synchronized(lock) { if (running != null && !stopSent) sendLocked("ponderhit") }
     }
 
     /** Ends the running search normally: its [SearchRequest.onDone] gets the best move found so far. */
@@ -321,14 +328,16 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
     }
 
     private fun handleBestMove(line: String) {
-        val move = line.split(' ').getOrNull(1)?.takeIf { it != "(none)" && it != "0000" }
+        val words = line.split(' ')
+        val move = words.getOrNull(1)?.takeIf { it != "(none)" && it != "0000" }
+        val ponder = words.getOrNull(3)?.takeIf { words.getOrNull(2) == "ponder" && it != "(none)" }
         val finished: SearchRequest
         val wasCancelled: Boolean
         val info: SearchInfo
         synchronized(lock) {
             finished = running ?: return
             wasCancelled = cancelled
-            info = snapshot(finished.id)
+            info = snapshot(finished.id).copy(ponder = ponder)
             running = null
             stopSent = false
             cancelled = false

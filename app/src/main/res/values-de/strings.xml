@@ -277,7 +277,18 @@
     <string name="cloud_max_age">Beim Server neu abfragen nach</string>
     <plurals name="cloud_days"><item quantity="one">%1$d Tag</item><item quantity="other">%1$d Tagen</item></plurals>
     <string name="syzygy_title">Endspieldatenbanken (Syzygy)</string>
-    <string name="syzygy_folder">Ordner der .rtbw-/.rtbz-Dateien</string>
-    <string name="syzygy_hint">Die Engine nutzt die Syzygy-Endspieldatenbanken in diesem Ordner (mehrere Ordner: mit ":" getrennt). Gefunden: %1$d Dateien. Leer = keine Endspieldatenbanken.</string>
-    <string name="drawer_syzygy">Endspieldatenbanken (Syzygy): %1$d Dateien</string>
+    <string name="back_to_puzzles">Zurück zu den Aufgaben</string>
+    <string name="play_ponder">Engine rechnet in deiner Bedenkzeit mit (Ponder)</string>
+    <string name="play_your_move_ponder">Du bist am Zug – die Engine rechnet mit</string>
+    <string name="syzygy_in_use">In Gebrauch: %1$s – %2$d Dateien, bis %3$d Steine.</string>
+    <string name="syzygy_none">Keine Syzygy-Endspieldatenbanken in Gebrauch.</string>
+    <string name="syzygy_found">Auf diesem Handy gefunden</string>
+    <string name="syzygy_files">%1$d Dateien, bis %2$d Steine</string>
+    <string name="syzygy_choose">Ordner wählen</string>
+    <string name="syzygy_use_here">Diesen Ordner nehmen (%1$d Dateien, bis %2$d Steine)</string>
+    <string name="syzygy_no_files_here">Keine .rtbw-/.rtbz-Dateien in diesem Ordner</string>
+    <string name="syzygy_off">Ausschalten</string>
+    <string name="syzygy_where">Syzygy-Dateien (.rtbw, .rtbz) gibt es kostenlos, z. B. bei syzygy-tables.info; alle Endspiele bis 5 Steine brauchen knapp 1 GB. Aufs Handy kopieren, z. B. in einen Ordner "syzygy": Die App findet sie von selbst. Die Engine spielt und bewertet diese Endspiele dann fehlerlos (Anzeige TB+ / TB−).</string>
+    <string name="drawer_syzygy">Endspieldatenbanken: bis %1$d Steine</string>
+    <string name="drawer_syzygy_none">Endspieldatenbanken (Syzygy): keine</string>
 </resources>

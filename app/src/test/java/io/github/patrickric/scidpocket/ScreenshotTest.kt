@@ -352,4 +352,35 @@ class ScreenshotTest {
         vm.resetFilter()
         org.junit.Assert.assertNull(vm.filter)
     }
+
+    /** Ponder: after its move the engine thinks on the expected reply; playing it gives "ponderhit". */
+    @Test fun playWithPonder() {
+        val vm = newVm()
+        val e = vm.engine
+        e.startPlay(PlayState(userWhite = true, baseMs = 0, incMs = 0, moveTimeMs = 1500, elo = 0, ponder = true))
+        val sq = { s: String -> org.petero.droidfish.gamelogic.TextIO.getSquare(s) }
+        vm.onSquareTapped(sq("e2")); vm.onSquareTapped(sq("e4"))
+        var t0 = System.currentTimeMillis()
+        while (vm.game.mainLine().size < 2 && System.currentTimeMillis() - t0 < 15_000) waitFor(100)
+        org.junit.Assert.assertEquals("the engine answered", 2, vm.game.mainLine().size)
+        waitFor(300)
+        org.junit.Assert.assertTrue("the engine ponders on the user's reply", e.isPondering)
+        // play the move the engine expects: it continues its search (ponderhit) and answers
+        val expected = e.javaClass.getDeclaredField("ponderMove").apply { isAccessible = true }.get(e) as String
+        val m = org.petero.droidfish.gamelogic.TextIO.UCIstringToMove(expected)
+        waitFor(1000)                                   // the user "thinks" a second
+        vm.onSquareTapped(m.from); vm.onSquareTapped(m.to)
+        t0 = System.currentTimeMillis()
+        while (vm.game.mainLine().size < 4 && System.currentTimeMillis() - t0 < 15_000) waitFor(100)
+        println("ponderhit reply after ${System.currentTimeMillis() - t0} ms")
+        org.junit.Assert.assertEquals("the engine answered after ponderhit", 4, vm.game.mainLine().size)
+        // a move the engine did not expect: the pondering is thrown away, a new search runs
+        waitFor(300)
+        val other = org.petero.droidfish.gamelogic.MoveGen.instance.legalMoves(org.petero.droidfish.gamelogic.Position(vm.position))
+            .first { org.petero.droidfish.gamelogic.TextIO.moveToUCIString(it) != e.javaClass.getDeclaredField("ponderMove").apply { isAccessible = true }.get(e) && it.promoteTo == org.petero.droidfish.gamelogic.Piece.EMPTY }
+        vm.onSquareTapped(other.from); vm.onSquareTapped(other.to)
+        t0 = System.currentTimeMillis()
+        while (vm.game.mainLine().size < 6 && System.currentTimeMillis() - t0 < 15_000) waitFor(100)
+        org.junit.Assert.assertEquals("the engine answered a move it did not expect", 6, vm.game.mainLine().size)
+    }
 }

@@ -49,6 +49,8 @@ class EngineLine(val rank: Int, val scoreText: String, val depth: Int, val san: 
 /** [useBook]: the engine plays moves of the opening book while there are any (as in DroidFish). */
 class PlayState(
     val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int, val useBook: Boolean = false,
+    /** The engine thinks while the user thinks (UCI "go ponder"), Patrick 16.11. */
+    val ponder: Boolean = false,
     /** The engine's own time (Patrick 15.11.: "human much time, computer little"); -1 = same as the user's. */
     engineBaseMs: Long = -1, engineIncMs: Long = -1,
 ) {
@@ -118,20 +120,29 @@ class EngineFeatures(
         )
     }
 
-    /** Folder of the Syzygy tablebases (as DroidFish: SyzygyPath of the engine); "" = none. */
-    var syzygyPath by mutableStateOf(prefs.getString("syzygyPath", "") ?: "")
+    /**
+     * Folder of the Syzygy tablebases, given to the engine as SyzygyPath (as DroidFish does).
+     * Not chosen yet: the first usual folder that has Syzygy files is taken (Patrick 16.11.:
+     * as easy to use as possible); "-" = switched off by the user.
+     */
+    var syzygyPath by mutableStateOf(prefs.getString("syzygyPath", null) ?: autoSyzygy())
         private set
+
+    private fun autoSyzygy(): String {
+        @Suppress("DEPRECATION")
+        val root = android.os.Environment.getExternalStorageDirectory()
+        return syzygyCandidates(root).firstOrNull { syzygyInfo(it).first > 0 }?.path ?: ""
+    }
+
+    /** Files and most pieces of the current Syzygy folder (0, 0 = none). */
+    val syzygyStatus: Pair<Int, Int> get() = if (syzygyPath.isEmpty() || syzygyPath == "-") 0 to 0 else syzygyInfo(java.io.File(syzygyPath))
 
     fun changeSyzygyPath(path: String) {
         syzygyPath = path.trim()
         prefs.edit().putString("syzygyPath", syzygyPath).apply()
-        engine?.setOption("SyzygyPath", syzygyPath.ifEmpty { "<empty>" })
+        engine?.setOption("SyzygyPath", syzygyPath.takeIf { it.isNotEmpty() && it != "-" } ?: "<empty>")
         restartAnalysis()
     }
-
-    /** Number of Syzygy files (.rtbw = win/draw/loss, .rtbz = distance to zero) in [path]. */
-    fun syzygyFiles(path: String = syzygyPath): Int =
-        path.split(':').sumOf { p -> java.io.File(p).listFiles { f -> f.name.endsWith(".rtbw") || f.name.endsWith(".rtbz") }?.size ?: 0 }
 
     /** Engine lines over several lines (false = one line, cut off at the edge; Patrick 15.11.). */
     var wrapLines by mutableStateOf(prefs.getBoolean("wrapLines", false))
@@ -188,7 +199,7 @@ class EngineFeatures(
             engineName = e.name
             options = e.options.values.filter { it.name !in hiddenOptions && it.type != "button" }
             // Syzygy tablebases (Patrick 15.11.: only this format), folder chosen in the drawer
-            if (e.options.keys.any { it.equals("SyzygyPath", ignoreCase = true) } && syzygyPath.isNotEmpty()) e.setOption("SyzygyPath", syzygyPath)
+            if (e.options.keys.any { it.equals("SyzygyPath", ignoreCase = true) } && syzygyPath.isNotEmpty() && syzygyPath != "-") e.setOption("SyzygyPath", syzygyPath)
             for (o in e.options.values) {
                 if (o.name in hiddenOptions) continue
                 val v = prefs.getString("uci." + o.name, null) ?: if (o.name == "Threads" || o.name == "Hash") defaultFor(o) else null
@@ -346,6 +357,9 @@ class EngineFeatures(
     fun stopPlay() {
         play = null
         thinking = false
+        pondering = false
+        ponderHitDone = false
+        ponderTarget = null
         clockJob?.cancel()
         clockJob = null
         engine?.cancel()
@@ -399,7 +413,7 @@ class EngineFeatures(
             return
         }
         // The engine only moves at the end of the line (the user may step back and look).
-        if (pos.whiteMove == p.userWhite || vm.node.children.isNotEmpty()) { thinking = false; engine?.cancel(); return }
+        if (pos.whiteMove == p.userWhite || vm.node.children.isNotEmpty()) { thinking = false; if (!pondering) engine?.cancel(); return }
         val node = vm.node
         if (p.useBook) {
             val bookMove = vm.books.pick(pos)
@@ -418,27 +432,84 @@ class EngineFeatures(
             }
         }
         val e = ensureEngine() ?: run { stopPlay(); return }
+        // Pondering on the move the user has just played: the search goes on as a normal one.
+        val pb = ponderBase
+        if (pondering && pb != null && node.parent === pb && node.move?.let { TextIO.moveToUCIString(it) } == ponderMove) {
+            pondering = false
+            ponderHitDone = true
+            thinking = true
+            ponderTarget = node
+            e.ponderHit()
+            return
+        }
+        pondering = false
         val id = ++requestId
+        setStrength(e, p)
+        thinking = true
+        e.search(SearchRequest(id, positionCommand(node), goCommand(p, pos.whiteMove), 1, onDone = { best, info ->
+            main.post { engineMoved(p, id, node, best, info) }
+        }))
+    }
+
+    private fun setStrength(e: UciEngine, p: PlayState) {
         if (p.elo > 0) { e.setOption("UCI_LimitStrength", "true"); e.setOption("UCI_Elo", p.elo.toString()) }
         else e.setOption("UCI_LimitStrength", "false")
-        val own = if (pos.whiteMove) whiteClockMs else blackClockMs
-        val go = when {
+        e.setOption("Ponder", if (p.ponder) "true" else "false")
+    }
+
+    /** The "go" parameters for the engine playing [engineWhite]. */
+    private fun goCommand(p: PlayState, engineWhite: Boolean): String {
+        val own = if (engineWhite) whiteClockMs else blackClockMs
+        return when {
             p.moveTimeMs > 0 -> "movetime ${p.moveTimeMs}"
             // With UCI_LimitStrength, Stockfish searches several lines but plans its time as at full
             // strength: at 5+3 it took 42 s for the first move (PC, 15.11.2026). So the app sets the time.
-            p.elo > 0 -> "movetime ${limitedMoveTime(own, p.inc(pos.whiteMove))}"
+            p.elo > 0 -> "movetime ${limitedMoveTime(own, p.inc(engineWhite))}"
             else -> "wtime ${whiteClockMs.coerceAtLeast(50)} btime ${blackClockMs.coerceAtLeast(50)} winc ${p.inc(true)} binc ${p.inc(false)}"
         }
-        thinking = true
-        e.search(SearchRequest(id, positionCommand(node), go, 1, onDone = { best, _ ->
+    }
+
+    // pondering: the engine thinks on [ponderMove] after its own move ([ponderBase] = position after it)
+    /** The engine thinks in the user's time now (shown in the engine panel). */
+    val isPondering: Boolean get() = pondering && play != null
+    private var pondering by mutableStateOf(false)
+    private var ponderHitDone = false
+    private var ponderBase: Node? = null
+    private var ponderMove: String? = null
+    private var ponderTarget: Node? = null
+
+    /** The engine's search ended in position [node] (its turn): play the move, then maybe ponder. */
+    private fun engineMoved(p: PlayState, id: Int, node: Node, best: String?, info: SearchInfo) {
+        if (id != requestId || play !== p || vm.node !== node) return
+        thinking = false
+        val pos = vm.position
+        val move = best?.let { Lines.legalMove(pos, it) } ?: return
+        if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.inc(true) else blackClockMs += p.inc(false) }
+        vm.playMoveFromEngine(move, userChoice = false)
+        val reply = info.ponder
+        if (p.ponder && reply != null && play === p && vm.node.children.isEmpty()) startPonder(p, reply)
+    }
+
+    /** Thinks in the user's time on the reply the engine expects (UCI "go ponder"). */
+    private fun startPonder(p: PlayState, reply: String) {
+        val e = engine ?: return
+        val base = vm.node
+        if (Lines.legalMove(vm.position, reply) == null || gameOverText(vm.position) != null) return
+        val id = ++requestId
+        pondering = true
+        ponderHitDone = false
+        ponderBase = base
+        ponderMove = reply
+        val cmd = positionCommand(base).let { if (it.contains(" moves ")) "$it $reply" else "$it moves $reply" }
+        e.search(SearchRequest(id, cmd, "ponder " + goCommand(p, !vm.position.whiteMove), 1, onDone = { best, info ->
             main.post {
-                if (id != requestId || play !== p || vm.node !== node) return@post
-                thinking = false
-                val move = best?.let { Lines.legalMove(pos, it) }
-                if (move != null) {
-                    if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.inc(true) else blackClockMs += p.inc(false) }
-                    vm.playMoveFromEngine(move, userChoice = false)
-                }
+                // only a search that became normal by "ponderhit" plays its move
+                val target = ponderTarget
+                if (!ponderHitDone || target == null) return@post
+                ponderHitDone = false
+                ponderTarget = null
+                if (id != requestId) return@post
+                engineMoved(p, id, target, best, info)
             }
         }))
     }
@@ -583,11 +654,28 @@ class EngineFeatures(
         /** Most engine lines the user can choose (Scid vs PC allows more, but on a phone screen ten is plenty). */
         const val MAX_LINES = 10
         const val BOOK_MOVE_DELAY = 400L
+        /** Scores at or above this many pawns are tablebase wins (Stockfish: 20000 cp minus plies). */
+        const val TB_WIN_PAWNS = 190.0
+
+        /** Folders where Syzygy files usually are (also those of DroidFish), searched automatically. */
+        fun syzygyCandidates(root: java.io.File): List<java.io.File> =
+            listOf("syzygy", "Syzygy", "scid/syzygy", "DroidFish/rtb", "Download/syzygy", "Download/Syzygy", "Documents/syzygy")
+                .map { java.io.File(root, it) }
+
+        /** Number of Syzygy files in [dir] and the most pieces they cover ("KQvKR.rtbw" = 4). */
+        fun syzygyInfo(dir: java.io.File): Pair<Int, Int> {
+            val files = dir.listFiles { f -> f.name.endsWith(".rtbw") || f.name.endsWith(".rtbz") } ?: return 0 to 0
+            val pieces = files.maxOfOrNull { f -> f.name.substringBefore('.').count { it.isLetter() && it != 'v' } } ?: 0
+            return files.size to pieces
+        }
         private const val TAG = "ScidPocket"
 
         /** "+0.35", "-1.20", "#5", "#-3" (White's view). */
         fun scoreText(s: Score): String = when {
             s.mate != 0 -> "#" + s.mate
+            // Stockfish reports a tablebase win as 20000 minus the distance in plies (UCIEngine::to_cp)
+            s.pawns >= TB_WIN_PAWNS -> "TB+"
+            s.pawns <= -TB_WIN_PAWNS -> "TB−"
             else -> (if (s.pawns > 0) "+" else if (s.pawns < 0) "−" else "") + String.format(java.util.Locale.ROOT, "%.2f", abs(s.pawns))
         }
 

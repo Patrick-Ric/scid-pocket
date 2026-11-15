@@ -278,7 +278,18 @@
     <string name="cloud_max_age">Ask the server again after</string>
     <plurals name="cloud_days"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
     <string name="syzygy_title">Syzygy tablebases</string>
-    <string name="syzygy_folder">Folder of the .rtbw/.rtbz files</string>
-    <string name="syzygy_hint">The engine uses the Syzygy tablebases in this folder (several folders: separated by ":"). Found now: %1$d files. Empty = no tablebases.</string>
-    <string name="drawer_syzygy">Tablebases (Syzygy): %1$d files</string>
+    <string name="back_to_puzzles">Back to the puzzles</string>
+    <string name="play_ponder">Engine thinks in your time (ponder)</string>
+    <string name="play_your_move_ponder">Your move – the engine thinks along</string>
+    <string name="syzygy_in_use">In use: %1$s – %2$d files, up to %3$d pieces.</string>
+    <string name="syzygy_none">No Syzygy tablebases in use.</string>
+    <string name="syzygy_found">Found on this phone</string>
+    <string name="syzygy_files">%1$d files, up to %2$d pieces</string>
+    <string name="syzygy_choose">Choose a folder</string>
+    <string name="syzygy_use_here">Use this folder (%1$d files, up to %2$d pieces)</string>
+    <string name="syzygy_no_files_here">No .rtbw/.rtbz files in this folder</string>
+    <string name="syzygy_off">Switch off</string>
+    <string name="syzygy_where">Syzygy files (.rtbw, .rtbz) are free, e.g. at syzygy-tables.info; all endgames with up to 5 pieces need almost 1 GB. Copy them to the phone, e.g. into a folder "syzygy": the app finds them by itself. The engine then plays and evaluates these endgames perfectly (shown as TB+ / TB−).</string>
+    <string name="drawer_syzygy">Tablebases: up to %1$d pieces</string>
+    <string name="drawer_syzygy_none">Tablebases (Syzygy): none</string>
 </resources>

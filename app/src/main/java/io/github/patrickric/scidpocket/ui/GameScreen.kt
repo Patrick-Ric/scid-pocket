@@ -247,10 +247,13 @@ private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MenuButton(onMenu)
         if (vm.analysingPuzzle) {
-            // a puzzle on the analysis board: back to the puzzle trainer with one tap
-            TextButton(onClick = vm::backToPuzzles, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)) {
-                Text("← " + stringResource(R.string.tab_puzzles), maxLines = 1)
+            // A puzzle on the analysis board: instead of the title one clear button back to the
+            // puzzle trainer (Patrick 16.11.: the small button was not found).
+            androidx.compose.material3.FilledTonalButton(onClick = vm::backToPuzzles, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text("← " + stringResource(R.string.back_to_puzzles), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            GameMenu(vm)
+            return@Row
         }
         vm.treeVersion          // read, so that edited header data is drawn again
         Column(Modifier.weight(1f)) {

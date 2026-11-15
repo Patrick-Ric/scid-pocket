@@ -163,11 +163,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             flipped = puzzles.flipped
             analysingPuzzle = true
             tab = Tab.Board
+            // the engine starts at once with two lines (Patrick 16.11.); the user's number comes back afterwards
+            if (linesBeforePuzzle < 0) linesBeforePuzzle = engine.multiPv
+            engine.changeMultiPv(2)
+            showPanel(Panel.Engine)
+            if (!engine.analysing) engine.toggleAnalysis()
         }
     }
 
+    private var linesBeforePuzzle = -1
+
     fun backToPuzzles() {
         analysingPuzzle = false
+        if (engine.analysing) engine.toggleAnalysis()
+        if (linesBeforePuzzle > 0) engine.changeMultiPv(linesBeforePuzzle)
+        linesBeforePuzzle = -1
         tab = Tab.Puzzles
     }
 

@@ -62,10 +62,7 @@ fun Dialogs(vm: AppViewModel) {
             it.toIntOrNull()?.let { n -> vm.jumpInList(vm.rowOf(n - 1)) }
         }
         Dialog.Play -> PlayDialog(vm)
-        Dialog.Syzygy -> TextInput(
-            vm, R.string.syzygy_title, R.string.syzygy_folder, vm.engine.syzygyPath.ifEmpty { "/sdcard/syzygy" }, number = false, R.string.goto_ok,
-            stringResource(R.string.syzygy_hint, vm.engine.syzygyFiles(vm.engine.syzygyPath.ifEmpty { "/sdcard/syzygy" })),
-        ) { vm.engine.changeSyzygyPath(it) }
+        Dialog.Syzygy -> SyzygyDialog(vm)
         Dialog.Annotate -> ChoiceDialog(
             vm, R.string.annotate_title, stringResource(R.string.annotate_text), R.string.annotate_start,
             listOf(0.3f, 1f, 2f, 5f), 1f, { stringResource(R.string.seconds_per_move, it) },
@@ -217,6 +214,7 @@ private fun PlayDialog(vm: AppViewModel) {
     var limit by remember { mutableStateOf(prefs.getBoolean("play.limit", false)) }
     var elo by remember { mutableStateOf(prefs.getFloat("play.elo", 1600f)) }
     var useBook by remember { mutableStateOf(prefs.getBoolean("play.book", true)) }
+    var ponder by remember { mutableStateOf(prefs.getBoolean("play.ponder", false)) }
     var ownEngineTime by remember { mutableStateOf(prefs.getBoolean("play.ownEngineTime", false)) }
     var engineMinutes by remember { mutableStateOf(prefs.getFloat("play.engineMinutes", 1f)) }
     var engineIncrement by remember { mutableStateOf(prefs.getFloat("play.engineIncrement", 0f)) }
@@ -266,13 +264,17 @@ private fun PlayDialog(vm: AppViewModel) {
                     androidx.compose.material3.Checkbox(checked = useBook, onCheckedChange = null)
                     Text(stringResource(R.string.play_use_book, vm.books.label(vm.books.selected)), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
                 }
+                Row(Modifier.fillMaxWidth().clickable { ponder = !ponder }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(checked = ponder, onCheckedChange = null)
+                    Text(stringResource(R.string.play_ponder), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 vm.dialog = null
                 prefs.edit().putBoolean("play.clock", clock).putFloat("play.minutes", minutes).putFloat("play.increment", increment)
-                    .putFloat("play.perMove", perMove).putBoolean("play.limit", limit).putFloat("play.elo", elo).putBoolean("play.book", useBook)
+                    .putFloat("play.perMove", perMove).putBoolean("play.limit", limit).putFloat("play.elo", elo).putBoolean("play.book", useBook).putBoolean("play.ponder", ponder)
                     .putBoolean("play.ownEngineTime", ownEngineTime).putFloat("play.engineMinutes", engineMinutes)
                     .putFloat("play.engineIncrement", engineIncrement).apply()
                 vm.engine.startPlay(
@@ -283,6 +285,7 @@ private fun PlayDialog(vm: AppViewModel) {
                         moveTimeMs = if (clock) 0 else (perMove * 1000).toLong(),
                         elo = if (limit) elo.toInt() else 0,
                         useBook = useBook,
+                        ponder = ponder,
                         engineBaseMs = if (clock && ownEngineTime) engineMinutes.toLong() * 60_000 else -1,
                         engineIncMs = if (clock && ownEngineTime) engineIncrement.toLong() * 1000 else -1,
                     )
@@ -341,5 +344,59 @@ private fun EngineOptionsDialog(vm: AppViewModel) {
             }
         },
         confirmButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.ok)) } },
+    )
+}
+
+/**
+ * Syzygy tablebases (Patrick 16.11.: only this format, as easy as possible): the folders found
+ * automatically, a folder to click through, switch off, and where the files come from.
+ */
+@Composable
+private fun SyzygyDialog(vm: AppViewModel) {
+    val e = vm.engine
+    @Suppress("DEPRECATION")
+    val root = android.os.Environment.getExternalStorageDirectory()
+    var dir by remember { mutableStateOf(e.syzygyPath.takeIf { it.isNotEmpty() && it != "-" }?.let { java.io.File(it) }?.takeIf { it.isDirectory } ?: root) }
+    val found = remember { io.github.patrickric.scidpocket.EngineFeatures.syzygyCandidates(root).map { it to io.github.patrickric.scidpocket.EngineFeatures.syzygyInfo(it) }.filter { it.second.first > 0 } }
+    val here = remember(dir) { io.github.patrickric.scidpocket.EngineFeatures.syzygyInfo(dir) }
+    val subdirs = remember(dir) { dir.listFiles { f -> f.isDirectory && !f.name.startsWith(".") }?.sortedBy { it.name.lowercase() } ?: emptyList() }
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = { Text(stringResource(R.string.syzygy_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val (n, pieces) = e.syzygyStatus
+                Text(
+                    if (n > 0) stringResource(R.string.syzygy_in_use, e.syzygyPath, n, pieces) else stringResource(R.string.syzygy_none),
+                    style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                )
+                if (found.isNotEmpty()) {
+                    Text(stringResource(R.string.syzygy_found), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+                    for ((f, info) in found) {
+                        Text(
+                            (if (f.path == e.syzygyPath) "● " else "○ ") + f.path + "  (" + stringResource(R.string.syzygy_files, info.first, info.second) + ")",
+                            Modifier.fillMaxWidth().clickable { e.changeSyzygyPath(f.path); vm.dialog = null }.padding(vertical = 6.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+                Text(stringResource(R.string.syzygy_choose), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+                Text(dir.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                if (dir != root && dir.parentFile != null) {
+                    Text("↑ ..", Modifier.fillMaxWidth().clickable { dir = dir.parentFile!! }.padding(vertical = 6.dp))
+                }
+                for (d in subdirs.take(60)) {
+                    Text("▸ " + d.name, Modifier.fillMaxWidth().clickable { dir = d }.padding(vertical = 6.dp), maxLines = 1)
+                }
+                androidx.compose.material3.Button(onClick = { e.changeSyzygyPath(dir.path); vm.dialog = null }, enabled = here.first > 0) {
+                    Text(
+                        if (here.first > 0) stringResource(R.string.syzygy_use_here, here.first, here.second) else stringResource(R.string.syzygy_no_files_here),
+                    )
+                }
+                Text(stringResource(R.string.syzygy_where), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.goto_ok)) } },
+        dismissButton = { TextButton(onClick = { e.changeSyzygyPath("-"); vm.dialog = null }) { Text(stringResource(R.string.syzygy_off)) } },
     )
 }

@@ -100,12 +100,14 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 val status = when {
                     e.error != null -> stringResource(R.string.engine_error, e.error ?: "")
                     e.annotating -> stringResource(R.string.annotate_running, (e.annotateProgress * 100).toInt())
+                    e.play != null && e.isPondering -> stringResource(R.string.play_your_move_ponder)
                     e.play != null -> stringResource(if (e.thinking) R.string.play_engine_thinks else R.string.play_your_move)
-                    info != null -> stringResource(R.string.engine_status, info.depth, formatNodes(info.nps))
+                    // depth and speed stand in the information line at the bottom (not twice)
+                    info != null && e.analysing -> null
                     e.analysing -> stringResource(R.string.engine_starting)
                     else -> stringResource(R.string.engine_off)
                 }
-                Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (status != null) Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             // fixed toggles (Patrick 15.11.): arrows on/off, numbers on the arrows
             ToggleQuick(vm, io.github.patrickric.scidpocket.QuickAction.Arrows)
@@ -177,6 +179,8 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         // depth, nodes, speed, hash, tablebase hits. Fixed at the bottom of the panel.
         val si = e.info
         if (si != null && e.analysing) {
+            // one line; a long press shows it on two lines (Patrick 16.11.)
+            var twoLines by remember { mutableStateOf(false) }
             HorizontalDivider()
             val sel = si.best?.selDepth ?: 0
             Text(
@@ -187,9 +191,10 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–",
                     if (si.tbHits >= 0) si.tbHits.toString() else "–",
                 ),
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { twoLines = !twoLines })
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = if (twoLines) 2 else 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -203,11 +208,6 @@ private fun nodeText(n: Long): String = when {
     else -> n.toString()
 }
 
-private fun formatNodes(n: Long): String = when {
-    n >= 1_000_000 -> String.format(java.util.Locale.ROOT, "%.1f M", n / 1_000_000.0)
-    n >= 1000 -> "${n / 1000} k"
-    else -> n.toString()
-}
 
 @Composable
 private fun EngineMenu(vm: AppViewModel) {
