@@ -670,6 +670,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 dbName = file.name.removeSuffix(".si4")
                 dbPath = file.path
                 dbWritable = !opened.readOnly
+                filter = null
                 gameCount = count
                 addRecent(file.path)
                 updateTree()
@@ -694,6 +695,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         dbPath = null
         dbWritable = false
         gameCount = 0
+        filter = null
         pages.clear()
         pagesLoading.clear()
         if (refDb == null) {
@@ -828,6 +830,65 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun header(index: Int): GameHeader? = pages[index / PAGE]?.getOrNull(index % PAGE)
 
+    // ---- filter (header search, as "General search" of Scid vs PC, always AND)
+
+    /** Game numbers (sorted) that the search left in the filter; null = all games. */
+    var filter: IntArray? by mutableStateOf(null)
+        private set
+    /** Number of rows of the game list (the filter, or all games). */
+    val listCount: Int get() = filter?.size ?: gameCount
+    /** Game number shown in row [row] of the list. */
+    fun gameAt(row: Int): Int = filter?.getOrNull(row) ?: row
+    /** Row of game [game] in the list (the nearest one if it is not in the filter). */
+    fun rowOf(game: Int): Int = filter?.let { f -> java.util.Arrays.binarySearch(f, game).let { if (it >= 0) it else (-it - 1).coerceAtMost(f.size - 1) } } ?: game
+
+    /** The fields of the search screen (kept while the app runs). */
+    var searchForm by mutableStateOf(SearchForm())
+    var searchOpen by mutableStateOf(false)
+    var searching by mutableStateOf(false)
+        private set
+
+    /** Searches within the current filter (AND). With no match the filter stays as it was. */
+    fun runSearch() {
+        val d = db ?: return
+        val params = searchForm.params()
+        val old = filter
+        searching = true
+        viewModelScope.launch {
+            try {
+                val found = withContext(Dispatchers.IO) { d.search(params, old) }
+                if (db !== d) return@launch
+                if (found.isEmpty()) { message = UiMessage(R.string.search_none); return@launch }
+                filter = if (found.size == gameCount) null else found
+                message = UiMessage(R.string.search_found, found.size)
+                searchOpen = false
+                jumpInList(0)
+            } catch (e: Exception) {
+                message = UiMessage(R.string.error_open, e.message ?: e.toString())
+            } finally {
+                searching = false
+            }
+        }
+    }
+
+    fun resetFilter() { filter = null; jumpInList(rowOf(gameIndex.coerceAtLeast(0))) }
+
+    /** Name suggestions for the search fields ([type]: 0 player, 1 event). */
+    suspend fun nameSuggestions(type: Int, prefix: String): List<io.github.patrickric.scidpocket.scidcore.ScidDatabase.NameMatch> {
+        val d = db ?: return emptyList()
+        if (prefix.isEmpty()) return emptyList()
+        return withContext(Dispatchers.IO) { d.nameMatches(type, prefix, 12) }
+    }
+
+    /** Previous / next game of the list (within the filter). */
+    fun neighbourGame(step: Int): Int? {
+        if (gameIndex < 0) return null
+        val f = filter ?: return (gameIndex + step).takeIf { it in 0 until gameCount }
+        val i = java.util.Arrays.binarySearch(f, gameIndex)
+        val row = if (i >= 0) i + step else (-i - 1) + (if (step > 0) 0 else -1)
+        return f.getOrNull(row)
+    }
+
     /** Loads the header page that contains game [index], if it is not there yet. */
     fun requestPage(index: Int) {
         val page = index / PAGE
@@ -868,8 +929,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Scrolls the game list to row [index]. */
     fun jumpInList(index: Int) {
-        listJump = index.coerceIn(0, (gameCount - 1).coerceAtLeast(0))
+        listJump = index.coerceIn(0, (listCount - 1).coerceAtLeast(0))
         listJumpSerial++
     }
 
@@ -877,7 +939,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun takeListJump(): Int? = listJump.takeIf { it >= 0 }.also { listJump = -1 }
 
     fun loadRandomGame() {
-        if (gameCount > 0) loadGame((0 until gameCount).random())
+        if (listCount > 0) loadGame(gameAt((0 until listCount).random()))
     }
 
     // ---- writing

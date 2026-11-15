@@ -142,6 +142,28 @@ JNI_FN(void, cancelTree)(JNIEnv* env, jclass, jlong handle) {
     guarded<int>(env, 0, [&] { db(env, handle)->cancelTree(); return 0; });
 }
 
+// Header search; [filter] = games to look at (null = all). Returns the numbers of the matches.
+JNI_FN(jintArray, search)(JNIEnv* env, jclass, jlong handle, jbyteArray params, jintArray filter) {
+    return guarded<jintArray>(env, nullptr, [&]() -> jintArray {
+        std::vector<uint32_t> in;
+        if (filter != nullptr) {
+            jsize n = env->GetArrayLength(filter);
+            in.resize(n);
+            env->GetIntArrayRegion(filter, 0, n, reinterpret_cast<jint*>(in.data()));
+        }
+        std::vector<uint32_t> out = db(env, handle)->search(bytes(env, params), in);
+        jintArray r = env->NewIntArray((jsize)out.size());
+        if (!out.empty()) env->SetIntArrayRegion(r, 0, (jsize)out.size(), reinterpret_cast<const jint*>(out.data()));
+        return r;
+    });
+}
+
+JNI_FN(jbyteArray, nameMatches)(JNIEnv* env, jclass, jlong handle, jint type, jbyteArray prefix, jint max) {
+    return guarded<jbyteArray>(env, nullptr, [&]() -> jbyteArray {
+        return toArray(env, db(env, handle)->nameMatches(type, bytes(env, prefix), (uint32_t)max));
+    });
+}
+
 JNI_FN(void, setFlag)(JNIEnv* env, jclass, jlong handle, jint index, jint flag, jboolean on) {
     guarded<int>(env, 0, [&] {
         if (index < 0 || flag < 0) throw Error{scidapi::ERR_BadArgument, "negative game number or flag"};

@@ -270,8 +270,11 @@ private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
         if (vm.gameIndex >= 0) {
             val prev = stringResource(R.string.previous_game)
             val next = stringResource(R.string.next_game)
-            IconButton(onClick = { vm.loadGame(vm.gameIndex - 1) }, enabled = vm.gameIndex > 0, modifier = Modifier.width(36.dp).semantics { contentDescription = prev }) { Text("‹", fontSize = 24.sp) }
-            IconButton(onClick = { vm.loadGame(vm.gameIndex + 1) }, enabled = vm.gameIndex < vm.gameCount - 1, modifier = Modifier.width(36.dp).semantics { contentDescription = next }) { Text("›", fontSize = 24.sp) }
+            // previous / next game of the list (within the filter of a search)
+            val before = vm.neighbourGame(-1)
+            val after = vm.neighbourGame(1)
+            IconButton(onClick = { before?.let(vm::loadGame) }, enabled = before != null, modifier = Modifier.width(36.dp).semantics { contentDescription = prev }) { Text("‹", fontSize = 24.sp) }
+            IconButton(onClick = { after?.let(vm::loadGame) }, enabled = after != null, modifier = Modifier.width(36.dp).semantics { contentDescription = next }) { Text("›", fontSize = 24.sp) }
         }
         GameMenu(vm)
     }

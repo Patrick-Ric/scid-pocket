@@ -308,4 +308,33 @@ class ScreenshotTest {
         e.toggleAnalysis()
         e.shutdown()
     }
+
+    /** Header search with the real Bundesliga base; numbers as tcscid (tools/compare-search.sh). */
+    @Test fun headerSearch() {
+        val base = File("/home/pg/Downloads/Schach/scid SI4/Bundesliga_all.si4")
+        org.junit.Assume.assumeTrue(base.exists())
+        val vm = AppViewModel(app)
+        vm.openDatabase(base)
+        waitFor(1500)
+        val names = kotlinx.coroutines.runBlocking { vm.nameSuggestions(0, "kas") }
+        org.junit.Assert.assertEquals("Kasimdzhanov, Rustam", names.first().name)
+        vm.tab = Tab.Database
+        vm.searchOpen = true
+        vm.searchForm = SearchForm(white = "Kasparov", ignoreColors = true, dateMin = "2000", dateMax = "2011")
+        shot("search", vm)
+        vm.runSearch()
+        waitFor(1000)
+        org.junit.Assert.assertEquals(3, vm.filter?.size)
+        org.junit.Assert.assertFalse(vm.searchOpen)
+        shot("search-result", vm)
+        // AND: a second search only looks at these 3 games
+        vm.searchForm = SearchForm(whiteWins = false, draws = false, noResult = false)
+        vm.runSearch()
+        waitFor(1000)
+        // all three are draws: no match, the filter stays as it was, and the user is told
+        org.junit.Assert.assertEquals(3, vm.filter?.size)
+        org.junit.Assert.assertEquals(R.string.search_none, vm.message?.resId)
+        vm.resetFilter()
+        org.junit.Assert.assertNull(vm.filter)
+    }
 }

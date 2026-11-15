@@ -59,7 +59,7 @@ fun Dialogs(vm: AppViewModel) {
         is Dialog.Headers -> HeadersDialog(vm, d)
         Dialog.NewDatabase -> TextInput(vm, R.string.new_db_title, R.string.new_db_label, "", number = false, R.string.new_db_create) { vm.createDatabase(it) }
         Dialog.GoToGame -> TextInput(vm, R.string.goto_game_title, R.string.goto_game_label, "", number = true, R.string.goto_ok, stringResource(R.string.goto_game_range, vm.gameCount)) {
-            it.toIntOrNull()?.let { n -> vm.jumpInList(n - 1) }
+            it.toIntOrNull()?.let { n -> vm.jumpInList(vm.rowOf(n - 1)) }
         }
         Dialog.Play -> PlayDialog(vm)
         Dialog.Annotate -> ChoiceDialog(

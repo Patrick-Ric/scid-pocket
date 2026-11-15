@@ -147,6 +147,27 @@ class ScidDatabase private constructor(private var handle: Long, val basePath: S
      * [cancelTree] was called meanwhile. May take seconds in a large database (the first call
      * also loads the whole index into memory); results are cached by the core.
      */
+    /**
+     * Header search as "General search" of Scid vs PC (see Db::search in scid_api.h); [params] are
+     * "key=value" lines. Only the games in [filter] are looked at (null = all): AND with the filter.
+     */
+    fun search(params: Map<String, String>, filter: IntArray?): IntArray {
+        val text = params.filterValues { it.isNotEmpty() }.entries.joinToString("\n") { "${it.key}=${it.value}" }
+        return synchronized(this) { ScidNative.search(handle, text.toByteArray(Charsets.UTF_8), filter) } ?: IntArray(0)
+    }
+
+    /** A name of the base for suggestions: how often it occurs and the player's highest Elo. */
+    data class NameMatch(val name: String, val count: Int, val elo: Int)
+
+    /** Names starting with [prefix] (case ignored), most frequent first. [type]: 0 player, 1 event, 2 site. */
+    fun nameMatches(type: Int, prefix: String, max: Int = 12): List<NameMatch> {
+        val raw = synchronized(this) { ScidNative.nameMatches(handle, type, prefix.toByteArray(Charsets.UTF_8), max) } ?: return emptyList()
+        return decodeText(raw).lineSequence().mapNotNull { line ->
+            val f = line.split('\t')
+            if (f.size < 3) null else NameMatch(f[1], f[0].toIntOrNull() ?: 0, f[2].toIntOrNull() ?: 0)
+        }.toList()
+    }
+
     fun tree(fen: String): TreeResult? {
         val h = synchronized(this) { handle }
         if (h == 0L) return null
@@ -246,5 +267,7 @@ internal object ScidNative {
     @JvmStatic external fun treeProgress(handle: Long): Double
     @JvmStatic external fun cancelTree(handle: Long)
     @JvmStatic external fun setFlag(handle: Long, index: Int, flag: Int, on: Boolean)
+    @JvmStatic external fun search(handle: Long, params: ByteArray, filter: IntArray?): IntArray?
+    @JvmStatic external fun nameMatches(handle: Long, type: Int, prefix: ByteArray, max: Int): ByteArray?
     @JvmStatic external fun coreVersion(): String
 }

@@ -250,4 +250,25 @@
     <string name="play_your_minutes">You: %1$d minutes for the game</string>
     <string name="play_engine_minutes">Engine: %1$d minutes for the game</string>
     <string name="play_engine_increment">Engine: + %1$d seconds per move</string>
+    <string name="search_title">Search games</string>
+    <string name="search_none">No game matches: the filter stays as it was.</string>
+    <string name="search_found">%1$,d games found.</string>
+    <string name="search_white">White</string>
+    <string name="search_black">Black</string>
+    <string name="search_ignore_colors">Ignore colours</string>
+    <string name="search_elo_white">Elo White</string>
+    <string name="search_elo_black">Elo Black</string>
+    <string name="search_from">from</string>
+    <string name="search_to">to</string>
+    <string name="search_result">Result</string>
+    <string name="search_moves">Length (moves)</string>
+    <string name="search_date">Date (e.g. 1990 or 1990.05.20)</string>
+    <string name="search_event">Event</string>
+    <string name="search_start">Search</string>
+    <string name="search_clear">Clear fields</string>
+    <string name="search_and_hint">The search looks only at the games in the filter (AND). %1$,d of %2$,d games are in it now.</string>
+    <string name="search_names_hint">Names: contained anywhere, upper/lower case ignored. In quotes with * and ?: a pattern ("Carlsen*").</string>
+    <string name="filter_info">Filter: %1$,d of %2$,d</string>
+    <string name="filter_reset">Reset filter</string>
+    <string name="menu_search">Search …</string>
 </resources>

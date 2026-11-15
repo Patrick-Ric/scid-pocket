@@ -47,6 +47,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.size
 import io.github.patrickric.scidpocket.AppViewModel
 import io.github.patrickric.scidpocket.Dialog
 import io.github.patrickric.scidpocket.FileEntry
@@ -67,7 +69,11 @@ fun DatabaseScreen(vm: AppViewModel, onRequestFileAccess: () -> Unit, onMenu: ()
         } else if (vm.busy) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-        if (vm.dbName == null || vm.browsingFiles) FileBrowser(vm, onRequestFileAccess, onMenu) else GameList(vm, compact = false, onMenu = onMenu)
+        when {
+            vm.dbName == null || vm.browsingFiles -> FileBrowser(vm, onRequestFileAccess, onMenu)
+            vm.searchOpen -> SearchScreen(vm, Modifier.weight(1f))
+            else -> GameList(vm, compact = false, onMenu = onMenu)
+        }
     }
 }
 
@@ -189,7 +195,8 @@ internal fun ColumnScope.GameList(vm: AppViewModel, compact: Boolean, onMenu: ((
     Row(Modifier.fillMaxWidth().padding(start = if (onMenu == null) 16.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onMenu != null) MenuButton(onMenu)
         val state = stringResource(if (vm.dbWritable) R.string.db_writable else R.string.db_read_only)
-        val counts = stringResource(R.string.db_games, vm.gameCount) + "  ·  " + state
+        val f = vm.filter
+        val counts = (if (f != null) stringResource(R.string.filter_info, f.size, vm.gameCount) else stringResource(R.string.db_games, vm.gameCount)) + "  ·  " + state
         if (compact) {
             Text(
                 (vm.dbName ?: "") + "  ·  " + counts, Modifier.weight(1f),
@@ -201,6 +208,18 @@ internal fun ColumnScope.GameList(vm: AppViewModel, compact: Boolean, onMenu: ((
                 Text(counts, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        // search (as "General search" of Scid vs PC); while a filter is set, ✕ resets it
+        if (f != null) {
+            val reset = stringResource(R.string.filter_reset)
+            IconButton(onClick = vm::resetFilter, modifier = Modifier.size(40.dp).semantics { contentDescription = reset }) {
+                Text("✕", color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        val searchText = stringResource(R.string.menu_search)
+        IconButton(onClick = { vm.searchOpen = true; vm.tab = io.github.patrickric.scidpocket.Tab.Database }, enabled = vm.gameCount > 0,
+            modifier = Modifier.size(40.dp).semantics { contentDescription = searchText }) {
+            Text("🔍", fontSize = 18.sp)
+        }
         var open by remember { mutableStateOf(false) }
         Box {
             IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.menu_database)) }
@@ -210,6 +229,8 @@ internal fun ColumnScope.GameList(vm: AppViewModel, compact: Boolean, onMenu: ((
                     DropdownMenuItem(text = { Text(stringResource(text)) }, enabled = enabled, onClick = { open = false; action() })
                 }
                 item(R.string.menu_files_bookmarks) { vm.browsingFiles = true }
+                item(R.string.menu_search, enabled = vm.gameCount > 0) { vm.searchOpen = true; vm.tab = io.github.patrickric.scidpocket.Tab.Database }
+                if (f != null) item(R.string.filter_reset) { vm.resetFilter() }
                 item(R.string.menu_goto_game, enabled = vm.gameCount > 0) { vm.dialog = Dialog.GoToGame }
                 item(R.string.menu_random_game, enabled = vm.gameCount > 0) { vm.loadRandomGame() }
                 if (vm.dbWritable) item(R.string.menu_make_read_only) { vm.makeReadOnly() }
@@ -224,12 +245,13 @@ internal fun ColumnScope.GameList(vm: AppViewModel, compact: Boolean, onMenu: ((
         return
     }
     // Start the list at the loaded game, so that coming back from the board keeps the place.
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = (vm.gameIndex - 2).coerceAtLeast(0))
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = (vm.rowOf(vm.gameIndex.coerceAtLeast(0)) - 2).coerceAtLeast(0))
     LaunchedEffect(vm.listJumpSerial) { vm.takeListJump()?.let { state.scrollToItem(it) } }
     // Width of the number column: enough for the largest game number of this database.
     val numberWidth = (16 + 9 * vm.gameCount.toString().length).dp
     LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state) {
-        items(count = vm.gameCount, key = { it }) { index ->
+        items(count = vm.listCount, key = { vm.gameAt(it) }) { row ->
+            val index = vm.gameAt(row)
             val h = vm.header(index)
             if (h == null) LaunchedEffect(index / AppViewModel.PAGE) { vm.requestPage(index) }
             GameRow(vm, index, h, numberWidth, selected = index == vm.gameIndex, compact = compact)
