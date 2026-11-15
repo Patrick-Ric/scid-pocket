@@ -140,6 +140,29 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 - **Korrektur:** Scid vs PC HAT einen Mehrkern-Baum (`tkscid.cpp` ab 15274, `::tree::multiCore`, Kerne−1,
   höchstens 1 Thread je 65.536 Partien). Die App: ab 60.000 Partien bis 4 Threads.
 
+- **Runde 16.11. nachts (Patrick), auf dem Moto G30 geprüft, wo nicht anders gesagt:**
+  - Engine-Zeile: ↗ und # nur noch Tippen (kein langes Drücken). Die belegbaren Schnelltasten (langes
+    Drücken: Liste, 📌 belegen) sitzen jetzt neben ⏮ ◀ ▶ ⏭ ⚙: zwei ab 400 dp Breite, sonst eine
+    (Standard: Brett drehen, Automatisch abspielen; prefs navQuick1/2).
+  - Engine-Varianten einzeilig, am Rand abgeschnitten; langes Drücken auf eine Variante oder
+    Engine-Menü „Engine-Varianten umbrechen“ schaltet um (prefs wrapLines). Nur PC-Bild.
+  - Infozeile unten im Engine-Bereich wie Scid vs PC (analysis.tcl 3895 ff.): Tiefe x/seltiefe,
+    Knoten k/M/G (kn/s), Hash %, TB-Treffer (UCI hashfull/tbhits jetzt gelesen). Nur PC-Bild.
+  - PGN-Fenster: Züge antippbar (PgnWriter liefert MoveSpan), aktueller Zug markiert und sichtbar
+    gehalten; Kopieren/Einfügen/Teilen als kleine Tasten ⧉ 📋 Teilen.
+  - Aufgaben: „← Aufgaben“ in der Titelzeile nach „Analysebrett“ (auch Zurück-Taste); Taste „Themen“
+    unten links (Themenliste war vorher nur über den kleinen Text „Gesunder Mix ▾“ erreichbar).
+  - Schublade: „Neue Partie“, „Gegen die Engine spielen …“ oben; „Endspieldatenbanken (Syzygy): n Dateien“
+    (Ordner-Dialog, Standard /sdcard/syzygy, geht als SyzygyPath an Stockfish, aus dem UCI-Dialog
+    genommen); „Eröffnungsbuch: …“ zum Wählen. Spiel-Dialog merkt sich die letzten Werte.
+  - Cloud: Lichess-Bewertungen für dieselben 215 Stellungen mitgeliefert
+    (`tools/prefill-lichess.py` -> `app/src/main/assets/books/cloud-lichess.dat`, 80 KB, IM GIT;
+    alle 215 hatten eine Bewertung, Grundstellung Tiefe 65). Symbol 🌐 online / 💾 Cache / ⚠;
+    „Beim Server neu abfragen nach 1/30/365 Tagen“ (Standard 365 wie Scid vs PC). Mitgelieferte
+    Einträge werden nicht in `files/cloud.dat` kopiert.
+  - Tests: `@After` stoppt die Engines aller View-Models eines Tests (sonst rechneten alte Engines
+    weiter und die Spieltests scheiterten in der vollen Reihe).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
