@@ -198,12 +198,8 @@
     <string name="settings_moves">Moves</string>
     <string name="settings_quick_moves">Quick move entry</string>
     <string name="settings_quick_moves_text">One tap is enough if the piece has only one move, or if only one piece can move to the square (as in DroidFish).</string>
-    <string name="settings_replay">Automatic replay: time per move</string>
-    <string name="seconds_short">%1$.1f s</string>
-    <string name="settings_arrows">Colours of the engine arrows</string>
-    <string name="arrows_relative_short">relative to the best move</string>
-    <string name="arrows_absolute_short">by score</string>
     <string name="settings_lines">Number of lines</string>
     <string name="settings_about">About Scid Pocket</string>
     <string name="settings_license">Free software under the GPL-3.0 or later. Database core from Scid vs PC, chess rules from DroidFish, engine Stockfish, board and pieces in the Lichess look.</string>
+    <string name="lines_range">1 to %1$d</string>
 </resources>

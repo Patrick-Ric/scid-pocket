@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -99,8 +100,14 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
             // number of lines
             TextButton(onClick = { e.changeMultiPv(e.multiPv - 1) }, enabled = e.multiPv > 1) { Text("−", fontSize = 20.sp) }
-            Text(stringResource(R.string.engine_lines, e.multiPv), style = MaterialTheme.typography.labelLarge)
-            TextButton(onClick = { e.changeMultiPv(e.multiPv + 1) }, enabled = e.multiPv < 5) { Text("+", fontSize = 20.sp) }
+            var askLines by remember { mutableStateOf(false) }
+            Text(
+                stringResource(R.string.engine_lines, e.multiPv),
+                Modifier.clickable { askLines = true }.padding(horizontal = 2.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            TextButton(onClick = { e.changeMultiPv(e.multiPv + 1) }, enabled = e.multiPv < EngineFeatures.MAX_LINES) { Text("+", fontSize = 20.sp) }
+            if (askLines) LinesDialog(e.multiPv, onDone = { n -> askLines = false; if (n != null) e.changeMultiPv(n) })
             EngineMenu(vm)
         }
         if (e.annotating) {
@@ -179,6 +186,34 @@ private fun EngineMenu(vm: AppViewModel) {
             item(stringResource(R.string.menu_engine_options)) { e.loadEngineInfo(); vm.dialog = Dialog.EngineOptions }
         }
     }
+}
+
+/** Lets the user type the number of engine lines directly (tap on "3 lines"). */
+@Composable
+private fun LinesDialog(current: Int, onDone: (Int?) -> Unit) {
+    var text by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(current.toString(), androidx.compose.ui.text.TextRange(0, current.toString().length))) }
+    val n = text.text.trim().toIntOrNull()
+    val valid = n != null && n in 1..EngineFeatures.MAX_LINES
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { onDone(null) },
+        title = { Text(stringResource(R.string.settings_lines)) },
+        text = {
+            androidx.compose.material3.OutlinedTextField(
+                text, { text = it }, singleLine = true, isError = !valid,
+                supportingText = { Text(stringResource(R.string.lines_range, EngineFeatures.MAX_LINES)) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { if (valid) onDone(n) }),
+                modifier = Modifier.focusRequester(focus),
+            )
+            androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
+        },
+        confirmButton = { TextButton(onClick = { onDone(n) }, enabled = valid) { Text(stringResource(android.R.string.ok)) } },
+        dismissButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 // ---------------------------------------------------------------------------- score graph

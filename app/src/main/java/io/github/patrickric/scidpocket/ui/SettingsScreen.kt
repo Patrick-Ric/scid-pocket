@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.patrickric.scidpocket.AppViewModel
-import io.github.patrickric.scidpocket.ArrowMode
 import io.github.patrickric.scidpocket.BuildConfig
-import io.github.patrickric.scidpocket.Dialog
 import io.github.patrickric.scidpocket.R
 import io.github.patrickric.scidpocket.scidcore.ScidDatabase
 
@@ -46,31 +43,12 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
 
             Section(R.string.settings_moves)
             SwitchRow(R.string.settings_quick_moves, R.string.settings_quick_moves_text, vm.quickMoves) { vm.toggleQuickMoves() }
-            SwitchRow(R.string.menu_figurines, null, vm.figurines) { vm.toggleFigurines() }
-
-            Section(R.string.settings_replay)
-            Chips(listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f).map { it to stringResource(R.string.seconds_short, it) }, vm.autoplaySeconds) { vm.changeAutoplaySeconds(it) }
-
-            Section(R.string.panel_engine)
-            val e = vm.engine
-            Text(stringResource(R.string.settings_arrows), style = MaterialTheme.typography.bodyMedium)
-            Chips(
-                listOf(
-                    ArrowMode.Relative to stringResource(R.string.arrows_relative_short),
-                    ArrowMode.Absolute to stringResource(R.string.arrows_absolute_short),
-                    ArrowMode.Off to stringResource(R.string.arrows_off),
-                ),
-                e.arrowMode,
-            ) { e.changeArrowMode(it) }
-            SwitchRow(R.string.arrow_labels, null, e.arrowLabels) { e.toggleArrowLabels() }
-            Text(stringResource(R.string.settings_lines), style = MaterialTheme.typography.bodyMedium)
-            Chips((1..5).map { it to it.toString() }, e.multiPv) { e.changeMultiPv(it) }
-            OutlinedButton(onClick = { e.loadEngineInfo(); vm.dialog = Dialog.EngineOptions }) { Text(stringResource(R.string.menu_engine_options)) }
 
             Section(R.string.settings_about)
             val core = remember { try { ScidDatabase.coreVersion } catch (t: Throwable) { t.toString() } }
             Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.scid_core, core), style = MaterialTheme.typography.bodyMedium)
+            val e = vm.engine
             if (e.engineName.isNotEmpty()) Text(e.engineName, style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.settings_license), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 24.dp))
         }

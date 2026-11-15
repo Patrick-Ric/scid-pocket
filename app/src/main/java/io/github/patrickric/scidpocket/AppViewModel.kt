@@ -263,11 +263,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var autoplaySeconds by mutableStateOf(prefs.getFloat("autoplaySeconds", 1.5f))
         private set
 
-    fun changeAutoplaySeconds(seconds: Float) {
-        autoplaySeconds = seconds.coerceIn(0.2f, 60f)
-        prefs.edit().putFloat("autoplaySeconds", autoplaySeconds).apply()
-    }
-
     fun startAutoplay(seconds: Float) {
         autoplaySeconds = seconds.coerceIn(0.2f, 60f)
         prefs.edit().putFloat("autoplaySeconds", autoplaySeconds).apply()

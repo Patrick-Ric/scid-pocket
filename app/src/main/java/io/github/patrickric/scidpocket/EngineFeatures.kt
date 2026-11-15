@@ -81,7 +81,7 @@ class EngineFeatures(
         private set
 
     fun changeMultiPv(n: Int) {
-        multiPv = n.coerceIn(1, 5)
+        multiPv = n.coerceIn(1, MAX_LINES)
         prefs.edit().putInt("multipv", multiPv).apply()
         restartAnalysis()
     }
@@ -496,6 +496,8 @@ class EngineFeatures(
     }
 
     companion object {
+        /** Most engine lines the user can choose (Scid vs PC allows more, but on a phone screen ten is plenty). */
+        const val MAX_LINES = 10
         private const val TAG = "ScidPocket"
 
         /** "+0.35", "-1.20", "#5", "#-3" (White's view). */
