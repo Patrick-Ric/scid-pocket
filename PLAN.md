@@ -23,7 +23,7 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
 | Eröffnungsbuch (Polyglot, Bücher von Scid vs PC) | 12 | nur PC |
 | Cloud: Chessdb.cn und Lichess Eval mit Zwischenspeicher | 2 | offline ja, online nur PC |
 | Suche (abgespeckte „General search“, immer UND) | Patrick 15.11. | ja |
-| Schnelltasten in der Engine-Zeile, getrennte Bedenkzeit | Patrick 15.11. | nur PC |
+| Schnelltasten in der Engine-Zeile, getrennte Bedenkzeit | Patrick 15.11. | Schnelltasten ja, Bedenkzeit nur PC |
 
 ## Offen, in dieser Reihenfolge
 1. Schnelltasten und getrennte Bedenkzeit auf dem Gerät prüfen; Cloud online auf dem Gerät (WLAN).

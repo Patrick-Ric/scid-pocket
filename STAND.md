@@ -123,7 +123,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Differenz → Rang → Absolut → Aus (neues `ArrowLabel`, unabhängig von der Pfeilfarbe). Langes Drücken:
   Liste aller Schnelleinstellungen (Pfeile, Pfeilzahlen, Pfeilfarben, Abspielen, Brett drehen,
   Figurensymbole, schnelle Zugeingabe, Partie analysieren, Spielen, Lesezeichen); Tippen = ausführen,
-  📌 = auf diese Taste legen. Nur am PC geprüft (Test `quickButtons`, Bild `engine-quick.png`).
+  📌 = auf diese Taste legen. Auf dem Moto G30 geprüft (Taste 2, Menü mit langem Druck).
 - **Getrennte Bedenkzeit:** Spiel-Dialog „Andere Bedenkzeit für die Engine“ (z. B. Mensch 30 min,
   Engine 1 min); `PlayState.engineBaseMs/engineIncMs`. Test `playWithOwnEngineTime`. Gerät steht aus.
 - **Suche (Patrick 15.11.), „General search“ von Scid vs PC abgespeckt, auf dem Moto G30 geprüft:**
