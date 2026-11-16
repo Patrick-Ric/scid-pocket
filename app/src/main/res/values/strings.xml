@@ -353,4 +353,21 @@
     <string name="tb_castling">Castling is still possible – the tablebases do not cover such positions.</string>
     <string name="tb_unknown">The tablebases say nothing about this position (files missing?).</string>
     <string name="tb_hint">DTZ: half moves to the next capture or pawn move. With “On the board”, the target squares of a picked-up piece show win (green), draw (grey) or loss (red).</string>
+    <string name="tab_broadcast">Broadcasts</string>
+    <string name="bc_back">Back to the list</string>
+    <string name="bc_refresh">Load again</string>
+    <string name="bc_error">No connection to Lichess: %1$s</string>
+    <string name="bc_current">Live and current</string>
+    <string name="bc_past">Past</string>
+    <string name="bc_more">Load more</string>
+    <string name="bc_rounds">Rounds</string>
+    <string name="bc_no_games">No games in this round yet.</string>
+    <string name="bc_running">playing</string>
+    <string name="bc_menu">Save</string>
+    <string name="bc_live">Live</string>
+    <string name="bc_round_into">%1$s into “%2$s”</string>
+    <string name="bc_round_new">%1$s as a new database</string>
+    <string name="bc_tour_into">Whole tournament into “%1$s”</string>
+    <string name="bc_tour_new">Whole tournament as a new database</string>
+    <string name="bc_save_hint">The games are added as PGN with clocks and Lichess evaluations. A new database is named after the tournament.</string>
 </resources>

@@ -352,4 +352,21 @@
     <string name="tb_castling">Rochade ist noch möglich – solche Stellungen stehen nicht in den Endspieldatenbanken.</string>
     <string name="tb_unknown">Die Endspieldatenbanken sagen zu dieser Stellung nichts (Dateien fehlen?).</string>
     <string name="tb_hint">DTZ: Halbzüge bis zum nächsten Schlagen oder Bauernzug. Mit „Am Brett“ zeigen die Zielfelder einer angetippten Figur Gewinn (grün), Remis (grau) oder Verlust (rot).</string>
+    <string name="tab_broadcast">Übertragungen</string>
+    <string name="bc_back">Zurück zur Liste</string>
+    <string name="bc_refresh">Neu laden</string>
+    <string name="bc_error">Keine Verbindung zu Lichess: %1$s</string>
+    <string name="bc_current">Live und aktuell</string>
+    <string name="bc_past">Vergangen</string>
+    <string name="bc_more">Mehr laden</string>
+    <string name="bc_rounds">Runden</string>
+    <string name="bc_no_games">In dieser Runde gibt es noch keine Partien.</string>
+    <string name="bc_running">läuft</string>
+    <string name="bc_menu">Speichern</string>
+    <string name="bc_live">Live</string>
+    <string name="bc_round_into">%1$s in „%2$s“ übernehmen</string>
+    <string name="bc_round_new">%1$s als neue Datenbank</string>
+    <string name="bc_tour_into">Ganzes Turnier in „%1$s“ übernehmen</string>
+    <string name="bc_tour_new">Ganzes Turnier als neue Datenbank</string>
+    <string name="bc_save_hint">Die Partien kommen als PGN mit Bedenkzeiten und Lichess-Bewertungen. Eine neue Datenbank bekommt den Namen des Turniers.</string>
 </resources>

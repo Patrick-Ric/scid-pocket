@@ -315,7 +315,9 @@ private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
                 .filter { it.isNotEmpty() && it != "?" && it != "*" }.joinToString("  ·  ")
             val number = if (vm.gameIndex >= 0) stringResource(R.string.game_number_short, vm.gameIndex + 1, vm.gameCount) else ""
             val changed = if (vm.modified) stringResource(R.string.not_saved) else ""
-            val line2 = listOf(changed, number, details).filter { it.isNotEmpty() }.joinToString("  ·  ")
+            // a broadcast game followed live (updated every 10 s)
+            val live = if (vm.broadcast.liveGame != null && !vm.modified) "● " + stringResource(R.string.bc_live) else ""
+            val line2 = listOf(live, changed, number, details).filter { it.isNotEmpty() }.joinToString("  ·  ")
             if (line2.isNotEmpty()) {
                 Text(
                     line2, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,

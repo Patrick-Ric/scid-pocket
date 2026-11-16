@@ -210,6 +210,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     entry(Tab.Board, R.string.tab_board) { Icon(Icons.Filled.Home, null) }
                     entry(Tab.Database, R.string.tab_database) { Icon(Icons.AutoMirrored.Filled.List, null) }
                     entry(Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
+                    entry(Tab.Broadcast, R.string.tab_broadcast) { Icon(io.github.patrickric.scidpocket.ui.AppIcons.Live, null) }
                     entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                     val (tbFiles, tbPieces) = vm.engine.syzygyStatus
@@ -250,6 +251,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     Tab.Puzzles -> io.github.patrickric.scidpocket.ui.PuzzleScreen(vm, openMenu, m)
                     Tab.Analysis -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m, openMenu)
                     Tab.Settings -> SettingsScreen(vm, openMenu, onLanguage, m)
+                    Tab.Broadcast -> io.github.patrickric.scidpocket.ui.BroadcastScreen(vm, openMenu, m)
                 }
             }
         }
