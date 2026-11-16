@@ -123,6 +123,7 @@ private fun PromotionDialog(vm: AppViewModel, d: Dialog.Promotion) {
     val white = vm.position.whiteMove
     val pieces = if (white) listOf(Piece.WQUEEN, Piece.WROOK, Piece.WBISHOP, Piece.WKNIGHT) else listOf(Piece.BQUEEN, Piece.BROOK, Piece.BBISHOP, Piece.BKNIGHT)
     val names = listOf(R.string.piece_queen, R.string.piece_rook, R.string.piece_bishop, R.string.piece_knight)
+    val pieceSet = LocalBoardStyle.current.pieceSet
     AlertDialog(
         onDismissRequest = { vm.dialog = null },
         title = { Text(stringResource(R.string.promotion_title)) },
@@ -131,7 +132,7 @@ private fun PromotionDialog(vm: AppViewModel, d: Dialog.Promotion) {
                 pieces.forEachIndexed { i, piece ->
                     val name = stringResource(names[i])
                     Canvas(Modifier.size(60.dp).clickable { vm.choosePromotion(d, piece) }.semantics { contentDescription = name }) {
-                        drawPiece(piece, Offset.Zero, size.width)
+                        drawPiece(piece, Offset.Zero, size.width, pieceSet)
                     }
                 }
             }

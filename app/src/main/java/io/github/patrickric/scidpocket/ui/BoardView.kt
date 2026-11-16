@@ -67,7 +67,7 @@ enum class BoardTheme(val light: Color, val dark: Color, val label: Int) {
 }
 
 /** How every board is drawn: colours and coordinates (set from the settings in AppRoot). */
-data class BoardStyle(val theme: BoardTheme = BoardTheme.Brown, val coordinates: Boolean = true)
+data class BoardStyle(val theme: BoardTheme = BoardTheme.Brown, val coordinates: Boolean = true, val pieceSet: String = PieceSets.DEFAULT)
 
 val LocalBoardStyle = androidx.compose.runtime.staticCompositionLocalOf { BoardStyle() }
 private val LastMoveTint = Color(0x809CC700)
@@ -230,7 +230,7 @@ fun BoardView(
             val piece = position.getPiece(sq)
             if (piece == Piece.EMPTY || sq == dragFrom) continue
             if (slide != null && slideT < 1f && sq == slide.square) continue
-            drawPiece(piece, topLeftOf(sq), s)
+            drawPiece(piece, topLeftOf(sq), s, style.pieceSet)
         }
 
         // 3. dots on the squares the selected piece can go to; with Syzygy tables (DroidFish) coloured
@@ -330,7 +330,7 @@ fun BoardView(
             if (piece != Piece.EMPTY && slide.square != dragFrom) {
                 val a = topLeftOf(slide.from)
                 val b = topLeftOf(slide.square)
-                drawPiece(piece, a + (b - a) * slideT, s)
+                drawPiece(piece, a + (b - a) * slideT, s, style.pieceSet)
             }
         }
         if (dragFrom >= 0) {
@@ -338,7 +338,7 @@ fun BoardView(
             if (piece != Piece.EMPTY) {
                 // Larger and above the finger, so that it is not hidden by it.
                 val big = s * 1.6f
-                drawPiece(piece, dragPos - Offset(big / 2, big * 0.9f), big)
+                drawPiece(piece, dragPos - Offset(big / 2, big * 0.9f), big, style.pieceSet)
             }
         }
     }
@@ -375,8 +375,19 @@ private val SHAPES: Array<List<Shape>> by lazy {
     }
 }
 
-/** Draws one piece (Piece.WKING ...) into the square at [topLeft]. Also used by the promotion dialog. */
-internal fun DrawScope.drawPiece(piece: Int, topLeft: Offset, squareSize: Float) {
+/**
+ * Draws one piece (Piece.WKING ...) into the square at [topLeft]. Also used by the promotion dialog.
+ * [set]: a piece set of DroidFish (PieceSets); the built-in one is drawn from vector paths.
+ */
+internal fun DrawScope.drawPiece(piece: Int, topLeft: Offset, squareSize: Float, set: String = PieceSets.DEFAULT) {
+    if (set != PieceSets.DEFAULT) {
+        val px = kotlin.math.round(squareSize).toInt()
+        val img = PieceSets.image(set, piece, px)
+        if (img != null) {
+            drawImage(img, topLeft = Offset(kotlin.math.round(topLeft.x), kotlin.math.round(topLeft.y)))
+            return
+        }
+    }
     val k = squareSize / PIECE_VIEWBOX
     withTransform({
         translate(topLeft.x, topLeft.y)

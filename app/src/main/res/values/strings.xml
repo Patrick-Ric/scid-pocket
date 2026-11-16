@@ -450,4 +450,9 @@
     <string name="graph_view_time_score">Time and score</string>
     <string name="graph_time_sum">Total %1$s</string>
     <string name="settings_graph_view">View of the graph (only for games with clock times)</string>
+    <string name="settings_design">Design</string>
+    <string name="design_system">As the system</string>
+    <string name="design_light">Light</string>
+    <string name="design_dark">Dark</string>
+    <string name="settings_piece_set">Pieces</string>
 </resources>

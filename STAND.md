@@ -1,10 +1,10 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-16, 13 Uhr (Übergabe).
+Letzte Änderung: 2026-11-16, ca. 16:45 (Pause, Patrick).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
-> Einträge „Runde 16.11.“ bis „13 Uhr“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
+> Einträge „Runde 16.11.“ bis „16 Uhr“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
 > weiter, selbstständig, ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen-Bildschirm zeigt
 > ALLE Optionen (an Ort und Stelle zusätzlich, ein gespeicherter Wert); Symbole statt Wörter auf Knöpfen
 > (Name per langem Druck, wegen 20 Sprachen); vor Behauptungen im Code nachsehen; jeden geänderten
@@ -329,6 +329,42 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - **ECO-Name** der Stellung oben im Züge-Bereich („C67a Spanish: Open Berlin“) aus Scid vs PCs
     `scid.eco` (Asset, 1 MB; einmal umgerechnet nach files/eco-v1.txt). `chess/Eco.kt`, `EcoTest`.
 
+- **Runde 16.11. 16 Uhr (Patricks Antworten auf die Vorschläge + Fehlerliste):**
+  - Patricks Wahl: 1) abweichender Zug „Verhalten komplett von DroidFish“; 3) „Aus Fehlern lernen“ NEIN;
+    4) Spieler-Info NEIN; 5) Pfeile selbst zeichnen NEIN; 6) Bild/GIF teilen NEIN; 7) Figurensätze + helles/
+    dunkles Design JA; Zeitgraph JA plus Kombi Zeit+Bewertung. (2 Zugliste als Tabelle, 8 Blindspiel: nicht
+    erwähnt, nicht gebaut.) Zug-Ton und Cloud-beim-Spielen: noch NICHT beantwortet.
+  - **Graph beim 2. Analyselauf** (Fehler): wächst jetzt live mit (`EngineFeatures.annotateScores`, Teilkurve
+    ohne Verlängerung zum Rand). PC: `LiveUiTest` (Compose-Regel, Oberfläche bleibt stehen wie am Handy).
+    Gerät: 2. Lauf 0,2 s vorwärts mit Brett, Kurve wuchs sichtbar, danach 87,3/95,8 % statt 86,3/95,9 %.
+  - **Vorschau statisch** (Fehler): die Zeile zeigte 12 Züge, die Vorschau nahm 20 -> Zeile wurde länger.
+    Jetzt beide `EngineFeatures.LINE_MOVES` = 12, Bewertung der Zeile während der Vorschau eingefroren.
+    Gerät: Bildfolge, Zeile und −7,09 fest, markierter Zug wandert, danach wieder live.
+  - **Schriftgröße** der Engine wirkt jetzt auch auf Statuszeile (unter dem Engine-Namen) und Infozeile
+    (Tiefe/Knoten/kn/s/Zeit, Hash-Zeile); Angaben brechen nicht mehr innen um („Zeit 1 s“). Gerät: A+ ×5
+    geprüft (Umbruch-Korrektur danach nur am PC gebaut). Patrick fragen, ob mit „Statusleiste“ diese Zeilen
+    gemeint waren (oder die Zeile unter dem Brett / die Titelzeile).
+  - **Züge einfügen wie DroidFish** (Game.addToGameTree): Analyse = neuer Zug als letzte Variante, bekannter
+    Zug wird nur verfolgt; beim Spielen gegen die Engine wird der Zug Hauptvariante; Option „Varianten
+    verwerfen“ (Einstellungen > Züge, prefs discardVariations) = andere Züge an der Stelle löschen.
+  - **Langes Drücken im PGN-Bereich** = DroidFishs Menü „Partie bearbeiten“ (moveListMenuDialog): Partiedaten,
+    Kommentar und Bewertung, Eröffnungsname eintragen (ECO/Opening/Variation aus scid.eco), Partie ab hier
+    abschneiden, Variante nach oben/unten (`Node.moveVariation`, nächste Verzweigung wie DroidFish), Nullzug.
+    Gerät: alle Einträge ausgelöst (hoch/runter bei 24...Qg4 -> Verzweigung Zug 19, Nullzug „(25. --)“,
+    abgeschnitten, Eröffnung „E20 Nimzo-Indian: 4.f3 c5 5.d5“). Züge-Bereich behält seinen Zug-Editor.
+  - **Zeitgraph** (Graph-Bereich, Schalter ± / ⏱ / ⏱±, auch in Einstellungen > Graph; nur bei Partien mit
+    Uhrzeiten): Zeit je Zug als Balken (Weiß hell, Schwarz dunkel), Summe und längster Zug je Seite (antippbar),
+    aktueller Zug mit ⏱ Zugzeit, 🕐 Uhr, Bewertung; Kombi = Balken + Bewertungslinie mit Skala rechts (wie
+    Patricks Scid-vs-PC-Ansicht „Zeit und Bewertung“). Rechnung `chess/analysis/MoveTimes.kt` = Patricks
+    graphs.tcl (GuessIncrement, ClockTimes): `MoveTimesTest` gegen seine 2199 Broadcast-Partien
+    (scid-bench/timegraph2/data) alle gleich. Abweichung mit Absicht: fehlende [%clk] lassen nur diesen und
+    den nächsten Zug derselben Seite leer (Tcl bricht dort ab). Gerät: alle drei Ansichten, Sprünge geprüft.
+  - **Figurensätze + Design: GEBAUT, NUR AM PC GEPRÜFT** (Pause): AndroidSVG 1.4 (wie DroidFish), 16 SVG-Sätze
+    von DroidFish in `app/src/main/assets/pieces/` (596 KB), `ui/PieceSets.kt` (Bilder je Feldgröße, wie
+    DroidFishs PieceSet), cburnett bleibt eingebaut (Vektor). Einstellungen > Brett: Figuren als Springer-
+    Paare zum Antippen (Name per langem Druck), Design Wie das System / Hell / Dunkel (prefs themeMode,
+    Statusleisten-Symbole passen sich an). Test `ScreenshotTest.pieceSetsAndDesign` (merida geprüft).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -345,27 +381,21 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Stand 16.11.2026, 13 Uhr – Übergabe)
-0. (erledigt 16.11. 13:30, auf dem Moto G30 geprüft) Vorschau markiert den gezeigten Zug in der
-   Engine-Zeile („Be7“ bei 4/20); Analyse erneut über ↻ im Graph (■ bricht ab), Zeiten 0,01/0,1/0,2/0,5/
-   1/2/5 s + ✎ eigene Zeit, rückwärts/vorwärts, ab 0,2 s Brett und Engine mitzeigen, unter 0,2 s immer
-   rückwärts ohne Brett; alte Analyse wird ersetzt (nur von einer Analyse eingefügte Varianten, erkennbar
-   am Kommentar nur mit [%eval]); Abspielen 0,1/0,2/0,5/1/2/5 s + ✎ eigene Zeit (Gerät: 0,3 s), auch in
-   den Einstellungen (`SecondsChooser` in SettingsScreen.kt).
-1. **Patrick fragen:** Ist der Zug-Ton hörbar und angenehm? (nur technisch belegt)
-2. **Vorschläge vom 16.11. 13 Uhr, Patrick hat noch nicht gewählt** – ihn zuerst fragen:
-   1) Abfrage bei abweichendem Zug (neue Variante / überschreiben / neue Hauptvariante, Scid vs PC);
-   2) Zugliste als Tabelle; 3) „Aus Fehlern lernen“ nach der Analyse (Lichess); 4) Spieler-Info wie
-   Scid vs PC (Bilanz, Elo-Verlauf, Eröffnungen); 5) Pfeile/Felder selbst zeichnen ([%cal]/[%csl]);
-   6) Stellung als Bild/GIF teilen; 7) Figurensätze + helles/dunkles Design wählbar; 8) Blindspiel
-   (Brett verbergen); 9) Zeitgraph aus [%clk], Stellung aufbauen.
-3. Weiter aus PLAN.md: Stellung aufbauen, Zeitgraph, Querformat, Symbol, README, weitere Sprachen
-   (KI-Übersetzung, „# ====== AI translated ======“), Aufgaben-Statistik/Serie/Sturm.
-4. **Lichess Broadcast ruht** (Patrick: „kann warten / höchstens klein“); ungetesteter Entwurf auf Zweig
-   `broadcast-entwurf` (bacdc2f).
-5. Kleinigkeiten: Partienzahl „2969 Partien“ ohne Tausenderpunkt; Cloud-Bereich zeigt beim Spielen
-   gegen die Engine die besten Züge (Patrick fragen, ob ausblenden); Tastatur-Taste „Suchen“ im Feld
-   Ereignis auf dem Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen.
+### Als Nächstes (Stand 16.11.2026, ca. 16:45 – Pause)
+1. **Figurensätze + Design fertig prüfen:** Bilder `app/build/shots/pieces-*.png`, `design-dark.png`,
+   `settings-design.png` ansehen (alpha, leipzig, chesscases, dunkles Design, Einstellungen noch NICHT
+   angesehen); volle Reihe `./gradlew assembleFast testDebugUnitTest :chess:test` (seit dem Figuren-Umbau
+   nicht gelaufen); APK aufs G30, jeden Satz und Hell/Dunkel/System auslösen, Ziehen (großes Bild beim
+   Ziehen), Umwandlungsdialog, Aufgaben-Brett. Danach mit DroidFish/Lichess abgleichen (Lichess: Design
+   und Brett in einem Bildschirm mit Vorschau).
+2. Infozeilen-Umbruch („Zeit 1 s“ zusammenhalten) auf dem Gerät ansehen.
+3. **Patrick fragen:** Zug-Ton hörbar/angenehm? Cloud-Bereich beim Spielen gegen die Engine ausblenden?
+   „Statusleiste“ = Engine-Status/Infozeile (so gebaut) oder etwas anderes?
+4. Weiter aus PLAN.md: Stellung aufbauen, Querformat, Symbol, README, weitere Sprachen (KI-Übersetzung,
+   „# ====== AI translated ======“), Aufgaben-Statistik/Serie/Sturm.
+5. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
+6. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem
+   Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 

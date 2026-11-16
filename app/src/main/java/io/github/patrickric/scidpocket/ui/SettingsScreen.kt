@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.size
@@ -37,6 +38,7 @@ import io.github.patrickric.scidpocket.R
 import io.github.patrickric.scidpocket.scidcore.ScidDatabase
 
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -69,7 +71,37 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
                     }
                 }
             }
+            // piece sets of DroidFish: a white and a black knight of each set to tap; the name of the set
+            // by a long press (the names are names, they are not translated)
+            Label(stringResource(R.string.settings_piece_set))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (name in PieceSets.NAMES) {
+                    val selected = name == vm.pieceSet
+                    androidx.compose.foundation.Canvas(
+                        Modifier.size(width = 76.dp, height = 40.dp)
+                            .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+                            .combinedClickable(onClick = { vm.changePieceSet(name) }, onLongClick = { vm.message = io.github.patrickric.scidpocket.UiMessage(R.string.plain_text, name) })
+                            .semantics { contentDescription = name },
+                    ) {
+                        val q = size.height
+                        drawRect(vm.boardTheme.light, androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Size(size.width / 2, q))
+                        drawRect(vm.boardTheme.dark, androidx.compose.ui.geometry.Offset(size.width / 2, 0f), androidx.compose.ui.geometry.Size(size.width / 2, q))
+                        val x0 = (size.width / 2 - q) / 2
+                        drawPiece(org.petero.droidfish.gamelogic.Piece.WKNIGHT, androidx.compose.ui.geometry.Offset(x0, 0f), q, name)
+                        drawPiece(org.petero.droidfish.gamelogic.Piece.BKNIGHT, androidx.compose.ui.geometry.Offset(size.width / 2 + x0, 0f), q, name)
+                    }
+                }
+            }
             SwitchRow(R.string.settings_coordinates, null, vm.coordinates) { vm.toggleCoordinates() }
+            ChoiceRow(
+                stringResource(R.string.settings_design),
+                listOf(
+                    io.github.patrickric.scidpocket.ThemeMode.System to stringResource(R.string.design_system),
+                    io.github.patrickric.scidpocket.ThemeMode.Light to stringResource(R.string.design_light),
+                    io.github.patrickric.scidpocket.ThemeMode.Dark to stringResource(R.string.design_dark),
+                ),
+                vm.themeMode,
+            ) { vm.changeThemeMode(it) }
 
             Section(R.string.settings_moves)
             SwitchRow(R.string.settings_quick_moves, R.string.settings_quick_moves_text, vm.quickMoves) { vm.toggleQuickMoves() }

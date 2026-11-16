@@ -43,6 +43,9 @@ enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pg
 
 enum class FileKind { Dir, Database, Pgn }
 
+/** Design of the app: as the system, always light or always dark. */
+enum class ThemeMode { System, Light, Dark }
+
 /** What the graph panel shows (Patrick 16.11.): score, time per move, or both together. */
 enum class GraphView { Score, Time, TimeScore }
 
@@ -1553,6 +1556,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun changeBoardTheme(t: io.github.patrickric.scidpocket.ui.BoardTheme) {
         boardTheme = t
         prefs.edit().putString("boardTheme", t.name).apply()
+    }
+
+    /** Piece set (DroidFish's sets, Patrick 16.11.); "cburnett" is the built-in Lichess look. */
+    var pieceSet by mutableStateOf(prefs.getString("pieceSet", null)?.takeIf { it in io.github.patrickric.scidpocket.ui.PieceSets.NAMES } ?: io.github.patrickric.scidpocket.ui.PieceSets.DEFAULT)
+        private set
+
+    fun changePieceSet(name: String) {
+        pieceSet = name
+        prefs.edit().putString("pieceSet", name).apply()
+    }
+
+    /** Light or dark design, or as the system (Patrick 16.11.). */
+    var themeMode by mutableStateOf(ThemeMode.entries.firstOrNull { it.name == prefs.getString("themeMode", null) } ?: ThemeMode.System)
+        private set
+
+    fun changeThemeMode(m: ThemeMode) {
+        themeMode = m
+        prefs.edit().putString("themeMode", m.name).apply()
     }
 
     fun toggleCoordinates() {

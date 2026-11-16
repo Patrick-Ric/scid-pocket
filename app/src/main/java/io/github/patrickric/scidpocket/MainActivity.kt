@@ -158,8 +158,19 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLanguage: (String) -> Unit = {}) {
-    val dark = isSystemInDarkTheme()
+    val systemDark = isSystemInDarkTheme()
+    val dark = when (vm.themeMode) { ThemeMode.Light -> false; ThemeMode.Dark -> true; ThemeMode.System -> systemDark }
     val context = LocalContext.current
+    remember(context) { io.github.patrickric.scidpocket.ui.PieceSets.init(context.assets) }
+    // icons of the status and navigation bar dark on a light design, light on a dark one
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
     val colors = when {
         Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         dark -> darkColorScheme()
@@ -167,7 +178,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
     }
     MaterialTheme(colorScheme = colors) {
       androidx.compose.runtime.CompositionLocalProvider(
-          io.github.patrickric.scidpocket.ui.LocalBoardStyle provides io.github.patrickric.scidpocket.ui.BoardStyle(vm.boardTheme, vm.coordinates),
+          io.github.patrickric.scidpocket.ui.LocalBoardStyle provides io.github.patrickric.scidpocket.ui.BoardStyle(vm.boardTheme, vm.coordinates, vm.pieceSet),
       ) {
         val snackbar = remember { SnackbarHostState() }
         val message = vm.message

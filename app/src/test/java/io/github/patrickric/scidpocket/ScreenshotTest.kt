@@ -171,6 +171,27 @@ class ScreenshotTest {
         println("PGN with null move:\n" + vm.currentPgn())
     }
 
+    /** Piece sets of DroidFish and the dark design (Patrick 16.11.). */
+    @Test fun pieceSetsAndDesign() {
+        val vm = newVm()
+        lichessGame(vm)
+        repeat(23) { vm.goForward() }
+        vm.showPanel(Panel.Moves)
+        try {
+            for (set in listOf("merida", "alpha", "leipzig", "chesscases")) {
+                vm.changePieceSet(set)
+                shot("pieces-$set", vm)
+            }
+            vm.changeThemeMode(ThemeMode.Dark)
+            shot("design-dark", vm)
+            vm.tab = Tab.Settings
+            shot("settings-design", vm)
+        } finally {
+            vm.changePieceSet(io.github.patrickric.scidpocket.ui.PieceSets.DEFAULT)
+            vm.changeThemeMode(ThemeMode.System)
+        }
+    }
+
     @Test fun graphAndPgnPanel() {
         val vm = newVm()
         lichessGame(vm)

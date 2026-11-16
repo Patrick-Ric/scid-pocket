@@ -208,6 +208,7 @@ private fun ColumnScope.PuzzleBody(vm: AppViewModel, p: PuzzleTrainer) {
     if (choices != null) {
         val white = p.position.whiteMove
         val pieces = if (white) listOf(Piece.WQUEEN, Piece.WROOK, Piece.WBISHOP, Piece.WKNIGHT) else listOf(Piece.BQUEEN, Piece.BROOK, Piece.BBISHOP, Piece.BKNIGHT)
+        val pieceSet = LocalBoardStyle.current.pieceSet
         AlertDialog(
             onDismissRequest = { p.choosePromotion(null) },
             title = { Text(stringResource(R.string.promotion_title)) },
@@ -215,7 +216,7 @@ private fun ColumnScope.PuzzleBody(vm: AppViewModel, p: PuzzleTrainer) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     for (piece in pieces) {
                         Canvas(Modifier.size(60.dp).clickable { p.choosePromotion(choices.firstOrNull { it.promoteTo == piece }) }) {
-                            drawPiece(piece, Offset.Zero, size.width)
+                            drawPiece(piece, Offset.Zero, size.width, pieceSet)
                         }
                     }
                 }

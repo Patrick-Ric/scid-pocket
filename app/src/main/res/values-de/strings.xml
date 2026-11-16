@@ -449,4 +449,9 @@
     <string name="graph_view_time_score">Zeit und Bewertung</string>
     <string name="graph_time_sum">Gesamt %1$s</string>
     <string name="settings_graph_view">Ansicht des Graphen (nur bei Partien mit Uhrzeiten)</string>
+    <string name="settings_design">Design</string>
+    <string name="design_system">Wie das System</string>
+    <string name="design_light">Hell</string>
+    <string name="design_dark">Dunkel</string>
+    <string name="settings_piece_set">Figuren</string>
 </resources>

@@ -243,7 +243,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         R.string.engine_info_line,
                         if (sel > 0) "${si.depth}/$sel" else si.depth.toString(),
                         nodeText(si.nodes), (si.nps / 1000).toString(), timeText(si.timeMs),
-                    ) + if (more) "" else "  ▾",
+                    ).keepItemsTogether() + if (more) "" else "\u00a0▾",
                     style = infoStyle, color = dim, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 if (more) {
@@ -261,7 +261,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                             if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–", e.hashMb.toString(),
                             if (rss >= 0) rss.toString() else "–",
                             if (si.tbHits >= 0) si.tbHits.toString() else "–",
-                        ),
+                        ).keepItemsTogether(),
                         style = infoStyle, color = dim, maxLines = 2,
                     )
                 }
@@ -525,6 +525,9 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         } else ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
     }
 }
+
+/** Spaces inside each "Tiefe 12 · Zeit 1 s" item do not break: with a big font only whole items wrap. */
+private fun String.keepItemsTogether(): String = split(" · ").joinToString(" · ") { it.replace(' ', '\u00a0') }
 
 /** "1:05" for seconds; "12 s" below a minute; hours as "1:02:03". */
 private fun durationText(s: Double): String {
