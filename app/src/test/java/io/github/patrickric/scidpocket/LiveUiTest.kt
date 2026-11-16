@@ -59,8 +59,13 @@ class LiveUiTest {
             vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.BKING); vm.setupTap(60)
         }
         compose.waitForIdle()
-        compose.onNodeWithText("4k3/8/8/8/8/8/8/4K3 w - - 0 1").assertExists()
+        compose.onNodeWithText("4k3/8/8/8/8/8/8/4K3 w\u00a0-\u00a0-\u00a00\u00a01").assertExists()
         shot("live-setup-2")
+        // the chosen tool is framed: after choosing the black queen, it is the one marked (was: stayed at the old one)
+        compose.runOnIdle { vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.BQUEEN) }
+        compose.waitForIdle()
+        shot("live-setup-3")
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("♚ Queen").and(androidx.compose.ui.test.isSelected())).assertExists()
     }
 
     /** Patrick 16.11.: in the second analysis run the graph of the first one did not change. */

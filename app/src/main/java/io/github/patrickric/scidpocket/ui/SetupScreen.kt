@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -169,7 +170,7 @@ private fun SetupOptions(vm: AppViewModel, pos: Position, modifier: Modifier) {
                 Text(stringResource(problemText(problem)), Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             } else {
                 SelectionContainer {
-                    Text(BoardSetup.fen(pos) ?: "", Modifier.padding(top = 6.dp), fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text((BoardSetup.fen(pos) ?: "").let { f -> f.substringBefore(' ') + " " + f.substringAfter(' ').replace(' ', '\u00a0') }, Modifier.padding(top = 6.dp), fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -189,6 +190,7 @@ internal fun problemText(p: BoardSetup.Problem): Int = when (p) {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun PieceRow(vm: AppViewModel, white: Boolean) {
     val s = vm.setup ?: return
+    @Suppress("UNUSED_EXPRESSION") vm.setupVersion          // read: the chosen tool is a plain field
     val pieces = if (white) listOf(Piece.WKING, Piece.WQUEEN, Piece.WROOK, Piece.WBISHOP, Piece.WKNIGHT, Piece.WPAWN)
     else listOf(Piece.BKING, Piece.BQUEEN, Piece.BROOK, Piece.BBISHOP, Piece.BKNIGHT, Piece.BPAWN)
     val names = listOf(R.string.piece_king, R.string.piece_queen, R.string.piece_rook, R.string.piece_bishop, R.string.piece_knight, R.string.piece_pawn)
@@ -204,10 +206,11 @@ private fun PieceRow(vm: AppViewModel, white: Boolean) {
             val chosen = s.tool == tool && (tool != SetupTool.Put || s.piece == piece)
             Box(
                 Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
-                    .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
-                    .then(if (chosen) Modifier.border(2.dp, frame, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)) else Modifier)
+                    // on the light square colour of the board: black pieces stay visible in the dark design
+                    .background(if (chosen) LocalBoardStyle.current.theme.dark else LocalBoardStyle.current.theme.light, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    .then(if (chosen) Modifier.border(3.dp, frame, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)) else Modifier)
                     .combinedClickable(onClick = { vm.setupChoose(tool, piece) }, onLongClick = { vm.message = UiMessage(R.string.plain_text, name) })
-                    .semantics { contentDescription = name },
+                    .semantics { contentDescription = name; selected = chosen },
                 contentAlignment = Alignment.Center,
             ) {
                 when (tool) {
