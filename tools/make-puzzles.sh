@@ -18,7 +18,9 @@ ls -l $OUT
 # Performance, varied (readme there: Performance and varied from chessbazaar, for Fruit).
 BOOKS=${BOOKS:-/home/pg/Projekte/scid-bench/svn-head/books}
 mkdir -p build/extra-assets/books
-cp "$BOOKS"/gm2600.bin "$BOOKS"/Elo2400.bin "$BOOKS"/Performance.bin "$BOOKS"/varied.bin build/extra-assets/books/
+# only gm2600 comes with the app (Patrick 16.11.); other books are imported by the user
+rm -f build/extra-assets/books/Elo2400.bin build/extra-assets/books/Performance.bin build/extra-assets/books/varied.bin
+cp "$BOOKS"/gm2600.bin build/extra-assets/books/
 # the chessdb.cn positions that come with Scid vs PC (offline part of the cloud panel)
 cp "$BOOKS"/cloud.dat build/extra-assets/books/
 ls -l build/extra-assets/books

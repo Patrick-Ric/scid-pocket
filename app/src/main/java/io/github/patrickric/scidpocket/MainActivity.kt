@@ -77,6 +77,9 @@ class MainActivity : ComponentActivity() {
 
     private val legacyPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refreshFileAccess() }
 
+    /** Import of an opening book (as DroidFish): any file, checked as Polyglot when copied. */
+    private val bookPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.importBook(uri) }
+
     /** The language chosen in the settings (if any) replaces the system language for this screen. */
     override fun attachBaseContext(newBase: Context) {
         val code = newBase.getSharedPreferences("scidpocket", Context.MODE_PRIVATE).getString("language", "") ?: ""
@@ -91,6 +94,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        vm.pickBook = { bookPicker.launch(arrayOf("application/octet-stream", "*/*")) }
         setContent { AppRoot(vm, ::requestFileAccess, onLanguage = { vm.changeLanguage(it); recreate() }) }
         if (savedInstanceState == null) handleTestIntent(intent)
     }
@@ -220,13 +224,19 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                     if (books) {
-                        for (b in remember { vm.books.available(listOf(vm.dbPath?.let { java.io.File(it).parentFile })) }) {
+                        for (b in remember(vm.books.selected) { vm.books.available(listOf(vm.dbPath?.let { java.io.File(it).parentFile })) }) {
                             Text(
                                 (if (b == vm.books.selected) "● " else "○ ") + vm.books.label(b),
                                 Modifier.fillMaxWidth().clickable { vm.selectBook(b); books = false }.padding(start = 64.dp, top = 8.dp, bottom = 8.dp),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
+                        Text(
+                            stringResource(R.string.book_import),
+                            Modifier.fillMaxWidth().clickable { books = false; scope.launch { drawer.close() }; vm.pickBook?.invoke() }
+                                .padding(start = 64.dp, top = 8.dp, bottom = 8.dp),
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 }
             },

@@ -139,6 +139,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectBook(book: String) { books.select(book); updateBook() }
 
+    /** Set by the activity: opens the system's file picker for a Polyglot book. */
+    var pickBook: (() -> Unit)? = null
+
+    fun importBook(uri: android.net.Uri) {
+        viewModelScope.launch {
+            val ok = try { books.import(uri) } catch (e: Exception) { false }
+            message = UiMessage(if (ok) R.string.book_imported else R.string.book_not_polyglot)
+            if (ok) updateBook()
+        }
+    }
+
     /** Analysis, play against the engine, annotation. */
     /** The puzzle trainer (built when the puzzle area is opened the first time). */
     val puzzles by lazy {
@@ -185,8 +196,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Shows the current puzzle on the main board, at the position the trainer shows, for analysis. */
     fun analysePuzzle() {
-        val (pgn, ply) = puzzles.analysisData() ?: return
+        val (pgn, _) = puzzles.analysisData() ?: return
         val tree = try { PgnReader.read(pgn) } catch (e: Exception) { return }
+        // Always from the start of the puzzle (Patrick 16.11.): the position after the opponent's
+        // move, where the user has to find the solution; the engine runs at once.
+        val ply = if (tree.root.mainChild != null) 1 else 0
         guarded {
             show(tree, -1, ply)
             flipped = puzzles.flipped

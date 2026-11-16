@@ -220,7 +220,7 @@
     <string name="book_columns">Share · weight</string>
     <string name="book_empty">No book moves in this position.</string>
     <string name="book_choose">Opening book</string>
-    <string name="book_hint">The four books of Scid vs PC come with the app. Further Polyglot books (.bin) are found in the folder scid and in the folder of the open base.</string>
+    <string name="book_hint">gm2600 of Scid vs PC comes with the app. Import further Polyglot books (.bin), e.g. from DroidFish or Scid vs PC; .bin files in the folder scid and in the folder of the open base are found too.</string>
     <string name="play_use_book">Engine plays from the opening book (%1$s)</string>
     <string name="panel_cloud">Cloud</string>
     <string name="cloud_status_cache">Cache %1$s</string>
@@ -300,4 +300,9 @@
     <string name="bundled_wcc_info">All matches 1886–2024 and the FIDE knock-out championships, 2,969 games</string>
     <string name="bundled_candidates">Candidates</string>
     <string name="bundled_candidates_info">Candidates tournaments and matches 1950–2024, 2,290 games</string>
+    <string name="engine_mate">Checkmate – no moves left</string>
+    <string name="engine_stalemate">Stalemate – no moves left</string>
+    <string name="book_import">Import a book (.bin) …</string>
+    <string name="book_imported">Book imported and chosen.</string>
+    <string name="book_not_polyglot">This file is not a Polyglot book (.bin).</string>
 </resources>

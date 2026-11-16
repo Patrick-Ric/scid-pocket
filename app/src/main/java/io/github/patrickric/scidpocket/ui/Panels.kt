@@ -71,6 +71,8 @@ import androidx.compose.ui.unit.sp
 import io.github.patrickric.scidpocket.AppViewModel
 import io.github.patrickric.scidpocket.ArrowMode
 import io.github.patrickric.scidpocket.Dialog
+import org.petero.droidfish.gamelogic.Position
+import org.petero.droidfish.gamelogic.MoveGen
 import io.github.patrickric.scidpocket.EngineFeatures
 import io.github.patrickric.scidpocket.R
 import io.github.patrickric.scidpocket.Tab
@@ -104,6 +106,9 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     e.play != null -> stringResource(if (e.thinking) R.string.play_engine_thinks else R.string.play_your_move)
                     // depth and speed stand in the information line at the bottom (not twice)
                     info != null && e.analysing -> null
+                    // no move left: the engine does not search (it would stand at "starting" for ever)
+                    e.analysing && MoveGen.instance.legalMoves(Position(vm.position)).isEmpty() ->
+                        stringResource(if (MoveGen.inCheck(vm.position)) R.string.engine_mate else R.string.engine_stalemate)
                     e.analysing -> stringResource(R.string.engine_starting)
                     else -> stringResource(R.string.engine_off)
                 }
@@ -666,6 +671,10 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                             onClick = { choose = false; vm.selectBook(book) },
                         )
                     }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.book_import), color = MaterialTheme.colorScheme.primary) },
+                        onClick = { choose = false; vm.pickBook?.invoke() },
+                    )
                     Text(
                         stringResource(R.string.book_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
                         style = MaterialTheme.typography.bodySmall, color = dim,

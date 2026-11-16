@@ -40,6 +40,12 @@ class ScreenshotTest {
         captureRoboImage(File(shots, "$name.png").path) { AppRoot(vm, {}) }
     }
 
+    /** Waits until [done] (at most [ms]); the PC may be busy with other programs, fixed waits failed then. */
+    private fun waitUntil(ms: Long = 20_000, done: () -> Boolean) {
+        val end = System.currentTimeMillis() + ms
+        while (!done() && System.currentTimeMillis() < end) waitFor(100)
+    }
+
     /** Lets engine results (posted from other threads) arrive for [ms] milliseconds. */
     private fun waitFor(ms: Long) {
         val end = System.currentTimeMillis() + ms
@@ -96,7 +102,8 @@ class ScreenshotTest {
         vm.loadPgnText("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke8 8. Bxd5 Qe7 9. Bxc6+ bxc6 10. Qxc6+ Kd8 11. Qxa8 *")
         vm.showPanel(Panel.Graph)
         vm.engine.annotate(150)
-        waitFor(6000)
+        waitFor(500)
+        waitUntil(30_000) { !vm.engine.annotating }
         org.junit.Assert.assertFalse("annotation must be finished", vm.engine.annotating)
         vm.goToMoveNumber(8)
         shot("annotated-graph", vm)
@@ -147,7 +154,7 @@ class ScreenshotTest {
         val vm = newVm()
         vm.showPanel(Panel.Engine)
         vm.engine.startPlay(PlayState(userWhite = false, baseMs = 0, incMs = 0, moveTimeMs = 500, elo = 1500))
-        waitFor(3000)
+        waitUntil { vm.game.mainLine().isNotEmpty() }
         org.junit.Assert.assertEquals("the engine has made its first move", 1, vm.game.mainLine().size)
         shot("play", vm)
         vm.engine.shutdown()
@@ -157,7 +164,7 @@ class ScreenshotTest {
         val vm = newVm()
         vm.showPanel(Panel.Graph)
         vm.engine.startPlay(PlayState(userWhite = false, baseMs = 300_000, incMs = 3000, moveTimeMs = 0, elo = 1600))
-        waitFor(9000)          // the app gives the limited engine 300 s / 60 + 3 s / 2 = 6.5 s
+        waitUntil { vm.game.mainLine().isNotEmpty() }   // the app gives the limited engine 300 s / 60 + 3 s / 2 = 6.5 s
         org.junit.Assert.assertEquals("the engine has made its first move", 1, vm.game.mainLine().size)
         vm.engine.shutdown()
     }

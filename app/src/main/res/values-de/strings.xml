@@ -219,7 +219,7 @@
     <string name="book_columns">Anteil · Gewicht</string>
     <string name="book_empty">Keine Buchzüge in dieser Stellung.</string>
     <string name="book_choose">Eröffnungsbuch</string>
-    <string name="book_hint">Die vier Bücher von Scid vs PC sind dabei. Weitere Polyglot-Bücher (.bin) werden im Ordner scid und im Ordner der offenen Basis gefunden.</string>
+    <string name="book_hint">gm2600 von Scid vs PC ist dabei. Weitere Polyglot-Bücher (.bin) importieren, z. B. aus DroidFish oder Scid vs PC; .bin-Dateien im Ordner scid und im Ordner der offenen Basis werden auch gefunden.</string>
     <string name="play_use_book">Engine spielt aus dem Eröffnungsbuch (%1$s)</string>
     <string name="panel_cloud">Cloud</string>
     <string name="cloud_status_cache">Cache %1$s</string>
@@ -299,4 +299,9 @@
     <string name="bundled_wcc_info">Alle Wettkämpfe 1886–2024 und die FIDE-K.-o.-Meisterschaften, 2.969 Partien</string>
     <string name="bundled_candidates">Kandidatenturniere</string>
     <string name="bundled_candidates_info">Kandidatenturniere und -wettkämpfe 1950–2024, 2.290 Partien</string>
+    <string name="engine_mate">Matt – keine Züge möglich</string>
+    <string name="engine_stalemate">Patt – keine Züge möglich</string>
+    <string name="book_import">Buch importieren (.bin) …</string>
+    <string name="book_imported">Buch importiert und ausgewählt.</string>
+    <string name="book_not_polyglot">Diese Datei ist kein Polyglot-Buch (.bin).</string>
 </resources>

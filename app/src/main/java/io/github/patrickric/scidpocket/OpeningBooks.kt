@@ -19,16 +19,21 @@ import org.petero.droidfish.gamelogic.TextIO
 import java.io.File
 
 /**
- * Polyglot opening books, as in the book window of Scid vs PC and the book of DroidFish: the four
- * books of Scid vs PC come with the app (assets/books, see tools/make-puzzles.sh); further .bin files
- * are found in the folder /sdcard/scid and in the folder of the open base.
+ * Polyglot opening books, as in the book window of Scid vs PC and the book of DroidFish: gm2600 of
+ * Scid vs PC comes with the app (assets/books, see tools/make-puzzles.sh; Patrick 16.11.: only this
+ * one); the user imports further .bin files (copied to files/books/imported), and .bin files in the
+ * folder /sdcard/scid and in the folder of the open base are offered too.
  * A book is named by its file name (bundled) or its full path (other files).
  */
 class OpeningBooks(private val context: Context, private val prefs: SharedPreferences, private val scope: CoroutineScope) {
     private val dir = File(context.filesDir, "books")
 
-    var selected by mutableStateOf(prefs.getString("book", DEFAULT) ?: DEFAULT)
+    var selected by mutableStateOf((prefs.getString("book", DEFAULT) ?: DEFAULT).let { b ->
+        // books that no longer come with the app (Elo2400, Performance, varied until 16.11.)
+        if (!b.contains('/') && b !in BUNDLED) DEFAULT else b
+    })
         private set
+    private val importDir = File(dir, "imported")
     /** Moves of the selected book for the position of [movesFen]. */
     var moves: List<BookMove> by mutableStateOf(emptyList())
         private set
@@ -45,7 +50,7 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
     fun available(extraDirs: List<File?>): List<String> {
         val found = LinkedHashSet<String>(BUNDLED)
         @Suppress("DEPRECATION")
-        val dirs = listOf(File(android.os.Environment.getExternalStorageDirectory(), "scid")) + extraDirs.filterNotNull()
+        val dirs = listOf(importDir, File(android.os.Environment.getExternalStorageDirectory(), "scid")) + extraDirs.filterNotNull()
         for (d in dirs) {
             d.listFiles { f -> f.isFile && f.name.endsWith(".bin", ignoreCase = true) && f.length() % 16 == 0L }
                 ?.sortedBy { it.name.lowercase() }?.forEach { found.add(it.path) }
@@ -96,11 +101,33 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
         }
     }
 
+    /**
+     * Imports a Polyglot book chosen by the user (Storage Access Framework): copies it to
+     * files/books/imported and selects it. Returns false if it is not a Polyglot book.
+     */
+    suspend fun import(uri: android.net.Uri): Boolean = withContext(Dispatchers.IO) {
+        val resolver = context.contentResolver
+        var name = "book.bin"
+        resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0)?.let { name = it }
+        }
+        if (!name.endsWith(".bin", ignoreCase = true)) name += ".bin"
+        importDir.mkdirs()
+        val target = File(importDir, name.replace('/', '_'))
+        val tmp = File(importDir, "$name.tmp")
+        resolver.openInputStream(uri)?.use { inp -> tmp.outputStream().use { inp.copyTo(it) } } ?: return@withContext false
+        // a Polyglot book is a list of 16-byte entries
+        if (tmp.length() == 0L || tmp.length() % 16 != 0L) { tmp.delete(); return@withContext false }
+        tmp.renameTo(target)
+        withContext(Dispatchers.Main) { select(target.path) }
+        true
+    }
+
     /** A book move for the engine when it plays (chosen by weight), or null. Runs on the calling thread. */
     fun pick(pos: Position): Move? = try { PolyglotBook(file(selected)).pick(Position(pos)) } catch (e: Exception) { null }
 
     companion object {
         const val DEFAULT = "gm2600.bin"
-        val BUNDLED = listOf("gm2600.bin", "Elo2400.bin", "Performance.bin", "varied.bin")
+        val BUNDLED = listOf("gm2600.bin")
     }
 }
