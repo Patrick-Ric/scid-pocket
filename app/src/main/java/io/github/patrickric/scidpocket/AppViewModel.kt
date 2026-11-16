@@ -216,6 +216,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private var linesBeforePuzzle = -1
 
+    /** From the analysis board straight to the next puzzle. */
+    fun nextPuzzle() {
+        backToPuzzles()
+        puzzles.next()
+    }
+
     fun backToPuzzles() {
         analysingPuzzle = false
         if (engine.analysing) engine.toggleAnalysis()

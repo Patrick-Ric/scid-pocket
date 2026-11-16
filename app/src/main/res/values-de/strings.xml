@@ -310,4 +310,6 @@
     <string name="history_date">Datum</string>
     <string name="history_tries">Versuche</string>
     <string name="history_empty">Noch keine Aufgabe zu Ende gespielt.</string>
+    <string name="next_puzzle">Nächste Aufgabe</string>
+    <string name="next_puzzle_short">Nächste</string>
 </resources>

@@ -311,4 +311,6 @@
     <string name="history_date">Date</string>
     <string name="history_tries">Tries</string>
     <string name="history_empty">No puzzle played to the end yet.</string>
+    <string name="next_puzzle">Next puzzle</string>
+    <string name="next_puzzle_short">Next</string>
 </resources>

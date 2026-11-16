@@ -203,7 +203,10 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     in /sdcard/Download zum Testen).
   - **Aufgabenverlauf** wie Scid vs PC ohne „#“: Thema, Wertung, Zeit, Datum (yy-MM-dd), Versuche;
     grün/rot; Tipp öffnet die Aufgabe ungewertet; Menü ⋮ „Aufgabenverlauf“; `files/puzzles/history.txt`
-    (bis 5000). Nur PC-Test/Bild.
+    (bis 5000). Zugang: Symbol 🕘 in der Aufgaben-Kopfzeile neben der Wertung (Patrick: leicht
+    zugänglich) und Menü ⋮. Auf dem Handy geprüft: Eintrag erscheint, Tipp lädt die Aufgabe erneut.
+  - Analysebrett aus den Aufgaben: zwei Tasten „← Aufgaben“ und „Nächste →“ (direkt zur nächsten
+    Aufgabe) statt einer großen. Auf dem Handy geprüft.
   - Engine-Tests warten jetzt „bis fertig“ (Rechner war mit Scid vs PC/Stockfish ausgelastet).
 
 ### Werkzeuge (neu)
@@ -223,7 +226,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 16.11.2026 nachts, nach Patricks Rückmeldungen)
-1. **Gerätetests, die noch fehlen:** Buch importieren, Aufgabenverlauf, Ponder beim Spielen, getrennte Bedenkzeit, langes Drücken auf
+1. **Gerätetests, die noch fehlen:** Buch importieren, Ponder beim Spielen, getrennte Bedenkzeit, langes Drücken auf
    Engine-Variante (Umbruch) und auf die Infozeile, Cloud online (Handy war im Flugmodus: Patrick bitten,
    WLAN einzuschalten), Syzygy mit echten .rtbw/.rtbz-Dateien (keine vorhanden; Patrick fragen).
 2. **Syzygy am Brett** wie DroidFish (`ref/droidfish/.../tb/Probe.java`, eigene C++-Abfrage per JNI):

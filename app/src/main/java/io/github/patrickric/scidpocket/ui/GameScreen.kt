@@ -247,10 +247,18 @@ private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MenuButton(onMenu)
         if (vm.analysingPuzzle) {
-            // A puzzle on the analysis board: instead of the title one clear button back to the
-            // puzzle trainer (Patrick 16.11.: the small button was not found).
-            androidx.compose.material3.FilledTonalButton(onClick = vm::backToPuzzles, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text("← " + stringResource(R.string.back_to_puzzles), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // A puzzle on the analysis board: instead of the title two clear buttons (Patrick 16.11.):
+            // back to the puzzle trainer, or straight on to the next puzzle.
+            val small = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)
+            androidx.compose.material3.FilledTonalButton(onClick = vm::backToPuzzles, contentPadding = small, modifier = Modifier.weight(1f)) {
+                Text("← " + stringResource(R.string.tab_puzzles), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            val nextText = stringResource(R.string.next_puzzle)
+            androidx.compose.material3.FilledTonalButton(
+                onClick = vm::nextPuzzle, contentPadding = small,
+                modifier = Modifier.weight(1f).padding(start = 6.dp, end = 4.dp).semantics { contentDescription = nextText },
+            ) {
+                Text(stringResource(R.string.next_puzzle_short) + " →", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             GameMenu(vm)
             return@Row
