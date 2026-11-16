@@ -6,6 +6,11 @@
          needs real file access. See ENTSCHEIDUNGEN.md E8. -->
     <!-- Cloud panel (chessdb.cn, Lichess cloud evaluation), from E24 point 2 on -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Analysing a whole game goes on with the screen off (AnalysisService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
@@ -58,5 +63,13 @@
                 <data android:mimeType="application/x-chess-pgn" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".AnalysisService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Chess engine analyses a whole game on the device; runs until it is done or cancelled." />
+        </service>
     </application>
 </manifest>

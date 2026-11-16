@@ -66,6 +66,33 @@ class ScreenshotTest {
         shot("board-game", vm)
     }
 
+    @Test fun editMove() {
+        val vm = newVm()
+        vm.loadPgnText("[Event \"t\"]\n\n1.e4 e5 (1...c5 2.Nf3 (2.c3 d5) 2...d6) 2.Nf3 {Gut} *\n")
+        vm.showPanel(Panel.Moves)
+        val c3 = vm.game.root.children[0].children[1].children[1]
+        vm.goTo(c3)
+        vm.dialog = Dialog.EditMove(c3)
+        shot("edit-move", vm)
+        vm.dialog = null
+        // assessment and comment, then promote twice: 1...c5 2.c3 d5 becomes the main line
+        vm.editMove(c3, listOf(5, 14), "Solide")
+        vm.promoteVariation(c3, all = true)
+        org.junit.Assert.assertEquals(listOf("e4", "c5", "c3", "d5"), vm.game.mainLine().map { it.san })
+        org.junit.Assert.assertTrue(vm.modified)
+        org.junit.Assert.assertEquals("Solide", c3.commentAfter)
+        // delete the variation 1...e5 while the board stands in it: the board goes to its branch point
+        val e5 = vm.game.root.children[0].children[1]
+        org.junit.Assert.assertEquals("e5", e5.san)
+        vm.goTo(e5.children[0])
+        vm.deleteVariation(e5.children[0])
+        org.junit.Assert.assertSame(vm.game.root.children[0], vm.node)
+        vm.deleteFromHere(c3)
+        // the next variation (2.Nf3 d6) moves up into its place
+        org.junit.Assert.assertEquals(listOf("e4", "c5", "Nf3", "d6"), vm.game.mainLine().map { it.san })
+        shot("edit-move-after", vm)
+    }
+
     @Test fun boardEmpty() {
         val vm = newVm()
         vm.showPanel(Panel.Moves)

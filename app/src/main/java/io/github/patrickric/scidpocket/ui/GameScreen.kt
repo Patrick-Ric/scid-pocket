@@ -47,6 +47,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -232,7 +234,17 @@ private fun MovesPanel(vm: AppViewModel) {
         }
         Text(
             moveText.text,
-            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp)
+                // long press on a move: comment, assessment, variations (a tap stays "go to the move")
+                .pointerInput(moveText) {
+                    detectTapGestures(onLongPress = { at ->
+                        val l = layout ?: return@detectTapGestures
+                        val n = moveText.nodeAt(l.getOffsetForPosition(at)) ?: return@detectTapGestures
+                        if (vm.engine.play != null) return@detectTapGestures
+                        vm.goTo(n, animate = false)
+                        vm.dialog = Dialog.EditMove(n)
+                    })
+                },
             style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
             onTextLayout = { layout = it },
         )
@@ -325,6 +337,8 @@ private fun GameMenu(vm: AppViewModel) {
                 else vm.save(asNew = true)
             }
             item(R.string.menu_headers) { vm.dialog = Dialog.Headers(thenSaveAsNew = false) }
+            // the current move (at the start: the comment before the first move)
+            item(R.string.menu_edit_move, enabled = vm.engine.play == null) { vm.dialog = Dialog.EditMove(vm.node) }
             item(R.string.menu_new_game) { vm.newGame() }
             HorizontalDivider()
             item(R.string.flip_board) { vm.flipped = !vm.flipped }
@@ -410,7 +424,7 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
 
 // ---------------------------------------------------------------------------- move list
 
-private val NAG_TEXT = mapOf(
+internal val NAG_TEXT = mapOf(
     1 to "!", 2 to "?", 3 to "!!", 4 to "??", 5 to "!?", 6 to "?!", 7 to "□",
     10 to "=", 13 to "∞", 14 to "⩲", 15 to "⩱", 16 to "±", 17 to "∓", 18 to "+−", 19 to "−+",
     22 to "⨀", 23 to "⨀", 32 to "⟳", 33 to "⟳", 36 to "→", 37 to "→", 40 to "↑", 41 to "↑",
@@ -422,7 +436,13 @@ private val FIGURINE = mapOf('K' to '♔', 'Q' to '♕', 'R' to '♖', 'B' to '�
 internal fun figurine(san: String): String =
     if (san.startsWith("O-")) san else buildString { for (c in san) append(FIGURINE[c] ?: c) }
 
-internal class MoveText(val text: AnnotatedString, val currentOffset: Int)
+internal class MoveText(val text: AnnotatedString, val currentOffset: Int, val spans: List<MoveSpanNode> = emptyList()) {
+    /** The move written at text offset [offset], or null. */
+    fun nodeAt(offset: Int): Node? = spans.firstOrNull { offset >= it.start && offset < it.end }?.node
+}
+
+/** Where a move stands in the move text. */
+internal class MoveSpanNode(val start: Int, val end: Int, val node: Node)
 
 /**
  * The whole game as one text; every move can be tapped. Variations are in round brackets;
@@ -435,6 +455,7 @@ private fun buildMoveText(
     onMove: (Node) -> Unit, onFold: (Node) -> Unit,
 ): MoveText {
     var currentOffset = -1
+    val spans = ArrayList<MoveSpanNode>()
     val text = buildAnnotatedString {
         val commentStyle = SpanStyle(color = commentColor, fontStyle = FontStyle.Italic)
         // Moves are links, but should not look like web links (no underline).
@@ -462,6 +483,7 @@ private fun buildMoveText(
                 background = if (n === current) currentBackground else Color.Unspecified,
             )
             if (n === current) currentOffset = length
+            val spanStart = length
             withLink(LinkAnnotation.Clickable("move", styles = plainLink, linkInteractionListener = { onMove(n) })) {
                 withStyle(style) {
                     if (white || forceNumber) append(number)
@@ -473,6 +495,7 @@ private fun buildMoveText(
                     }
                 }
             }
+            spans.add(MoveSpanNode(spanStart, length, n))
             append(' ')
             return comment(n.commentAfter)
         }
@@ -507,5 +530,5 @@ private fun buildMoveText(
         comment(game.root.commentAfter)
         line(game.root, 0, true)
     }
-    return MoveText(text, currentOffset)
+    return MoveText(text, currentOffset, spans)
 }

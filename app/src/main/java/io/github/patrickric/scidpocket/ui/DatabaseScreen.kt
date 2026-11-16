@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -126,13 +127,13 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
             item(key = "h-recent") { SectionTitle(stringResource(R.string.recent_title)) }
             items(vm.recent, key = { "r:$it" }) { path ->
                 val file = File(path)
-                FileRow("♟", file.name.removeSuffix(".si4"), file.parent ?: "", enabled = true, onRemove = { vm.removeRecent(path) }) { vm.openDatabase(file) }
+                FileRow("♟", baseLabel(path), file.parent ?: "", enabled = true, onRemove = { vm.removeRecent(path) }) { vm.openDatabase(file) }
             }
         }
         if (vm.bookmarks.isNotEmpty()) {
             item(key = "h-bookmarks") { SectionTitle(stringResource(R.string.bookmarks_title)) }
             items(vm.bookmarks, key = { "b:${it.path}:${it.game}" }) { b ->
-                val info = stringResource(R.string.bookmark_info, File(b.path).name.removeSuffix(".si4"), b.game + 1)
+                val info = stringResource(R.string.bookmark_info, baseLabel(b.path), b.game + 1)
                 FileRow("★", b.label, info, enabled = true, onRemove = { vm.removeBookmark(b) }) { vm.openBookmark(b) }
             }
         }
@@ -210,12 +211,12 @@ internal fun ColumnScope.GameList(vm: AppViewModel, compact: Boolean, onMenu: ((
         val counts = (if (f != null) stringResource(R.string.filter_info, f.size, vm.gameCount) else stringResource(R.string.db_games, vm.gameCount)) + "  ·  " + state
         if (compact) {
             Text(
-                (vm.dbName ?: "") + "  ·  " + counts, Modifier.weight(1f),
+                baseLabel(vm.dbPath) + "  ·  " + counts, Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         } else {
             Column(Modifier.weight(1f)) {
-                Text(vm.dbName ?: "", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(baseLabel(vm.dbPath), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(counts, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -323,3 +324,20 @@ private fun GameRow(vm: AppViewModel, index: Int, h: GameHeader?, numberWidth: D
 }
 
 private fun playerText(name: String, elo: Int): String = if (elo > 0) "$name ($elo)" else name
+
+/**
+ * The name shown for the database at [path]: the file name without ".si4", or for the bases that come
+ * with the app (copied to files/bases) their translated name ("WorldChampionships" -> "Weltmeisterschaften").
+ */
+@Composable
+fun baseLabel(path: String?): String {
+    if (path == null) return ""
+    val f = File(path)
+    val name = f.name.removeSuffix(".si4")
+    if (f.parentFile?.name != "bases" || f.parentFile?.parentFile?.path != LocalContext.current.filesDir.path) return name
+    return when (name) {
+        "WorldChampionships" -> stringResource(R.string.bundled_wcc)
+        "Candidates" -> stringResource(R.string.bundled_candidates)
+        else -> name
+    }
+}

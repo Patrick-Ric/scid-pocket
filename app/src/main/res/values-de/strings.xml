@@ -163,8 +163,8 @@
     <string name="play_time">Bedenkzeit</string>
     <string name="play_clock">Uhr</string>
     <string name="play_per_move">Feste Zeit je Zug</string>
-    <string name="play_minutes">%1$d Minuten für die Partie</string>
-    <string name="play_increment">+ %1$d Sekunden je Zug</string>
+    <plurals name="play_minutes"><item quantity="one">%1$d Minute für die Partie</item><item quantity="other">%1$d Minuten für die Partie</item></plurals>
+    <plurals name="play_increment"><item quantity="one">+ %1$d Sekunde je Zug</item><item quantity="other">+ %1$d Sekunden je Zug</item></plurals>
     <string name="play_strength">Spielstärke</string>
     <string name="play_full">volle Stärke</string>
     <string name="play_elo">Elo %1$d</string>
@@ -246,9 +246,9 @@
     <string name="quick_assign">Auf Taste %1$d legen</string>
     <string name="quick_hint">Tippen: sofort ausführen. 📌: auf diese Taste legen.</string>
     <string name="play_own_engine_time">Andere Bedenkzeit für die Engine</string>
-    <string name="play_your_minutes">Du: %1$d Minuten für die Partie</string>
-    <string name="play_engine_minutes">Engine: %1$d Minuten für die Partie</string>
-    <string name="play_engine_increment">Engine: + %1$d Sekunden je Zug</string>
+    <plurals name="play_your_minutes"><item quantity="one">Du: %1$d Minute für die Partie</item><item quantity="other">Du: %1$d Minuten für die Partie</item></plurals>
+    <plurals name="play_engine_minutes"><item quantity="one">Engine: %1$d Minute für die Partie</item><item quantity="other">Engine: %1$d Minuten für die Partie</item></plurals>
+    <plurals name="play_engine_increment"><item quantity="one">Engine: + %1$d Sekunde je Zug</item><item quantity="other">Engine: + %1$d Sekunden je Zug</item></plurals>
     <string name="search_title">Partien suchen</string>
     <string name="search_none">Keine Partie gefunden: Der Filter bleibt, wie er war.</string>
     <string name="search_found">%1$,d Partien gefunden.</string>
@@ -312,4 +312,15 @@
     <string name="history_empty">Noch keine Aufgabe zu Ende gespielt.</string>
     <string name="next_puzzle">Nächste Aufgabe</string>
     <string name="next_puzzle_short">Nächste</string>
+    <string name="analysis_channel">Partieanalyse</string>
+    <string name="edit_move_title">Zug %1$s</string>
+    <string name="edit_game_comment">Kommentar vor dem ersten Zug</string>
+    <string name="edit_move_nag">Zug bewerten</string>
+    <string name="edit_position_nag">Stellung bewerten</string>
+    <string name="edit_comment">Kommentar</string>
+    <string name="edit_promote">Zur Hauptvariante machen</string>
+    <string name="edit_main_line">Ganz zur Hauptlinie machen</string>
+    <string name="edit_delete_variation">Variante löschen</string>
+    <string name="edit_delete_from_here">Diesen und alle folgenden Züge löschen</string>
+    <string name="menu_edit_move">Zug kommentieren und bearbeiten …</string>
 </resources>

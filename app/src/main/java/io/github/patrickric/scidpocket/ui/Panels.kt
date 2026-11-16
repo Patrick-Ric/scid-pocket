@@ -112,7 +112,8 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     e.analysing -> stringResource(R.string.engine_starting)
                     else -> stringResource(R.string.engine_off)
                 }
-                if (status != null) Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // two lines: "Du bist am Zug – die Engine rechnet mit" was cut off on the Moto G30
+                if (status != null) Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             // fixed toggles (Patrick 15.11.): arrows on/off, numbers on the arrows
             ToggleQuick(vm, io.github.patrickric.scidpocket.QuickAction.Arrows)
@@ -524,7 +525,7 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             var choose by remember { mutableStateOf(false) }
             Box(Modifier.weight(1f)) {
                 Text(
-                    (if (vm.treeRefPath != null) "⇄ " else "") + (vm.treeBaseName ?: "") + " ▾" +
+                    (if (vm.treeRefPath != null) "⇄ " else "") + baseLabel(vm.treeRefPath ?: vm.dbPath) + " ▾" +
                         (if (tree != null) "  ·  " + stringResource(R.string.tree_games, tree.total) else ""),
                     Modifier.clickable { choose = true }.padding(vertical = 4.dp),
                     style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -538,13 +539,13 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     val open = vm.dbPath
                     if (open != null) {
                         DropdownMenuItem(
-                            text = { Text((if (vm.treeRefPath == null) "● " else "○ ") + stringResource(R.string.tree_base_open, vm.dbName ?: "")) },
+                            text = { Text((if (vm.treeRefPath == null) "● " else "○ ") + stringResource(R.string.tree_base_open, baseLabel(vm.dbPath))) },
                             onClick = { choose = false; vm.setTreeBase(null) },
                         )
                     }
                     for (path in vm.recent.filter { it != open }) {
                         DropdownMenuItem(
-                            text = { Text((if (vm.treeRefPath == path) "● " else "○ ") + java.io.File(path).name.removeSuffix(".si4")) },
+                            text = { Text((if (vm.treeRefPath == path) "● " else "○ ") + baseLabel(path)) },
                             onClick = { choose = false; vm.setTreeBase(path) },
                         )
                     }

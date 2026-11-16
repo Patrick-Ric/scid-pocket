@@ -553,6 +553,9 @@ class EngineFeatures(
         clearResult()
         annotating = true
         annotateProgress = 0f
+        // foreground service + wake lock: the analysis goes on with the screen off
+        val context = vm.getApplication<android.app.Application>()
+        AnalysisService.start(context) { cancelAnnotate() }
         annotateJob = scope.launch {
             // positions[i] = position before move i; positions[n] = final position
             val all = listOf(game.root) + nodes
@@ -573,6 +576,7 @@ class EngineFeatures(
                         results[i] = answer.await().best ?: throw IllegalStateException("engine gave no result")
                     }
                     annotateProgress = (all.size - i).toFloat() / all.size
+                    AnalysisService.progress(context, (annotateProgress * 100).toInt())
                 }
                 done = true
             } catch (ex: Exception) {
@@ -580,6 +584,7 @@ class EngineFeatures(
                 if (ex !is kotlinx.coroutines.CancellationException) { Log.w(TAG, "annotate", ex); vm.message = UiMessage(R.string.engine_error, ex.message ?: "") }
             } finally {
                 annotating = false
+                AnalysisService.stop(context)
                 if (done && vm.game === game) applyAnnotation(all, results, whiteToMove)
                 if (wasAnalysing && play == null) { analysing = true; onPositionChanged() }
             }

@@ -6,7 +6,7 @@
 #   tools/phone.sh texts              alle sichtbaren Texte
 #   tools/phone.sh tapx <text>       wie tap, aber der Text muss genau stimmen
 #   tools/phone.sh drag <von> <nach>  zieht eine Figur
-#   tools/phone.sh sq <feld> [feld..] tippt Brettfelder (z. B. e2 e4), Brett nicht gedreht, Hochformat
+#   tools/phone.sh sq <feld> [feld..] tippt Brettfelder (z. B. e2 e4), Hochformat; FLIP=1 bei gedrehtem Brett
 A="adb -s ${ADB_SERIAL:-ZT3226NHSC}"
 cd "$(dirname "$0")/.."
 dump() { $A shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; $A shell cat /sdcard/ui.xml; }
@@ -33,7 +33,9 @@ import sys,re
 m=re.search(r'content-desc=\"(?:Schachbrett|Chess board)\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',sys.stdin.read())
 x1,y1,x2,y2=map(int,m.groups()); print(y1,x2-x1)")
       set -- $B "$@"; TOP=$1; W=$2; shift 2; S=$((W/8))
-      xy() { c=$(( $(printf '%d' "'${1:0:1}") - 97 )); r=${1:1:1}; echo $((c*S+S/2)) $((TOP+(8-r)*S+S/2)); }
+      xy() { c=$(( $(printf '%d' "'${1:0:1}") - 97 )); r=${1:1:1}
+             if [ -n "$FLIP" ]; then c=$((7-c)); r=$((9-r)); fi
+             echo $((c*S+S/2)) $((TOP+(8-r)*S+S/2)); }
       if [ $CMD = drag ]; then $A shell input swipe $(xy $1) $(xy $2) 450
       else for f in "$@"; do $A shell input tap $(xy $f); sleep 0.25; done; fi;;
 esac

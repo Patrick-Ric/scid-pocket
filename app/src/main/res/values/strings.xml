@@ -164,8 +164,8 @@
     <string name="play_time">Time</string>
     <string name="play_clock">Clock</string>
     <string name="play_per_move">Fixed time per move</string>
-    <string name="play_minutes">%1$d minutes for the game</string>
-    <string name="play_increment">+ %1$d seconds per move</string>
+    <plurals name="play_minutes"><item quantity="one">%1$d minute for the game</item><item quantity="other">%1$d minutes for the game</item></plurals>
+    <plurals name="play_increment"><item quantity="one">+ %1$d second per move</item><item quantity="other">+ %1$d seconds per move</item></plurals>
     <string name="play_strength">Strength</string>
     <string name="play_full">full strength</string>
     <string name="play_elo">Elo %1$d</string>
@@ -247,9 +247,9 @@
     <string name="quick_assign">Put on button %1$d</string>
     <string name="quick_hint">Tap: run it now. 📌: put it on this button.</string>
     <string name="play_own_engine_time">Other time for the engine</string>
-    <string name="play_your_minutes">You: %1$d minutes for the game</string>
-    <string name="play_engine_minutes">Engine: %1$d minutes for the game</string>
-    <string name="play_engine_increment">Engine: + %1$d seconds per move</string>
+    <plurals name="play_your_minutes"><item quantity="one">You: %1$d minute for the game</item><item quantity="other">You: %1$d minutes for the game</item></plurals>
+    <plurals name="play_engine_minutes"><item quantity="one">Engine: %1$d minute for the game</item><item quantity="other">Engine: %1$d minutes for the game</item></plurals>
+    <plurals name="play_engine_increment"><item quantity="one">Engine: + %1$d second per move</item><item quantity="other">Engine: + %1$d seconds per move</item></plurals>
     <string name="search_title">Search games</string>
     <string name="search_none">No game matches: the filter stays as it was.</string>
     <string name="search_found">%1$,d games found.</string>
@@ -313,4 +313,15 @@
     <string name="history_empty">No puzzle played to the end yet.</string>
     <string name="next_puzzle">Next puzzle</string>
     <string name="next_puzzle_short">Next</string>
+    <string name="analysis_channel">Game analysis</string>
+    <string name="edit_move_title">Move %1$s</string>
+    <string name="edit_game_comment">Comment before the first move</string>
+    <string name="edit_move_nag">Assess the move</string>
+    <string name="edit_position_nag">Assess the position</string>
+    <string name="edit_comment">Comment</string>
+    <string name="edit_promote">Promote variation</string>
+    <string name="edit_main_line">Make main line</string>
+    <string name="edit_delete_variation">Delete variation</string>
+    <string name="edit_delete_from_here">Delete this move and all after it</string>
+    <string name="menu_edit_move">Comment and edit move …</string>
 </resources>

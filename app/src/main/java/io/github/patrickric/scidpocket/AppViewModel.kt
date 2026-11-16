@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.patrickric.scidpocket.chess.GameTree
+import io.github.patrickric.scidpocket.chess.CommentData
 import io.github.patrickric.scidpocket.chess.Node
 import io.github.patrickric.scidpocket.chess.PgnReader
 import io.github.patrickric.scidpocket.chess.PgnWriter
@@ -79,6 +80,8 @@ sealed class Dialog {
     object EngineOptions : Dialog()
     /** Play the game automatically: seconds per move. */
     object Replay : Dialog()
+    /** Comment, assessment and variation commands for one move (long press in the move list). */
+    class EditMove(val node: Node) : Dialog()
 }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -359,6 +362,44 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         modified = true
         treeVersion++
         goTo(node, animate = false)
+    }
+
+    // ---- editing moves (comment, assessment, variations), Scid vs PC / Lichess
+
+    /** Sets the free text of the comment after [n] (engine commands like [%eval] stay) and its assessments. */
+    fun editMove(n: Node, nags: List<Int>, text: String) {
+        val newComment = CommentData.parse(n.commentAfter).copy(text = text.trim()).format()
+        if (newComment == n.commentAfter && nags == n.nags) return
+        n.commentAfter = newComment
+        n.nags.clear()
+        n.nags.addAll(nags)
+        treeChanged()
+    }
+
+    /** Makes the variation of [n] the main continuation at its branch point; [all] = up to the main line. */
+    fun promoteVariation(n: Node, all: Boolean) {
+        if (if (all) n.makeMainLine() else n.promoteVariation()) treeChanged()
+    }
+
+    fun deleteVariation(n: Node) {
+        val start = n.variationStart ?: return
+        val at = n.deleteVariation() ?: return
+        afterDelete(start, at)
+    }
+
+    fun deleteFromHere(n: Node) {
+        val at = n.deleteFromHere() ?: return
+        afterDelete(n, at)
+    }
+
+    /** After [removed] left the tree: if the board stood in the removed part, go to [at]. */
+    private fun afterDelete(removed: Node, at: Node) {
+        var x: Node? = node
+        while (x != null && x !== removed) x = x.parent
+        collapsed = collapsed.filter { it.parent != null && it.parent!!.children.contains(it) }.toSet()
+        modified = true
+        treeVersion++
+        goTo(if (x === removed) at else node, animate = false)
     }
 
     /** Sets the result of the game on the board (end of a game against the engine). */
@@ -808,7 +849,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     /** Name of the base the tree comes from. */
-    val treeBaseName: String? get() = treeRefPath?.let { File(it).name.removeSuffix(".si4") } ?: dbName
 
     /** [path] = null: tree of the open base; else the tree comes from this base. */
     fun setTreeBase(path: String?) {

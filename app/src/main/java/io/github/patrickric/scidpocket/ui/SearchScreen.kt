@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -92,7 +93,8 @@ fun SearchScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
             Range(R.string.search_moves, f.movesMin, f.movesMax, number = true, { v -> set { copy(movesMin = v) } }) { v -> set { copy(movesMax = v) } }
             Range(R.string.search_date, f.dateMin, f.dateMax, number = false, { v -> set { copy(dateMin = v) } }) { v -> set { copy(dateMax = v) } }
-            NameField(vm, 1, R.string.search_event, f.event) { v -> set { copy(event = v) } }
+            // the last field: the keyboard key starts the search instead of "next"
+            NameField(vm, 1, R.string.search_event, f.event, onSearch = vm::runSearch) { v -> set { copy(event = v) } }
             Text(
                 stringResource(R.string.search_names_hint), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
@@ -122,7 +124,7 @@ private fun Range(label: Int, from: String, to: String, number: Boolean, onFrom:
 
 /** A name field; after the first letter the most frequent names of the base that start so are offered. */
 @Composable
-private fun NameField(vm: AppViewModel, type: Int, label: Int, value: String, onChange: (String) -> Unit) {
+private fun NameField(vm: AppViewModel, type: Int, label: Int, value: String, onSearch: (() -> Unit)? = null, onChange: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
     var suggestions by remember { mutableStateOf(emptyList<ScidDatabase.NameMatch>()) }
     var chosen by remember { mutableStateOf("") }
@@ -135,7 +137,8 @@ private fun NameField(vm: AppViewModel, type: Int, label: Int, value: String, on
         OutlinedTextField(
             value, onChange, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
             label = { Text(stringResource(label)) }, singleLine = true,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = if (onSearch != null) ImeAction.Search else ImeAction.Next),
+            keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
         )
         if (suggestions.isNotEmpty()) {
             Card(Modifier.fillMaxWidth().padding(top = 2.dp)) {

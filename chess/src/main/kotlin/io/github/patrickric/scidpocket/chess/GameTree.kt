@@ -47,6 +47,81 @@ class Node(val parent: Node?, val move: Move?, val san: String) {
         children.add(n)
         return n
     }
+
+    /**
+     * The first move of the variation this node lies in: the nearest node from here back to the
+     * root that is not the main continuation of its parent. Null on the main line.
+     */
+    val variationStart: Node?
+        get() {
+            var n: Node = this
+            while (true) {
+                val p = n.parent ?: return null
+                if (p.children[0] !== n) return n
+                n = p
+            }
+        }
+
+    // ---- editing (Scid vs PC: "Promote variation", "Delete variation", "Delete moves from here")
+
+    /**
+     * Makes the variation of this node the main continuation at its branch point (the old main
+     * continuation becomes the first variation there). Returns false on the main line.
+     * Called again, the line climbs one branch point further up, as in Scid vs PC.
+     */
+    fun promoteVariation(): Boolean {
+        val v = variationStart ?: return false
+        val p = v.parent!!
+        p.children.remove(v)
+        p.children.add(0, v)
+        return true
+    }
+
+    /** Promotes until this node is on the main line of the game (Lichess "Make main line"). */
+    fun makeMainLine(): Boolean {
+        var any = false
+        while (promoteVariation()) any = true
+        return any
+    }
+
+    /** Removes the variation of this node. Returns the branch point (the parent of the variation), or null on the main line. */
+    fun deleteVariation(): Node? {
+        val v = variationStart ?: return null
+        val p = v.parent!!
+        p.children.remove(v)
+        return p
+    }
+
+    /**
+     * Removes this move and everything after it (also the variations that start later). If this
+     * is the main continuation and there are variations, the first of them becomes the main one,
+     * as in Lichess and Scid vs PC. Returns the parent; null for the root.
+     */
+    fun deleteFromHere(): Node? {
+        val p = parent ?: return null
+        p.children.remove(this)
+        return p
+    }
+}
+
+/** Move assessments (NAG 1-6) and position assessments (NAG 10-19) as Scid vs PC and Lichess offer them. */
+object Nags {
+    val MOVE = listOf(1, 2, 3, 4, 5, 6)
+    val POSITION = listOf(10, 13, 14, 15, 16, 17, 18, 19)
+
+    /**
+     * Sets [nag] on [node]: a move or position assessment replaces the other one of its group (a move
+     * is not "!" and "?" at the same time); setting the same one again removes it.
+     */
+    fun toggle(node: Node, nag: Int) {
+        val group = when (nag) { in MOVE -> MOVE; in POSITION -> POSITION; else -> listOf(nag) }
+        val had = nag in node.nags
+        node.nags.removeAll { it in group }
+        if (!had) {
+            // move assessment first, as PGN writers do ("e4 $1 $14")
+            if (nag in MOVE) node.nags.add(0, nag) else node.nags.add(nag)
+        }
+    }
 }
 
 /** A complete game: header tags, start position and the tree of moves. */

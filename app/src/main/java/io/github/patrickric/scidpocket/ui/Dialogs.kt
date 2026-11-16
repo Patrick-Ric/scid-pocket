@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,13 +43,25 @@ import org.petero.droidfish.gamelogic.Piece
 /** Shows the dialog the view model asks for (AppViewModel.dialog). */
 @Composable
 fun Dialogs(vm: AppViewModel) {
+    // Android 13+: the analysis notification (progress, cancel) needs the permission; the analysis
+    // runs without it as well, only the notification stays hidden.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val notifications = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) {}
+    fun askNotifications() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
     when (val d = vm.dialog) {
         null -> {}
         is Dialog.Discard -> Question(
             vm, R.string.discard_title, stringResource(R.string.discard_text), R.string.discard_yes,
         ) { d.action() }
         is Dialog.MakeWritable -> Question(
-            vm, R.string.writable_title, stringResource(R.string.writable_text, vm.dbName ?: ""), R.string.writable_yes,
+            vm, R.string.writable_title, stringResource(R.string.writable_text, baseLabel(vm.dbPath)), R.string.writable_yes,
         ) { d.action() }
         is Dialog.ImportPgn -> Question(
             vm, R.string.import_title,
@@ -66,12 +79,13 @@ fun Dialogs(vm: AppViewModel) {
         Dialog.Annotate -> ChoiceDialog(
             vm, R.string.annotate_title, stringResource(R.string.annotate_text), R.string.annotate_start,
             listOf(0.3f, 1f, 2f, 5f), 1f, { stringResource(R.string.seconds_per_move, it) },
-        ) { vm.engine.annotate((it * 1000).toLong()); vm.showPanel(io.github.patrickric.scidpocket.Panel.Graph) }
+        ) { askNotifications(); vm.engine.annotate((it * 1000).toLong()); vm.showPanel(io.github.patrickric.scidpocket.Panel.Graph) }
         Dialog.Replay -> ChoiceDialog(
             vm, R.string.replay_title, stringResource(R.string.replay_text), R.string.replay_start,
             listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f), vm.autoplaySeconds, { stringResource(R.string.seconds_per_move, it) },
         ) { vm.startAutoplay(it) }
         Dialog.EngineOptions -> EngineOptionsDialog(vm)
+        is Dialog.EditMove -> EditMoveDialog(vm, d)
         Dialog.GoToMove -> TextInput(vm, R.string.goto_move_title, R.string.goto_move_label, "", number = true, R.string.goto_ok) {
             it.toIntOrNull()?.let { n -> vm.goToMoveNumber(n) }
         }
@@ -178,6 +192,78 @@ private fun HeadersDialog(vm: AppViewModel, d: Dialog.Headers) {
     )
 }
 
+/**
+ * One move: assessment (!, ?, ±, ...), comment text, and the variation commands of Scid vs PC and
+ * the Lichess app (promote, make main line, delete variation, delete from here). For the root:
+ * the comment before the first move.
+ */
+@Composable
+private fun EditMoveDialog(vm: AppViewModel, d: Dialog.EditMove) {
+    val n = d.node
+    val root = n.isRoot
+    val nags = remember { androidx.compose.runtime.mutableStateListOf<Int>().apply { addAll(n.nags) } }
+    var text by remember { mutableStateOf(io.github.patrickric.scidpocket.chess.CommentData.parse(n.commentAfter).text) }
+    fun toggle(nag: Int) {
+        val tmp = io.github.patrickric.scidpocket.chess.Node(null, null, "").apply { this.nags.addAll(nags) }
+        io.github.patrickric.scidpocket.chess.Nags.toggle(tmp, nag)
+        nags.clear(); nags.addAll(tmp.nags)
+    }
+    fun apply() = vm.editMove(n, nags.toList(), text)
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = {
+            Text(
+                if (root) stringResource(R.string.edit_game_comment)
+                else stringResource(R.string.edit_move_title, vm.game.moveNumber(n) + (if (vm.figurines) figurine(n.san) else n.san)),
+            )
+        },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!root) {
+                    Text(stringResource(R.string.edit_move_nag), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (nag in io.github.patrickric.scidpocket.chess.Nags.MOVE) {
+                            FilterChip(selected = nag in nags, onClick = { toggle(nag) }, label = { Text(NAG_TEXT[nag] ?: "$$nag") })
+                        }
+                    }
+                    Text(stringResource(R.string.edit_position_nag), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (nag in io.github.patrickric.scidpocket.chess.Nags.POSITION) {
+                            FilterChip(selected = nag in nags, onClick = { toggle(nag) }, label = { Text(NAG_TEXT[nag] ?: "$$nag") })
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    text, { text = it }, Modifier.fillMaxWidth().padding(top = 4.dp),
+                    label = { Text(stringResource(R.string.edit_comment)) }, minLines = 2, maxLines = 6,
+                )
+                if (!root && vm.engine.play == null) {
+                    val start = n.variationStart
+                    @Composable
+                    fun command(label: Int, danger: Boolean = false, action: () -> Unit) {
+                        TextButton(onClick = { apply(); vm.dialog = null; action() }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) {
+                            Text(
+                                stringResource(label), Modifier.fillMaxWidth(),
+                                color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    if (start != null) {
+                        command(R.string.edit_promote) { vm.promoteVariation(n, all = false) }
+                        // only when promoting once does not reach the main line yet
+                        if (start.parent?.isMainLine == false) command(R.string.edit_main_line) { vm.promoteVariation(n, all = true) }
+                        command(R.string.edit_delete_variation, danger = true) { vm.deleteVariation(n) }
+                    }
+                    command(R.string.edit_delete_from_here, danger = true) { vm.deleteFromHere(n) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { vm.dialog = null; apply() }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
 /** A question with one value to choose from a few (chips). */
 @Composable
 private fun ChoiceDialog(
@@ -235,9 +321,9 @@ private fun PlayDialog(vm: AppViewModel) {
                     FilterChip(selected = !clock, onClick = { clock = false }, label = { Text(stringResource(R.string.play_per_move)) })
                 }
                 if (clock) {
-                    Text(stringResource(if (ownEngineTime) R.string.play_your_minutes else R.string.play_minutes, minutes.toInt()))
+                    Text(pluralStringResource(if (ownEngineTime) R.plurals.play_your_minutes else R.plurals.play_minutes, minutes.toInt(), minutes.toInt()))
                     Slider(minutes, { minutes = it.toInt().toFloat() }, valueRange = 1f..60f)
-                    Text(stringResource(R.string.play_increment, increment.toInt()))
+                    Text(pluralStringResource(R.plurals.play_increment, increment.toInt(), increment.toInt()))
                     Slider(increment, { increment = it.toInt().toFloat() }, valueRange = 0f..30f)
                     // different times: e.g. the human 30 minutes, the engine 1 minute
                     Row(Modifier.fillMaxWidth().clickable { ownEngineTime = !ownEngineTime }, verticalAlignment = Alignment.CenterVertically) {
@@ -245,9 +331,9 @@ private fun PlayDialog(vm: AppViewModel) {
                         Text(stringResource(R.string.play_own_engine_time), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
                     }
                     if (ownEngineTime) {
-                        Text(stringResource(R.string.play_engine_minutes, engineMinutes.toInt()))
+                        Text(pluralStringResource(R.plurals.play_engine_minutes, engineMinutes.toInt(), engineMinutes.toInt()))
                         Slider(engineMinutes, { engineMinutes = it.toInt().toFloat() }, valueRange = 1f..60f)
-                        Text(stringResource(R.string.play_engine_increment, engineIncrement.toInt()))
+                        Text(pluralStringResource(R.plurals.play_engine_increment, engineIncrement.toInt(), engineIncrement.toInt()))
                         Slider(engineIncrement, { engineIncrement = it.toInt().toFloat() }, valueRange = 0f..30f)
                     }
                 } else {
