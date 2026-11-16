@@ -3,8 +3,9 @@
 #  WorldChampionships: the 59 files of the section "World Championships" of pgnmentor.com/files.html
 #    (matches 1886-2024, FIDE knock-out 1993-2005, PCA 1993/1995) from /home/pg/Downloads/Schach/pgn/WCC/
 #    (the two correspondence files "World Championship .. Final" are left out);
-pgn/candidates//pgn/candidates/
-#    (Interzonals, World Cups and qualifiers in that folder are left out).
+#  Candidates: the candidates tournaments and matches 1950-2024, PCA 1994 and the "WccQual" files (candidates
+#    events 1998 Kramnik-Shirov, 2002 Dortmund, 2007 Elista, 2009 Topalov-Kamsky) from .../pgn/candidates/
+#    (Interzonals and World Cups in that folder are left out).
 # Output: build/extra-assets/bases/<name>.s?4 (packed into the app as assets).
 set -e
 cd "$(dirname "$0")/.."
