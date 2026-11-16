@@ -74,6 +74,7 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             Section(R.string.settings_moves)
             SwitchRow(R.string.settings_quick_moves, R.string.settings_quick_moves_text, vm.quickMoves) { vm.toggleQuickMoves() }
             SwitchRow(R.string.menu_figurines, null, vm.figurines) { vm.toggleFigurines() }
+            SwitchRow(R.string.settings_discard_variations, R.string.settings_discard_variations_text, vm.discardVariations) { vm.toggleDiscardVariations() }
             SwitchRow(R.string.settings_sound, R.string.settings_sound_text, vm.sound) { vm.toggleSound() }
 
             SwitchRow(R.string.settings_keep_screen, R.string.settings_keep_screen_text, vm.keepScreenOn) { vm.toggleKeepScreenOn() }
@@ -89,6 +90,17 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             // what the PGN window shows: the same symbol switches as in the panel, in one line
             Label(stringResource(R.string.settings_pgn))
             Row(Modifier.horizontalScroll(rememberScrollState())) { PgnSwitches(vm) }
+
+            Section(R.string.panel_graph)
+            ChoiceRow(
+                stringResource(R.string.settings_graph_view),
+                listOf(
+                    io.github.patrickric.scidpocket.GraphView.Score to stringResource(R.string.graph_view_score),
+                    io.github.patrickric.scidpocket.GraphView.Time to stringResource(R.string.graph_view_time),
+                    io.github.patrickric.scidpocket.GraphView.TimeScore to stringResource(R.string.graph_view_time_score),
+                ),
+                vm.graphView,
+            ) { vm.changeGraphView(it) }
 
             Section(R.string.settings_replay)
             SecondsChooser(REPLAY_SECONDS, vm.autoplaySeconds, 0.1f) { vm.changeAutoplaySeconds(it) }

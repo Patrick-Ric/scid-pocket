@@ -58,6 +58,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.text.drawText
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
@@ -89,6 +92,7 @@ import io.github.patrickric.scidpocket.chess.analysis.Analysis
 import io.github.patrickric.scidpocket.chess.analysis.Judgement
 import io.github.patrickric.scidpocket.chess.analysis.Score
 import io.github.patrickric.scidpocket.chess.annotation
+import kotlin.math.roundToLong
 
 // ---------------------------------------------------------------------------- engine panel
 
@@ -96,6 +100,10 @@ import io.github.patrickric.scidpocket.chess.annotation
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val e = vm.engine
+    // the font size of the engine lines also scales the status and information lines (Patrick 16.11.)
+    val engineScale = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Engine) / io.github.patrickric.scidpocket.FontArea.Engine.default
+    val statusStyle = MaterialTheme.typography.bodySmall.let { it.copy(fontSize = it.fontSize * engineScale, lineHeight = it.lineHeight * engineScale) }
+    val infoStyle = MaterialTheme.typography.labelSmall.let { it.copy(fontSize = it.fontSize * engineScale, lineHeight = it.lineHeight * engineScale) }
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             val description = stringResource(R.string.engine_analysis)
@@ -122,7 +130,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     else -> stringResource(R.string.engine_off)
                 }
                 // two lines: "Du bist am Zug – die Engine rechnet mit" was cut off on the Moto G30
-                if (status != null) Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (status != null) Text(status, style = statusStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             // fixed toggles (Patrick 15.11.): arrows on/off, numbers on the arrows
             ToggleQuick(vm, io.github.patrickric.scidpocket.QuickAction.Arrows)
@@ -178,13 +186,13 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 ) {
                     Box(Modifier.padding(top = 5.dp).size(12.dp).background(Color(0xFF000000L or line.color.toLong()), CircleShape))
                     val ef = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Engine)
+                    // during a preview of this line: its frozen moves and score, the move on the board marked (Patrick 16.11.)
+                    val pv = vm.preview?.takeIf { it.rank == line.rank && it.moves.isNotEmpty() }
                     Text(
-                        line.scoreText, Modifier.width((ef * 4.6f).dp).padding(start = 8.dp),
+                        pv?.score?.takeIf { it.isNotEmpty() } ?: line.scoreText, Modifier.width((ef * 4.6f).dp).padding(start = 8.dp),
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = (ef + 2).sp), fontWeight = FontWeight.Bold, maxLines = 1,
                     )
                     // one line, cut off at the edge (default), or the whole line wrapped
-                    // during a preview of this line: its frozen moves, the one on the board marked (Patrick 16.11.)
-                    val pv = vm.preview?.takeIf { it.rank == line.rank && it.moves.isNotEmpty() }
                     val mark = MaterialTheme.colorScheme.primaryContainer
                     val shown: androidx.compose.ui.text.AnnotatedString = if (pv == null) androidx.compose.ui.text.AnnotatedString(line.san)
                     else androidx.compose.ui.text.buildAnnotatedString {
@@ -208,7 +216,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     Row(Modifier.padding(start = 76.dp)) {
                         val running = vm.preview != null
                         IconLikeButton(vm, if (running) "■" else "▶", stringResource(if (running) R.string.engine_preview_stop else R.string.engine_play_out)) {
-                            if (running) vm.stopPreview() else vm.previewLine(line.uci, line.rank)
+                            if (running) vm.stopPreview() else vm.previewLine(line.uci, line.rank, line.scoreText)
                         }
                         IconLikeButton(vm, "＋", stringResource(R.string.engine_add_line)) { vm.addEngineLine(line) }
                     }
@@ -236,7 +244,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         if (sel > 0) "${si.depth}/$sel" else si.depth.toString(),
                         nodeText(si.nodes), (si.nps / 1000).toString(), timeText(si.timeMs),
                     ) + if (more) "" else "  ▾",
-                    style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = infoStyle, color = dim, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 if (more) {
                     // what the engine process really holds (Android), refreshed every 2 s while shown
@@ -254,7 +262,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                             if (rss >= 0) rss.toString() else "–",
                             if (si.tbHits >= 0) si.tbHits.toString() else "–",
                         ),
-                        style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 2,
+                        style = infoStyle, color = dim, maxLines = 2,
                     )
                 }
             }
@@ -352,7 +360,14 @@ private fun LinesDialog(current: Int, onDone: (Int?) -> Unit) {
 
 // ---------------------------------------------------------------------------- score graph
 
-private class GraphData(val nodes: List<Node>, val scores: List<Score?>, val judgements: List<Judgement?>, val clocks: List<Double?>, val startWhite: Boolean)
+private class GraphData(
+    val nodes: List<Node>, val scores: List<Score?>, val judgements: List<Judgement?>, val clocks: List<Double?>, val startWhite: Boolean,
+    val partial: Boolean = false,
+    /** Seconds used per move, from [%clk] or [%emt] (MoveTimes, as in Patrick's Scid vs PC patch). */
+    val times: List<Double?> = emptyList(),
+) {
+    val hasTimes: Boolean get() = times.count { it != null } >= 2
+}
 
 /** Colours of the assessments as on Lichess (blunder red, mistake orange, inaccuracy blue). */
 internal fun judgementColor(j: Judgement): Color = when (j) {
@@ -370,21 +385,56 @@ internal fun judgementName(j: Judgement): Int = when (j) {
 private fun graphData(vm: AppViewModel): GraphData {
     val nodes = vm.game.mainLine()
     val notes = nodes.map { it.annotation }
-    val scores = notes.map { n -> n.eval?.let { e -> if (e.mate != null) Score(0.0, if (e.mate == 0) 0 else e.mate!!) else Score(e.pawns ?: 0.0) } }
+    // while an analysis runs: only what it has found so far (the old curve would stand still)
+    val running = vm.engine.annotateScores
+    val scores = if (running != null) nodes.map { running[it] }
+        else notes.map { n -> n.eval?.let { e -> if (e.mate != null) Score(0.0, if (e.mate == 0) 0 else e.mate!!) else Score(e.pawns ?: 0.0) } }
     val startWhite = vm.game.startPosition.whiteMove
     val judgements = nodes.indices.map { i ->
         val before = if (i == 0) (if (scores[0] != null) Score(0.15) else null) else scores[i - 1]
         val after = scores[i]
         if (before == null || after == null) null else Analysis.judge(before, after, (i % 2 == 0) == startWhite)
     }
-    return GraphData(nodes, scores, judgements, notes.map { it.clock }, startWhite)
+    val times = io.github.patrickric.scidpocket.chess.analysis.MoveTimes.of(notes.map { it.clock }, notes.map { it.moveTime }, vm.game.header("TimeControl"))
+    return GraphData(nodes, scores, judgements, notes.map { it.clock }, startWhite, partial = running != null, times = times)
 }
 
 @Composable
 fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
-    val data = remember(vm.game, vm.treeVersion) { graphData(vm) }
+    val data = remember(vm.game, vm.treeVersion, vm.engine.annotateScores) { graphData(vm) }
     val known = data.scores.count { it != null }
+    // score, time per move, or both (Patrick 16.11.); the switches only when the game has times
+    val view = if (data.hasTimes) vm.graphView else io.github.patrickric.scidpocket.GraphView.Score
     Column(modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        if (data.hasTimes) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                for ((v, sym, name) in listOf(
+                    Triple(io.github.patrickric.scidpocket.GraphView.Score, "±", R.string.graph_view_score),
+                    Triple(io.github.patrickric.scidpocket.GraphView.Time, "⏱", R.string.graph_view_time),
+                    Triple(io.github.patrickric.scidpocket.GraphView.TimeScore, "⏱±", R.string.graph_view_time_score),
+                )) PgnSwitch(vm, sym, stringResource(name), view == v) { vm.changeGraphView(v) }
+                Spacer(Modifier.weight(1f))
+                if (view == io.github.patrickric.scidpocket.GraphView.Time) {
+                    if (vm.engine.annotating) IconLikeButton(vm, "■", stringResource(R.string.annotate_stop), size = 36) { vm.engine.cancelAnnotate() }
+                    else IconLikeButton(vm, "↻", stringResource(if (known >= 2) R.string.annotate_again else R.string.menu_annotate), size = 36) { vm.dialog = Dialog.Annotate }
+                }
+            }
+        }
+        if (view == io.github.patrickric.scidpocket.GraphView.Time) {
+            TimeHeader(vm, data)
+            Spacer(Modifier.height(4.dp))
+            TimeGraph(vm, data, withScore = false, Modifier.fillMaxWidth().weight(1f))
+            return@Column
+        }
+        if (known < 2 && view == io.github.patrickric.scidpocket.GraphView.TimeScore) {
+            // no scores yet: the times alone, with the way to get the scores
+            Text(stringResource(R.string.graph_empty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (vm.engine.annotating) LinearProgressIndicator(progress = { vm.engine.annotateProgress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+            else TextButton(onClick = { vm.dialog = Dialog.Annotate }, enabled = data.nodes.isNotEmpty()) { Text(stringResource(R.string.menu_annotate)) }
+            TimeHeader(vm, data)
+            TimeGraph(vm, data, withScore = false, Modifier.fillMaxWidth().weight(1f))
+            return@Column
+        }
         if (known < 2) {
             Text(stringResource(R.string.graph_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
@@ -469,7 +519,178 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
         }
         Spacer(Modifier.height(4.dp))
-        ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
+        if (view == io.github.patrickric.scidpocket.GraphView.TimeScore) {
+            TimeHeader(vm, data, totals = false)
+            TimeGraph(vm, data, withScore = true, Modifier.fillMaxWidth().weight(1f))
+        } else ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
+    }
+}
+
+/** "1:05" for seconds; "12 s" below a minute; hours as "1:02:03". */
+private fun durationText(s: Double): String {
+    val t = s.roundToLong()
+    return when {
+        t < 60 -> "$t s"
+        t < 3600 -> String.format(java.util.Locale.ROOT, "%d:%02d", t / 60, t % 60)
+        else -> String.format(java.util.Locale.ROOT, "%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60)
+    }
+}
+
+/**
+ * Time used per side (sum, longest move; tap on the longest move jumps there) and the time of the
+ * current move with its score, as the red line of the Scid vs PC time graph says it ("65 s  +0.47").
+ */
+@Composable
+private fun TimeHeader(vm: AppViewModel, data: GraphData, totals: Boolean = true) {
+    fun isWhite(i: Int) = (i % 2 == 0) == data.startWhite
+    if (totals) for (white in listOf(true, false)) {
+        val mine = data.times.withIndex().filter { (i, t) -> t != null && isWhite(i) == white }
+        val sum = mine.sumOf { it.value!! }
+        val longest = mine.maxByOrNull { it.value!! }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (white) "♔" else "♚", Modifier.width(22.dp), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.graph_time_sum, durationText(sum)),
+                Modifier.widthIn(min = 128.dp).padding(end = 6.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            )
+            if (longest != null) {
+                val node = data.nodes[longest.index]
+                Text(
+                    "⌛ " + durationText(longest.value!!) + "  " + vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san),
+                    Modifier.clickable { vm.goTo(node, animate = false) }.padding(vertical = 3.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+    val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
+    val cur = data.nodes.indexOfFirst { it === mainNode }
+    if (cur >= 0) {
+        val node = data.nodes[cur]
+        val parts = listOfNotNull(
+            vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san),
+            data.times.getOrNull(cur)?.let { "⏱ " + durationText(it) },
+            data.clocks.getOrNull(cur)?.let { "🕐 " + durationText(it) },
+            data.scores.getOrNull(cur)?.let { EngineFeatures.scoreText(it) },
+        )
+        Text(parts.joinToString("   "), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * Time per move as bars (White light, Black dark), seconds on the left; with [withScore] the score as
+ * a line over the bars with its scale on the right, as Patrick's "Time and Score" view of Scid vs PC:
+ * score range at least −1..+1, rounded out to whole pawns, at most ±10. Tap or drag jumps to the move.
+ */
+@Composable
+private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, modifier: Modifier) {
+    val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
+    val currentIndex = data.nodes.indexOfFirst { it === mainNode }
+    val dataState by rememberUpdatedState(data)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val scoreLine = Color(0xFF4FC3F7)
+    Canvas(
+        modifier
+            .background(Color(0xFF3A3A3A))
+            .pointerInput(Unit) {
+                detectTapGestures { p ->
+                    val n = dataState.nodes.size
+                    if (n > 0) vm.goTo(dataState.nodes[((p.x / size.width) * n).toInt().coerceIn(0, n - 1)], animate = false)
+                }
+            }
+            .pointerInput(Unit) {
+                detectDragGestures { change, _ ->
+                    val n = dataState.nodes.size
+                    if (n > 0) vm.goTo(dataState.nodes[((change.position.x / size.width) * n).toInt().coerceIn(0, n - 1)], animate = false)
+                }
+            }
+    ) {
+        val n = data.nodes.size
+        if (n == 0) return@Canvas
+        val w = size.width
+        val h = size.height
+        val top = 6.dp.toPx()
+        val bottom = h - 14.dp.toPx()          // room for the move numbers
+        fun x(i: Int) = (i + 0.5f) / n * w
+        val labelStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFBDBDBD), fontSize = 10.sp)
+        val pad = 3.dp.toPx()
+        // seconds: grid lines at a round step
+        val maxT = (data.times.filterNotNull().maxOrNull() ?: 1.0).coerceAtLeast(1.0)
+        val step = listOf(1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600).firstOrNull { maxT / it <= 4 } ?: 3600
+        fun yT(t: Double) = (bottom - (t / maxT) * (bottom - top)).toFloat()
+        var g = step
+        while (g <= maxT) {
+            val y = yT(g.toDouble())
+            drawLine(Color(0x40FFFFFF), Offset(0f, y), Offset(w, y), 1f)
+            g += step
+        }
+        // bars
+        val bw = (w / n * 0.8f).coerceAtLeast(1f)
+        for ((i, t) in data.times.withIndex()) {
+            if (t == null) continue
+            val white = (i % 2 == 0) == data.startWhite
+            val y = yT(t)
+            drawRect(if (white) Color(0xFFEEEEEE) else Color(0xFF101010), Offset(x(i) - bw / 2, y), Size(bw, (bottom - y).coerceAtLeast(1f)))
+            if (!white && bw >= 3f) drawRect(Color(0xFF8A8A8A), Offset(x(i) - bw / 2, y), Size(bw, (bottom - y).coerceAtLeast(1f)), style = Stroke(1f))
+        }
+        drawLine(Color(0xFF9A9A9A), Offset(0f, bottom), Offset(w, bottom), 1f)
+        // seconds on the left, over the bars on a dark ground so that they stay readable
+        g = step
+        while (g <= maxT) {
+            val y = yT(g.toDouble())
+            val t = measurer.measure(durationText(g.toDouble()), labelStyle)
+            val at = Offset(pad, (y - t.size.height - 1f).coerceAtLeast(0f))
+            drawRect(Color(0xB0303030), at - Offset(1f, 0f), Size(t.size.width + 2f, t.size.height.toFloat()))
+            drawText(t, topLeft = at)
+            g += step
+        }
+        if (withScore && data.scores.count { it != null } >= 2) {
+            // score range as in the Scid vs PC score graph: at least −1..1, whole pawns, at most ±10
+            val pawns = data.scores.map { it?.asPawns?.coerceIn(-10.0, 10.0) }
+            val lo = kotlin.math.floor(minOf(-1.0, pawns.filterNotNull().minOrNull() ?: -1.0)).coerceAtLeast(-10.0)
+            val hi = (kotlin.math.floor(maxOf(1.0, pawns.filterNotNull().maxOrNull() ?: 1.0)) + 1).coerceAtMost(10.0)
+            fun yS(p: Double) = (bottom - (p - lo) / (hi - lo) * (bottom - top)).toFloat()
+            // zero line and the scale on the right in steps of 1, 2 or 5
+            drawLine(Color(0xFF9E9E9E), Offset(0f, yS(0.0)), Offset(w, yS(0.0)), 1.dp.toPx())
+            val sStep = listOf(1, 2, 5).first { (hi - lo) / it <= 6 }
+            var v = kotlin.math.ceil(lo / sStep) * sStep
+            while (v <= hi) {
+                val t = measurer.measure(if (v > 0) "+" + v.toInt() else if (v < 0) "−" + (-v).toInt() else "0", labelStyle.copy(color = scoreLine))
+                val at = Offset(w - t.size.width - pad, (yS(v) - t.size.height / 2f).coerceIn(0f, bottom - t.size.height))
+                drawRect(Color(0xB0303030), at - Offset(1f, 0f), Size(t.size.width + 2f, t.size.height.toFloat()))
+                drawText(t, topLeft = at)
+                v += sStep
+            }
+            val path = Path()
+            var started = false
+            for ((i, p) in pawns.withIndex()) {
+                if (p == null) continue
+                if (!started) { path.moveTo(x(i), yS(p)); started = true } else path.lineTo(x(i), yS(p))
+            }
+            drawPath(path, scoreLine, style = Stroke(2.dp.toPx()))
+            for ((i, j) in data.judgements.withIndex()) {
+                val p = pawns[i] ?: continue
+                val color = judgementColor(j ?: continue)
+                drawCircle(Color.Black, 4.5.dp.toPx(), Offset(x(i), yS(p)))
+                drawCircle(color, 3.5.dp.toPx(), Offset(x(i), yS(p)))
+            }
+        }
+        if (currentIndex >= 0) drawLine(Color(0xFFFF9800), Offset(x(currentIndex), 0f), Offset(x(currentIndex), h), 2.dp.toPx())
+        // move numbers at the bottom
+        val firstNumber = vm.game.startPosition.fullMoveCounter
+        val moves = (n + 1) / 2
+        val mStep = when { moves <= 20 -> 5; moves <= 60 -> 10; moves <= 120 -> 20; else -> 40 }
+        var mv = ((firstNumber + mStep - 1) / mStep) * mStep
+        while (true) {
+            val ply = (mv - firstNumber) * 2 - (if (data.startWhite) 0 else 1)
+            if (ply >= n) break
+            if (ply >= 0) {
+                val t = measurer.measure(mv.toString(), labelStyle)
+                drawText(t, topLeft = Offset((x(ply) - t.size.width / 2f).coerceIn(0f, w - t.size.width), h - t.size.height - 1f))
+            }
+            mv += mStep
+        }
+        drawRect(Color(0xFF9A9A9A), Offset.Zero, Size(w, h), style = Stroke(1.dp.toPx()))
     }
 }
 
@@ -521,19 +742,22 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
         // points with a score; gaps are bridged by straight lines
         val pts = data.scores.mapIndexedNotNull { i, s -> s?.let { Offset(x(i), (h * (1 - Analysis.winPercent(it) / 100.0)).toFloat()) } }
         if (pts.isNotEmpty()) {
+            // a running analysis has only a part of the moves: no flat line to the edges
+            val left = if (data.partial) pts.first().x else 0f
+            val right = if (data.partial) pts.last().x else w
             val area = Path().apply {
-                moveTo(0f, h)
-                lineTo(0f, pts.first().y)
+                moveTo(left, h)
+                lineTo(left, pts.first().y)
                 for (p in pts) lineTo(p.x, p.y)
-                lineTo(w, pts.last().y)
-                lineTo(w, h)
+                lineTo(right, pts.last().y)
+                lineTo(right, h)
                 close()
             }
             drawPath(area, Color(0xFFE8E8E8))
             val curve = Path().apply {
-                moveTo(0f, pts.first().y)
+                moveTo(left, pts.first().y)
                 for (p in pts) lineTo(p.x, p.y)
-                lineTo(w, pts.last().y)
+                lineTo(right, pts.last().y)
             }
             drawPath(curve, line, style = Stroke(2.dp.toPx()))
         }
@@ -653,9 +877,29 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             val view = scroll.viewportSize
             if (view > 0 && (top < scroll.value || bottom > scroll.value + view)) scroll.animateScrollTo((top - view / 3f).toInt().coerceAtLeast(0))
         }
+        val hit = remember(annotated, spans) { MoveText(annotated, currentStart, spans.map { MoveSpanNode(it.start, it.end, it.node) }) }
         Text(
             annotated,
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp)
+                // long press: DroidFish's "Edit game" menu for the pressed move (Patrick 16.11.), else for
+                // the current one. Watched before the move links, the rest of the press is swallowed.
+                .pointerInput(hit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        var cancelled = false
+                        val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                            if (waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial) == null) cancelled = true
+                        }
+                        if (ended != null || cancelled) return@awaitEachGesture      // tap or scroll
+                        val n = layout?.let { hit.nodeAt(it, down.position) } ?: vm.node
+                        vm.goTo(n, animate = false)
+                        vm.dialog = Dialog.MoveMenu(n)
+                        do {
+                            val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            event.changes.forEach { it.consume() }
+                        } while (event.changes.any { it.pressed })
+                    }
+                },
             style = MaterialTheme.typography.bodySmall.copy(
                 fontFamily = FontFamily.Monospace,
                 fontSize = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Pgn).sp,
@@ -686,7 +930,7 @@ internal fun PgnSwitches(vm: AppViewModel) {
 /** A small on/off switch: filled when on; long press tells its name. */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun PgnSwitch(vm: AppViewModel, symbol: String, name: String, on: Boolean, onClick: () -> Unit) {
+internal fun PgnSwitch(vm: AppViewModel, symbol: String, name: String, on: Boolean, onClick: () -> Unit) {
     val state = stringResource(if (on) R.string.quick_on else R.string.quick_off)
     Text(
         symbol,

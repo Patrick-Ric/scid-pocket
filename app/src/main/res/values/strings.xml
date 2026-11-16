@@ -431,4 +431,23 @@
     <string name="annotate_fast_note">Below 0.2 s the analysis always runs backwards and without the board.</string>
     <string name="annotate_again">Analyse again (replaces the present analysis)</string>
     <string name="annotate_stop">Stop the analysis</string>
+    <string name="move_menu_title">Edit game · %1$s</string>
+    <string name="move_menu_headers">Edit game data …</string>
+    <string name="move_menu_comment">Comment and assessment …</string>
+    <string name="move_menu_eco">Add opening name</string>
+    <string name="move_menu_truncate">Cut off the game from here</string>
+    <string name="move_menu_var_up">Move variation up</string>
+    <string name="move_menu_var_down">Move variation down</string>
+    <string name="move_menu_null">Add null move</string>
+    <string name="move_menu_start">Start of the game</string>
+    <string name="eco_loading">The opening table is still loading. Please try again in a moment.</string>
+    <string name="eco_none">No opening name found for this game.</string>
+    <string name="eco_added">Opening: %1$s</string>
+    <string name="settings_discard_variations">Discard variations</string>
+    <string name="settings_discard_variations_text">A move on the board removes the other moves at that place; the game stays one line (as in DroidFish).</string>
+    <string name="graph_view_score">Score</string>
+    <string name="graph_view_time">Time per move</string>
+    <string name="graph_view_time_score">Time and score</string>
+    <string name="graph_time_sum">Total %1$s</string>
+    <string name="settings_graph_view">View of the graph (only for games with clock times)</string>
 </resources>

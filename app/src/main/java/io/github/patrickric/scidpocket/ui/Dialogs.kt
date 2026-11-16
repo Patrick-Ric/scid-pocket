@@ -2,6 +2,7 @@ package io.github.patrickric.scidpocket.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import org.petero.droidfish.gamelogic.MoveGen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -80,6 +81,7 @@ fun Dialogs(vm: AppViewModel) {
         Dialog.Replay -> ReplayDialog(vm)
         Dialog.EngineOptions -> EngineOptionsDialog(vm)
         is Dialog.EditMove -> EditMoveDialog(vm, d)
+        is Dialog.MoveMenu -> MoveMenuDialog(vm, d)
         Dialog.GoToMove -> TextInput(vm, R.string.goto_move_title, R.string.goto_move_label, "", number = true, R.string.goto_ok) {
             it.toIntOrNull()?.let { n -> vm.goToMoveNumber(n) }
         }
@@ -256,6 +258,51 @@ private fun EditMoveDialog(vm: AppViewModel, d: Dialog.EditMove) {
             }
         },
         confirmButton = { TextButton(onClick = { vm.dialog = null; apply() }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/**
+ * DroidFish's "Edit game" menu (DroidFish.moveListMenuDialog, Patrick 16.11.): long press on a move
+ * in the PGN panel. The same entries in the same order; only those that can be done are shown.
+ */
+@Composable
+private fun MoveMenuDialog(vm: AppViewModel, d: Dialog.MoveMenu) {
+    val n = d.node
+    val playing = vm.engine.play != null
+    val inCheck = MoveGen.inCheck(vm.game.positionAt(n))
+    val items = buildList<Pair<Int, () -> Unit>> {
+        add(R.string.move_menu_headers to { vm.dialog = Dialog.Headers(thenSaveAsNew = false) })
+        if (!playing) add(R.string.move_menu_comment to { vm.dialog = Dialog.EditMove(n) })
+        add(R.string.move_menu_eco to { vm.addOpeningName() })
+        if (!playing && !n.isRoot) add(R.string.move_menu_truncate to { vm.deleteFromHere(n) })
+        if (!playing && n.canMoveVariation(-1)) add(R.string.move_menu_var_up to { vm.moveVariation(n, -1) })
+        if (!playing && n.canMoveVariation(1)) add(R.string.move_menu_var_down to { vm.moveVariation(n, 1) })
+        if (!playing && !inCheck) add(R.string.move_menu_null to { vm.goTo(n, animate = false); vm.addNullMove() })
+    }
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = {
+            Text(
+                stringResource(
+                    R.string.move_menu_title,
+                    if (n.isRoot) stringResource(R.string.move_menu_start) else vm.game.moveNumber(n) + (if (vm.figurines) figurine(n.san) else n.san),
+                ),
+            )
+        },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                for ((label, action) in items) {
+                    Text(
+                        stringResource(label),
+                        Modifier.fillMaxWidth().clickable { vm.dialog = null; action() }.padding(vertical = 12.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (label == R.string.move_menu_truncate) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        },
+        confirmButton = {},
         dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
     )
 }

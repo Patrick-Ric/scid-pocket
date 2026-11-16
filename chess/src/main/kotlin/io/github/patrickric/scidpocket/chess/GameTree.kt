@@ -92,6 +92,33 @@ class Node(val parent: Node?, val move: Move?, val san: String) {
         return p
     }
 
+    // ---- DroidFish "Move variation up" / "Move variation down" (Game.moveVariation)
+
+    /**
+     * From this node back to the root, the nearest branch point where the line through this node
+     * can move by [delta] places (−1 up, +1 down); there it moves one place, as in DroidFish.
+     * Moving up to the first place makes it the main continuation there. False if nothing moved.
+     */
+    fun moveVariation(delta: Int): Boolean {
+        val (p, i) = branchFor(delta) ?: return false
+        val child = p.children.removeAt(i)
+        p.children.add((i + delta).coerceIn(0, p.children.size), child)
+        return true
+    }
+
+    fun canMoveVariation(delta: Int): Boolean = branchFor(delta) != null
+
+    /** The branch point for [moveVariation] and the index of this line's child there. */
+    private fun branchFor(delta: Int): Pair<Node, Int>? {
+        var child: Node = this
+        while (true) {
+            val p = child.parent ?: return null
+            val i = p.children.indexOf(child)
+            if ((delta < 0 && i > 0) || (delta > 0 && i < p.children.size - 1)) return p to i
+            child = p
+        }
+    }
+
     /**
      * Removes this move and everything after it (also the variations that start later). If this
      * is the main continuation and there are variations, the first of them becomes the main one,

@@ -35,6 +35,31 @@ class GameEditTest {
         assertEquals(listOf("e4", "c5", "c3", "d5"), g.mainLine().map { it.san })
     }
 
+    /** DroidFish "Move variation up/down": the nearest branch point where the line can move. */
+    @Test fun moveVariationUpAndDown() {
+        val g = game("1.e4 e5 (1...c5 2.Nf3) (1...e6 2.d4 (2.d3 d5) 2...d5) 2.Nf3")
+        val e6 = at(g, "e4", "e6")
+        val d3 = at(g, "e4", "e6", "d3")
+        // 2.d3 is the last move after 1...e6: down is not possible there, but higher up 1...e6 is also last
+        assertFalse(d3.canMoveVariation(1))
+        assertTrue(d3.canMoveVariation(-1))
+        // up: 2.d3 changes place with 2.d4 (the nearest branch point)
+        assertTrue(d3.moveVariation(-1))
+        assertEquals(listOf("d3", "d4"), e6.children.map { it.san })
+        // again: at 1...e6 nothing can move up there any more, so 1...e6 moves up one place
+        assertTrue(d3.moveVariation(-1))
+        assertEquals(listOf("e5", "e6", "c5"), at(g, "e4").children.map { it.san })
+        // down from 2...d5 after 2.d3: the nearest branch point is 2.d3 / 2.d4 again
+        assertTrue(at(g, "e4", "e6", "d3", "d5").moveVariation(1))
+        assertEquals(listOf("d4", "d3"), e6.children.map { it.san })
+        // the main line can only move down: 1...e5 changes place with 1...e6
+        val nf3 = at(g, "e4", "e5", "Nf3")
+        assertFalse(nf3.canMoveVariation(-1))
+        assertTrue(nf3.moveVariation(1))
+        assertEquals(listOf("e6", "e5", "c5"), at(g, "e4").children.map { it.san })
+        assertEquals("1. e4 e6 (1... e5 2. Nf3) (1... c5 2. Nf3) 2. d4 (2. d3 d5) 2... d5", text(g))
+    }
+
     @Test fun makeMainLineAtOnce() {
         val g = game("1.e4 e5 (1...c5 2.Nf3 (2.c3 d5) 2...d6) 2.Nf3")
         val d5 = at(g, "e4", "c5", "c3", "d5")

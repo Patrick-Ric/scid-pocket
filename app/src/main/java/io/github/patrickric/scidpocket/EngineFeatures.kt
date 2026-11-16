@@ -399,11 +399,11 @@ class EngineFeatures(
             }
             val sc = toScore(l, white)
             if (threat) {
-                newLines.add(EngineLine(l.multiPv, scoreText(sc), l.depth, Lines.toSan(pos, l.moves, 12), null, THREAT_COLOR, emptyList(), null))
+                newLines.add(EngineLine(l.multiPv, scoreText(sc), l.depth, Lines.toSan(pos, l.moves, LINE_MOVES), null, THREAT_COLOR, emptyList(), null))
                 if (arrowMode != ArrowMode.Off && move != null && seen.add(first)) newArrows.add(EngineArrow(move.from, move.to, THREAT_COLOR, l.multiPv.toString(), l.multiPv))
                 continue
             }
-            newLines.add(EngineLine(l.multiPv, scoreText(sc), l.depth, Lines.toSan(pos, l.moves, 12), move, color, l.moves, sc))
+            newLines.add(EngineLine(l.multiPv, scoreText(sc), l.depth, Lines.toSan(pos, l.moves, LINE_MOVES), move, color, l.moves, sc))
             if (arrowMode != ArrowMode.Off && move != null && seen.add(first)) {
                 val label = when (arrowLabel) {
                     ArrowLabel.Off -> ""
@@ -666,6 +666,14 @@ class EngineFeatures(
         private set
     private var annotateJob: Job? = null
 
+    /**
+     * Scores (White's view) of the positions the running analysis has finished so far, by node.
+     * The graph shows these while the analysis runs (Patrick 16.11.: in the second run the graph of
+     * the first one stood still); null when no analysis runs.
+     */
+    var annotateScores by mutableStateOf<Map<Node, Score>?>(null)
+        private set
+
     fun cancelAnnotate() { annotateJob?.cancel() }
 
     /**
@@ -685,6 +693,7 @@ class EngineFeatures(
         clearResult()
         annotating = true
         annotateProgress = 0f
+        annotateScores = emptyMap()
         // foreground service + wake lock: the analysis goes on with the screen off
         val context = vm.getApplication<android.app.Application>()
         AnalysisService.start(context) { cancelAnnotate() }
@@ -715,6 +724,7 @@ class EngineFeatures(
                             onDone = { _, si -> answer.complete(si) }))
                         results[i] = answer.await().best ?: throw IllegalStateException("engine gave no result")
                     }
+                    annotateScores = (annotateScores ?: emptyMap()) + (all[i] to scoreOf(game, all[i], results[i], whiteToMove[i]))
                     annotateProgress = (k + 1).toFloat() / all.size
                     AnalysisService.progress(context, (annotateProgress * 100).toInt())
                 }
@@ -727,6 +737,7 @@ class EngineFeatures(
                 AnalysisService.stop(context)
                 if (watch) { clearResult(); if (vm.game === game) vm.goTo(startNode, animate = false) }
                 if (done && vm.game === game) applyAnnotation(all, results, whiteToMove)
+                annotateScores = null
                 if (wasAnalysing && play == null) { analysing = true; onPositionChanged() }
             }
         }
@@ -740,14 +751,7 @@ class EngineFeatures(
             n.children.removeAll { c -> c !== n.children.firstOrNull() && CommentData.parse(c.commentAfter).let { it.eval != null && it.text.isEmpty() } }
         }
         // score of every position from White's view; positions without moves: mate or stalemate
-        val scores = Array(all.size) { i ->
-            val r = results[i]
-            if (r != null) toScore(r, whiteToMove[i])
-            else {
-                val pos = game.positionAt(all[i])
-                if (MoveGen.inCheck(pos)) Score(0.0, if (pos.whiteMove) -1 else 1) else Score(0.0)
-            }
-        }
+        val scores = Array(all.size) { i -> scoreOf(game, all[i], results[i], whiteToMove[i]) }
         var marks = 0
         for (i in 1 until all.size) {
             val node = all[i]
@@ -790,6 +794,13 @@ class EngineFeatures(
         vm.message = UiMessage(R.string.annotate_done, marks)
     }
 
+    /** Score of a position from White's view; without a result (no legal move) mate or stalemate. */
+    private fun scoreOf(game: io.github.patrickric.scidpocket.chess.GameTree, n: Node, r: PvLine?, whiteToMove: Boolean): Score {
+        if (r != null) return toScore(r, whiteToMove)
+        val pos = game.positionAt(n)
+        return if (MoveGen.inCheck(pos)) Score(0.0, if (pos.whiteMove) -1 else 1) else Score(0.0)
+    }
+
     /** Mate distance for "[%eval #n]": Lichess writes #-0 never; a mated side on the board gets #0-like extreme. */
     private fun mateForComment(s: Score, onBoard: Boolean): Int = if (onBoard) (if (s.mate > 0) 1 else -1) else s.mate
 
@@ -802,6 +813,8 @@ class EngineFeatures(
     }
 
     companion object {
+        /** Moves of an engine line that are shown; the preview plays exactly these (Patrick 16.11.: the line grew). */
+        const val LINE_MOVES = 12
         /** Most engine lines the user can choose (Scid vs PC allows more, but on a phone screen ten is plenty). */
         /** Colour of threat arrows and dots (red). */
         const val THREAT_COLOR = 0xD83030

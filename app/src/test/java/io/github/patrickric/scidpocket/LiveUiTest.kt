@@ -1,0 +1,70 @@
+package io.github.patrickric.scidpocket
+
+import android.app.Application
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * Like [ScreenshotTest], but the screen stays composed while the state changes, as on the phone.
+ * Finds mistakes where a screen keeps showing old data (ScreenshotTest composes every picture anew).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h914dp-280dpi")
+class LiveUiTest {
+    @get:Rule val compose = createComposeRule()
+    private val root = File(System.getProperty("scidpocket.root") ?: "..")
+    private val shots = File(root, "app/build/shots").apply { mkdirs() }
+    private val app: Application get() = ApplicationProvider.getApplicationContext()
+    private val vms = ArrayList<AppViewModel>()
+
+    @After fun stopEngines() {
+        for (vm in vms) { vm.engine.stopPlay(); vm.engine.cancelAnnotate(); vm.engine.shutdown() }
+    }
+
+    /** Lets the main looper (engine results, coroutines) run until [done], at most [ms]. */
+    private fun waitUntil(ms: Long = 60_000, done: () -> Boolean) {
+        val end = System.currentTimeMillis() + ms
+        while (!done()) {
+            org.junit.Assert.assertTrue("timeout", System.currentTimeMillis() < end)
+            Thread.sleep(50)
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50))
+        }
+    }
+
+    private fun shot(name: String) {
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage(File(shots, "$name.png").path)
+    }
+
+    /** Patrick 16.11.: in the second analysis run the graph of the first one did not change. */
+    @Test fun graphFollowsSecondAnalysis() {
+        val vm = AppViewModel(app).also { vms.add(it) }
+        compose.setContent { AppRoot(vm, {}) }
+        compose.runOnIdle {
+            vm.loadPgnText("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke8 8. Bxd5 Qe7 9. Bxc6+ bxc6 10. Qxc6+ Kd8 11. Qxa8 *")
+            vm.showPanel(Panel.Graph)
+            vm.engine.annotate(300)
+        }
+        waitUntil() { !vm.engine.annotating }
+        shot("live-annotate-1")
+        val first = vm.game.mainLine().map { it.commentAfter }
+        compose.runOnIdle { vm.engine.annotate(150, forward = true, watch = true) }
+        // in the middle of the run: the graph shows the part analysed so far
+        waitUntil() { (vm.engine.annotateScores?.size ?: 0) >= 8 }
+        shot("live-annotate-2-running")
+        waitUntil() { !vm.engine.annotating }
+        shot("live-annotate-2")
+        org.junit.Assert.assertNotEquals(first, vm.game.mainLine().map { it.commentAfter })
+    }
+}

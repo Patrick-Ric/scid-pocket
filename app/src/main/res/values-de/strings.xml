@@ -430,4 +430,23 @@
     <string name="annotate_fast_note">Unter 0,2 s läuft die Analyse immer rückwärts und ohne Brett.</string>
     <string name="annotate_again">Erneut analysieren (ersetzt die bisherige Analyse)</string>
     <string name="annotate_stop">Analyse abbrechen</string>
+    <string name="move_menu_title">Partie bearbeiten · %1$s</string>
+    <string name="move_menu_headers">Partiedaten bearbeiten …</string>
+    <string name="move_menu_comment">Kommentar und Bewertung …</string>
+    <string name="move_menu_eco">Eröffnungsname eintragen</string>
+    <string name="move_menu_truncate">Partie ab hier abschneiden</string>
+    <string name="move_menu_var_up">Variante nach oben</string>
+    <string name="move_menu_var_down">Variante nach unten</string>
+    <string name="move_menu_null">Nullzug einfügen</string>
+    <string name="move_menu_start">Partieanfang</string>
+    <string name="eco_loading">Die Eröffnungstabelle wird noch geladen. Bitte gleich noch einmal versuchen.</string>
+    <string name="eco_none">Für diese Partie wurde kein Eröffnungsname gefunden.</string>
+    <string name="eco_added">Eröffnung: %1$s</string>
+    <string name="settings_discard_variations">Varianten verwerfen</string>
+    <string name="settings_discard_variations_text">Ein Zug am Brett entfernt die anderen Züge an dieser Stelle; die Partie bleibt eine Linie (wie in DroidFish).</string>
+    <string name="graph_view_score">Bewertung</string>
+    <string name="graph_view_time">Zeit pro Zug</string>
+    <string name="graph_view_time_score">Zeit und Bewertung</string>
+    <string name="graph_time_sum">Gesamt %1$s</string>
+    <string name="settings_graph_view">Ansicht des Graphen (nur bei Partien mit Uhrzeiten)</string>
 </resources>

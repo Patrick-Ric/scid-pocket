@@ -143,12 +143,46 @@ class ScreenshotTest {
         vm.engine.shutdown()
     }
 
+    /** DroidFish's way of adding moves and its "Edit game" menu (long press in the PGN panel). */
+    @Test fun moveMenuAndAddMove() {
+        val vm = newVm()
+        vm.loadPgnText("[Event \"t\"]\n\n1.e4 e5 (1...c5 2.Nf3) 2.Nf3 Nc6 *\n")
+        vm.goTo(vm.game.root.children[0])
+        // analysis: a new move becomes the last variation, the main line stays
+        vm.playSan("e6")
+        org.junit.Assert.assertEquals(listOf("e5", "c5", "e6"), vm.game.root.children[0].children.map { it.san })
+        // a known move is only followed
+        vm.goTo(vm.game.root.children[0]); vm.playSan("c5")
+        org.junit.Assert.assertEquals(listOf("e5", "c5", "e6"), vm.game.root.children[0].children.map { it.san })
+        // discard variations: only the played move stays
+        vm.toggleDiscardVariations()
+        try {
+            vm.goTo(vm.game.root.children[0]); vm.playSan("e5")
+            org.junit.Assert.assertEquals(listOf("e5"), vm.game.root.children[0].children.map { it.san })
+        } finally { vm.toggleDiscardVariations() }
+        vm.showPanel(Panel.Pgn)
+        val e5 = vm.game.root.children[0].children[0]
+        vm.goTo(e5)
+        vm.dialog = Dialog.MoveMenu(e5)
+        shot("move-menu", vm)
+        vm.dialog = null
+        vm.addNullMove()
+        org.junit.Assert.assertEquals("--", vm.node.san)
+        println("PGN with null move:\n" + vm.currentPgn())
+    }
+
     @Test fun graphAndPgnPanel() {
         val vm = newVm()
         lichessGame(vm)
         repeat(40) { vm.goForward() }
         vm.showPanel(Panel.Graph)
+        vm.changeGraphView(GraphView.Score)
         shot("graph", vm)
+        vm.changeGraphView(GraphView.Time)
+        shot("graph-time", vm)
+        vm.changeGraphView(GraphView.TimeScore)
+        shot("graph-time-score", vm)
+        vm.changeGraphView(GraphView.Score)
         vm.showPanel(Panel.Pgn)
         shot("pgn", vm)
     }
@@ -167,6 +201,27 @@ class ScreenshotTest {
         shot("annotated-moves", vm)
         println("ANNOTATED PGN:\n" + vm.currentPgn())
         vm.engine.shutdown()
+    }
+
+    /** Patrick 16.11.: after a second analysis the graph still showed the first one. */
+    @Test fun annotateTwice() {
+        val vm = newVm()
+        vm.loadPgnText("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke8 8. Bxd5 Qe7 9. Bxc6+ bxc6 10. Qxc6+ Kd8 11. Qxa8 *")
+        vm.showPanel(Panel.Graph)
+        vm.engine.annotate(300)
+        waitFor(500)
+        waitUntil(30_000) { !vm.engine.annotating }
+        settle()
+        val first = vm.game.mainLine().map { it.commentAfter }
+        shot("annotate-1", vm)
+        vm.engine.annotate(10, forward = true, watch = true)
+        waitFor(500)
+        waitUntil(30_000) { !vm.engine.annotating }
+        settle()
+        val second = vm.game.mainLine().map { it.commentAfter }
+        shot("annotate-2", vm)
+        println("FIRST:  $first\nSECOND: $second")
+        org.junit.Assert.assertNotEquals("second analysis must write new scores", first, second)
     }
 
     @Test fun gamesPanelAndDatabase() {

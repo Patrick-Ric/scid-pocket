@@ -43,6 +43,9 @@ enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pg
 
 enum class FileKind { Dir, Database, Pgn }
 
+/** What the graph panel shows (Patrick 16.11.): score, time per move, or both together. */
+enum class GraphView { Score, Time, TimeScore }
+
 /** Areas with their own font size (Patrick 16.11.), default size in sp. */
 enum class FontArea(val key: String, val default: Float) { Moves("fontMoves", 16f), Pgn("fontPgn", 12f), Engine("fontEngine", 14f) }
 
@@ -85,6 +88,8 @@ sealed class Dialog {
     object Replay : Dialog()
     /** Comment, assessment and variation commands for one move (long press in the move list). */
     class EditMove(val node: Node) : Dialog()
+    /** DroidFish "Edit game" menu for a move (long press in the PGN panel). */
+    class MoveMenu(val node: Node) : Dialog()
 }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -316,6 +321,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putBoolean("quickMoves", quickMoves).apply()
     }
 
+    /**
+     * DroidFish "Discard variations": a move played on the board removes the other moves at that
+     * place, so the game stays one line. Off by default.
+     */
+    var discardVariations by mutableStateOf(prefs.getBoolean("discardVariations", false))
+        private set
+
+    fun toggleDiscardVariations() {
+        discardVariations = !discardVariations
+        prefs.edit().putBoolean("discardVariations", discardVariations).apply()
+    }
+
+    /** View of the graph panel; remembered. */
+    var graphView by mutableStateOf(GraphView.entries.firstOrNull { it.name == prefs.getString("graphView", null) } ?: GraphView.Score)
+        private set
+
+    fun changeGraphView(v: GraphView) {
+        graphView = v
+        prefs.edit().putString("graphView", v.name).apply()
+    }
+
     /** Language of the app: "" = as the system, else "de" or "en". Takes effect when the screen is built again. */
     var language by mutableStateOf(prefs.getString("language", "")!!)
         private set
@@ -409,6 +435,35 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Makes the variation of [n] the main continuation at its branch point; [all] = up to the main line. */
     fun promoteVariation(n: Node, all: Boolean) {
         if (if (all) n.makeMainLine() else n.promoteVariation()) treeChanged()
+    }
+
+    /** DroidFish "Move variation up/down" (−1 / +1) for the line through [n]. */
+    fun moveVariation(n: Node, delta: Int) {
+        if (n.moveVariation(delta)) treeChanged()
+    }
+
+    /** DroidFish "Add null move": "--" after the current move (not in check, not while playing). */
+    fun addNullMove() {
+        if (MoveGen.inCheck(position) || engine.play != null) return
+        val nm = Move(0, 0, 0)
+        val existing = node.children.firstOrNull { it.move == nm }
+        val child = existing ?: node.addChild(nm, "--").also { modified = true; treeVersion++ }
+        goTo(child, animate = false)
+    }
+
+    /** DroidFish "Add opening name": ECO, Opening and Variation tags from the main line (Scid vs PC scid.eco). */
+    fun addOpeningName() {
+        val t = ecoTable ?: run { loadEco(); message = UiMessage(R.string.eco_loading); return }
+        val last = game.mainLine().lastOrNull() ?: game.root
+        val e = io.github.patrickric.scidpocket.chess.Eco.lookup(t, game, last)
+        if (e == null) { message = UiMessage(R.string.eco_none); return }
+        game.headers["ECO"] = e.code.take(3)
+        val name = e.name.substringBefore(':').trim()
+        val variation = e.name.substringAfter(':', "").trim()
+        game.headers["Opening"] = name
+        if (variation.isNotEmpty()) game.headers["Variation"] = variation else game.headers.remove("Variation")
+        treeChanged()
+        message = UiMessage(R.string.eco_added, e.code + " " + e.name)
     }
 
     fun deleteVariation(n: Node) {
@@ -608,19 +663,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // the engine goes on with the position of the game, at the end the board is back at the start.
 
     /** [rank]: the engine line shown; [moves]: its moves as written ("5.Re1", "Nd6", ...), [step] of them are on the board. */
-    class Preview(val position: Position, val move: Move?, val step: Int, val total: Int, val slide: Slide?, val rank: Int = 0, val moves: List<String> = emptyList())
+    class Preview(val position: Position, val move: Move?, val step: Int, val total: Int, val slide: Slide?, val rank: Int = 0, val moves: List<String> = emptyList(), val score: String = "")
 
     var preview: Preview? by mutableStateOf(null)
         private set
     private var previewJob: Job? = null
 
-    fun previewLine(uci: List<String>, rank: Int = 0) {
+    fun previewLine(uci: List<String>, rank: Int = 0, score: String = "") {
         stopPreview()
         stopAutoplay()
         val pos = Position(position)
         val ui = org.petero.droidfish.gamelogic.UndoInfo()
         val moves = ArrayList<Pair<Move, Position>>()
-        for (u in uci.take(20)) {
+        for (u in uci.take(EngineFeatures.LINE_MOVES)) {
             val m = io.github.patrickric.scidpocket.chess.Lines.legalMove(pos, u) ?: break
             pos.makeMove(m, ui)
             moves.add(Move(m) to Position(pos))
@@ -630,12 +685,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val words = io.github.patrickric.scidpocket.chess.Lines.toSan(Position(position), uci, moves.size).split(' ')
         val step = (autoplaySeconds.coerceIn(0.5f, 1.2f) * 1000).toLong()
         previewJob = viewModelScope.launch {
-            preview = Preview(Position(position), null, 0, moves.size, null, rank, words)
+            preview = Preview(Position(position), null, 0, moves.size, null, rank, words, score)
             delay(300)
             for ((i, mp) in moves.withIndex()) {
                 val (m, p) = mp
                 playMoveSound(preview?.position ?: Position(position), m)
-                preview = Preview(p, m, i + 1, moves.size, Slide(m.to, m.from, ++slideSerial), rank, words)
+                preview = Preview(p, m, i + 1, moves.size, Slide(m.to, m.from, ++slideSerial), rank, words, score)
                 delay(step)
             }
             delay(step)
@@ -712,12 +767,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun playMove(move: Move, animate: Boolean, byUser: Boolean = true) {
         stopAutoplay()
         if (byUser && engine.play != null) engine.onUserMoved(position.whiteMove)
-        val existing = node.children.firstOrNull { it.move == move }
-        if (existing != null) { goTo(existing, animate); return }
-        val san = San.of(Position(position), move)
-        val child = node.addChild(Move(move), san)
-        modified = true
-        treeVersion++
+        // as in DroidFish (Game.addToGameTree, Patrick 16.11.): "discard variations" keeps only the
+        // new move; while playing, the move becomes the main continuation; otherwise a new move is
+        // added as the last variation and a known one is simply followed
+        var changed = false
+        if (discardVariations && node.children.removeAll { it.move != move }) changed = true
+        val child = node.children.firstOrNull { it.move == move }
+            ?: node.addChild(Move(move), San.of(Position(position), move)).also { changed = true }
+        if (engine.play != null && node.children[0] !== child) {
+            node.children.remove(child)
+            node.children.add(0, child)
+            changed = true
+        }
+        if (changed) { modified = true; treeVersion++ }
         goTo(child, animate)
     }
 
