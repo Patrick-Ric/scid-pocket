@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-16.
+Letzte Änderung: 2026-11-16 (vormittags).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a mit „Als Nächstes“ zuerst, dann die
@@ -211,6 +211,39 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     Aufgabe) statt einer großen. Auf dem Handy geprüft.
   - Engine-Tests warten jetzt „bis fertig“ (Rechner war mit Scid vs PC/Stockfish ausgelastet).
 
+- **Runde 16.11. vormittags (Opus), auf dem Moto G30 geprüft, wo nicht anders gesagt:**
+  - **Gerätetests nachgeholt (bestanden):** Cloud ONLINE über gnirehtet (USB-Rückwärts-Tethering, `gnirehtet
+    autorun` am PC; Handy bleibt im Flugmodus): 1.h4 a5 2.b3 bei Lichess (Tiefe 23) und Chessdb.cn (🌐 Online),
+    zurück/vor -> „💾 Cache 2026.11.16“. Buch importieren (Performance.bin aus Downloads über die
+    Android-Dateiauswahl, danach „Eröffnungsbuch: Performance“). Getrennte Bedenkzeit (ich 5+3, Engine 1+0;
+    Uhren laufen getrennt). Ponder: erwarteter Zug 3...Sc6 -> Antwort sofort (Engine-Uhr blieb 0:57),
+    unerwarteter Zug -> Engine rechnet neu (2 s). Langes Drücken auf Engine-Variante -> umgebrochen.
+    Infozeile: passt auf dem G30 in eine Zeile, langes Drücken ändert dort sichtbar nichts (nur bei Überlänge).
+  - Dabei behoben: „1 Minuten“/„1 Sekunden“ im Spiel-Dialog (jetzt plurals); Status „Du bist am Zug – die
+    Engine rechnet mit“ war im Engine-Kopf abgeschnitten (jetzt bis zwei Zeilen).
+  - **Partieanalyse als Vordergrunddienst** (`AnalysisService.kt`, Typ specialUse, Benachrichtigung mit
+    Fortschritt und „Abbrechen“, Wake-Lock höchstens 6 h; Android 13+: fragt beim Start nach der
+    Benachrichtigungs-Erlaubnis). Gerät: WM-Partie 13 (86 Züge), 1 s/Zug: Bildschirm von 10:26:41 bis
+    10:28:37 durchgehend aus, Analyse lief dabei von 33 % auf 100 % (rund 115 Halbzüge), danach Wake-Lock
+    freigegeben, Dienst beendet. Achtung beim Testen: beim Ausschalten weckt die USB-Einstellungsseite
+    das Handy manchmal nach ~4 s; danach ist es PIN-gesperrt (Patrick muss entsperren).
+  - **Zug bearbeiten** (E24 Punkt 17): langes Drücken auf einen Zug im Züge-Bereich oder Partie-Menü
+    „Zug kommentieren und bearbeiten …“: Zug bewerten (! ? !! ?? !? ?!), Stellung bewerten (= ∞ ⩲ ⩱ ± ∓ +− −+)
+    mit Bedeutung als Text darunter, Kommentar (freier Text; [%eval] usw. bleiben), „Zur Hauptvariante
+    machen“ (eine Stufe, wie Scid vs PC), „Ganz zur Hauptlinie machen“ (Lichess), „Variante löschen“,
+    „Diesen und alle folgenden Züge löschen“ (nächste Variante rückt nach). Am Anfang der Partie: Kommentar
+    vor dem ersten Zug. Baumfunktionen in `chess/GameTree.kt` (Node.promoteVariation/makeMainLine/
+    deleteVariation/deleteFromHere, Nags.toggle) mit `GameEditTest`; `ScreenshotTest.editMove`.
+    Langes Drücken wird vor dem Zug-Link abgefangen (PointerEventPass.Initial), Treffer über die Box des Zugs.
+    Gerät: Sc6 mit !? ⩲ und Kommentar, Variante 2...Sf6 angelegt, hochgestuft, alte Linie gelöscht, ab hier gelöscht.
+  - Namen der mitgelieferten Basen überall übersetzt (Listenkopf, Zuletzt geöffnet, Lesezeichen, Baum-Auswahl):
+    `baseLabel(path)` in DatabaseScreen.kt. Gerät: Kopf „Weltmeisterschaften“.
+  - Suche: letztes Feld (Ereignis) hat die Tastatur-Taste „Suchen“; die anderen „Weiter“ (Compose springt
+    selbst ins nächste Feld). Auf dem Gerät NICHT geprüft.
+  - Syzygy 3-4 Steine (70 Dateien, 4,4 MB, tablebase.lichess.ovh 3-4-5-wdl/-dtz) liegen in `build/syzygy`
+    (nicht im Git) und auf dem Handy in `/sdcard/syzygy`. Damit noch nicht getestet.
+  - `tools/phone.sh sq` kennt gedrehtes Brett: `FLIP=1 tools/phone.sh sq e7 e5`.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -227,22 +260,20 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Stand 16.11.2026 nachts, nach Patricks Rückmeldungen)
-1. **Gerätetests, die noch fehlen:** Buch importieren, Ponder beim Spielen, getrennte Bedenkzeit, langes Drücken auf
-   Engine-Variante (Umbruch) und auf die Infozeile, Cloud online (Handy war im Flugmodus: Patrick bitten,
-   WLAN einzuschalten), Syzygy mit echten .rtbw/.rtbz-Dateien (keine vorhanden; Patrick fragen).
+### Als Nächstes (Stand 16.11.2026 vormittags)
+1. **Syzygy mit echten Dateien prüfen** (liegen in /sdcard/syzygy): Schublade findet sie? Engine meldet
+   TB-Treffer und „TB+“ in einer KRK-Stellung?
 2. **Syzygy am Brett** wie DroidFish (`ref/droidfish/.../tb/Probe.java`, eigene C++-Abfrage per JNI):
    Gewinn/Remis/Verlust je Zug sichtbar machen, so bedienfreundlich wie möglich (Patrick 16.11.).
 3. **Lichess Broadcast (E24 Punkt 3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit
-   Speichern von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
-4. **Partieanalyse als Vordergrunddienst** (läuft sonst nur bei offenem Bildschirm sicher).
-5. **Weiteres für ein vollständiges Programm (E24 Punkt 17):** Kommentar-/NAG-Editor, Varianten
-   löschen/hochstufen, Stellung aufbauen, Zeitgraph aus [%clk], Querformat, Töne, Symbol, README,
-   weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichen „# ====== AI translated ======“).
-6. **Aufgaben:** (Verlauf erledigt) Übersicht/Statistik, Serie und Sturm (wie Lichess); evtl.
-   Mehrfachauswahl von Themen wie Scid vs PC.
-7. Kleinigkeiten: Name der mitgelieferten Basen im Listenkopf übersetzen (zeigt „WorldChampionships“);
-   Weiter-Taste der Bildschirmtastatur zwischen den Suchfeldern prüfen.
+   Speichern von Partien/Turnieren in eine si4-Basis wie in Scid vs PC. Internet am Handy: gnirehtet.
+4. **Weiteres für ein vollständiges Programm (E24 Punkt 17):** Stellung aufbauen, Zeitgraph aus [%clk],
+   Querformat, Töne, Symbol, README, weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichen
+   „# ====== AI translated ======“). (Kommentar-/NAG-Editor und Varianten: erledigt.)
+5. **Aufgaben:** Übersicht/Statistik, Serie und Sturm (wie Lichess); evtl. Mehrfachauswahl von Themen.
+6. Kleinigkeiten: Weiter-/Suchen-Taste der Bildschirmtastatur in der Suche auf dem Gerät prüfen;
+   Partienzahl „2969 Partien“ ohne Tausenderpunkt; Cloud-Bereich zeigt beim Spielen gegen die Engine
+   die besten Züge (Lichess/DroidFish verbergen Hilfen im Spiel – Patrick fragen?).
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 

@@ -47,7 +47,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -236,14 +239,25 @@ private fun MovesPanel(vm: AppViewModel) {
             moveText.text,
             Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp)
                 // long press on a move: comment, assessment, variations (a tap stays "go to the move")
+                // The moves are links that take the tap; the long press is watched before them
+                // (Initial pass), and the rest of a long press is swallowed so the link does not fire.
                 .pointerInput(moveText) {
-                    detectTapGestures(onLongPress = { at ->
-                        val l = layout ?: return@detectTapGestures
-                        val n = moveText.nodeAt(l.getOffsetForPosition(at)) ?: return@detectTapGestures
-                        if (vm.engine.play != null) return@detectTapGestures
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        var cancelled = false
+                        val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                            if (waitForUpOrCancellation(PointerEventPass.Initial) == null) cancelled = true
+                        }
+                        if (ended != null || cancelled) return@awaitEachGesture      // tap or scroll
+                        val n = layout?.let { moveText.nodeAt(it, down.position) }
+                        if (n == null || vm.engine.play != null) return@awaitEachGesture
                         vm.goTo(n, animate = false)
                         vm.dialog = Dialog.EditMove(n)
-                    })
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            event.changes.forEach { it.consume() }
+                        } while (event.changes.any { it.pressed })
+                    }
                 },
             style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
             onTextLayout = { layout = it },
@@ -439,6 +453,23 @@ internal fun figurine(san: String): String =
 internal class MoveText(val text: AnnotatedString, val currentOffset: Int, val spans: List<MoveSpanNode> = emptyList()) {
     /** The move written at text offset [offset], or null. */
     fun nodeAt(offset: Int): Node? = spans.firstOrNull { offset >= it.start && offset < it.end }?.node
+
+    /**
+     * The move under the finger at [at]: the move whose drawn box contains the point (a little wider
+     * than the letters), so that a press just beside a short move like "e5" still finds it.
+     */
+    fun nodeAt(layout: TextLayoutResult, at: androidx.compose.ui.geometry.Offset): Node? {
+        val slop = 6f * layout.layoutInput.density.density
+        for (sp in spans) {
+            if (sp.end <= sp.start) continue
+            val a = layout.getBoundingBox(sp.start)
+            val b = layout.getBoundingBox(sp.end - 1)
+            if (layout.getLineForOffset(sp.start) != layout.getLineForOffset(sp.end - 1)) {
+                if (a.inflate(slop).contains(at) || b.inflate(slop).contains(at)) return sp.node
+            } else if (androidx.compose.ui.geometry.Rect(a.left, a.top, b.right, b.bottom).inflate(slop).contains(at)) return sp.node
+        }
+        return nodeAt(layout.getOffsetForPosition(at))
+    }
 }
 
 /** Where a move stands in the move text. */

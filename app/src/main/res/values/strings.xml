@@ -324,4 +324,18 @@
     <string name="edit_delete_variation">Delete variation</string>
     <string name="edit_delete_from_here">Delete this move and all after it</string>
     <string name="menu_edit_move">Comment and edit move …</string>
+    <string name="nag_1">good move</string>
+    <string name="nag_2">mistake</string>
+    <string name="nag_3">brilliant move</string>
+    <string name="nag_4">blunder</string>
+    <string name="nag_5">interesting move</string>
+    <string name="nag_6">dubious move</string>
+    <string name="nag_10">equal position</string>
+    <string name="nag_13">unclear position</string>
+    <string name="nag_14">White is slightly better</string>
+    <string name="nag_15">Black is slightly better</string>
+    <string name="nag_16">White is better</string>
+    <string name="nag_17">Black is better</string>
+    <string name="nag_18">White is winning</string>
+    <string name="nag_19">Black is winning</string>
 </resources>

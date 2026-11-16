@@ -226,12 +226,14 @@ private fun EditMoveDialog(vm: AppViewModel, d: Dialog.EditMove) {
                             FilterChip(selected = nag in nags, onClick = { toggle(nag) }, label = { Text(NAG_TEXT[nag] ?: "$$nag") })
                         }
                     }
+                    NagMeaning(nags.filter { it in io.github.patrickric.scidpocket.chess.Nags.MOVE })
                     Text(stringResource(R.string.edit_position_nag), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (nag in io.github.patrickric.scidpocket.chess.Nags.POSITION) {
                             FilterChip(selected = nag in nags, onClick = { toggle(nag) }, label = { Text(NAG_TEXT[nag] ?: "$$nag") })
                         }
                     }
+                    NagMeaning(nags.filter { it in io.github.patrickric.scidpocket.chess.Nags.POSITION })
                 }
                 OutlinedTextField(
                     text, { text = it }, Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -263,6 +265,23 @@ private fun EditMoveDialog(vm: AppViewModel, d: Dialog.EditMove) {
         dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
     )
 }
+
+/** What the chosen assessment means ("⩲ White is slightly better"), for players who do not know the signs. */
+@Composable
+private fun NagMeaning(chosen: List<Int>) {
+    val nag = chosen.firstOrNull() ?: return
+    val res = NAG_MEANING[nag] ?: return
+    Text(
+        (NAG_TEXT[nag] ?: "") + "  " + stringResource(res),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private val NAG_MEANING = mapOf(
+    1 to R.string.nag_1, 2 to R.string.nag_2, 3 to R.string.nag_3, 4 to R.string.nag_4, 5 to R.string.nag_5, 6 to R.string.nag_6,
+    10 to R.string.nag_10, 13 to R.string.nag_13, 14 to R.string.nag_14, 15 to R.string.nag_15,
+    16 to R.string.nag_16, 17 to R.string.nag_17, 18 to R.string.nag_18, 19 to R.string.nag_19,
+)
 
 /** A question with one value to choose from a few (chips). */
 @Composable

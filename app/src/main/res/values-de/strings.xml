@@ -323,4 +323,18 @@
     <string name="edit_delete_variation">Variante löschen</string>
     <string name="edit_delete_from_here">Diesen und alle folgenden Züge löschen</string>
     <string name="menu_edit_move">Zug kommentieren und bearbeiten …</string>
+    <string name="nag_1">guter Zug</string>
+    <string name="nag_2">Fehler</string>
+    <string name="nag_3">sehr starker Zug</string>
+    <string name="nag_4">Patzer</string>
+    <string name="nag_5">interessanter Zug</string>
+    <string name="nag_6">zweifelhafter Zug</string>
+    <string name="nag_10">ausgeglichen</string>
+    <string name="nag_13">unklar</string>
+    <string name="nag_14">Weiß steht etwas besser</string>
+    <string name="nag_15">Schwarz steht etwas besser</string>
+    <string name="nag_16">Weiß steht besser</string>
+    <string name="nag_17">Schwarz steht besser</string>
+    <string name="nag_18">Weiß steht auf Gewinn</string>
+    <string name="nag_19">Schwarz steht auf Gewinn</string>
 </resources>
