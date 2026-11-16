@@ -91,7 +91,7 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             Row(Modifier.horizontalScroll(rememberScrollState())) { PgnSwitches(vm) }
 
             Section(R.string.settings_replay)
-            Chips(listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f).map { it to secondsText(it) }, vm.autoplaySeconds) { vm.changeAutoplaySeconds(it) }
+            SecondsChooser(REPLAY_SECONDS, vm.autoplaySeconds, 0.1f) { vm.changeAutoplaySeconds(it) }
 
             Section(R.string.settings_quick_buttons)
             for (slot in 1..2) {
@@ -119,7 +119,7 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             Chips(io.github.patrickric.scidpocket.ArrowLabel.entries.map { it to stringResource(arrowLabelName(it)) }, e.arrowLabel) { e.changeArrowLabel(it) }
             SwitchRow(R.string.engine_wrap_lines, null, e.wrapLines) { e.toggleWrapLines() }
             Label(stringResource(R.string.settings_annotate))
-            Chips(ANNOTATE_SECONDS.map { it to secondsText(it) }, vm.annotateSeconds) { vm.changeAnnotateSeconds(it) }
+            SecondsChooser(ANNOTATE_SECONDS, vm.annotateSeconds, 0.01f) { vm.changeAnnotateSeconds(it) }
             androidx.compose.material3.OutlinedButton(onClick = { e.loadEngineInfo(); vm.dialog = io.github.patrickric.scidpocket.Dialog.EngineOptions }) {
                 Text(stringResource(R.string.menu_engine_options))
             }
@@ -174,7 +174,50 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
 }
 
 /** Times per move for "Analyse game" (Patrick 16.11.). */
-internal val ANNOTATE_SECONDS = listOf(0.01f, 0.1f, 0.5f, 1f, 2f, 5f)
+internal val ANNOTATE_SECONDS = listOf(0.01f, 0.1f, 0.2f, 0.5f, 1f, 2f, 5f)
+
+/** Times per move for automatic replay (Patrick 16.11.: the same as for the analysis, from 0.1 s). */
+internal val REPLAY_SECONDS = listOf(0.1f, 0.2f, 0.5f, 1f, 2f, 5f)
+
+/**
+ * The fixed times as chips, and "✎" for an own time ("user time", Patrick 16.11.), typed in seconds.
+ * An own value that is not one of the chips keeps the ✎ chip selected and shows the field.
+ */
+@Composable
+internal fun SecondsChooser(choices: List<Float>, value: Float, min: Float, onChange: (Float) -> Unit) {
+    var own by remember { androidx.compose.runtime.mutableStateOf(value !in choices) }
+    val initialText = if (value !in choices) secondsNumber(value) else ""
+    var text by remember { androidx.compose.runtime.mutableStateOf(initialText) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (c in choices) FilterChip(selected = !own && value == c, onClick = { own = false; onChange(c) }, label = { Text(secondsText(c)) })
+        val ownName = stringResource(R.string.time_own)
+        FilterChip(
+            selected = own, onClick = { own = true },
+            label = { Text("✎" + if (own && text.isNotEmpty()) " " + text + " s" else "") },
+            modifier = Modifier.semantics { contentDescription = ownName },
+        )
+    }
+    if (own) {
+        androidx.compose.material3.OutlinedTextField(
+            text,
+            { t ->
+                text = t.filter { it.isDigit() || it == ',' || it == '.' }.take(6)
+                text.replace(',', '.').toFloatOrNull()?.takeIf { it >= min }?.let { onChange(it.coerceAtMost(600f)) }
+            },
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            label = { Text(stringResource(R.string.time_own_label, secondsNumber(min))) }, singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+        )
+    }
+}
+
+/** "0,25" / "2" in the language of the phone. */
+@Composable
+internal fun secondsNumber(s: Float): String {
+    val nf = java.text.NumberFormat.getNumberInstance(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
+    nf.maximumFractionDigits = 2
+    return nf.format(s.toDouble())
+}
 
 /** "0,01 s", "0,5 s", "2 s" (no trailing zeros). */
 @Composable

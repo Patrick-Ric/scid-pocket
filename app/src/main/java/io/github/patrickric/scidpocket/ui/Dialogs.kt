@@ -76,19 +76,8 @@ fun Dialogs(vm: AppViewModel) {
         }
         Dialog.Play -> PlayDialog(vm)
         Dialog.Syzygy -> SyzygyDialog(vm)
-        Dialog.Annotate -> ChoiceDialog(
-            vm, R.string.annotate_title, stringResource(R.string.annotate_text), R.string.annotate_start,
-            ANNOTATE_SECONDS, vm.annotateSeconds, { secondsText(it) },
-        ) {
-            askNotifications()
-            vm.changeAnnotateSeconds(it)
-            vm.engine.annotate((it * 1000).toLong().coerceAtLeast(10))
-            vm.showPanel(io.github.patrickric.scidpocket.Panel.Graph)
-        }
-        Dialog.Replay -> ChoiceDialog(
-            vm, R.string.replay_title, stringResource(R.string.replay_text), R.string.replay_start,
-            listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f), vm.autoplaySeconds, { stringResource(R.string.seconds_per_move, it) },
-        ) { vm.startAutoplay(it) }
+        Dialog.Annotate -> AnnotateDialog(vm) { askNotifications() }
+        Dialog.Replay -> ReplayDialog(vm)
         Dialog.EngineOptions -> EngineOptionsDialog(vm)
         is Dialog.EditMove -> EditMoveDialog(vm, d)
         Dialog.GoToMove -> TextInput(vm, R.string.goto_move_title, R.string.goto_move_label, "", number = true, R.string.goto_ok) {
@@ -287,6 +276,73 @@ private val NAG_MEANING = mapOf(
     10 to R.string.nag_10, 13 to R.string.nag_13, 14 to R.string.nag_14, 15 to R.string.nag_15,
     16 to R.string.nag_16, 17 to R.string.nag_17, 18 to R.string.nag_18, 19 to R.string.nag_19,
 )
+
+/** Automatic replay: time per move from 0.1 s or an own time (Patrick 16.11.). */
+@Composable
+private fun ReplayDialog(vm: AppViewModel) {
+    var t by remember { mutableStateOf(vm.autoplaySeconds) }
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = { Text(stringResource(R.string.replay_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.replay_text))
+                SecondsChooser(REPLAY_SECONDS, t, 0.1f) { t = it }
+            }
+        },
+        confirmButton = { TextButton(onClick = { vm.dialog = null; vm.startAutoplay(t) }) { Text(stringResource(R.string.replay_start)) } },
+        dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/**
+ * Analyse the game (again): time per move (or an own time), backwards or forwards as in Scid vs PC,
+ * and from 0.2 s on the board and the engine can be watched. Below 0.2 s it always runs backwards and
+ * without the board. A new analysis replaces the old one (Patrick 16.11.).
+ */
+@Composable
+private fun AnnotateDialog(vm: AppViewModel, before: () -> Unit) {
+    var t by remember { mutableStateOf(vm.annotateSeconds) }
+    var forward by remember { mutableStateOf(vm.annotateForward) }
+    var watch by remember { mutableStateOf(vm.annotateWatch) }
+    val slow = t >= 0.2f
+    AlertDialog(
+        onDismissRequest = { vm.dialog = null },
+        title = { Text(stringResource(R.string.annotate_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.annotate_text2), style = MaterialTheme.typography.bodyMedium)
+                if (vm.hasAnalysis) Text(stringResource(R.string.annotate_replace), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.annotate_time), style = MaterialTheme.typography.labelLarge)
+                SecondsChooser(ANNOTATE_SECONDS, t, 0.01f) { t = it }
+                Text(stringResource(R.string.annotate_direction), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = !forward || !slow, onClick = { forward = false }, label = { Text("◀ " + stringResource(R.string.annotate_backward)) })
+                    FilterChip(selected = forward && slow, enabled = slow, onClick = { forward = true }, label = { Text(stringResource(R.string.annotate_forward) + " ▶") })
+                }
+                Row(
+                    Modifier.fillMaxWidth().clickable(enabled = slow) { watch = !watch },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Checkbox(checked = watch && slow, onCheckedChange = null, enabled = slow)
+                    Text(stringResource(R.string.annotate_watch), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                }
+                if (!slow) Text(stringResource(R.string.annotate_fast_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                vm.dialog = null
+                before()
+                vm.changeAnnotateSeconds(t)
+                vm.changeAnnotateMode(forward, watch)
+                vm.engine.annotate((t * 1000).toLong().coerceAtLeast(10), forward = forward && slow, watch = watch && slow)
+                vm.showPanel(io.github.patrickric.scidpocket.Panel.Graph)
+            }) { Text(stringResource(R.string.annotate_start)) }
+        },
+        dismissButton = { TextButton(onClick = { vm.dialog = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
 
 /** A question with one value to choose from a few (chips). */
 @Composable

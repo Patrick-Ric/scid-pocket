@@ -54,6 +54,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -182,8 +183,19 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = (ef + 2).sp), fontWeight = FontWeight.Bold, maxLines = 1,
                     )
                     // one line, cut off at the edge (default), or the whole line wrapped
+                    // during a preview of this line: its frozen moves, the one on the board marked (Patrick 16.11.)
+                    val pv = vm.preview?.takeIf { it.rank == line.rank && it.moves.isNotEmpty() }
+                    val mark = MaterialTheme.colorScheme.primaryContainer
+                    val shown: androidx.compose.ui.text.AnnotatedString = if (pv == null) androidx.compose.ui.text.AnnotatedString(line.san)
+                    else androidx.compose.ui.text.buildAnnotatedString {
+                        for ((k, w) in pv.moves.withIndex()) {
+                            if (k > 0) append(' ')
+                            if (k == pv.step - 1) withStyle(androidx.compose.ui.text.SpanStyle(background = mark, fontWeight = FontWeight.Bold)) { append(w) }
+                            else append(w)
+                        }
+                    }
                     Text(
-                        line.san, Modifier.weight(1f),
+                        shown, Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = ef.sp, lineHeight = (ef * 1.45f).sp),
                         maxLines = if (e.wrapLines) 6 else 1, softWrap = e.wrapLines,
                         overflow = if (e.wrapLines) TextOverflow.Ellipsis else TextOverflow.Clip,
@@ -196,7 +208,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     Row(Modifier.padding(start = 76.dp)) {
                         val running = vm.preview != null
                         IconLikeButton(vm, if (running) "■" else "▶", stringResource(if (running) R.string.engine_preview_stop else R.string.engine_play_out)) {
-                            if (running) vm.stopPreview() else vm.previewLine(line.uci)
+                            if (running) vm.stopPreview() else vm.previewLine(line.uci, line.rank)
                         }
                         IconLikeButton(vm, "＋", stringResource(R.string.engine_add_line)) { vm.addEngineLine(line) }
                     }
@@ -399,6 +411,10 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             val next = all.firstOrNull { it > current } ?: all.firstOrNull() ?: return
             vm.goTo(data.nodes[next], animate = false)
         }
+        // analyse again (Patrick 16.11.): other time, direction, watching; the old analysis is replaced
+        if (vm.engine.annotating) {
+            LinearProgressIndicator(progress = { vm.engine.annotateProgress }, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
+        }
         for (white in listOf(true, false)) {
             val acc = if (white) wa else ba
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,6 +439,11 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1,
                         color = if (n > 0) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                if (white) {
+                    Spacer(Modifier.weight(1f))
+                    if (vm.engine.annotating) IconLikeButton(vm, "■", stringResource(R.string.annotate_stop), size = 36) { vm.engine.cancelAnnotate() }
+                    else IconLikeButton(vm, "↻", stringResource(R.string.annotate_again), size = 36) { vm.dialog = Dialog.Annotate }
                 }
             }
         }

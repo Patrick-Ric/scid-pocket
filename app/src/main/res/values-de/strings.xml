@@ -418,4 +418,16 @@
     <string name="board_green">grün</string>
     <string name="board_grey">grau</string>
     <string name="board_purple">lila</string>
+    <string name="time_own">Eigene Zeit</string>
+    <string name="time_own_label">Eigene Zeit in Sekunden (mindestens %1$s)</string>
+    <string name="annotate_text2">Die Engine bewertet jeden Zug der Hauptlinie, markiert Ungenauigkeiten (?!), Fehler (?) und Patzer (??) wie Lichess und fügt bei Fehlern die bessere Fortsetzung als Variante ein.</string>
+    <string name="annotate_replace">Die bisherige Analyse (Bewertungen, Zeichen, eingefügte Varianten) wird ersetzt.</string>
+    <string name="annotate_time">Zeit je Zug</string>
+    <string name="annotate_direction">Richtung (wie Scid vs PC)</string>
+    <string name="annotate_backward">rückwärts</string>
+    <string name="annotate_forward">vorwärts</string>
+    <string name="annotate_watch">Brett und Engine während der Analyse zeigen</string>
+    <string name="annotate_fast_note">Unter 0,2 s läuft die Analyse immer rückwärts und ohne Brett.</string>
+    <string name="annotate_again">Erneut analysieren (ersetzt die bisherige Analyse)</string>
+    <string name="annotate_stop">Analyse abbrechen</string>
 </resources>

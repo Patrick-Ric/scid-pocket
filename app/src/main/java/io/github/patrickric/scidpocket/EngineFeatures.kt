@@ -673,7 +673,7 @@ class EngineFeatures(
      * writes [%eval] to every move, marks inaccuracies, mistakes and blunders with ?!, ?, ?? as
      * Lichess does, and adds the engine's better line as a variation for mistakes and blunders.
      */
-    fun annotate(moveTimeMs: Long) {
+    fun annotate(moveTimeMs: Long, forward: Boolean = false, watch: Boolean = false) {
         if (annotating) return
         val e = ensureEngine() ?: run { vm.message = UiMessage(R.string.engine_error, error ?: ""); return }
         val game = vm.game
@@ -688,6 +688,7 @@ class EngineFeatures(
         // foreground service + wake lock: the analysis goes on with the screen off
         val context = vm.getApplication<android.app.Application>()
         AnalysisService.start(context) { cancelAnnotate() }
+        val startNode = vm.node
         annotateJob = scope.launch {
             // positions[i] = position before move i; positions[n] = final position
             val all = listOf(game.root) + nodes
@@ -698,16 +699,23 @@ class EngineFeatures(
                 e.cancel()
                 e.newGame()
                 e.setOption("UCI_LimitStrength", "false")
-                for (i in all.indices.reversed()) {
+                // backwards (default, the hash table helps) or forwards (Scid vs PC offers both)
+                val order = if (forward) all.indices.toList() else all.indices.reversed()
+                for ((k, i) in order.withIndex()) {
                     val pos = game.positionAt(all[i])
                     whiteToMove[i] = pos.whiteMove
+                    // watching: the board goes along and the engine panel shows the search
+                    if (watch && vm.game === game) vm.goTo(all[i], animate = false)
                     if (MoveGen.instance.legalMoves(Position(pos)).isNotEmpty()) {
                         val id = ++requestId
                         val answer = CompletableDeferred<SearchInfo>()
-                        e.search(SearchRequest(id, positionCommand(all[i]), "movetime $moveTimeMs", 1, onDone = { _, si -> answer.complete(si) }))
+                        val shown = Position(pos)
+                        e.search(SearchRequest(id, positionCommand(all[i]), "movetime $moveTimeMs", if (watch) multiPv.coerceAtMost(2) else 1,
+                            onInfo = if (!watch) null else { si -> main.post { if (si.requestId == requestId && annotating) { info = si; infoPosition = shown; rebuild() } } },
+                            onDone = { _, si -> answer.complete(si) }))
                         results[i] = answer.await().best ?: throw IllegalStateException("engine gave no result")
                     }
-                    annotateProgress = (all.size - i).toFloat() / all.size
+                    annotateProgress = (k + 1).toFloat() / all.size
                     AnalysisService.progress(context, (annotateProgress * 100).toInt())
                 }
                 done = true
@@ -717,6 +725,7 @@ class EngineFeatures(
             } finally {
                 annotating = false
                 AnalysisService.stop(context)
+                if (watch) { clearResult(); if (vm.game === game) vm.goTo(startNode, animate = false) }
                 if (done && vm.game === game) applyAnnotation(all, results, whiteToMove)
                 if (wasAnalysing && play == null) { analysing = true; onPositionChanged() }
             }
@@ -725,6 +734,11 @@ class EngineFeatures(
 
     private fun applyAnnotation(all: List<Node>, results: Array<PvLine?>, whiteToMove: BooleanArray) {
         val game = vm.game
+        // a new analysis replaces the old one (Patrick 16.11.): the variations an earlier analysis put
+        // in (first move with only a score as comment) go; scores and marks are written again below
+        for (n in all) {
+            n.children.removeAll { c -> c !== n.children.firstOrNull() && CommentData.parse(c.commentAfter).let { it.eval != null && it.text.isEmpty() } }
+        }
         // score of every position from White's view; positions without moves: mate or stalemate
         val scores = Array(all.size) { i ->
             val r = results[i]

@@ -419,4 +419,16 @@
     <string name="board_green">green</string>
     <string name="board_grey">grey</string>
     <string name="board_purple">purple</string>
+    <string name="time_own">Own time</string>
+    <string name="time_own_label">Own time in seconds (at least %1$s)</string>
+    <string name="annotate_text2">The engine scores every move of the main line, marks inaccuracies (?!), mistakes (?) and blunders (??) as Lichess does, and adds the better line as a variation for mistakes.</string>
+    <string name="annotate_replace">The present analysis (scores, marks, inserted variations) is replaced.</string>
+    <string name="annotate_time">Time per move</string>
+    <string name="annotate_direction">Direction (Scid vs PC)</string>
+    <string name="annotate_backward">backwards</string>
+    <string name="annotate_forward">forwards</string>
+    <string name="annotate_watch">Show board and engine during the analysis</string>
+    <string name="annotate_fast_note">Below 0.2 s the analysis always runs backwards and without the board.</string>
+    <string name="annotate_again">Analyse again (replaces the present analysis)</string>
+    <string name="annotate_stop">Stop the analysis</string>
 </resources>

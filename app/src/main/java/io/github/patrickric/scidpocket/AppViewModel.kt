@@ -521,6 +521,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var annotateSeconds by mutableStateOf(prefs.getFloat("annotateSeconds", 1f))
         private set
 
+    /** Analysis direction and watching (Patrick 16.11., Scid vs PC: forwards or backwards). */
+    var annotateForward by mutableStateOf(prefs.getBoolean("annotateForward", false))
+        private set
+    var annotateWatch by mutableStateOf(prefs.getBoolean("annotateWatch", true))
+        private set
+
+    fun changeAnnotateMode(forward: Boolean, watch: Boolean) {
+        annotateForward = forward
+        annotateWatch = watch
+        prefs.edit().putBoolean("annotateForward", forward).putBoolean("annotateWatch", watch).apply()
+    }
+
+    /** True if the main line already carries an engine analysis (scores in the comments). */
+    val hasAnalysis: Boolean get() = game.headers.containsKey("WhiteAccuracy") || game.mainLine().any { CommentData.parse(it.commentAfter).eval != null }
+
     fun changeAnnotateSeconds(seconds: Float) {
         annotateSeconds = seconds
         prefs.edit().putFloat("annotateSeconds", seconds).apply()
@@ -528,7 +543,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Time per move for automatic replay (dialog "Play automatically" and the settings: one value). */
     fun changeAutoplaySeconds(seconds: Float) {
-        autoplaySeconds = seconds.coerceIn(0.2f, 60f)
+        autoplaySeconds = seconds.coerceIn(0.1f, 600f)
         prefs.edit().putFloat("autoplaySeconds", autoplaySeconds).apply()
     }
     private var autoplayJob: Job? = null
@@ -592,13 +607,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- preview of an engine line (Patrick 16.11.): only shown on the board, the game stays as it is,
     // the engine goes on with the position of the game, at the end the board is back at the start.
 
-    class Preview(val position: Position, val move: Move?, val step: Int, val total: Int, val slide: Slide?)
+    /** [rank]: the engine line shown; [moves]: its moves as written ("5.Re1", "Nd6", ...), [step] of them are on the board. */
+    class Preview(val position: Position, val move: Move?, val step: Int, val total: Int, val slide: Slide?, val rank: Int = 0, val moves: List<String> = emptyList())
 
     var preview: Preview? by mutableStateOf(null)
         private set
     private var previewJob: Job? = null
 
-    fun previewLine(uci: List<String>) {
+    fun previewLine(uci: List<String>, rank: Int = 0) {
         stopPreview()
         stopAutoplay()
         val pos = Position(position)
@@ -610,14 +626,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             moves.add(Move(m) to Position(pos))
         }
         if (moves.isEmpty()) return
+        // the line as text, one token per move, frozen for the time of the preview (the engine goes on)
+        val words = io.github.patrickric.scidpocket.chess.Lines.toSan(Position(position), uci, moves.size).split(' ')
         val step = (autoplaySeconds.coerceIn(0.5f, 1.2f) * 1000).toLong()
         previewJob = viewModelScope.launch {
-            preview = Preview(Position(position), null, 0, moves.size, null)
+            preview = Preview(Position(position), null, 0, moves.size, null, rank, words)
             delay(300)
             for ((i, mp) in moves.withIndex()) {
                 val (m, p) = mp
                 playMoveSound(preview?.position ?: Position(position), m)
-                preview = Preview(p, m, i + 1, moves.size, Slide(m.to, m.from, ++slideSerial))
+                preview = Preview(p, m, i + 1, moves.size, Slide(m.to, m.from, ++slideSerial), rank, words)
                 delay(step)
             }
             delay(step)
