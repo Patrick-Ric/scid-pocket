@@ -181,8 +181,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     `tools/make-wcc.sh` -> `build/extra-assets/bases/WorldChampionships.s?4`: 2.969 Partien, 428 KB,
     alle Byte für Byte gleich mit tcscid. Datenbank-Ansicht: Abschnitt „Mitgeliefert“, Kopie nach
     `files/bases/`. Die beiden Fernschach-Dateien „World Championship 15/28 Final“ NICHT dabei.
-    **Rechte:** pgnmentor: „available for download, completely free“, keine Aussage zur Weitergabe -> vor
-    einer Veröffentlichung klären.
+    Zweite Basis „Kandidatenturniere“ (Patrick: zwei Basen): Candidates 1950-2024, PCA 1994 und die
+    „WccQual“-Dateien (Kandidaten 1998 Kramnik-Shirov, 2002 Dortmund, 2007 Elista, 2009 Topalov-Kamsky) aus
+    `/home/pg/Downloads/Schach/pgn/candidates/` (2018/2020/2022/2024/PCA1994 am 16.11. von pgnmentor
+    ergänzt; Interzonen und World Cups NICHT dabei): 2.290 Partien, 356 KB, gleich mit tcscid.
+    Kleiner als die WM-Basis, weil dort die FIDE-K.-o.-WMs 1997/98-2004 mit je 300-420 Partien stecken.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

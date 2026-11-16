@@ -298,4 +298,6 @@
     <string name="bundled_title">Comes with the app</string>
     <string name="bundled_wcc">World championships</string>
     <string name="bundled_wcc_info">All matches 1886–2024 and the FIDE knock-out championships, 2,969 games</string>
+    <string name="bundled_candidates">Candidates</string>
+    <string name="bundled_candidates_info">Candidates tournaments and matches 1950–2024, 2,290 games</string>
 </resources>

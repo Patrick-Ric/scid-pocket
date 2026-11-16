@@ -155,7 +155,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Base names (without .si4) in the assets. */
     val bundledBases: List<String> = try {
-        app.assets.list("bases")?.filter { it.endsWith(".si4") }?.map { it.removeSuffix(".si4") }?.sorted() ?: emptyList()
+        app.assets.list("bases")?.filter { it.endsWith(".si4") }?.map { it.removeSuffix(".si4") }?.sortedBy { if (it == "WorldChampionships") "" else it } ?: emptyList()
     } catch (e: Exception) { emptyList() }
 
     /** Opens a base that comes with the app; it is copied to the app's folder the first time. */

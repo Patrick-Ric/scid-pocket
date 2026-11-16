@@ -114,8 +114,12 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
         if (vm.bundledBases.isNotEmpty()) {
             item(key = "h-bundled") { SectionTitle(stringResource(R.string.bundled_title)) }
             items(vm.bundledBases, key = { "x:$it" }) { name ->
-                val label = if (name == "WorldChampionships") stringResource(R.string.bundled_wcc) else name
-                FileRow("🏆", label, stringResource(R.string.bundled_wcc_info), enabled = true) { vm.openBundledBase(name) }
+                val (label, info) = when (name) {
+                    "WorldChampionships" -> stringResource(R.string.bundled_wcc) to stringResource(R.string.bundled_wcc_info)
+                    "Candidates" -> stringResource(R.string.bundled_candidates) to stringResource(R.string.bundled_candidates_info)
+                    else -> name to ""
+                }
+                FileRow(if (name == "WorldChampionships") "🏆" else "♛", label, info, enabled = true) { vm.openBundledBase(name) }
             }
         }
         if (vm.recent.isNotEmpty()) {

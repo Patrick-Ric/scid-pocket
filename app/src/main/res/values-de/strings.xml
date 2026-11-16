@@ -297,4 +297,6 @@
     <string name="bundled_title">Mitgeliefert</string>
     <string name="bundled_wcc">Weltmeisterschaften</string>
     <string name="bundled_wcc_info">Alle Wettkämpfe 1886–2024 und die FIDE-K.-o.-Meisterschaften, 2.969 Partien</string>
+    <string name="bundled_candidates">Kandidatenturniere</string>
+    <string name="bundled_candidates_info">Kandidatenturniere und -wettkämpfe 1950–2024, 2.290 Partien</string>
 </resources>
