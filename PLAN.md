@@ -27,9 +27,10 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
 | Buch importieren, Cloud online (über gnirehtet) | 12, 2 | ja |
 | Partieanalyse als Vordergrunddienst (Bildschirm aus) | – | ja |
 | Zug bearbeiten: Kommentar, Bewertung (NAG), Varianten hochstufen/löschen, ab hier löschen | 17 | ja |
+| Syzygy: Engine, Bereich „Endspiel“, farbige Zielfelder am Brett (DroidFish) | Patrick 15./16.11. | ja (3-4 Steine) |
 
 ## Offen, in dieser Reihenfolge
-1. Syzygy mit echten Dateien (3-4 Steine liegen in /sdcard/syzygy) prüfen, dann Anzeige am Brett (Punkt 6).
+1. (erledigt 16.11.: Syzygy mit echten Dateien, Anzeige am Brett)
 2. **Lichess Broadcast (3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit Speichern
    von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
 3. (erledigt 16.11.: Partieanalyse als Vordergrunddienst)
@@ -38,10 +39,7 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
    Partieliste (Spieler, Ereignis), Zeitgraph aus [%clk], Querformat, Töne, Symbol, README,
    weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichnung „AI translated“).
 5. Aufgaben: Übersicht/Statistik, Serie und Sturm (wie Lichess).
-6. **Endspieldatenbanken: nur Syzygy** (Patrick 15.11.). Erledigt: Ordner für die Engine
-   (`SyzygyPath`, wie DroidFish `ExternalEngine.java:205`), TB-Treffer in der Infozeile. Offen:
-   Anzeige am Brett wie DroidFish (`tb/Probe.java` + eigene C++-Abfrage per JNI) und Gerätetest mit
-   echten .rtbw/.rtbz-Dateien (keine auf dem Handy).
+6. (erledigt 16.11.: Endspieldatenbanken nur Syzygy – Engine, Bereich „Endspiel“, Anzeige am Brett)
 
 ## Gestrichen (E24)
 Pflege der Datenbank (Kompaktieren, Doppelte, Namen bearbeiten, Sortieren der Basis),

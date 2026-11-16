@@ -244,6 +244,24 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     (nicht im Git) und auf dem Handy in `/sdcard/syzygy`. Damit noch nicht getestet.
   - `tools/phone.sh sq` kennt gedrehtes Brett: `FLIP=1 tools/phone.sh sq e7 e5`.
 
+- **Syzygy, 16.11. gegen 11 Uhr (Opus), auf dem Moto G30 geprüft:**
+  - Echte Dateien: 3-4 Steine (70 Dateien) in `/sdcard/syzygy` und `build/syzygy`. Schublade findet sie
+    selbst („Endspieldatenbanken: bis 4 Steine“). Stockfish: KTK „TB-Treffer 15“, DTK „TB+“ (Gerät).
+    Infozeile per langem Druck zweizeilig auf dem Gerät gesehen (dort war sie abgeschnitten).
+  - **Anzeige am Brett wie DroidFish:** Abfrage = DroidFishs `cpp/rtb` (aus Texel, GPL 3) unverändert in
+    `scidcore/src/main/cpp/rtb`, eigene Bibliothek `libsyzygy.so` (Scid hat auch eine Klasse `Position`;
+    Symbole versteckt, nur die JNI-Funktionen sichtbar; `-include cstddef` für neue Compiler), JNI
+    `jni/syzygy_jni.cpp`, Kotlin `scidcore/Syzygy.kt`, Auswertung `app/TablebaseFeatures.kt` (nach
+    DroidFish `Probe.rtbProbe`/`movePieceProbe`; Matt/Patt selbst erkannt).
+  - **Bereich „Endspiel“** (nach Cloud): Urteil der Stellung („Weiß gewinnt · DTZ 18“), alle Züge mit
+    Gewinn/Remis/Verlust/Matt und DTZ, Reihenfolge wie die Lichess-App (kürzester Gewinn zuerst, längste
+    Gegenwehr zuerst), Antippen spielt; Hinweise bei fehlenden Tabellen, zu vielen Steinen, Rochaderecht.
+  - **Am Brett** (Schalter im Bereich, Standard an, prefs tbBoardHints): Figur antippen -> Zielfelder grün/
+    grau/rot mit DTZ („#“ Matt, „=“ Remis), bei Schlagzügen als Abzeichen in der Ecke. Beim Spielen gegen
+    die Engine aus. Gerät: DTK (Dxc2 DTZ 1 oben, Dd8+?? rot, Dd2/De2 Remis), danach Schwarz nur Verluste.
+  - Test `ScreenshotTest.tablebase` (übersprungen, wenn `build/syzygy` leer ist).
+  - Bedienzeile: Knopf des Bereichs mit weniger Innenabstand („Endspiel ▾“ passt neben zwei Schnelltasten).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -261,10 +279,9 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 16.11.2026 vormittags)
-1. **Syzygy mit echten Dateien prüfen** (liegen in /sdcard/syzygy): Schublade findet sie? Engine meldet
-   TB-Treffer und „TB+“ in einer KRK-Stellung?
-2. **Syzygy am Brett** wie DroidFish (`ref/droidfish/.../tb/Probe.java`, eigene C++-Abfrage per JNI):
-   Gewinn/Remis/Verlust je Zug sichtbar machen, so bedienfreundlich wie möglich (Patrick 16.11.).
+1. (erledigt: Syzygy mit echten Dateien und Anzeige am Brett, siehe oben)
+2. **Neu bekannt:** Stellung aufbauen fehlt; Endspiel-Stellungen kommen bisher nur per geteiltem PGN mit
+   FEN aufs Brett (`am start -a android.intent.action.SEND ... -n .../.MainActivity`).
 3. **Lichess Broadcast (E24 Punkt 3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit
    Speichern von Partien/Turnieren in eine si4-Basis wie in Scid vs PC. Internet am Handy: gnirehtet.
 4. **Weiteres für ein vollständiges Programm (E24 Punkt 17):** Stellung aufbauen, Zeitgraph aus [%clk],
@@ -273,7 +290,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 5. **Aufgaben:** Übersicht/Statistik, Serie und Sturm (wie Lichess); evtl. Mehrfachauswahl von Themen.
 6. Kleinigkeiten: Weiter-/Suchen-Taste der Bildschirmtastatur in der Suche auf dem Gerät prüfen;
    Partienzahl „2969 Partien“ ohne Tausenderpunkt; Cloud-Bereich zeigt beim Spielen gegen die Engine
-   die besten Züge (Lichess/DroidFish verbergen Hilfen im Spiel – Patrick fragen?).
+   die besten Züge (Lichess/DroidFish verbergen Hilfen im Spiel – Patrick fragen?). Endspiel-Hinweise am
+   Brett sind im Spiel schon aus; der Bereich „Endspiel“ selbst bleibt wählbar.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 

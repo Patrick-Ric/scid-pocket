@@ -148,6 +148,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val sel = selectedSquare
             val info = tablebase.info
             if (sel < 0 || !tablebase.boardHints || info == null || info.status != TbInfo.Status.Ok) return emptyMap()
+            if (engine.play != null) return emptyMap()          // no help while playing against the engine
             if (info.fen != TextIO.toFEN(position)) return emptyMap()
             // moves are sorted best first: the first per square wins (a promotion to a queen, say)
             val map = LinkedHashMap<Int, TbResult>()
