@@ -406,7 +406,7 @@
     <string name="engine_lock">Engine an dieser Stellung festhalten</string>
     <string name="engine_locked_at">🔒 festgehalten bei %1$s</string>
     <string name="engine_threat">Bedrohung zeigen (Nullzug)</string>
-    <string name="engine_threat_status">⚠ Bedrohung: was die andere Seite spielen würde</string>
+    <string name="engine_threat_status">⚠ Bedrohung (Nullzug)</string>
     <string name="engine_threat_check">Im Schach gibt es keine Bedrohungssuche.</string>
     <string name="play_take_back">Eigenen letzten Zug zurücknehmen</string>
     <string name="settings_sound">Ton beim Zug</string>

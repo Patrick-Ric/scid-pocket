@@ -195,7 +195,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 if (e.wrapLines && line.uci.isNotEmpty() && e.play == null && e.showsBoardPosition) {
                     Row(Modifier.padding(start = 76.dp)) {
                         val running = vm.preview != null
-                        IconLikeButton(vm, if (running) "⏹" else "▶", stringResource(if (running) R.string.engine_preview_stop else R.string.engine_play_out)) {
+                        IconLikeButton(vm, if (running) "■" else "▶", stringResource(if (running) R.string.engine_preview_stop else R.string.engine_play_out)) {
                             if (running) vm.stopPreview() else vm.previewLine(line.uci)
                         }
                         IconLikeButton(vm, "＋", stringResource(R.string.engine_add_line)) { vm.addEngineLine(line) }

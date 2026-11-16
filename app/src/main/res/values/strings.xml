@@ -407,7 +407,7 @@
     <string name="engine_lock">Keep the engine at this position</string>
     <string name="engine_locked_at">🔒 kept at %1$s</string>
     <string name="engine_threat">Show threat (null move)</string>
-    <string name="engine_threat_status">⚠ threat: what the other side would play</string>
+    <string name="engine_threat_status">⚠ threats (null move)</string>
     <string name="engine_threat_check">In check there is no threat search.</string>
     <string name="play_take_back">Take back my last move</string>
     <string name="settings_sound">Sound for moves</string>

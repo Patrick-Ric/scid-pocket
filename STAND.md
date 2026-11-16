@@ -301,6 +301,33 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - Neu aus den Vorbildern: Partie-Menü „Stellung kopieren (FEN)“ / „Stellung einfügen (FEN oder PGN)“
     (Scid vs PC); „Bildschirm anlassen“ während Engine, Abspielen, Spiel (DroidFish/Lichess, Standard an).
 
+- **Runde 16.11. 13 Uhr (Patricks Rückmeldungen + Vorschläge 2,3,5,6,7,9), auf dem Moto G30 geprüft:**
+  - **Vorspielen = reine Vorschau:** ▶ zeigt die Engine-Variante Zug für Zug am Brett (`vm.preview`,
+    eigenes Brett-Bild), Partie unverändert, Engine rechnet die Ausgangsstellung weiter, am Ende zurück;
+    ■ oder Tipp aufs Brett bricht ab. Gerät: Zeit lief 5 s -> 38 s durch, kein „nicht gespeichert“.
+  - **＋ Als Variante:** erster Zug bekommt „[%eval 0.2,32] +0.20/32“ (Bewertung/Tiefe sichtbar im Text).
+  - **Hash:** höchstens halber RAM (`EngineFeatures.maxHashMb`, auch Grenze im UCI-Dialog); zweite
+    Infozeile „Hash 97% von 256 MB · Engine belegt 355 MB (VmRSS aus /proc) · TB-Treffer“. Android teilt
+    nichts heimlich kleiner zu: Stockfish bekommt den Speicher oder bricht ab; daher der RSS-Wert.
+  - **Lesezeichen-Fenster** (Schublade „★ Lesezeichen“, Tab.Bookmarks): Liste, Suchfeld ab 9 Einträgen,
+    ✕ mit Abfrage „Lesezeichen löschen?“.
+  - **Symbole statt Wörter** (Übersetzung in 20 Sprachen): PGN-Schalter [ ] ( ) { } ± ⏱ ↗ !?,
+    Engine-Knöpfe ▶/■/＋, Zurücknehmen ↶; Name per langem Druck (Meldung) und für TalkBack.
+  - **Einstellungen aufgeräumt:** Sprache als Auswahlliste; EINE Schriftgröße (Züge, PGN, Engine
+    gemeinsam, in %); PGN-Schalter als eine Symbolzeile; Abschnitt „Zwischenspeicher“ (Baum n/1000,
+    Cloud Chessdb/Lichess n/5000); Brett (5 Farben als kleine Bretter, Koordinaten an/aus); Ton beim Zug.
+  - Cloud-Kopf zeigt „Cache 219/5000“, Baum-Kopf „Cache n/1000“.
+  - **Engine festhalten** (Scid vs PC Lock, Engine-Menü und Schnelltaste 🔒): Engine bleibt bei der
+    Stellung, Pfeile/Bewertung nur dort, Kopf „🔒 festgehalten bei 4...Nxe4“.
+  - **Bedrohung (Nullzug)** (Menü, Schnelltaste ⚠): andere Seite am Zug, rote Pfeile; nicht im Schach.
+  - **Zurücknehmen** beim Spielen (↶ neben „Spiel beenden“): eigener Zug + Antwort, nie vor den Spielstart.
+  - **Zug-Ton** (`MoveSound.kt`, selbst erzeugte Klicks, Schlagzug kräftiger, USAGE_GAME). Gerät: beide
+    AudioTracks „started“ (dumpsys audio); GEHÖRT HAT ES NIEMAND – Patrick fragen.
+  - **Brettfarben** braun/blau/grün/grau/lila (`BoardTheme`, `LocalBoardStyle`), Koordinaten an/aus.
+    Figurensätze fehlen (nur cburnett eingebaut).
+  - **ECO-Name** der Stellung oben im Züge-Bereich („C67a Spanish: Open Berlin“) aus Scid vs PCs
+    `scid.eco` (Asset, 1 MB; einmal umgerechnet nach files/eco-v1.txt). `chess/Eco.kt`, `EcoTest`.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -318,11 +345,9 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 16.11.2026 mittags)
-0. **Vorschläge an Patrick (16.11. mittags, noch nicht gebaut, auf Antwort warten):** Abfrage bei
-   abweichendem Zug (neue Variante / überschreiben / neue Hauptvariante, Scid vs PC); Engine sperren
-   (Scid vs PC Lock); Bedrohung zeigen (Nullzug); Zugliste als Tabelle; Zurücknehmen beim Spielen;
-   Ton/Vibration; Brett-/Figurenfarben, Koordinaten an/aus; „Aus Fehlern lernen“ nach der Analyse
-   (Lichess); Eröffnungsname der Stellung (ECO). Patrick: „Broadcast kann warten“ – Punkt 3 ruht.
+0. **Offene Vorschläge (Patrick wählte am 16.11. 2,3,5,6,7,9 – erledigt):** Abfrage bei abweichendem Zug
+   (neue Variante / überschreiben / neue Hauptvariante); Zugliste als Tabelle; „Aus Fehlern lernen“;
+   dazu die neuen Vorschläge vom 16.11. 13 Uhr (siehe Ende der Antwort im Chat / unten). Broadcast ruht.
 1. (erledigt: Syzygy mit echten Dateien und Anzeige am Brett, siehe oben)
 2. **Neu bekannt:** Stellung aufbauen fehlt; Endspiel-Stellungen kommen bisher nur per geteiltem PGN mit
    FEN aufs Brett (`am start -a android.intent.action.SEND ... -n .../.MainActivity`).
