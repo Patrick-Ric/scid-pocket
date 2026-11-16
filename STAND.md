@@ -6,7 +6,9 @@ Letzte Änderung: 2026-11-16.
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a mit „Als Nächstes“ zuerst, dann die
 > Einträge „Runde 16.11.“), PLAN.md (vierte Fassung) und ENTSCHEIDUNGEN.md E24/E25. Mach mit der Liste
 > „Als Nächstes“ weiter, selbstständig und ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen
-> nicht doppelt anlegen; vor Behauptungen im Code nachsehen; jede Funktion auf dem Moto G30 auslösen
+> nicht doppelt anlegen; vor Behauptungen im Code nachsehen; jeden geänderten Bildschirm wie ein Nutzer
+> prüfen (auffindbar? nichts abgeschnitten? Sonderfälle wie Matt, leere Liste, offline?) und mit DroidFish,
+> Lichess-App und Scid vs PC abgleichen, bevor du „fertig“ meldest; jede Funktion auf dem Moto G30 auslösen
 > (adb ZT3226NHSC, Hilfe tools/phone.sh; vorher fragen, ob das Handy frei ist, falls es gerade benutzt
 > wird); `./gradlew assembleFast testDebugUnitTest :chess:test` muss grün sein; regelmäßig committen und
 > tools/backup.sh; STAND.md aktuell halten.
