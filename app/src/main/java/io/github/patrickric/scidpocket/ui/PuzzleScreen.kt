@@ -132,8 +132,9 @@ private fun PuzzleHeader(p: PuzzleTrainer, onMenu: () -> Unit, onThemes: () -> U
         }
         // the history always one tap away (Patrick 16.11.: it must be easy to reach)
         val historyText = stringResource(R.string.puzzle_history)
-        IconButton(onClick = { p.showHistory = true }, modifier = Modifier.semantics { contentDescription = historyText }) {
-            Text("🕘", fontSize = 20.sp)
+        IconButton(onClick = { p.showHistory = true }) {
+            // in the colour of the other controls (Patrick 16.11.: fitting the whole design)
+            Icon(AppIcons.History, historyText, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
         }
         PuzzleMenu(p)
     }

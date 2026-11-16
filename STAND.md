@@ -203,7 +203,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     in /sdcard/Download zum Testen).
   - **Aufgabenverlauf** wie Scid vs PC ohne „#“: Thema, Wertung, Zeit, Datum (yy-MM-dd), Versuche;
     grün/rot; Tipp öffnet die Aufgabe ungewertet; Menü ⋮ „Aufgabenverlauf“; `files/puzzles/history.txt`
-    (bis 5000). Zugang: Symbol 🕘 in der Aufgaben-Kopfzeile neben der Wertung (Patrick: leicht
+    (bis 5000). Zugang: Verlaufs-Symbol (Uhr mit Pfeil zurück, `ui/AppIcons.kt`, Hauptfarbe) in der Aufgaben-Kopfzeile neben der Wertung (Patrick: leicht
     zugänglich) und Menü ⋮. Auf dem Handy geprüft: Eintrag erscheint, Tipp lädt die Aufgabe erneut.
   - Analysebrett aus den Aufgaben: zwei Tasten „← Aufgaben“ und „Nächste →“ (direkt zur nächsten
     Aufgabe) statt einer großen. Auf dem Handy geprüft.
