@@ -163,6 +163,27 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - Tests: `@After` stoppt die Engines aller View-Models eines Tests (sonst rechneten alte Engines
     weiter und die Spieltests scheiterten in der vollen Reihe).
 
+- **Runde 16.11. 01 Uhr (Patrick), auf dem Moto G30 geprüft, wo nicht anders gesagt:**
+  - Aufgaben → „Analysebrett“: Titelzeile wird zur deutlichen Taste „← Zurück zu den Aufgaben“; Engine
+    startet sofort mit 2 Varianten, beim Zurück kommt die vorherige Variantenzahl wieder.
+  - Engine-Kopf ohne doppelte Tiefe/Geschwindigkeit; Infozeile unten: langes Drücken = zweizeilig.
+  - **Ponder** im Spiel-Dialog („Engine rechnet in deiner Bedenkzeit mit“): `go ponder` auf den erwarteten
+    Zug, `ponderhit` wenn er kommt (PC-Test `playWithPonder`: Antwort 0,2 s statt 1,5 s), sonst neu
+    rechnen. Status „Du bist am Zug – die Engine rechnet mit“. Gerät steht aus.
+  - **Syzygy:** sucht selbst in syzygy, Syzygy, scid/syzygy, DroidFish/rtb, Download/syzygy,
+    Documents/syzygy; Schublade „Endspieldatenbanken: bis n Steine“; Dialog mit gefundenen Ordnern,
+    Ordner durchklicken, Ausschalten, Hinweis syzygy-tables.info. TB-Gewinne (Stockfish 20000 cp − Züge)
+    als „TB+“/„TB−“. Ohne echte Dateien getestet (keine auf Handy/PC). Offen: Anzeige je Zug am Brett
+    wie DroidFish (tb/Probe.java, eigene C++-Abfrage).
+  - Cloud „Cache leeren“ mit Sicherheitsabfrage.
+  - **Mitgelieferte Basis „Weltmeisterschaften“:** 59 WM-Dateien von pgnmentor.com (Abschnitt World
+    Championships; 9 fehlende am 16.11. nach `/home/pg/Downloads/Schach/pgn/WCC/` geladen), chronologisch,
+    `tools/make-wcc.sh` -> `build/extra-assets/bases/WorldChampionships.s?4`: 2.969 Partien, 428 KB,
+    alle Byte für Byte gleich mit tcscid. Datenbank-Ansicht: Abschnitt „Mitgeliefert“, Kopie nach
+    `files/bases/`. Die beiden Fernschach-Dateien „World Championship 15/28 Final“ NICHT dabei.
+    **Rechte:** pgnmentor: „available for download, completely free“, keine Aussage zur Weitergabe -> vor
+    einer Veröffentlichung klären.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

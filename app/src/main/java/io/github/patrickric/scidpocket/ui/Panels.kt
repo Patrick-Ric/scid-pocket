@@ -725,6 +725,17 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             var choose by remember { mutableStateOf(false) }
+            // clearing throws away what was asked from the servers: ask first (Patrick 16.11.)
+            var askClear by remember { mutableStateOf(false) }
+            if (askClear) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { askClear = false },
+                    title = { Text(stringResource(R.string.cloud_clear_title)) },
+                    text = { Text(stringResource(R.string.cloud_clear_ask)) },
+                    confirmButton = { TextButton(onClick = { askClear = false; c.clearCache() }) { Text(stringResource(R.string.cloud_clear_yes)) } },
+                    dismissButton = { TextButton(onClick = { askClear = false }) { Text(stringResource(R.string.cancel)) } },
+                )
+            }
             Box(Modifier.weight(1f)) {
                 val date = if (c.statusTime > 0) java.text.SimpleDateFormat("yyyy.MM.dd", java.util.Locale.ROOT).format(java.util.Date(c.statusTime * 1000)) else ""
                 val status = when (c.status) {
@@ -765,7 +776,7 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         )
                     }
                     HorizontalDivider()
-                    DropdownMenuItem(text = { Text(stringResource(R.string.cloud_clear, c.cacheCount)) }, onClick = { choose = false; c.clearCache() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.cloud_clear, c.cacheCount)) }, onClick = { choose = false; askClear = true })
                     Text(
                         stringResource(R.string.cloud_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
                         style = MaterialTheme.typography.bodySmall, color = dim,

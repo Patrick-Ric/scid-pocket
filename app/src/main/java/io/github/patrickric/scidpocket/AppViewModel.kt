@@ -151,6 +151,35 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         puzzles.start()
     }
 
+    // ---- bases that come with the app (assets/bases, tools/make-wcc.sh)
+
+    /** Base names (without .si4) in the assets. */
+    val bundledBases: List<String> = try {
+        app.assets.list("bases")?.filter { it.endsWith(".si4") }?.map { it.removeSuffix(".si4") }?.sorted() ?: emptyList()
+    } catch (e: Exception) { emptyList() }
+
+    /** Opens a base that comes with the app; it is copied to the app's folder the first time. */
+    fun openBundledBase(name: String) {
+        viewModelScope.launch {
+            try {
+                val dir = File(getApplication<Application>().filesDir, "bases").apply { mkdirs() }
+                withContext(Dispatchers.IO) {
+                    for (ext in listOf(".si4", ".sg4", ".sn4")) {
+                        val f = File(dir, name + ext)
+                        val size = getApplication<Application>().assets.open("bases/$name$ext").use { it.available().toLong() }
+                        if (f.length() == size) continue
+                        val tmp = File(dir, "$name$ext.tmp")
+                        getApplication<Application>().assets.open("bases/$name$ext").use { inp -> tmp.outputStream().use { inp.copyTo(it) } }
+                        tmp.renameTo(f)
+                    }
+                }
+                openDatabase(File(dir, "$name.si4"))
+            } catch (e: Exception) {
+                message = UiMessage(R.string.error_open, e.message ?: e.toString())
+            }
+        }
+    }
+
     /** The board shows a puzzle for analysis: one tap leads back to the puzzles (Patrick 15.11.). */
     var analysingPuzzle by mutableStateOf(false)
 

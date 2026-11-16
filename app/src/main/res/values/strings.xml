@@ -292,4 +292,10 @@
     <string name="syzygy_where">Syzygy files (.rtbw, .rtbz) are free, e.g. at syzygy-tables.info; all endgames with up to 5 pieces need almost 1 GB. Copy them to the phone, e.g. into a folder "syzygy": the app finds them by itself. The engine then plays and evaluates these endgames perfectly (shown as TB+ / TB−).</string>
     <string name="drawer_syzygy">Tablebases: up to %1$d pieces</string>
     <string name="drawer_syzygy_none">Tablebases (Syzygy): none</string>
+    <string name="cloud_clear_title">Clear the cache?</string>
+    <string name="cloud_clear_ask">All positions received from chessdb.cn and Lichess are deleted. The positions that come with the app stay.</string>
+    <string name="cloud_clear_yes">Clear</string>
+    <string name="bundled_title">Comes with the app</string>
+    <string name="bundled_wcc">World championships</string>
+    <string name="bundled_wcc_info">All matches 1886–2024 and the FIDE knock-out championships, 2,969 games</string>
 </resources>

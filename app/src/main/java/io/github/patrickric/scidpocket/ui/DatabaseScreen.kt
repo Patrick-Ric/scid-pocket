@@ -111,6 +111,13 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
     }
     // weight(1f): the list gets the height that is left below the header, not the whole screen.
     LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+        if (vm.bundledBases.isNotEmpty()) {
+            item(key = "h-bundled") { SectionTitle(stringResource(R.string.bundled_title)) }
+            items(vm.bundledBases, key = { "x:$it" }) { name ->
+                val label = if (name == "WorldChampionships") stringResource(R.string.bundled_wcc) else name
+                FileRow("🏆", label, stringResource(R.string.bundled_wcc_info), enabled = true) { vm.openBundledBase(name) }
+            }
+        }
         if (vm.recent.isNotEmpty()) {
             item(key = "h-recent") { SectionTitle(stringResource(R.string.recent_title)) }
             items(vm.recent, key = { "r:$it" }) { path ->

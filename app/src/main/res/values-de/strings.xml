@@ -291,4 +291,10 @@
     <string name="syzygy_where">Syzygy-Dateien (.rtbw, .rtbz) gibt es kostenlos, z. B. bei syzygy-tables.info; alle Endspiele bis 5 Steine brauchen knapp 1 GB. Aufs Handy kopieren, z. B. in einen Ordner "syzygy": Die App findet sie von selbst. Die Engine spielt und bewertet diese Endspiele dann fehlerlos (Anzeige TB+ / TB−).</string>
     <string name="drawer_syzygy">Endspieldatenbanken: bis %1$d Steine</string>
     <string name="drawer_syzygy_none">Endspieldatenbanken (Syzygy): keine</string>
+    <string name="cloud_clear_title">Cache leeren?</string>
+    <string name="cloud_clear_ask">Alle von chessdb.cn und Lichess abgefragten Stellungen werden gelöscht. Die mit der App gelieferten Stellungen bleiben.</string>
+    <string name="cloud_clear_yes">Leeren</string>
+    <string name="bundled_title">Mitgeliefert</string>
+    <string name="bundled_wcc">Weltmeisterschaften</string>
+    <string name="bundled_wcc_info">Alle Wettkämpfe 1886–2024 und die FIDE-K.-o.-Meisterschaften, 2.969 Partien</string>
 </resources>

@@ -22,3 +22,6 @@ cp "$BOOKS"/gm2600.bin "$BOOKS"/Elo2400.bin "$BOOKS"/Performance.bin "$BOOKS"/va
 # the chessdb.cn positions that come with Scid vs PC (offline part of the cloud panel)
 cp "$BOOKS"/cloud.dat build/extra-assets/books/
 ls -l build/extra-assets/books
+
+# the base of the world championships (also in build/extra-assets)
+tools/make-wcc.sh
