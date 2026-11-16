@@ -1,17 +1,18 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-16 (vormittags).
+Letzte Änderung: 2026-11-16, 13 Uhr (Übergabe).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
-> Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a mit „Als Nächstes“ zuerst, dann die
-> Einträge „Runde 16.11.“), PLAN.md (vierte Fassung) und ENTSCHEIDUNGEN.md E24/E25. Mach mit der Liste
-> „Als Nächstes“ weiter, selbstständig und ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen
-> nicht doppelt anlegen; vor Behauptungen im Code nachsehen; jeden geänderten Bildschirm wie ein Nutzer
-> prüfen (auffindbar? nichts abgeschnitten? Sonderfälle wie Matt, leere Liste, offline?) und mit DroidFish,
-> Lichess-App und Scid vs PC abgleichen, bevor du „fertig“ meldest; jede Funktion auf dem Moto G30 auslösen
-> (adb ZT3226NHSC, Hilfe tools/phone.sh; vorher fragen, ob das Handy frei ist, falls es gerade benutzt
-> wird); `./gradlew assembleFast testDebugUnitTest :chess:test` muss grün sein; regelmäßig committen und
-> tools/backup.sh; STAND.md aktuell halten.
+> Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
+> Einträge „Runde 16.11.“ bis „13 Uhr“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
+> weiter, selbstständig, ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen-Bildschirm zeigt
+> ALLE Optionen (an Ort und Stelle zusätzlich, ein gespeicherter Wert); Symbole statt Wörter auf Knöpfen
+> (Name per langem Druck, wegen 20 Sprachen); vor Behauptungen im Code nachsehen; jeden geänderten
+> Bildschirm wie ein Nutzer prüfen und mit DroidFish, Lichess-App, Scid vs PC abgleichen; jede Funktion
+> auf dem Moto G30 auslösen (adb ZT3226NHSC, tools/phone.sh, FLIP=1 bei gedrehtem Brett; vorher fragen,
+> ob das Handy frei ist; den Bildschirm nie selbst ausschalten, er ist PIN-gesperrt); Internet am Handy
+> über gnirehtet; `./gradlew assembleFast testDebugUnitTest :chess:test` muss grün sein; regelmäßig
+> committen und tools/backup.sh; STAND.md aktuell halten.
 
 Sicherung: `tools/backup.sh` schreibt Git-Bündel und Archiv nach `/home/pg/Projekte/schach-android-backup/`.
 **Neuer Rechner / leeres build/:** zuerst `tools/make-puzzles.sh` (Aufgaben, Bücher, cloud.dat, ruft auch
@@ -344,23 +345,21 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Stand 16.11.2026 mittags)
-0. **Offene Vorschläge (Patrick wählte am 16.11. 2,3,5,6,7,9 – erledigt):** Abfrage bei abweichendem Zug
-   (neue Variante / überschreiben / neue Hauptvariante); Zugliste als Tabelle; „Aus Fehlern lernen“;
-   dazu die neuen Vorschläge vom 16.11. 13 Uhr (siehe Ende der Antwort im Chat / unten). Broadcast ruht.
-1. (erledigt: Syzygy mit echten Dateien und Anzeige am Brett, siehe oben)
-2. **Neu bekannt:** Stellung aufbauen fehlt; Endspiel-Stellungen kommen bisher nur per geteiltem PGN mit
-   FEN aufs Brett (`am start -a android.intent.action.SEND ... -n .../.MainActivity`).
-3. **Lichess Broadcast (E24 Punkt 3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit
-   Speichern von Partien/Turnieren in eine si4-Basis wie in Scid vs PC. Internet am Handy: gnirehtet.
-4. **Weiteres für ein vollständiges Programm (E24 Punkt 17):** Stellung aufbauen, Zeitgraph aus [%clk],
-   Querformat, Töne, Symbol, README, weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichen
-   „# ====== AI translated ======“). (Kommentar-/NAG-Editor und Varianten: erledigt.)
-5. **Aufgaben:** Übersicht/Statistik, Serie und Sturm (wie Lichess); evtl. Mehrfachauswahl von Themen.
-6. Kleinigkeiten: Weiter-/Suchen-Taste der Bildschirmtastatur in der Suche auf dem Gerät prüfen;
-   Partienzahl „2969 Partien“ ohne Tausenderpunkt; Cloud-Bereich zeigt beim Spielen gegen die Engine
-   die besten Züge (Lichess/DroidFish verbergen Hilfen im Spiel – Patrick fragen?). Endspiel-Hinweise am
-   Brett sind im Spiel schon aus; der Bereich „Endspiel“ selbst bleibt wählbar.
+### Als Nächstes (Stand 16.11.2026, 13 Uhr – Übergabe)
+1. **Patrick fragen:** Ist der Zug-Ton hörbar und angenehm? (nur technisch belegt)
+2. **Vorschläge vom 16.11. 13 Uhr, Patrick hat noch nicht gewählt** – ihn zuerst fragen:
+   1) Abfrage bei abweichendem Zug (neue Variante / überschreiben / neue Hauptvariante, Scid vs PC);
+   2) Zugliste als Tabelle; 3) „Aus Fehlern lernen“ nach der Analyse (Lichess); 4) Spieler-Info wie
+   Scid vs PC (Bilanz, Elo-Verlauf, Eröffnungen); 5) Pfeile/Felder selbst zeichnen ([%cal]/[%csl]);
+   6) Stellung als Bild/GIF teilen; 7) Figurensätze + helles/dunkles Design wählbar; 8) Blindspiel
+   (Brett verbergen); 9) Zeitgraph aus [%clk], Stellung aufbauen.
+3. Weiter aus PLAN.md: Stellung aufbauen, Zeitgraph, Querformat, Symbol, README, weitere Sprachen
+   (KI-Übersetzung, „# ====== AI translated ======“), Aufgaben-Statistik/Serie/Sturm.
+4. **Lichess Broadcast ruht** (Patrick: „kann warten / höchstens klein“); ungetesteter Entwurf auf Zweig
+   `broadcast-entwurf` (bacdc2f).
+5. Kleinigkeiten: Partienzahl „2969 Partien“ ohne Tausenderpunkt; Cloud-Bereich zeigt beim Spielen
+   gegen die Engine die besten Züge (Patrick fragen, ob ausblenden); Tastatur-Taste „Suchen“ im Feld
+   Ereignis auf dem Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 
