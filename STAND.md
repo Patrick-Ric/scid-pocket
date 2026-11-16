@@ -1,10 +1,10 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-16, ca. 16:45 (Pause, Patrick).
+Letzte Änderung: 2026-11-16, ca. 23:45.
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
-> Einträge „Runde 16.11.“ bis „16 Uhr“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
+> Einträge „Runde 16.11.“ bis „abends“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
 > weiter, selbstständig, ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen-Bildschirm zeigt
 > ALLE Optionen (an Ort und Stelle zusätzlich, ein gespeicherter Wert); Symbole statt Wörter auf Knöpfen
 > (Name per langem Druck, wegen 20 Sprachen); vor Behauptungen im Code nachsehen; jeden geänderten
@@ -359,11 +359,31 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     graphs.tcl (GuessIncrement, ClockTimes): `MoveTimesTest` gegen seine 2199 Broadcast-Partien
     (scid-bench/timegraph2/data) alle gleich. Abweichung mit Absicht: fehlende [%clk] lassen nur diesen und
     den nächsten Zug derselben Seite leer (Tcl bricht dort ab). Gerät: alle drei Ansichten, Sprünge geprüft.
-  - **Figurensätze + Design: GEBAUT, NUR AM PC GEPRÜFT** (Pause): AndroidSVG 1.4 (wie DroidFish), 16 SVG-Sätze
+  - **Figurensätze + Design** (abends auf dem G30 geprüft, siehe Runde abends): AndroidSVG 1.4 (wie DroidFish), 16 SVG-Sätze
     von DroidFish in `app/src/main/assets/pieces/` (596 KB), `ui/PieceSets.kt` (Bilder je Feldgröße, wie
     DroidFishs PieceSet), cburnett bleibt eingebaut (Vektor). Einstellungen > Brett: Figuren als Springer-
     Paare zum Antippen (Name per langem Druck), Design Wie das System / Hell / Dunkel (prefs themeMode,
     Statusleisten-Symbole passen sich an). Test `ScreenshotTest.pieceSetsAndDesign` (merida geprüft).
+
+- **Runde 16.11. abends (Patricks Antworten: Zug-Ton hörbar; Cloud beim Spielen ausblenden; „Statusleiste“
+  = Engine-Status/Infozeile, also so richtig gebaut), auf dem Moto G30 geprüft:**
+  - Figurensätze: Auswahl in Einstellungen > Brett (Springer-Paare, Name per langem Druck), merida am Brett,
+    großes Bild beim Ziehen scharf. Design Hell/Dunkel/Wie das System umgeschaltet, Statusleisten-Symbole
+    passen sich an. Danach zurückgestellt (cburnett, System). APK jetzt 12,7 MB (+AndroidSVG, +596 KB Sätze).
+  - Cloud- UND Endspiel-Bereich beim Spielen gegen die Engine ausgeblendet (Hinweistext, keine Cloud-Abfrage);
+    nach „Spiel beenden“ wieder da. Gerät geprüft.
+  - **Stellung aufbauen** (PLAN 4; Lichess-App board_editor + DroidFish EditBoard): `ui/SetupScreen.kt`,
+    Tab.Setup, Zugang Schublade „Stellung aufbauen“ und Partiemenü. Figurenleiste über und unter dem Brett
+    (Hand, K D T L S B, Papierkorb; Farbe unten = Farbe unten am Brett), Tippen setzt (gleiche Figur nochmal =
+    weg), Ziehen verschiebt jede Figur (BoardView `dragAny`), vom Brett ziehen entfernt. Am Zug ♔/♚, Rochade
+    je Farbe (nur wählbar, wenn König und Turm stehen), en passant nur wenn ein Schlag möglich ist. Prüfung
+    `chess/BoardSetup.kt` (Könige, Bauern auf 1./8. Reihe, zu viele Figuren, Seite nicht am Zug im Schach) mit
+    deutschen Meldungen, FEN darunter (markierbar). Menü: Grundstellung, Brett leeren, Stellung der Partie,
+    Brett drehen, FEN kopieren, FEN einfügen. ✓ = neue Partie ab dieser Stellung (fragt bei Ungespeichertem),
+    ✕ = zurück. Tests `BoardSetupTest`, `ScreenshotTest.setupPosition`. Gerät: geleert, Könige/Dame gesetzt,
+    Dame gezogen (Meldung „steht im Schach“, ✓ verweigert), vom Brett gezogen, Turm h1 + O-O, Schwarz am
+    Zug, ✓ -> Partie mit FEN `4k3/8/8/8/8/8/8/4K2R b K - 0 1`. Hinweis: Ziehen bis in die Navigationsleiste
+    des Systems wird dort abgebrochen (Figur bleibt auf dem letzten Feld) – vom Brett in die Figurenleiste ziehen.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
@@ -381,21 +401,15 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Stand 16.11.2026, ca. 16:45 – Pause)
-1. **Figurensätze + Design fertig prüfen:** Bilder `app/build/shots/pieces-*.png`, `design-dark.png`,
-   `settings-design.png` ansehen (alpha, leipzig, chesscases, dunkles Design, Einstellungen noch NICHT
-   angesehen); volle Reihe `./gradlew assembleFast testDebugUnitTest :chess:test` (seit dem Figuren-Umbau
-   nicht gelaufen); APK aufs G30, jeden Satz und Hell/Dunkel/System auslösen, Ziehen (großes Bild beim
-   Ziehen), Umwandlungsdialog, Aufgaben-Brett. Danach mit DroidFish/Lichess abgleichen (Lichess: Design
-   und Brett in einem Bildschirm mit Vorschau).
-2. Infozeilen-Umbruch („Zeit 1 s“ zusammenhalten) auf dem Gerät ansehen.
-3. **Patrick fragen:** Zug-Ton hörbar/angenehm? Cloud-Bereich beim Spielen gegen die Engine ausblenden?
-   „Statusleiste“ = Engine-Status/Infozeile (so gebaut) oder etwas anderes?
-4. Weiter aus PLAN.md: Stellung aufbauen, Querformat, Symbol, README, weitere Sprachen (KI-Übersetzung,
+### Als Nächstes (Stand 16.11.2026, ca. 23:45)
+1. Weiter aus PLAN.md: Querformat, App-Symbol, README, weitere Sprachen (KI-Übersetzung,
    „# ====== AI translated ======“), Aufgaben-Statistik/Serie/Sturm.
-5. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
-6. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem
-   Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen.
+2. Stellung aufbauen: noch offen Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1), Figur aus der
+   Leiste aufs Brett ziehen (Lichess kann das; hier nur Tippen).
+3. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
+4. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem
+   Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen; Infozeilen-Umbruch („Zeit 1 s“)
+   bei großer Schrift auf dem Gerät ansehen.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 

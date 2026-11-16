@@ -28,6 +28,10 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
 | Partieanalyse als Vordergrunddienst (Bildschirm aus) | – | ja |
 | Zug bearbeiten: Kommentar, Bewertung (NAG), Varianten hochstufen/löschen, ab hier löschen | 17 | ja |
 | Syzygy: Engine, Bereich „Endspiel“, farbige Zielfelder am Brett (DroidFish) | Patrick 15./16.11. | ja (3-4 Steine) |
+| Zeitgraph und Zeit+Bewertung (Rechnung wie Patricks Scid-vs-PC-Patch) | 16, Patrick 16.11. | ja |
+| DroidFish: Züge einfügen, Menü „Partie bearbeiten“ (Langdruck PGN), Varianten verwerfen | Patrick 16.11. | ja |
+| Figurensätze (DroidFish, AndroidSVG), Design hell/dunkel | Patrick 16.11. | ja |
+| Stellung aufbauen (Lichess-Editor) | 17 | ja |
 
 ## Offen, in dieser Reihenfolge
 1. (erledigt 16.11.: Syzygy mit echten Dateien, Anzeige am Brett)
@@ -35,8 +39,7 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
    von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
 3. (erledigt 16.11.: Partieanalyse als Vordergrunddienst)
 4. **Weiteres für ein vollständiges Programm (17):**
-   Stellung aufbauen, einfache Suche in der
-   Partieliste (Spieler, Ereignis), Zeitgraph aus [%clk], Querformat, Töne, Symbol, README,
+   (erledigt: Stellung aufbauen, Suche, Zeitgraph, Töne) Querformat, Symbol, README,
    weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichnung „AI translated“).
 5. Aufgaben: Übersicht/Statistik, Serie und Sturm (wie Lichess).
 6. (erledigt 16.11.: Endspieldatenbanken nur Syzygy – Engine, Bereich „Endspiel“, Anzeige am Brett)
