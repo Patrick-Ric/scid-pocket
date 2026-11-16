@@ -445,6 +445,12 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
 
 // ---------------------------------------------------------------------------- move list
 
+/** Colours of the move assessments as on Lichess: !! teal, ! green, !? pink, ?! blue, ? orange, ?? red. */
+internal val NAG_BADGE = mapOf(
+    3 to Color(0xFF168226), 1 to Color(0xFF22AC38), 5 to Color(0xFFC54AB8),
+    6 to Color(0xFF3D9AD1), 2 to Color(0xFFE69F00), 4 to Color(0xFFDB3031),
+)
+
 internal val NAG_TEXT = mapOf(
     1 to "!", 2 to "?", 3 to "!!", 4 to "??", 5 to "!?", 6 to "?!", 7 to "□",
     10 to "=", 13 to "∞", 14 to "⩲", 15 to "⩱", 16 to "±", 17 to "∓", 18 to "+−", 19 to "−+",
@@ -526,8 +532,14 @@ private fun buildMoveText(
                 withStyle(style) {
                     if (white || forceNumber) append(number)
                     append(if (figurines) figurine(n.san) else n.san)
-                    for (nag in n.nags) {
-                        val t = NAG_TEXT[nag] ?: "$$nag"
+                }
+                for (nag in n.nags) {
+                    val t = NAG_TEXT[nag] ?: "$$nag"
+                    val badge = NAG_BADGE[nag]
+                    if (badge != null) {
+                        // move assessments as small coloured plates (Patrick 16.11.: "??" alone looked poor)
+                        withStyle(SpanStyle(color = Color.White, background = badge, fontWeight = FontWeight.Bold)) { append("\u2009" + t + "\u2009") }
+                    } else withStyle(style) {
                         if (t.length > 1 && t[0] == '$') append(' ')
                         append(t)
                     }

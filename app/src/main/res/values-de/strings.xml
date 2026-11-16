@@ -149,7 +149,7 @@
     <string name="menu_play">Gegen die Engine spielen …</string>
     <string name="menu_engine_options">Engine-Einstellungen (UCI)</string>
     <string name="annotate_title">Partie analysieren</string>
-    <string name="annotate_text">Die Engine bewertet jeden Zug der Hauptlinie, markiert Ungenauigkeiten (?!), Fehler (?) und Patzer (??) wie Lichess und fügt bei Fehlern die bessere Fortsetzung als Variante ein.</string>
+    <string name="annotate_text">Die Engine bewertet jeden Zug der Hauptlinie rückwärts (vom letzten Zug zum ersten, wie Scid vs PC; so hilft der Hash-Speicher), markiert Ungenauigkeiten (?!), Fehler (?) und Patzer (??) wie Lichess und fügt bei Fehlern die bessere Fortsetzung als Variante ein. Zeit je Zug:</string>
     <string name="annotate_start">Analysieren</string>
     <string name="annotate_running">Partie wird analysiert … %1$d %%</string>
     <string name="annotate_done">Analyse fertig: %1$d Züge markiert.</string>
@@ -180,7 +180,6 @@
     <string name="play_engine_lost_time">Die Zeit der Engine ist abgelaufen – du hast gewonnen!</string>
     <string name="graph_empty">Diese Partie hat noch keine Bewertungen. Die Analyse trägt sie ein; danach zeigt der Graph den Verlauf und die Genauigkeit.</string>
     <string name="graph_accuracy">Genauigkeit %1$.1f %%</string>
-    <string name="graph_mistakes">\?! %1$d   ? %2$d   ?? %3$d</string>
     <string name="pgn_copy">Kopieren</string>
     <string name="pgn_paste">Einfügen</string>
     <string name="pgn_share">Teilen</string>
@@ -352,4 +351,16 @@
     <string name="tb_castling">Rochade ist noch möglich – solche Stellungen stehen nicht in den Endspieldatenbanken.</string>
     <string name="tb_unknown">Die Endspieldatenbanken sagen zu dieser Stellung nichts (Dateien fehlen?).</string>
     <string name="tb_hint">DTZ: Halbzüge bis zum nächsten Schlagen oder Bauernzug. Mit „Am Brett“ zeigen die Zielfelder einer angetippten Figur Gewinn (grün), Remis (grau) oder Verlust (rot).</string>
+    <string name="settings_replay">Automatisch abspielen: Zeit je Zug</string>
+    <string name="settings_quick_buttons">Schnelltasten neben ⏮ ◀ ▶ ⏭</string>
+    <string name="settings_quick_button">Taste %1$d</string>
+    <string name="quick_arrow_colors">Pfeilfarben umschalten</string>
+    <string name="settings_arrows">Engine-Pfeile</string>
+    <string name="settings_annotate">Partie analysieren: Zeit je Zug</string>
+    <string name="settings_tb_board">Gewinn/Remis/Verlust am Brett zeigen</string>
+    <string name="settings_tb_board_text">Beim Antippen einer Figur werden ihre Zielfelder gefärbt (wie DroidFish). Nicht beim Spielen gegen die Engine.</string>
+    <string name="judgement_blunder">Patzer</string>
+    <string name="judgement_mistake">Fehler</string>
+    <string name="judgement_inaccuracy">Ungenauigkeit</string>
+    <string name="graph_better">Besser war %1$s.</string>
 </resources>

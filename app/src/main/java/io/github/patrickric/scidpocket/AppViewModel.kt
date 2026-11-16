@@ -462,9 +462,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     fun startAutoplay(seconds: Float) {
+        changeAutoplaySeconds(seconds)
+        if (!autoplay) toggleAutoplay()
+    }
+
+    /** Time per move for "Analyse game" (Patrick 16.11.: 0.01 to 5 s), remembered for the next time. */
+    var annotateSeconds by mutableStateOf(prefs.getFloat("annotateSeconds", 1f))
+        private set
+
+    fun changeAnnotateSeconds(seconds: Float) {
+        annotateSeconds = seconds
+        prefs.edit().putFloat("annotateSeconds", seconds).apply()
+    }
+
+    /** Time per move for automatic replay (dialog "Play automatically" and the settings: one value). */
+    fun changeAutoplaySeconds(seconds: Float) {
         autoplaySeconds = seconds.coerceIn(0.2f, 60f)
         prefs.edit().putFloat("autoplaySeconds", autoplaySeconds).apply()
-        if (!autoplay) toggleAutoplay()
     }
     private var autoplayJob: Job? = null
 

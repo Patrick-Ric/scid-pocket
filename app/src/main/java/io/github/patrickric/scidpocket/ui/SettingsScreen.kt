@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -17,9 +18,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.patrickric.scidpocket.AppViewModel
@@ -41,18 +45,135 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
                 vm.language,
             ) { if (it != vm.language) onLanguage(it) }
 
+            // Patrick 16.11.: every option is here again, also those that can be changed where they
+            // are used (the same stored value; e.g. replay time also in the dialog "Play automatically").
             Section(R.string.settings_moves)
             SwitchRow(R.string.settings_quick_moves, R.string.settings_quick_moves_text, vm.quickMoves) { vm.toggleQuickMoves() }
+            SwitchRow(R.string.menu_figurines, null, vm.figurines) { vm.toggleFigurines() }
+
+            Section(R.string.settings_replay)
+            Chips(listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f).map { it to secondsText(it) }, vm.autoplaySeconds) { vm.changeAutoplaySeconds(it) }
+
+            Section(R.string.settings_quick_buttons)
+            for (slot in 1..2) {
+                ChoiceRow(
+                    stringResource(R.string.settings_quick_button, slot),
+                    io.github.patrickric.scidpocket.QuickAction.entries.map { it to stringResource(quickName(it)) },
+                    if (slot == 1) vm.quick1 else vm.quick2,
+                ) { vm.setQuick(slot, it) }
+            }
+
+            val e = vm.engine
+            Section(R.string.panel_engine)
+            Label(stringResource(R.string.settings_lines))
+            Chips((1..io.github.patrickric.scidpocket.EngineFeatures.MAX_LINES).map { it to it.toString() }, e.multiPv) { e.changeMultiPv(it) }
+            Label(stringResource(R.string.settings_arrows))
+            Chips(
+                listOf(
+                    io.github.patrickric.scidpocket.ArrowMode.Off to stringResource(R.string.arrows_off),
+                    io.github.patrickric.scidpocket.ArrowMode.Relative to stringResource(R.string.arrows_relative),
+                    io.github.patrickric.scidpocket.ArrowMode.Absolute to stringResource(R.string.arrows_absolute),
+                ),
+                e.arrowMode,
+            ) { e.changeArrowMode(it) }
+            Label(stringResource(R.string.arrow_labels))
+            Chips(io.github.patrickric.scidpocket.ArrowLabel.entries.map { it to stringResource(arrowLabelName(it)) }, e.arrowLabel) { e.changeArrowLabel(it) }
+            SwitchRow(R.string.engine_wrap_lines, null, e.wrapLines) { e.toggleWrapLines() }
+            Label(stringResource(R.string.settings_annotate))
+            Chips(ANNOTATE_SECONDS.map { it to secondsText(it) }, vm.annotateSeconds) { vm.changeAnnotateSeconds(it) }
+            androidx.compose.material3.OutlinedButton(onClick = { e.loadEngineInfo(); vm.dialog = io.github.patrickric.scidpocket.Dialog.EngineOptions }) {
+                Text(stringResource(R.string.menu_engine_options))
+            }
+
+            Section(R.string.panel_tablebase)
+            val (tbFiles, tbPieces) = e.syzygyStatus
+            androidx.compose.material3.OutlinedButton(onClick = { vm.dialog = io.github.patrickric.scidpocket.Dialog.Syzygy }) {
+                Text(if (tbFiles > 0) stringResource(R.string.drawer_syzygy, tbPieces) else stringResource(R.string.drawer_syzygy_none))
+            }
+            SwitchRow(R.string.settings_tb_board, R.string.settings_tb_board_text, vm.tablebase.boardHints) { vm.tablebase.toggleBoardHints() }
+
+            Section(R.string.book_choose)
+            val books = remember(vm.books.selected) { vm.books.available(listOf(vm.dbPath?.let { java.io.File(it).parentFile })) }
+            Chips(books.map { it to vm.books.label(it) }, vm.books.selected) { vm.selectBook(it) }
+            androidx.compose.material3.TextButton(onClick = { vm.pickBook?.invoke() }) { Text(stringResource(R.string.book_import)) }
+
+            val c = vm.cloud
+            Section(R.string.panel_cloud)
+            Chips(io.github.patrickric.scidpocket.CloudSource.entries.map { it to it.label }, c.source) { c.changeSource(it) }
+            SwitchRow(R.string.cloud_online, null, c.online) { c.toggleOnline() }
+            Label(stringResource(R.string.cloud_max_age))
+            Chips(listOf(1, 30, 365).map { it to pluralStringResource(R.plurals.cloud_days, it, it) }, c.maxAgeDays) { c.changeMaxAge(it) }
+
+            val p = vm.puzzles
+            Section(R.string.tab_puzzles)
+            Label(stringResource(R.string.puzzle_difficulty))
+            Chips(io.github.patrickric.scidpocket.puzzle.Difficulty.entries.map { it to stringResource(it.label) }, p.difficulty) { p.changeDifficulty(it) }
+            SwitchRow(R.string.puzzle_jump_next, null, p.jumpNext) { p.toggleJumpNext() }
 
             Section(R.string.settings_about)
             val core = remember { try { ScidDatabase.coreVersion } catch (t: Throwable) { t.toString() } }
             Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.scid_core, core), style = MaterialTheme.typography.bodyMedium)
-            val e = vm.engine
             if (e.engineName.isNotEmpty()) Text(e.engineName, style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.settings_license), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 24.dp))
         }
     }
+}
+
+/** Times per move for "Analyse game" (Patrick 16.11.). */
+internal val ANNOTATE_SECONDS = listOf(0.01f, 0.1f, 0.5f, 1f, 2f, 5f)
+
+/** "0,01 s", "0,5 s", "2 s" (no trailing zeros). */
+@Composable
+internal fun secondsText(s: Float): String {
+    val nf = java.text.NumberFormat.getNumberInstance(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
+    nf.maximumFractionDigits = 2
+    return nf.format(s.toDouble()) + " s"
+}
+
+/** Plain name of a quick action (without its state), for choosing it. */
+internal fun quickName(a: io.github.patrickric.scidpocket.QuickAction): Int = when (a) {
+    io.github.patrickric.scidpocket.QuickAction.Arrows -> R.string.quick_arrows
+    io.github.patrickric.scidpocket.QuickAction.ArrowLabels -> R.string.arrow_labels
+    io.github.patrickric.scidpocket.QuickAction.ArrowColors -> R.string.quick_arrow_colors
+    io.github.patrickric.scidpocket.QuickAction.Autoplay -> R.string.quick_autoplay
+    io.github.patrickric.scidpocket.QuickAction.Flip -> R.string.flip_board
+    io.github.patrickric.scidpocket.QuickAction.Figurines -> R.string.menu_figurines
+    io.github.patrickric.scidpocket.QuickAction.QuickMoves -> R.string.settings_quick_moves
+    io.github.patrickric.scidpocket.QuickAction.Annotate -> R.string.menu_annotate
+    io.github.patrickric.scidpocket.QuickAction.Play -> R.string.menu_play
+    io.github.patrickric.scidpocket.QuickAction.Bookmark -> R.string.menu_bookmark
+}
+
+/** "Label: value ▾" in one line; a tap opens the list of choices. */
+@Composable
+private fun <T> ChoiceRow(label: String, choices: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                (choices.firstOrNull { it.first == selected }?.second ?: "") + " ▾",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for ((value, text) in choices) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text((if (value == selected) "● " else "○ ") + text) },
+                    onClick = { open = false; onSelect(value) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Label(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
 }
 
 @Composable

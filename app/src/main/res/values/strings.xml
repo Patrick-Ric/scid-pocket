@@ -150,7 +150,7 @@
     <string name="menu_play">Play against the engine …</string>
     <string name="menu_engine_options">Engine settings (UCI)</string>
     <string name="annotate_title">Analyse game</string>
-    <string name="annotate_text">The engine scores every move of the main line, marks inaccuracies (?!), mistakes (?) and blunders (??) as Lichess does, and adds the better line as a variation for mistakes.</string>
+    <string name="annotate_text">The engine scores every move of the main line backwards (from the last move to the first, as Scid vs PC does; so the hash table helps), marks inaccuracies (?!), mistakes (?) and blunders (??) as Lichess does, and adds the better line as a variation for mistakes. Time per move:</string>
     <string name="annotate_start">Analyse</string>
     <string name="annotate_running">Analysing the game … %1$d %%</string>
     <string name="annotate_done">Analysis finished: %1$d moves marked.</string>
@@ -181,7 +181,6 @@
     <string name="play_engine_lost_time">The engine ran out of time – you won!</string>
     <string name="graph_empty">This game has no scores yet. The analysis adds them; then the graph shows the course of the game and the accuracy.</string>
     <string name="graph_accuracy">Accuracy %1$.1f %%</string>
-    <string name="graph_mistakes">\?! %1$d   ? %2$d   ?? %3$d</string>
     <string name="pgn_copy">Copy</string>
     <string name="pgn_paste">Paste</string>
     <string name="pgn_share">Share</string>
@@ -353,4 +352,16 @@
     <string name="tb_castling">Castling is still possible – the tablebases do not cover such positions.</string>
     <string name="tb_unknown">The tablebases say nothing about this position (files missing?).</string>
     <string name="tb_hint">DTZ: half moves to the next capture or pawn move. With “On the board”, the target squares of a picked-up piece show win (green), draw (grey) or loss (red).</string>
+    <string name="settings_replay">Automatic replay: time per move</string>
+    <string name="settings_quick_buttons">Quick buttons next to ⏮ ◀ ▶ ⏭</string>
+    <string name="settings_quick_button">Button %1$d</string>
+    <string name="quick_arrow_colors">Switch arrow colours</string>
+    <string name="settings_arrows">Engine arrows</string>
+    <string name="settings_annotate">Analyse game: time per move</string>
+    <string name="settings_tb_board">Show win/draw/loss on the board</string>
+    <string name="settings_tb_board_text">When a piece is picked up, its target squares are coloured (DroidFish). Not while playing against the engine.</string>
+    <string name="judgement_blunder">Blunder</string>
+    <string name="judgement_mistake">Mistake</string>
+    <string name="judgement_inaccuracy">Inaccuracy</string>
+    <string name="graph_better">%1$s was best.</string>
 </resources>

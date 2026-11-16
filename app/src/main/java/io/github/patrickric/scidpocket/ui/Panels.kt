@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.drawText
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -274,7 +275,20 @@ private fun LinesDialog(current: Int, onDone: (Int?) -> Unit) {
 
 // ---------------------------------------------------------------------------- score graph
 
-private class GraphData(val nodes: List<Node>, val scores: List<Score?>, val judgements: List<Judgement?>, val clocks: List<Double?>)
+private class GraphData(val nodes: List<Node>, val scores: List<Score?>, val judgements: List<Judgement?>, val clocks: List<Double?>, val startWhite: Boolean)
+
+/** Colours of the assessments as on Lichess (blunder red, mistake orange, inaccuracy blue). */
+internal fun judgementColor(j: Judgement): Color = when (j) {
+    Judgement.Blunder -> Color(0xFFDB3031)
+    Judgement.Mistake -> Color(0xFFE69F00)
+    Judgement.Inaccuracy -> Color(0xFF3D9AD1)
+}
+
+internal fun judgementName(j: Judgement): Int = when (j) {
+    Judgement.Blunder -> R.string.judgement_blunder
+    Judgement.Mistake -> R.string.judgement_mistake
+    Judgement.Inaccuracy -> R.string.judgement_inaccuracy
+}
 
 private fun graphData(vm: AppViewModel): GraphData {
     val nodes = vm.game.mainLine()
@@ -286,7 +300,7 @@ private fun graphData(vm: AppViewModel): GraphData {
         val after = scores[i]
         if (before == null || after == null) null else Analysis.judge(before, after, (i % 2 == 0) == startWhite)
     }
-    return GraphData(nodes, scores, judgements, notes.map { it.clock })
+    return GraphData(nodes, scores, judgements, notes.map { it.clock }, startWhite)
 }
 
 @Composable
@@ -309,7 +323,17 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         val pawns = listOf<Double?>(if (vm.game.header("FEN").isEmpty()) 0.15 else data.scores.firstOrNull()?.asPawns) + data.scores.map { it?.asPawns?.coerceIn(-10.0, 10.0) }
         val enough = known >= 0.85 * data.nodes.size
         val (wa, ba) = if (enough) Analysis.gameAccuracy(pawns, startWhite) else (null to null)
-        fun count(white: Boolean, j: Judgement) = data.judgements.withIndex().count { (i, x) -> x == j && ((i % 2 == 0) == startWhite) == white }
+        fun isWhite(i: Int) = (i % 2 == 0) == startWhite
+        fun count(white: Boolean, j: Judgement) = data.judgements.withIndex().count { (i, x) -> x == j && isWhite(i) == white }
+        // the main line move the board stands at (in a variation: where the variation left it)
+        val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
+        val current = data.nodes.indexOfFirst { it === mainNode }
+        /** Next move of [white] with [j] after the current one (from the start again after the last). */
+        fun jumpTo(white: Boolean, j: Judgement) {
+            val all = data.judgements.indices.filter { data.judgements[it] == j && isWhite(it) == white }
+            val next = all.firstOrNull { it > current } ?: all.firstOrNull() ?: return
+            vm.goTo(data.nodes[next], animate = false)
+        }
         for (white in listOf(true, false)) {
             val acc = if (white) wa else ba
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -317,12 +341,44 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 Text(
                     if (acc != null) stringResource(R.string.graph_accuracy, acc) else "–",
                     // no fixed width: "Genauigkeit 94,5 %" did not fit into 132 dp on the Moto G30
-                    Modifier.widthIn(min = 132.dp).padding(end = 12.dp), style = MaterialTheme.typography.bodyMedium,
+                    Modifier.widthIn(min = 128.dp).padding(end = 6.dp), style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
                 )
+                // tap: to the next such move of this side (Patrick 16.11.: the marks must be reachable)
+                for (j in listOf(Judgement.Inaccuracy, Judgement.Mistake, Judgement.Blunder)) {
+                    val n = count(white, j)
+                    val what = stringResource(judgementName(j))
+                    Text(
+                        NAG_TEXT[j.nag] + " " + n,
+                        Modifier.padding(end = 6.dp)
+                            .background(if (n > 0) judgementColor(j) else Color.Transparent, RoundedCornerShape(6.dp))
+                            .clickable(enabled = n > 0) { jumpTo(white, j) }
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
+                            .semantics { contentDescription = "$n $what" },
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1,
+                        color = if (n > 0) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        // what was wrong with the current move, as the Lichess app says it ("Blunder. Nh3 was best.")
+        val j = current.takeIf { it >= 0 }?.let { data.judgements[it] }
+        if (j != null) {
+            val node = data.nodes[current]
+            val better = node.parent?.children?.firstOrNull { it !== node && it.annotation.eval != null }
+            val text = stringResource(judgementName(j)) + "." +
+                (better?.let { " " + stringResource(R.string.graph_better, vm.game.moveNumber(it) + (if (vm.figurines) figurine(it.san) else it.san)) } ?: "")
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp).then(if (better != null) Modifier.clickable { vm.goTo(better) } else Modifier),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    stringResource(R.string.graph_mistakes, count(white, Judgement.Inaccuracy), count(white, Judgement.Mistake), count(white, Judgement.Blunder)),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                    NAG_TEXT[j.nag] ?: "", Modifier.background(judgementColor(j), RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White,
+                )
+                Text(
+                    vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san) + "  " + text,
+                    Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -340,17 +396,29 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
     val dataState by rememberUpdatedState(data)
     val line = MaterialTheme.colorScheme.primary
     val mid = MaterialTheme.colorScheme.outline
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     Canvas(
         modifier
             .background(Color(0xFF3A3A3A))
             .pointerInput(Unit) {
-                fun jump(x: Float) {
-                    val n = dataState.nodes.size
+                fun jump(p: Offset) {
+                    val d = dataState
+                    val n = d.nodes.size
                     if (n == 0) return
-                    val i = ((x / size.width) * n).toInt().coerceIn(0, n - 1)
-                    vm.goTo(dataState.nodes[i], animate = false)
+                    var i = ((p.x / size.width) * n).toInt().coerceIn(0, n - 1)
+                    // a tap near a coloured dot takes exactly that move (the dots are small, the moves close)
+                    val near = 16.dp.toPx()
+                    var best = near * near
+                    for ((k, jd) in d.judgements.withIndex()) {
+                        val sc = d.scores[k] ?: continue
+                        if (jd == null) continue
+                        val dx = (k + 0.5f) / n * size.width - p.x
+                        val dy = (size.height * (1 - Analysis.winPercent(sc) / 100.0)).toFloat() - p.y
+                        if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; i = k }
+                    }
+                    vm.goTo(d.nodes[i], animate = false)
                 }
-                detectTapGestures { jump(it.x) }
+                detectTapGestures { jump(it) }
             }
             .pointerInput(Unit) {
                 detectDragGestures { change, _ ->
@@ -387,18 +455,40 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
         // mistakes and blunders as dots
         for ((i, j) in data.judgements.withIndex()) {
             val s = data.scores[i] ?: continue
-            val color = when (j) {
-                Judgement.Blunder -> Color(0xFFDB3031)
-                Judgement.Mistake -> Color(0xFFE69F00)
-                Judgement.Inaccuracy -> Color(0xFF56B4E9)
-                null -> continue
-            }
+            val color = judgementColor(j ?: continue)
             val at = Offset(x(i), (h * (1 - Analysis.winPercent(s) / 100.0)).toFloat())
             drawCircle(Color.Black, 4.5.dp.toPx(), at)
             drawCircle(color, 3.5.dp.toPx(), at)
         }
         if (currentIndex >= 0) {
             drawLine(Color(0xFFFF9800), Offset(x(currentIndex), 0f), Offset(x(currentIndex), h), 2.dp.toPx())
+        }
+        // axes (Patrick 16.11.): score in pawns on the left (the curve is the winning chance, so
+        // +5 lies near the top), move numbers at the bottom
+        val labelStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFF9A9A9A), fontSize = 10.sp)
+        val pad = 3.dp.toPx()
+        for (pawns in listOf(5.0, 2.0, 0.0, -2.0, -5.0)) {
+            val y = (h * (1 - Analysis.winPercent(pawns) / 100.0)).toFloat()
+            if (pawns != 0.0) drawLine(Color(0x40808080), Offset(0f, y), Offset(w, y), 1f)
+            val t = measurer.measure(if (pawns > 0) "+" + pawns.toInt() else if (pawns < 0) "−" + (-pawns).toInt() else "0", labelStyle)
+            drawText(t, topLeft = Offset(pad, (y - t.size.height / 2f).coerceIn(0f, h - t.size.height)))
+        }
+        val firstNumber = vm.game.startPosition.fullMoveCounter
+        val plies = n
+        val moves = (plies + 1) / 2
+        val step = when { moves <= 20 -> 5; moves <= 60 -> 10; moves <= 120 -> 20; else -> 40 }
+        var mv = ((firstNumber + step - 1) / step) * step
+        while (true) {
+            // ply index of White's move mv
+            val ply = (mv - firstNumber) * 2 - (if (data.startWhite) 0 else 1)
+            if (ply >= plies) break
+            if (ply >= 0) {
+                val t = measurer.measure(mv.toString(), labelStyle)
+                val xx = x(ply)
+                drawLine(Color(0x40808080), Offset(xx, h - 4.dp.toPx()), Offset(xx, h), 1f)
+                drawText(t, topLeft = Offset((xx - t.size.width / 2f).coerceIn(0f, w - t.size.width), h - t.size.height - 4.dp.toPx()))
+            }
+            mv += step
         }
         drawRect(mid, Offset.Zero, Size(w, h), style = Stroke(1.dp.toPx()))
     }

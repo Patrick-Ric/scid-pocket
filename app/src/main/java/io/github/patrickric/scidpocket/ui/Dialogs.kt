@@ -78,8 +78,13 @@ fun Dialogs(vm: AppViewModel) {
         Dialog.Syzygy -> SyzygyDialog(vm)
         Dialog.Annotate -> ChoiceDialog(
             vm, R.string.annotate_title, stringResource(R.string.annotate_text), R.string.annotate_start,
-            listOf(0.3f, 1f, 2f, 5f), 1f, { stringResource(R.string.seconds_per_move, it) },
-        ) { askNotifications(); vm.engine.annotate((it * 1000).toLong()); vm.showPanel(io.github.patrickric.scidpocket.Panel.Graph) }
+            ANNOTATE_SECONDS, vm.annotateSeconds, { secondsText(it) },
+        ) {
+            askNotifications()
+            vm.changeAnnotateSeconds(it)
+            vm.engine.annotate((it * 1000).toLong().coerceAtLeast(10))
+            vm.showPanel(io.github.patrickric.scidpocket.Panel.Graph)
+        }
         Dialog.Replay -> ChoiceDialog(
             vm, R.string.replay_title, stringResource(R.string.replay_text), R.string.replay_start,
             listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f), vm.autoplaySeconds, { stringResource(R.string.seconds_per_move, it) },
