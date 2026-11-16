@@ -138,6 +138,10 @@ JNI_FN(jdouble, treeProgress)(JNIEnv* env, jclass, jlong handle) {
     return guarded<jdouble>(env, 0.0, [&] { return (jdouble)db(env, handle)->treeProgress(); });
 }
 
+JNI_FN(jint, treeCacheSize)(JNIEnv* env, jclass, jlong handle) {
+    return guarded<jint>(env, 0, [&] { return (jint)db(env, handle)->treeCacheSize(); });
+}
+
 JNI_FN(void, cancelTree)(JNIEnv* env, jclass, jlong handle) {
     guarded<int>(env, 0, [&] { db(env, handle)->cancelTree(); return 0; });
 }

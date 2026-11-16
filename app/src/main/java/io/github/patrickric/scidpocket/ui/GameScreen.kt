@@ -266,7 +266,10 @@ private fun MovesPanel(vm: AppViewModel) {
                         } while (event.changes.any { it.pressed })
                     }
                 },
-            style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontSize = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Moves).sp,
+                lineHeight = (vm.fontSize(io.github.patrickric.scidpocket.FontArea.Moves) * 1.6f).sp,
+            ),
             onTextLayout = { layout = it },
         )
     }
@@ -377,6 +380,19 @@ private fun GameMenu(vm: AppViewModel) {
                 item(if (vm.collapsed.isEmpty()) R.string.menu_fold_all else R.string.menu_unfold_all) { vm.collapseAll(vm.collapsed.isEmpty()) }
             }
             item(R.string.menu_share) { sharePgn(context, vm, shareTitle) }
+            // Scid vs PC: copy / paste the position as FEN (paste also takes a whole PGN)
+            item(R.string.menu_copy_fen) {
+                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("FEN", vm.currentFen()))
+                vm.message = io.github.patrickric.scidpocket.UiMessage(R.string.fen_copied)
+            }
+            item(R.string.menu_paste_fen) {
+                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
+                if (!vm.loadFen(text)) {
+                    if (text.isBlank()) vm.message = io.github.patrickric.scidpocket.UiMessage(R.string.no_fen_found) else vm.receivePgn("clipboard", text)
+                }
+            }
         }
     }
 }

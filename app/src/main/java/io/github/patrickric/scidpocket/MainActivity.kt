@@ -95,7 +95,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         vm.pickBook = { bookPicker.launch(arrayOf("application/octet-stream", "*/*")) }
-        setContent { AppRoot(vm, ::requestFileAccess, onLanguage = { vm.changeLanguage(it); recreate() }) }
+        setContent {
+            // screen stays on while the engine works or a game runs (switch in the settings)
+            val keep = vm.screenShouldStayOn
+            androidx.compose.runtime.LaunchedEffect(keep) {
+                if (keep) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            AppRoot(vm, ::requestFileAccess, onLanguage = { vm.changeLanguage(it); recreate() })
+        }
         if (savedInstanceState == null) handleTestIntent(intent)
     }
 
@@ -216,6 +224,28 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     action(
                         if (tbFiles > 0) stringResource(R.string.drawer_syzygy, tbPieces) else stringResource(R.string.drawer_syzygy_none), "♚",
                     ) { vm.dialog = Dialog.Syzygy }
+                    // bookmarks (Patrick 16.11.: where are they?): the list unfolds here; tap = open the game
+                    var marks by remember { mutableStateOf(false) }
+                    NavigationDrawerItem(
+                        label = { Text(stringResource(R.string.drawer_bookmarks, vm.bookmarks.size) + if (vm.bookmarks.isEmpty()) "" else if (marks) "  ▴" else "  ▾") },
+                        icon = { Text("★", fontSize = 18.sp) }, selected = false,
+                        onClick = { if (vm.bookmarks.isEmpty()) vm.message = io.github.patrickric.scidpocket.UiMessage(R.string.bookmarks_none) else marks = !marks },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    if (marks) {
+                        for (b in vm.bookmarks) {
+                            Column(
+                                Modifier.fillMaxWidth().clickable { marks = false; scope.launch { drawer.close() }; vm.openBookmark(b) }
+                                    .padding(start = 64.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                            ) {
+                                Text(b.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(
+                                    stringResource(R.string.bookmark_info, io.github.patrickric.scidpocket.ui.baseLabel(b.path), b.game + 1),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                                )
+                            }
+                        }
+                    }
                     // opening book for the panel "Book" and for the engine when it plays
                     var books by remember { mutableStateOf(false) }
                     NavigationDrawerItem(

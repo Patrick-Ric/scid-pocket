@@ -81,4 +81,17 @@ class GameEditTest {
         assertEquals(listOf(16), e4.nags)
         assertEquals("1. e4 \$16 e5", text(g))
     }
+
+    @Test fun displayStyle() {
+        val g = game("1.e4 { [%eval 0.3] [%clk 0:05:00] gut } 1...e5 \$2 (1...c5 { Sizilianisch }) 2.Nf3 { [%cal Ge2e4] }")
+        fun t(st: PgnStyle) = PgnWriter.write(g, 0, null, st).trim().removeSuffix("*").trim()
+        assertEquals("1. e4 {[%eval 0.3] [%clk 0:05:00] gut} 1... e5 \$2 (1... c5 {Sizilianisch}) 2. Nf3 {[%cal Ge2e4]}",
+            t(PgnStyle(headers = false)))
+        assertEquals("1. e4 {gut} 1... e5? 2. Nf3",
+            t(PgnStyle(headers = false, variations = false, evals = false, times = false, marks = false, symbols = true)))
+        assertEquals("1. e4 {[%eval 0.3]} 1... e5 \$2 (1... c5) 2. Nf3",
+            t(PgnStyle(headers = false, comments = false, times = false, marks = false)))
+        // the full text for copying is unchanged
+        assertTrue(PgnWriter.write(g).contains("[Event \"t\"]"))
+    }
 }

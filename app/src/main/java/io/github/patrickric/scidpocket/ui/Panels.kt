@@ -53,6 +53,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.text.drawText
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
@@ -160,6 +163,7 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 )
             }
             for (line in e.lines) {
+                Column {
                 Row(
                     // tap: play the move; long press: one line / wrapped (Patrick 15.11.)
                     Modifier.fillMaxWidth().combinedClickable(onClick = { e.playLine(line) }, onLongClick = { e.toggleWrapLines() })
@@ -167,44 +171,76 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.Top,
                 ) {
                     Box(Modifier.padding(top = 5.dp).size(12.dp).background(Color(0xFF000000L or line.color.toLong()), CircleShape))
+                    val ef = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Engine)
                     Text(
-                        line.scoreText, Modifier.width(64.dp).padding(start = 8.dp),
-                        style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1,
+                        line.scoreText, Modifier.width((ef * 4.6f).dp).padding(start = 8.dp),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = (ef + 2).sp), fontWeight = FontWeight.Bold, maxLines = 1,
                     )
                     // one line, cut off at the edge (default), or the whole line wrapped
                     Text(
                         line.san, Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = ef.sp, lineHeight = (ef * 1.45f).sp),
                         maxLines = if (e.wrapLines) 6 else 1, softWrap = e.wrapLines,
                         overflow = if (e.wrapLines) TextOverflow.Ellipsis else TextOverflow.Clip,
                     )
-                    Text(line.depth.toString(), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // no depth per line: it stands in the information line below (Patrick 16.11.)
+                }
+                // wrapped mode: play the line out on the board, or keep it as a variation (Scid vs PC "Add variation")
+                if (e.wrapLines && line.uci.isNotEmpty() && e.play == null) {
+                    Row(Modifier.padding(start = 76.dp)) {
+                        val small = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        TextButton(onClick = { vm.playOutLine(line.uci) }, contentPadding = small, modifier = Modifier.height(32.dp)) {
+                            Text("▶ " + stringResource(R.string.engine_play_out), style = MaterialTheme.typography.labelMedium)
+                        }
+                        TextButton(onClick = { vm.addEngineLine(line.uci) }, contentPadding = small, modifier = Modifier.height(32.dp)) {
+                            Text("＋ " + stringResource(R.string.engine_add_line), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
                 }
                 HorizontalDivider()
             }
         }
-        // Information line as in the engine window of Scid vs PC (analysis.tcl): depth/selective
-        // depth, nodes, speed, hash, tablebase hits. Fixed at the bottom of the panel.
+        // Information line as in the engine window of Scid vs PC (analysis.tcl): depth/selective depth,
+        // nodes, speed, time; a long press shows a second line with hash and tablebase hits (Patrick 16.11.).
         val si = e.info
         if (si != null && e.analysing) {
-            // one line; a long press shows it on two lines (Patrick 16.11.)
-            var twoLines by remember { mutableStateOf(false) }
+            var more by remember { mutableStateOf(false) }
             HorizontalDivider()
             val sel = si.best?.selDepth ?: 0
-            Text(
-                stringResource(
-                    R.string.engine_info_line,
-                    if (sel > 0) "${si.depth}/$sel" else si.depth.toString(),
-                    nodeText(si.nodes), (si.nps / 1000).toString(),
-                    if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–",
-                    if (si.tbHits >= 0) si.tbHits.toString() else "–",
-                ),
-                Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { twoLines = !twoLines })
+            Column(
+                Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { more = !more })
                     .padding(horizontal = 12.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = if (twoLines) 2 else 1, overflow = TextOverflow.Ellipsis,
-            )
+            ) {
+                val dim = MaterialTheme.colorScheme.onSurfaceVariant
+                Text(
+                    stringResource(
+                        R.string.engine_info_line,
+                        if (sel > 0) "${si.depth}/$sel" else si.depth.toString(),
+                        nodeText(si.nodes), (si.nps / 1000).toString(), timeText(si.timeMs),
+                    ) + if (more) "" else "  ▾",
+                    style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+                if (more) Text(
+                    stringResource(
+                        R.string.engine_info_line2,
+                        if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–",
+                        if (si.tbHits >= 0) si.tbHits.toString() else "–",
+                    ),
+                    style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1,
+                )
+            }
         }
+    }
+}
+
+/** Search time as Scid vs PC shows it: "12 s", "3:05" or "1:02:03". */
+private fun timeText(ms: Long): String {
+    val s = ms / 1000
+    return when {
+        s < 60 -> "$s s"
+        s < 3600 -> String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60)
+        else -> String.format(java.util.Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
     }
 }
 
@@ -237,6 +273,17 @@ private fun EngineMenu(vm: AppViewModel) {
             }
             HorizontalDivider()
             item((if (e.wrapLines) "☑ " else "☐ ") + stringResource(R.string.engine_wrap_lines)) { e.toggleWrapLines() }
+            // font of the engine lines (Patrick 16.11.); the menu stays open for several steps
+            DropdownMenuItem(
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.settings_font) + "  " + vm.fontSize(io.github.patrickric.scidpocket.FontArea.Engine).toInt(), Modifier.weight(1f))
+                        SmallSymbolButton("A−", stringResource(R.string.font_smaller)) { vm.changeFont(io.github.patrickric.scidpocket.FontArea.Engine, -1) }
+                        SmallSymbolButton("A+", stringResource(R.string.font_bigger)) { vm.changeFont(io.github.patrickric.scidpocket.FontArea.Engine, 1) }
+                    }
+                },
+                onClick = {},
+            )
             HorizontalDivider()
             item(stringResource(R.string.menu_annotate), enabled = !e.annotating && vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.Annotate }
             item(stringResource(R.string.menu_play), enabled = !e.annotating) { vm.dialog = Dialog.Play }
@@ -505,10 +552,16 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val current = vm.node
     val currentBackground = MaterialTheme.colorScheme.primaryContainer
     val moveColor = MaterialTheme.colorScheme.onSurface
-    val data = remember(vm.game, vm.treeVersion) {
-        val spans = ArrayList<io.github.patrickric.scidpocket.chess.MoveSpan>()
-        val text = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, spans).replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0")
-        text to spans
+    val style = vm.pgnStyle
+    val short = vm.pgnShortHeader
+    val shortHeader = if (short) shortHeader(vm) else ""
+    val data = remember(vm.game, vm.treeVersion, style, short, shortHeader) {
+        val raw = ArrayList<io.github.patrickric.scidpocket.chess.MoveSpan>()
+        val body = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, raw, style.copy(headers = !short))
+            .replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0")
+        // the short header stands before the moves; the move positions move by its length
+        val text = shortHeader + body
+        text to raw.map { it.copy(start = it.start + shortHeader.length, end = it.end + shortHeader.length) }
     }
     val (pgn, spans) = data
     val annotated = remember(pgn, current, currentBackground) {
@@ -525,8 +578,20 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val currentStart = spans.firstOrNull { it.node === current }?.start ?: -1
     val shareTitle = stringResource(R.string.menu_share)
     Column(modifier.fillMaxSize()) {
-        // small buttons as in the engine line (Patrick 15.11.)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        // small buttons as in the engine line (Patrick 15.11.); switches for what is shown, as in the
+        // PGN window of Scid vs PC (Patrick 16.11.); they change only the view, not copying or saving
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                PgnSwitch(stringResource(R.string.pgn_short_header), short) { vm.toggleShortHeader() }
+                PgnSwitch(stringResource(R.string.pgn_variations), style.variations) { vm.changePgnStyle(style.copy(variations = !style.variations)) }
+                PgnSwitch(stringResource(R.string.pgn_comments), style.comments) { vm.changePgnStyle(style.copy(comments = !style.comments)) }
+                PgnSwitch(stringResource(R.string.pgn_evals), style.evals) { vm.changePgnStyle(style.copy(evals = !style.evals)) }
+                PgnSwitch(stringResource(R.string.pgn_times), style.times) { vm.changePgnStyle(style.copy(times = !style.times)) }
+                PgnSwitch(stringResource(R.string.pgn_marks), style.marks) { vm.changePgnStyle(style.copy(marks = !style.marks)) }
+                PgnSwitch(stringResource(R.string.pgn_symbols), style.symbols) { vm.changePgnStyle(style.copy(symbols = !style.symbols)) }
+            }
+            SmallSymbolButton("A−", stringResource(R.string.font_smaller)) { vm.changeFont(io.github.patrickric.scidpocket.FontArea.Pgn, -1) }
+            SmallSymbolButton("A+", stringResource(R.string.font_bigger)) { vm.changeFont(io.github.patrickric.scidpocket.FontArea.Pgn, 1) }
             SmallSymbolButton("⧉", stringResource(R.string.pgn_copy)) {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("PGN", vm.currentPgn()))
@@ -558,10 +623,44 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         Text(
             annotated,
             Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 18.sp),
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace,
+                fontSize = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Pgn).sp,
+                lineHeight = (vm.fontSize(io.github.patrickric.scidpocket.FontArea.Pgn) * 1.5f).sp,
+            ),
             onTextLayout = { layout = it },
         )
     }
+}
+
+/** A small on/off switch in the PGN toolbar: filled when on. */
+@Composable
+private fun PgnSwitch(label: String, on: Boolean, onClick: () -> Unit) {
+    val state = stringResource(if (on) R.string.quick_on else R.string.quick_off)
+    Text(
+        label,
+        Modifier.padding(end = 4.dp)
+            .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 9.dp, vertical = 5.dp)
+            .semantics { stateDescription = state },
+        style = MaterialTheme.typography.labelMedium, maxLines = 1,
+        color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Three lines as the short header of Scid vs PC: players with Elo; event, site, round, date; result, ECO, opening. */
+@Composable
+private fun shortHeader(vm: AppViewModel): String {
+    val g = vm.game
+    fun h(t: String) = g.header(t).takeIf { it.isNotBlank() && it != "?" && !it.startsWith("????") } ?: ""
+    fun p(name: String, elo: String) = h(name).ifEmpty { "?" } + h(elo).takeIf { it.isNotEmpty() && it != "0" }?.let { " ($it)" }.orEmpty()
+    val l1 = p("White", "WhiteElo") + " – " + p("Black", "BlackElo")
+    val l2 = listOf(h("Event"), h("Site"), h("Round").let { if (it.isNotEmpty()) stringResource(R.string.pgn_round, it) else "" }, h("Date").replace(".??", ""))
+        .filter { it.isNotEmpty() }.joinToString(", ")
+    val l3 = listOf(h("Result"), h("ECO"), h("Opening") + h("Variation").let { if (it.isNotEmpty()) ": $it" else "" }).filter { it.isNotEmpty() }.joinToString("  ")
+    return listOf(l1, l2, l3).filter { it.isNotEmpty() }.joinToString("\n") + "\n\n"
 }
 
 @Composable
@@ -650,6 +749,13 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.labelMedium, color = dim,
                     )
                 }
+            }
+            // positions in the tree cache, as Scid vs PC's "Cache info" (Patrick 16.11.)
+            if (vm.treeCacheCount > 0) {
+                Text(
+                    stringResource(R.string.tree_cache, vm.treeCacheCount, vm.treeCacheMax), Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1,
+                )
             }
         }
         if (vm.treeBusy) LinearProgressIndicator(progress = { vm.treeProgress }, modifier = Modifier.fillMaxWidth()) else HorizontalDivider()

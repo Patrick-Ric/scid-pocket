@@ -43,6 +43,9 @@ enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pg
 
 enum class FileKind { Dir, Database, Pgn }
 
+/** Areas with their own font size (Patrick 16.11.), default size in sp. */
+enum class FontArea(val key: String, val default: Float) { Moves("fontMoves", 16f), Pgn("fontPgn", 12f), Engine("fontEngine", 14f) }
+
 /** Functions for the two quick buttons in the engine line (Patrick, 15.11.); long press assigns them. */
 enum class QuickAction { Arrows, ArrowLabels, ArrowColors, Autoplay, Flip, Figurines, QuickMoves, Annotate, Play, Bookmark }
 
@@ -96,6 +99,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     fun showPanel(p: Panel) {
+        // choosing the engine panel starts the analysis at once (Patrick 16.11.)
+        if (p == Panel.Engine && panel != Panel.Engine && !engine.analysing && engine.play == null && !engine.annotating) engine.toggleAnalysis()
         panel = p
         prefs.edit().putString("panelName", p.name).apply()
         updateTree()
@@ -466,6 +471,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (!autoplay) toggleAutoplay()
     }
 
+    // ---- what the PGN panel shows, font sizes (Patrick 16.11.)
+
+    var pgnStyle by mutableStateOf(
+        io.github.patrickric.scidpocket.chess.PgnStyle(
+            variations = prefs.getBoolean("pgnVariations", true), comments = prefs.getBoolean("pgnComments", true),
+            evals = prefs.getBoolean("pgnEvals", true), times = prefs.getBoolean("pgnTimes", true),
+            marks = prefs.getBoolean("pgnMarks", true), symbols = prefs.getBoolean("pgnSymbols", false),
+        )
+    )
+        private set
+
+    /** Short header of three lines instead of the tags (Scid vs PC: "Short header"). */
+    var pgnShortHeader by mutableStateOf(prefs.getBoolean("pgnShortHeader", false))
+        private set
+
+    fun changePgnStyle(st: io.github.patrickric.scidpocket.chess.PgnStyle) {
+        pgnStyle = st
+        prefs.edit().putBoolean("pgnVariations", st.variations).putBoolean("pgnComments", st.comments)
+            .putBoolean("pgnEvals", st.evals).putBoolean("pgnTimes", st.times).putBoolean("pgnMarks", st.marks)
+            .putBoolean("pgnSymbols", st.symbols).apply()
+    }
+
+    fun toggleShortHeader() {
+        pgnShortHeader = !pgnShortHeader
+        prefs.edit().putBoolean("pgnShortHeader", pgnShortHeader).apply()
+    }
+
+    private val fonts = androidx.compose.runtime.mutableStateMapOf<FontArea, Float>().apply {
+        for (a in FontArea.entries) put(a, prefs.getFloat(a.key, a.default))
+    }
+
+    fun fontSize(a: FontArea): Float = fonts[a] ?: a.default
+
+    /** One step bigger (+1) or smaller (−1), from 8 to 28 sp. */
+    fun changeFont(a: FontArea, step: Int) {
+        val v = (fontSize(a) + step).coerceIn(8f, 28f)
+        fonts[a] = v
+        prefs.edit().putFloat(a.key, v).apply()
+    }
+
     /** Time per move for "Analyse game" (Patrick 16.11.: 0.01 to 5 s), remembered for the next time. */
     var annotateSeconds by mutableStateOf(prefs.getFloat("annotateSeconds", 1f))
         private set
@@ -491,6 +536,49 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 delay((autoplaySeconds * 1000).toLong())
                 val next = node.mainChild ?: break
                 goTo(next)
+            }
+            autoplay = false
+        }
+    }
+
+    /**
+     * Puts the moves [uci] (an engine line) into the game from the current position; moves that are
+     * already there are taken, the others become a variation. Returns the nodes of the line.
+     */
+    private fun insertLine(uci: List<String>, max: Int = 20): List<Node> {
+        val path = ArrayList<Node>()
+        var at = node
+        val pos = Position(position)
+        val ui = org.petero.droidfish.gamelogic.UndoInfo()
+        for (u in uci.take(max)) {
+            val m = io.github.patrickric.scidpocket.chess.Lines.legalMove(pos, u) ?: break
+            val child = at.children.firstOrNull { it.move == m } ?: at.addChild(Move(m), San.of(pos, m)).also { modified = true }
+            pos.makeMove(m, ui)
+            path.add(child)
+            at = child
+        }
+        return path
+    }
+
+    /** Engine line into the game as a variation (Scid vs PC: "Add variation"); the board stays. */
+    fun addEngineLine(uci: List<String>) {
+        if (engine.play != null || insertLine(uci).isEmpty()) return
+        treeVersion++
+        message = UiMessage(R.string.engine_line_added)
+    }
+
+    /** Engine line move by move on the board, at the replay speed (Patrick 16.11.); it stays in the game as a variation. */
+    fun playOutLine(uci: List<String>) {
+        if (engine.play != null) return
+        stopAutoplay()
+        val path = insertLine(uci)
+        if (path.isEmpty()) return
+        treeVersion++
+        autoplay = true
+        autoplayJob = viewModelScope.launch {
+            for (n in path) {
+                goTo(n)
+                delay((autoplaySeconds * 1000).toLong())
             }
             autoplay = false
         }
@@ -929,6 +1017,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         updateTreeWith((refDb ?: db) ?: return)
     }
 
+    /** Positions in the tree cache of the tree's base (Scid vs PC: "Cache used: n / size"). */
+    var treeCacheCount by mutableIntStateOf(0)
+        private set
+    val treeCacheMax: Int get() = (refDb ?: db)?.treeCacheMax ?: 1000
+
     private fun updateTreeWith(d: ScidDatabase) {
         val fen = TextIO.toFEN(position)
         if (tree?.fen == fen && !treeBusy) return
@@ -944,6 +1037,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     val t0 = System.nanoTime()
                     val r = d.tree(fen) ?: return@withContext null
                     Log.i(TAG, "tree: ${r.total} games, ${r.moves.size} moves, ${(System.nanoTime() - t0) / 1_000_000} ms")
+                    treeCacheCount = d.treeCacheSize
                     r to r.bestGames.take(25).mapNotNull { g -> d.headers(g, 1).firstOrNull() }
                 }
                 if (result != null && (refDb ?: db) === d) {
@@ -1255,7 +1349,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * PGN text that came from outside (shared text, opened file). One game goes to the board,
      * several games become a database in the app folder.
      */
+    /** The position on the board as FEN (Scid vs PC: "Copy FEN"). */
+    fun currentFen(): String = TextIO.toFEN(position)
+
+    /** A new game from the position [text], if it is a FEN; false if it is not one. */
+    fun loadFen(text: String): Boolean {
+        val fen = text.trim().lines().firstOrNull { it.isNotBlank() }?.trim() ?: return false
+        if (fen.count { it == '/' } != 7 || fen.contains('[') || fen.length > 100) return false
+        val pos = try { TextIO.readFEN(fen) } catch (e: Exception) { return false }
+        guarded {
+            val tree = GameTree(pos)
+            tree.headers["SetUp"] = "1"
+            tree.headers["FEN"] = TextIO.toFEN(pos)
+            show(tree, -1)
+            tab = Tab.Board
+        }
+        return true
+    }
+
+    /** Keep the screen on while the engine works or a game runs (DroidFish, Lichess app); switch in the settings. */
+    var keepScreenOn by mutableStateOf(prefs.getBoolean("keepScreenOn", true))
+        private set
+
+    fun toggleKeepScreenOn() {
+        keepScreenOn = !keepScreenOn
+        prefs.edit().putBoolean("keepScreenOn", keepScreenOn).apply()
+    }
+
+    val screenShouldStayOn: Boolean
+        get() = keepScreenOn && (engine.analysing || engine.play != null || engine.annotating || autoplay)
+
     fun receivePgn(name: String, text: String) {
+        // a FEN (one line, eight ranks) starts a new game from that position
+        if (loadFen(text)) return
         val games = Regex("^\\s*\\[Event\\s", RegexOption.MULTILINE).findAll(text).take(2).count()
         if (games <= 1) {
             if (!loadPgnText(text)) message = UiMessage(R.string.no_pgn_found)

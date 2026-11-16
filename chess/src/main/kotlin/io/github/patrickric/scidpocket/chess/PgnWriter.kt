@@ -10,6 +10,27 @@ import org.petero.droidfish.gamelogic.TextIO
 /** Where a move stands in the written PGN text: [start] until [end] (exclusive). */
 data class MoveSpan(val start: Int, val end: Int, val node: Node)
 
+/**
+ * What the PGN text shows (the PGN window of Scid vs PC has such switches). Only for showing:
+ * copying and saving always write everything ([FULL]).
+ */
+data class PgnStyle(
+    val headers: Boolean = true,
+    val variations: Boolean = true,
+    /** free text of the comments */
+    val comments: Boolean = true,
+    /** [%eval ...] */
+    val evals: Boolean = true,
+    /** [%clk ...], [%emt ...] */
+    val times: Boolean = true,
+    /** [%cal ...], [%csl ...] and commands the app does not know */
+    val marks: Boolean = true,
+    /** "!?" instead of "$5" (Scid vs PC: "Symbolic annotations") */
+    val symbols: Boolean = false,
+) {
+    companion object { val FULL = PgnStyle() }
+}
+
 object PgnWriter {
 
     private val ROSTER = listOf("Event", "Site", "Date", "Round", "White", "Black", "Result")
@@ -19,7 +40,7 @@ object PgnWriter {
      * @param wrap column at which lines of moves are broken (0 = one long line). Breaks are only
      *             made between moves and comments, never inside a comment.
      */
-    fun write(game: GameTree, wrap: Int = 80, spans: MutableList<MoveSpan>? = null): String {
+    fun write(game: GameTree, wrap: Int = 80, spans: MutableList<MoveSpan>? = null, style: PgnStyle = PgnStyle.FULL): String {
         val sb = StringBuilder()
         val headers = LinkedHashMap<String, String>()
         for (name in ROSTER) headers[name] = game.headers[name] ?: ROSTER_DEFAULT[name] ?: "?"
@@ -33,18 +54,21 @@ object PgnWriter {
         } else {
             headers.remove("SetUp"); headers.remove("FEN")
         }
-        for ((k, v) in headers) {
-            sb.append('[').append(k).append(" \"")
-            for (c in v) {
-                if (c == '"' || c == '\\') sb.append('\\')
-                sb.append(if (c == '\n' || c == '\r') ' ' else c)
+        if (style.headers) {
+            for ((k, v) in headers) {
+                sb.append('[').append(k).append(" \"")
+                for (c in v) {
+                    if (c == '"' || c == '\\') sb.append('\\')
+                    sb.append(if (c == '\n' || c == '\r') ' ' else c)
+                }
+                sb.append("\"]\n")
             }
-            sb.append("\"]\n")
+            sb.append('\n')
         }
-        sb.append('\n')
 
         val out = Tokens(sb, wrap)
         out.spans = spans
+        out.style = style
         comment(out, game.root.commentAfter)
         line(game, out, game.root)
         out.add(headers["Result"]?.takeIf { it in RESULTS } ?: "*")
@@ -67,6 +91,7 @@ object PgnWriter {
             move(game, out, main, forceNumber)
             forceNumber = main.commentAfter.isNotEmpty()
             for (i in 1 until parent.children.size) {
+                if (!out.style.variations) break
                 val v = parent.children[i]
                 out.add("(", glueNext = true)
                 move(game, out, v, true)
@@ -93,11 +118,29 @@ object PgnWriter {
         }
         // the SAN is at the end of what was just written
         out.spans?.add(MoveSpan(out.sb.length - n.san.length, out.sb.length, n))
-        for (nag in n.nags) out.add("$$nag")
+        for (nag in n.nags) {
+            val sym = if (out.style.symbols) NAG_SYMBOLS[nag] else null
+            if (sym != null) out.glue(sym) else out.add("$$nag")
+        }
         comment(out, n.commentAfter)
     }
 
-    private fun comment(out: Tokens, text: String) {
+    /** NAGs written as symbols when [PgnStyle.symbols] is on (move assessments stick to the move). */
+    private val NAG_SYMBOLS = mapOf(1 to "!", 2 to "?", 3 to "!!", 4 to "??", 5 to "!?", 6 to "?!")
+
+    private fun comment(out: Tokens, raw: String) {
+        if (raw.isEmpty()) return
+        val st = out.style
+        val text = if (st == PgnStyle.FULL) raw else {
+            val c = CommentData.parse(raw)
+            c.copy(
+                eval = c.eval.takeIf { st.evals },
+                clock = c.clock.takeIf { st.times }, moveTime = c.moveTime.takeIf { st.times },
+                arrows = if (st.marks) c.arrows else emptyList(), marks = if (st.marks) c.marks else emptyList(),
+                unknown = if (st.marks) c.unknown else emptyList(),
+                text = if (st.comments) c.text else "",
+            ).format()
+        }
         if (text.isEmpty()) return
         // "}" would end the comment early; there is no way to escape it in PGN.
         out.add("{" + text.replace('}', ')').replace('\n', ' ') + "}")
@@ -106,6 +149,7 @@ object PgnWriter {
     /** Collects tokens into lines of at most [wrap] characters. */
     private class Tokens(val sb: StringBuilder, val wrap: Int) {
         var spans: MutableList<MoveSpan>? = null
+        var style: PgnStyle = PgnStyle.FULL
         private var column = 0
         private var glueNext = false
 

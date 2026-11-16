@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -149,9 +150,10 @@ private fun NameField(vm: AppViewModel, type: Int, label: Int, value: String, on
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(s.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (s.elo > 0) Text(s.elo.toString(), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // labelled (Patrick 16.11.: two bare numbers were hard to read): highest Elo, number of games
+                        if (s.elo > 0) Text(stringResource(R.string.search_name_elo, s.elo), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            String.format("%,d", s.count), Modifier.padding(start = 10.dp),
+                            pluralStringResource(R.plurals.search_name_games, s.count, s.count), Modifier.padding(start = 10.dp),
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

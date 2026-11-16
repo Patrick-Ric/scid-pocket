@@ -270,7 +270,7 @@
     <string name="filter_info">Filter: %1$,d of %2$,d</string>
     <string name="filter_reset">Reset filter</string>
     <string name="menu_search">Search …</string>
-    <string name="engine_info_line">Depth %1$s · Nodes %2$s (%3$s kn/s) · Hash %4$s · TB hits %5$s</string>
+    <string name="engine_info_line">Depth %1$s · Nodes %2$s · %3$s kn/s · Time %4$s</string>
     <string name="engine_wrap_lines">Wrap the engine lines</string>
     <string name="puzzle_themes_short">Themes</string>
     <string name="drawer_book">Opening book: %1$s</string>
@@ -364,4 +364,33 @@
     <string name="judgement_mistake">Mistake</string>
     <string name="judgement_inaccuracy">Inaccuracy</string>
     <string name="graph_better">%1$s was best.</string>
+    <string name="engine_info_line2">Hash %1$s · Tablebase hits %2$s</string>
+    <string name="engine_play_out">Play out</string>
+    <string name="engine_add_line">Add as variation</string>
+    <string name="engine_line_added">Engine line added to the game as a variation.</string>
+    <string name="tree_cache">Cache %1$d/%2$d</string>
+    <string name="drawer_bookmarks">Bookmarks (%1$d)</string>
+    <string name="bookmarks_none">No bookmarks yet. Set one in the game menu ⋮ “Set bookmark”.</string>
+    <string name="search_name_elo">peak Elo %1$d</string>
+    <plurals name="search_name_games"><item quantity="one">%1$,d game</item><item quantity="other">%1$,d games</item></plurals>
+    <string name="pgn_short_header">Short header</string>
+    <string name="pgn_variations">Variations</string>
+    <string name="pgn_comments">Comments</string>
+    <string name="pgn_evals">Evaluations</string>
+    <string name="pgn_times">Times</string>
+    <string name="pgn_marks">Arrows/squares</string>
+    <string name="pgn_symbols">!? symbols</string>
+    <string name="pgn_round">round %1$s</string>
+    <string name="font_smaller">Smaller font</string>
+    <string name="font_bigger">Bigger font</string>
+    <string name="settings_font">Font</string>
+    <string name="settings_fonts">Font sizes</string>
+    <string name="settings_font_engine">Engine lines</string>
+    <string name="settings_pgn">PGN window (view only; copying and saving keep everything)</string>
+    <string name="menu_copy_fen">Copy position (FEN)</string>
+    <string name="menu_paste_fen">Paste position (FEN or PGN)</string>
+    <string name="fen_copied">Position copied as FEN.</string>
+    <string name="no_fen_found">The clipboard holds no FEN or PGN.</string>
+    <string name="settings_keep_screen">Keep the screen on</string>
+    <string name="settings_keep_screen_text">While the engine analyses, a game is replayed or played against the engine.</string>
 </resources>

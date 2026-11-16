@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <mutex>
 #include <string>
@@ -62,6 +63,9 @@ public:
     bool tree(const std::string& fen, std::string& out);
     double treeProgress() const;
     void cancelTree();
+    // Positions in the tree cache (Scid vs PC: "Cache used: n / size"); call on the thread that calls tree().
+    size_t treeCacheSize() const { return treeCache_.size(); }
+    static constexpr size_t TREE_CACHE_MAX = 1000;
 
     // Sets or clears one flag of a game (flag = Scid IDX_FLAG_* number, for example 3 = deleted).
     void setFlag(uint32_t index, uint32_t flag, bool on);
@@ -83,6 +87,7 @@ private:
     std::atomic<uint64_t> importDone_{0}, importTotal_{0};
     std::atomic<bool> importCancel_{false};
     std::map<std::string, std::string> treeCache_;
+    std::deque<std::string> treeCacheOrder_;      // oldest first
     std::atomic<uint32_t> treeDone_{0}, treeTotal_{0};
     std::atomic<bool> treeCancel_{false};
     bool treeIsStart_ = false;

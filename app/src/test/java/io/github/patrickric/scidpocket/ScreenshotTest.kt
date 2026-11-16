@@ -132,8 +132,8 @@ class ScreenshotTest {
         val vm = newVm()
         lichessGame(vm)
         vm.showPanel(Panel.Engine)
+        org.junit.Assert.assertTrue("choosing the engine panel starts the engine", vm.engine.analysing)
         repeat(30) { vm.goForward() }
-        vm.engine.toggleAnalysis()
         waitFor(2500)
         shot("engine", vm)
         vm.engine.changeArrowMode(ArrowMode.Absolute)
@@ -386,7 +386,7 @@ class ScreenshotTest {
         org.junit.Assert.assertEquals(QuickAction.Flip, vm.quick2)
         vm.setQuick(2, QuickAction.ArrowLabels)
         vm.showPanel(Panel.Engine)
-        e.toggleAnalysis()
+        org.junit.Assert.assertTrue("choosing the engine panel starts the engine", e.analysing)
         waitFor(3000)
         org.junit.Assert.assertTrue(e.arrows.isNotEmpty() && e.arrows.all { it.label == it.rank.toString() })
         shot("engine-quick", vm)

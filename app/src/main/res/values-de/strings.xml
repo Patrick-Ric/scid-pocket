@@ -269,7 +269,7 @@
     <string name="filter_info">Filter: %1$,d von %2$,d</string>
     <string name="filter_reset">Filter aufheben</string>
     <string name="menu_search">Suchen …</string>
-    <string name="engine_info_line">Tiefe %1$s · Knoten %2$s (%3$s kn/s) · Hash %4$s · TB-Treffer %5$s</string>
+    <string name="engine_info_line">Tiefe %1$s · Knoten %2$s · %3$s kn/s · Zeit %4$s</string>
     <string name="engine_wrap_lines">Engine-Varianten umbrechen</string>
     <string name="puzzle_themes_short">Themen</string>
     <string name="drawer_book">Eröffnungsbuch: %1$s</string>
@@ -363,4 +363,33 @@
     <string name="judgement_mistake">Fehler</string>
     <string name="judgement_inaccuracy">Ungenauigkeit</string>
     <string name="graph_better">Besser war %1$s.</string>
+    <string name="engine_info_line2">Hash %1$s · TB-Treffer %2$s</string>
+    <string name="engine_play_out">Vorspielen</string>
+    <string name="engine_add_line">Als Variante übernehmen</string>
+    <string name="engine_line_added">Engine-Variante als Variante in die Partie übernommen.</string>
+    <string name="tree_cache">Cache %1$d/%2$d</string>
+    <string name="drawer_bookmarks">Lesezeichen (%1$d)</string>
+    <string name="bookmarks_none">Noch keine Lesezeichen. Setzen im Partie-Menü ⋮ „Lesezeichen setzen“.</string>
+    <string name="search_name_elo">max. Elo %1$d</string>
+    <plurals name="search_name_games"><item quantity="one">%1$,d Partie</item><item quantity="other">%1$,d Partien</item></plurals>
+    <string name="pgn_short_header">Kurzer Kopf</string>
+    <string name="pgn_variations">Varianten</string>
+    <string name="pgn_comments">Kommentare</string>
+    <string name="pgn_evals">Bewertungen</string>
+    <string name="pgn_times">Zeiten</string>
+    <string name="pgn_marks">Pfeile/Felder</string>
+    <string name="pgn_symbols">!? Symbole</string>
+    <string name="pgn_round">Runde %1$s</string>
+    <string name="font_smaller">Schrift kleiner</string>
+    <string name="font_bigger">Schrift größer</string>
+    <string name="settings_font">Schrift</string>
+    <string name="settings_fonts">Schriftgrößen</string>
+    <string name="settings_font_engine">Engine-Varianten</string>
+    <string name="settings_pgn">PGN-Fenster (nur Anzeige; Kopieren und Speichern behalten alles)</string>
+    <string name="menu_copy_fen">Stellung kopieren (FEN)</string>
+    <string name="menu_paste_fen">Stellung einfügen (FEN oder PGN)</string>
+    <string name="fen_copied">Stellung als FEN kopiert.</string>
+    <string name="no_fen_found">In der Zwischenablage steht keine FEN und kein PGN.</string>
+    <string name="settings_keep_screen">Bildschirm anlassen</string>
+    <string name="settings_keep_screen_text">Solange die Engine rechnet, eine Partie abgespielt oder gegen die Engine gespielt wird.</string>
 </resources>

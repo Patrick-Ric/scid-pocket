@@ -51,6 +51,35 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             SwitchRow(R.string.settings_quick_moves, R.string.settings_quick_moves_text, vm.quickMoves) { vm.toggleQuickMoves() }
             SwitchRow(R.string.menu_figurines, null, vm.figurines) { vm.toggleFigurines() }
 
+            SwitchRow(R.string.settings_keep_screen, R.string.settings_keep_screen_text, vm.keepScreenOn) { vm.toggleKeepScreenOn() }
+
+            Section(R.string.settings_fonts)
+            for (a in io.github.patrickric.scidpocket.FontArea.entries) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(when (a) {
+                            io.github.patrickric.scidpocket.FontArea.Moves -> R.string.panel_moves
+                            io.github.patrickric.scidpocket.FontArea.Pgn -> R.string.panel_pgn
+                            io.github.patrickric.scidpocket.FontArea.Engine -> R.string.settings_font_engine
+                        }),
+                        Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
+                    )
+                    androidx.compose.material3.TextButton(onClick = { vm.changeFont(a, -1) }) { Text("A−") }
+                    Text(vm.fontSize(a).toInt().toString(), style = MaterialTheme.typography.bodyLarge)
+                    androidx.compose.material3.TextButton(onClick = { vm.changeFont(a, 1) }) { Text("A+") }
+                }
+            }
+
+            Section(R.string.settings_pgn)
+            val st = vm.pgnStyle
+            SwitchRow(R.string.pgn_short_header, null, vm.pgnShortHeader) { vm.toggleShortHeader() }
+            SwitchRow(R.string.pgn_variations, null, st.variations) { vm.changePgnStyle(st.copy(variations = !st.variations)) }
+            SwitchRow(R.string.pgn_comments, null, st.comments) { vm.changePgnStyle(st.copy(comments = !st.comments)) }
+            SwitchRow(R.string.pgn_evals, null, st.evals) { vm.changePgnStyle(st.copy(evals = !st.evals)) }
+            SwitchRow(R.string.pgn_times, null, st.times) { vm.changePgnStyle(st.copy(times = !st.times)) }
+            SwitchRow(R.string.pgn_marks, null, st.marks) { vm.changePgnStyle(st.copy(marks = !st.marks)) }
+            SwitchRow(R.string.pgn_symbols, null, st.symbols) { vm.changePgnStyle(st.copy(symbols = !st.symbols)) }
+
             Section(R.string.settings_replay)
             Chips(listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f).map { it to secondsText(it) }, vm.autoplaySeconds) { vm.changeAutoplaySeconds(it) }
 

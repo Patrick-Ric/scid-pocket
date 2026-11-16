@@ -192,6 +192,10 @@ class ScidDatabase private constructor(private var handle: Long, val basePath: S
     }
 
     val treeProgress: Double get() = if (treeRunning) ScidNative.treeProgress(handle) else 0.0
+
+    /** Positions in the core's tree cache and its size (Scid vs PC: "Cache used: n / size"). */
+    val treeCacheSize: Int get() = synchronized(importLock) { if (handle == 0L) 0 else ScidNative.treeCacheSize(handle) }
+    val treeCacheMax: Int get() = 1000
     fun cancelTree() { if (treeRunning) ScidNative.cancelTree(handle) }
     @Volatile private var treeRunning = false
 
@@ -265,6 +269,7 @@ internal object ScidNative {
     @JvmStatic external fun cancelImport(handle: Long)
     @JvmStatic external fun tree(handle: Long, fen: ByteArray): ByteArray?
     @JvmStatic external fun treeProgress(handle: Long): Double
+    @JvmStatic external fun treeCacheSize(handle: Long): Int
     @JvmStatic external fun cancelTree(handle: Long)
     @JvmStatic external fun setFlag(handle: Long, index: Int, flag: Int, on: Boolean)
     @JvmStatic external fun search(handle: Long, params: ByteArray, filter: IntArray?): IntArray?

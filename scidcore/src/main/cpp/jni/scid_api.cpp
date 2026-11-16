@@ -266,6 +266,7 @@ uint32_t Db::storeGame(int64_t index, bool finish) {
     check(idx.WriteEntries(&iE, gNumber, 1), "cannot write index file (.si4)");
     if (finish) check(idx.WriteHeader(), "cannot write index header (.si4)");
     treeCache_.clear();
+    treeCacheOrder_.clear();
     return gNumber;
 }
 
@@ -553,8 +554,12 @@ bool Db::tree(const std::string& fen, std::string& out) {
     out += "G";
     for (auto& g : best) { snprintf(line, sizeof line, " %u", g.second); out += line; }
     out += "\n";
-    if (treeCache_.size() >= 300) treeCache_.clear();
-    treeCache_[fen] = out;
+    // Full: the oldest entry goes (Scid vs PC: TREECACHE_Oldest), not the whole cache.
+    if (treeCache_.size() >= TREE_CACHE_MAX && !treeCacheOrder_.empty()) {
+        treeCache_.erase(treeCacheOrder_.front());
+        treeCacheOrder_.pop_front();
+    }
+    if (treeCache_.emplace(fen, out).second) treeCacheOrder_.push_back(fen);
     return true;
 }
 

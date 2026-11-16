@@ -43,7 +43,7 @@ enum class ArrowLabel { Difference, Rank, Absolute, Off }
 class EngineArrow(val from: Int, val to: Int, val color: Int, val label: String, val rank: Int)
 
 /** One line of the engine for the list below the board. */
-class EngineLine(val rank: Int, val scoreText: String, val depth: Int, val san: String, val firstMove: Move?, val color: Int)
+class EngineLine(val rank: Int, val scoreText: String, val depth: Int, val san: String, val firstMove: Move?, val color: Int, val uci: List<String> = emptyList())
 
 /** A game against the engine. Times in milliseconds. [moveTimeMs] > 0: fixed time per engine move, no clocks. */
 /** [useBook]: the engine plays moves of the opening book while there are any (as in DroidFish). */
@@ -306,7 +306,7 @@ class EngineFeatures(
                 else -> if (l.mate == null && best.mate != null && best.mate!! > 0) TrafficLight.evalColor(-5.0)   // misses a mate
                         else TrafficLight.dropColor(drop.coerceAtLeast(0.0), moverMate)
             }
-            newLines.add(EngineLine(l.multiPv, scoreText(toScore(l, white)), l.depth, Lines.toSan(pos, l.moves, 12), move, color))
+            newLines.add(EngineLine(l.multiPv, scoreText(toScore(l, white)), l.depth, Lines.toSan(pos, l.moves, 12), move, color, l.moves))
             if (arrowMode != ArrowMode.Off && move != null && seen.add(first)) {
                 val label = when (arrowLabel) {
                     ArrowLabel.Off -> ""
