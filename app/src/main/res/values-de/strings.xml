@@ -454,4 +454,5 @@
     <string name="design_light">Hell</string>
     <string name="design_dark">Dunkel</string>
     <string name="settings_piece_set">Figuren</string>
+    <string name="hidden_while_playing">Während du gegen die Engine spielst, ausgeblendet, weil hier die besten Züge stünden.</string>
 </resources>

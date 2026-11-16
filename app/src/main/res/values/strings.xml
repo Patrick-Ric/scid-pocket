@@ -455,4 +455,5 @@
     <string name="design_light">Light</string>
     <string name="design_dark">Dark</string>
     <string name="settings_piece_set">Pieces</string>
+    <string name="hidden_while_playing">Hidden while you play against the engine, since it would show the best moves.</string>
 </resources>

@@ -529,6 +529,14 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
 /** Spaces inside each "Tiefe 12 · Zeit 1 s" item do not break: with a big font only whole items wrap. */
 private fun String.keepItemsTogether(): String = split(" · ").joinToString(" · ") { it.replace(' ', '\u00a0') }
 
+@Composable
+private fun HiddenWhilePlaying(modifier: Modifier) {
+    Text(
+        stringResource(R.string.hidden_while_playing), modifier.fillMaxWidth().padding(16.dp),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 /** "1:05" for seconds; "12 s" below a minute; hours as "1:02:03". */
 private fun durationText(s: Double): String {
     val t = s.roundToLong()
@@ -1243,6 +1251,8 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
  */
 @Composable
 fun TablebasePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    // hidden while playing against the engine: it would tell the best moves (Patrick 16.11.)
+    if (vm.engine.play != null) { HiddenWhilePlaying(modifier); return }
     val tb = vm.tablebase
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     LaunchedEffect(Unit) { vm.updateBook() }
@@ -1320,6 +1330,8 @@ fun TablebasePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
 /** Cloud evaluations (chessdb.cn or Lichess), as the cloud window of Scid vs PC. Tap = play the move. */
 @Composable
 fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    // hidden while playing against the engine: it would tell the best moves (Patrick 16.11.)
+    if (vm.engine.play != null) { HiddenWhilePlaying(modifier); return }
     val c = vm.cloud
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     LaunchedEffect(Unit) { vm.updateBook() }

@@ -149,7 +149,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun updateBook() {
         if (tab != Tab.Board) return
         if (panel == Panel.Book) books.update(position)
-        if (panel == Panel.Cloud) cloud.refresh(position)
+        // not while playing against the engine: the cloud would tell the best moves (Patrick 16.11.)
+        if (panel == Panel.Cloud && engine.play == null) cloud.refresh(position)
         // the tables are also needed for the hints on the board, so not only for the panel
         tablebase.refresh(position, engine.syzygyPath)
     }
