@@ -56,6 +56,20 @@ import kotlin.math.sin
 // ref/maia-chess-android/third_party/chessground/lib/src/board_color_scheme.dart:109-131
 private val LightSquare = Color(0xFFF0D9B6)
 private val DarkSquare = Color(0xFFB58863)
+
+/** Board colours as offered by the Lichess app (Patrick 16.11.). */
+enum class BoardTheme(val light: Color, val dark: Color, val label: Int) {
+    Brown(Color(0xFFF0D9B6), Color(0xFFB58863), io.github.patrickric.scidpocket.R.string.board_brown),
+    Blue(Color(0xFFDEE3E6), Color(0xFF8CA2AD), io.github.patrickric.scidpocket.R.string.board_blue),
+    Green(Color(0xFFFFFFDD), Color(0xFF86A666), io.github.patrickric.scidpocket.R.string.board_green),
+    Grey(Color(0xFFDCDCDC), Color(0xFFABABAB), io.github.patrickric.scidpocket.R.string.board_grey),
+    Purple(Color(0xFFE6DCF0), Color(0xFF9F82B8), io.github.patrickric.scidpocket.R.string.board_purple),
+}
+
+/** How every board is drawn: colours and coordinates (set from the settings in AppRoot). */
+data class BoardStyle(val theme: BoardTheme = BoardTheme.Brown, val coordinates: Boolean = true)
+
+val LocalBoardStyle = androidx.compose.runtime.staticCompositionLocalOf { BoardStyle() }
 private val LastMoveTint = Color(0x809CC700)
 private val SelectedTint = Color(0x6014551E)
 private val ValidMoveTint = Color(0x4014551E)
@@ -105,6 +119,7 @@ fun BoardView(
     val onDropState by rememberUpdatedState(onDrop)
     val positionState by rememberUpdatedState(position)
     val measurer = rememberTextMeasurer()
+    val style = LocalBoardStyle.current
     val boardDescription = stringResource(R.string.board_description)
 
     var dragFrom by remember { mutableIntStateOf(-1) }
@@ -188,7 +203,7 @@ fun BoardView(
                 val sq = Position.getSquare(x, y)
                 val topLeft = Offset(col * s, row * s)
                 val dark = Position.darkSquare(x, y)
-                drawRect(if (dark) DarkSquare else LightSquare, topLeft, Size(s, s))
+                drawRect(if (dark) style.theme.dark else style.theme.light, topLeft, Size(s, s))
                 if (lastMove != null && lastMove.from != lastMove.to && (sq == lastMove.from || sq == lastMove.to)) {
                     drawRect(LastMoveTint, topLeft, Size(s, s))
                 }
@@ -197,13 +212,13 @@ fun BoardView(
                     val center = topLeft + Offset(s / 2, s / 2)
                     drawRect(Brush.radialGradient(*CheckStops, center = center, radius = s * 0.6f), topLeft, Size(s, s))
                 }
-                // Coordinates inside the edge squares: ranks top right, files bottom left.
-                val labelColor = if (dark) LightSquare else DarkSquare
-                if (col == 7) {
+                // Coordinates inside the edge squares: ranks top right, files bottom left (can be switched off).
+                val labelColor = if (dark) style.theme.light else style.theme.dark
+                if (style.coordinates && col == 7) {
                     val layout = measurer.measure(('1' + y).toString(), labelStyle.copy(color = labelColor))
                     drawText(layout, topLeft = topLeft + Offset(s - layout.size.width - pad, 0f))
                 }
-                if (row == 7) {
+                if (style.coordinates && row == 7) {
                     val layout = measurer.measure(('a' + x).toString(), labelStyle.copy(color = labelColor))
                     drawText(layout, topLeft = topLeft + Offset(pad, s - layout.size.height))
                 }

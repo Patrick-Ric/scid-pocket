@@ -36,7 +36,7 @@ import org.petero.droidfish.gamelogic.Position
 import org.petero.droidfish.gamelogic.TextIO
 import java.io.File
 
-enum class Tab { Board, Database, Analysis, Puzzles, Settings }
+enum class Tab { Board, Database, Analysis, Puzzles, Bookmarks, Settings }
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
 enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pgn }
@@ -47,7 +47,7 @@ enum class FileKind { Dir, Database, Pgn }
 enum class FontArea(val key: String, val default: Float) { Moves("fontMoves", 16f), Pgn("fontPgn", 12f), Engine("fontEngine", 14f) }
 
 /** Functions for the two quick buttons in the engine line (Patrick, 15.11.); long press assigns them. */
-enum class QuickAction { Arrows, ArrowLabels, ArrowColors, Autoplay, Flip, Figurines, QuickMoves, Annotate, Play, Bookmark }
+enum class QuickAction { Arrows, ArrowLabels, ArrowColors, Autoplay, Flip, Figurines, QuickMoves, Annotate, Play, Bookmark, EngineLock, Threat }
 
 /** One line of the file browser. */
 class FileEntry(val file: File, val kind: FileKind, val complete: Boolean)
@@ -130,6 +130,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             QuickAction.Annotate -> if (game.root.children.isNotEmpty()) dialog = Dialog.Annotate
             QuickAction.Play -> dialog = Dialog.Play
             QuickAction.Bookmark -> toggleBookmark()
+            QuickAction.EngineLock -> engine.toggleLock()
+            QuickAction.Threat -> engine.toggleThreat()
         }
     }
 
@@ -361,6 +363,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun newGame() = guarded { show(GameTree(), -1) }
 
     fun goTo(n: Node, animate: Boolean = true) {
+        if (preview != null) stopPreview()
         val old = node
         node = n
         val pos = game.positionAt(n)
@@ -370,6 +373,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // One move forward or back: the piece slides. Any other jump: no animation.
         val m = n.move
         val om = old.move
+        // a click for one move forward (Patrick 16.11.: sound as in DroidFish)
+        if (n.parent === old && m != null && m.from != m.to) playMoveSound(game.positionAt(old), m)
         slide = when {
             !animate -> null
             n.parent === old && m != null && m.from != m.to -> Slide(m.to, m.from, ++slideSerial)
@@ -379,6 +384,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         engine.onPositionChanged()
         updateTree()
         updateBook()
+        updateEco()
     }
 
     /** The tree was changed from outside this class (annotation): mark as changed and draw again. */
@@ -560,28 +566,69 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return path
     }
 
-    /** Engine line into the game as a variation (Scid vs PC: "Add variation"); the board stays. */
-    fun addEngineLine(uci: List<String>) {
-        if (engine.play != null || insertLine(uci).isEmpty()) return
+    /**
+     * Engine line into the game as a variation (Scid vs PC: "Add variation"); the board stays. The first
+     * new move gets the score and depth as a comment: "[%eval 0.35,21] +0.35/21" (Patrick 16.11.).
+     */
+    fun addEngineLine(line: EngineLine) {
+        if (engine.play != null) return
+        val known = node.children.toSet()
+        val path = insertLine(line.uci)
+        if (path.isEmpty()) return
+        // the comment goes to the first move of the line (the score is that of the position before it)
+        val first = path.first()
+        val sc = line.score
+        if (sc != null && (first !in known || CommentData.parse(first.commentAfter).eval == null)) {
+            val old = CommentData.parse(first.commentAfter)
+            val eval = if (sc.mate != 0) io.github.patrickric.scidpocket.chess.Eval(null, sc.mate, line.depth)
+                else io.github.patrickric.scidpocket.chess.Eval(sc.pawns, null, line.depth)
+            first.commentAfter = old.copy(eval = eval, text = if (old.text.isEmpty()) line.scoreText + "/" + line.depth else old.text).format()
+        }
+        modified = true
         treeVersion++
         message = UiMessage(R.string.engine_line_added)
     }
 
-    /** Engine line move by move on the board, at the replay speed (Patrick 16.11.); it stays in the game as a variation. */
-    fun playOutLine(uci: List<String>) {
-        if (engine.play != null) return
+    // ---- preview of an engine line (Patrick 16.11.): only shown on the board, the game stays as it is,
+    // the engine goes on with the position of the game, at the end the board is back at the start.
+
+    class Preview(val position: Position, val move: Move?, val step: Int, val total: Int, val slide: Slide?)
+
+    var preview: Preview? by mutableStateOf(null)
+        private set
+    private var previewJob: Job? = null
+
+    fun previewLine(uci: List<String>) {
+        stopPreview()
         stopAutoplay()
-        val path = insertLine(uci)
-        if (path.isEmpty()) return
-        treeVersion++
-        autoplay = true
-        autoplayJob = viewModelScope.launch {
-            for (n in path) {
-                goTo(n)
-                delay((autoplaySeconds * 1000).toLong())
-            }
-            autoplay = false
+        val pos = Position(position)
+        val ui = org.petero.droidfish.gamelogic.UndoInfo()
+        val moves = ArrayList<Pair<Move, Position>>()
+        for (u in uci.take(20)) {
+            val m = io.github.patrickric.scidpocket.chess.Lines.legalMove(pos, u) ?: break
+            pos.makeMove(m, ui)
+            moves.add(Move(m) to Position(pos))
         }
+        if (moves.isEmpty()) return
+        val step = (autoplaySeconds.coerceIn(0.5f, 1.2f) * 1000).toLong()
+        previewJob = viewModelScope.launch {
+            preview = Preview(Position(position), null, 0, moves.size, null)
+            delay(300)
+            for ((i, mp) in moves.withIndex()) {
+                val (m, p) = mp
+                playMoveSound(preview?.position ?: Position(position), m)
+                preview = Preview(p, m, i + 1, moves.size, Slide(m.to, m.from, ++slideSerial))
+                delay(step)
+            }
+            delay(step)
+            preview = null
+        }
+    }
+
+    fun stopPreview() {
+        previewJob?.cancel()
+        previewJob = null
+        preview = null
     }
 
     private fun stopAutoplay() {
@@ -1367,6 +1414,92 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    // ---- opening name of the position (Scid vs PC scid.eco, Patrick 16.11.)
+
+    private var ecoTable: Map<String, io.github.patrickric.scidpocket.chess.Eco.Entry>? = null
+    private var ecoLoading = false
+
+    /** ECO code and name of the deepest named position up to the current move, e.g. "B90 Sicilian: Najdorf". */
+    var eco: io.github.patrickric.scidpocket.chess.Eco.Entry? by mutableStateOf(null)
+        private set
+
+    private fun updateEco() {
+        val t = ecoTable
+        if (t == null) { loadEco(); return }
+        eco = io.github.patrickric.scidpocket.chess.Eco.lookup(t, game, node)
+    }
+
+    /**
+     * Reads the table once in the background: the first time from assets/eco/scid.eco (some seconds on
+     * a phone), then from a ready list in files/eco-v1.txt.
+     */
+    private fun loadEco() {
+        if (ecoLoading) return
+        ecoLoading = true
+        viewModelScope.launch {
+            val t = withContext(Dispatchers.IO) {
+                val app = getApplication<Application>()
+                val cache = File(app.filesDir, "eco-v1.txt")
+                try {
+                    if (cache.exists()) {
+                        val m = HashMap<String, io.github.patrickric.scidpocket.chess.Eco.Entry>(16000)
+                        cache.forEachLine { l -> val p = l.split('\t'); if (p.size == 3) m[p[0]] = io.github.patrickric.scidpocket.chess.Eco.Entry(p[1], p[2]) }
+                        if (m.isNotEmpty()) return@withContext m
+                    }
+                    val t0 = System.nanoTime()
+                    val m = io.github.patrickric.scidpocket.chess.Eco.parse(app.assets.open("eco/scid.eco").bufferedReader().use { it.readText() })
+                    Log.i(TAG, "eco: ${m.size} positions, ${(System.nanoTime() - t0) / 1_000_000} ms")
+                    val tmp = File(app.filesDir, "eco-v1.tmp")
+                    tmp.bufferedWriter().use { w -> for ((k, e) in m) w.append(k).append('\t').append(e.code).append('\t').append(e.name).append('\n') }
+                    tmp.renameTo(cache)
+                    m
+                } catch (e: Exception) {
+                    Log.w(TAG, "eco", e)
+                    null
+                }
+            }
+            ecoTable = t
+            if (t != null) eco = io.github.patrickric.scidpocket.chess.Eco.lookup(t, game, node)
+        }
+    }
+
+    // ---- board look (Patrick 16.11.)
+
+    var boardTheme by mutableStateOf(io.github.patrickric.scidpocket.ui.BoardTheme.entries.firstOrNull { it.name == prefs.getString("boardTheme", null) } ?: io.github.patrickric.scidpocket.ui.BoardTheme.Brown)
+        private set
+    var coordinates by mutableStateOf(prefs.getBoolean("coordinates", true))
+        private set
+
+    fun changeBoardTheme(t: io.github.patrickric.scidpocket.ui.BoardTheme) {
+        boardTheme = t
+        prefs.edit().putString("boardTheme", t.name).apply()
+    }
+
+    fun toggleCoordinates() {
+        coordinates = !coordinates
+        prefs.edit().putBoolean("coordinates", coordinates).apply()
+    }
+
+    // ---- move sound
+
+    var sound by mutableStateOf(prefs.getBoolean("sound", true))
+        private set
+    private val moveSound by lazy { MoveSound() }
+
+    fun toggleSound() {
+        sound = !sound
+        prefs.edit().putBoolean("sound", sound).apply()
+    }
+
+    /** [before] is the position before [m]: a capture sounds different (also en passant). */
+    internal fun playMoveSound(before: Position, m: Move) {
+        if (!sound) return
+        val p = before.getPiece(m.from)
+        val capture = before.getPiece(m.to) != org.petero.droidfish.gamelogic.Piece.EMPTY ||
+            ((p == org.petero.droidfish.gamelogic.Piece.WPAWN || p == org.petero.droidfish.gamelogic.Piece.BPAWN) && m.to == before.epSquare)
+        moveSound.play(capture)
+    }
+
     /** Keep the screen on while the engine works or a game runs (DroidFish, Lichess app); switch in the settings. */
     var keepScreenOn by mutableStateOf(prefs.getBoolean("keepScreenOn", true))
         private set
@@ -1430,6 +1563,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        moveSound.release()
         engine.shutdown()
         if (puzzlesUsed) puzzles.close()
         cloud.save()

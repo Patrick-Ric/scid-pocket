@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -88,25 +89,28 @@ fun GameScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modifi
     Column(modifier.fillMaxSize()) {
         GameHeaderBar(vm, onMenu)
         val note = remember(vm.node, vm.treeVersion) { vm.node.annotation }
+        // a preview of an engine line is drawn instead of the game position (the engine stays with the game)
+        val pv = vm.preview
         BoardView(
-            position = vm.position,
+            position = pv?.position ?: vm.position,
             flipped = vm.flipped,
-            selected = vm.selectedSquare,
-            lastMove = vm.node.move,
-            onSquare = vm::onSquareTapped,
-            targets = vm.targets,
-            tbTargets = vm.tbTargets,
-            checkSquare = vm.checkSquare,
-            arrows = note.arrows,
-            marks = note.marks,
-            slide = vm.slide,
-            engineArrows = vm.engine.arrows,
+            selected = if (pv != null) -1 else vm.selectedSquare,
+            lastMove = if (pv != null) pv.move else vm.node.move,
+            onSquare = { sq -> if (pv != null) vm.stopPreview() else vm.onSquareTapped(sq) },
+            targets = if (pv != null) emptySet() else vm.targets,
+            tbTargets = if (pv != null) emptyMap() else vm.tbTargets,
+            checkSquare = if (pv != null) -1 else vm.checkSquare,
+            arrows = if (pv != null) emptyList() else note.arrows,
+            marks = if (pv != null) emptyList() else note.marks,
+            slide = if (pv != null) pv.slide else vm.slide,
+            // locked engine: its arrows only at the locked position; threats: red arrows of the other side
+            engineArrows = if (pv != null || !(vm.engine.showsBoardPosition || vm.engine.threat)) emptyList() else vm.engine.arrows,
             onDragStart = vm::onDragStart,
             onDrop = vm::onDrop,
             modifier = Modifier.fillMaxWidth(),
         )
         // Score of the position: from the running engine, else from the comment of the move.
-        val score = vm.engine.score ?: note.eval?.let { e -> if (e.mate != null) Score(0.0, e.mate!!) else Score(e.pawns ?: 0.0) }
+        val score = vm.engine.score?.takeIf { vm.engine.showsBoardPosition } ?: note.eval?.let { e -> if (e.mate != null) Score(0.0, e.mate!!) else Score(e.pawns ?: 0.0) }
         EvalBar(score)
         InfoBar(vm, note, score)
         ControlRow(vm)
@@ -220,58 +224,68 @@ private fun MovesPanel(vm: AppViewModel) {
             linkColor, variationColor, commentColor, currentBackground, vm::goTo, vm::toggleCollapsed,
         )
     }
-    if (moveText.text.isEmpty()) {
-        Text(
-            stringResource(R.string.no_game_info),
-            Modifier.fillMaxSize().padding(16.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    } else {
-        val scroll = rememberScrollState()
-        var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-        // Keep the current move in view (when stepping through the game or during autoplay).
-        LaunchedEffect(moveText.currentOffset, layout) {
-            val l = layout ?: return@LaunchedEffect
-            if (moveText.currentOffset < 0 || moveText.currentOffset > l.layoutInput.text.length) return@LaunchedEffect
-            val line = l.getLineForOffset(moveText.currentOffset)
-            val top = l.getLineTop(line)
-            val bottom = l.getLineBottom(line)
-            val view = scroll.viewportSize
-            if (view > 0 && (top < scroll.value || bottom > scroll.value + view)) {
-                scroll.animateScrollTo((top - view / 3f).toInt().coerceAtLeast(0))
-            }
+    Column(Modifier.fillMaxSize()) {
+        // the opening of the position, as Scid vs PC names it (scid.eco)
+        vm.eco?.let { e ->
+            Text(
+                e.code + "  " + e.name, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
-        Text(
-            moveText.text,
-            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp)
-                // long press on a move: comment, assessment, variations (a tap stays "go to the move")
-                // The moves are links that take the tap; the long press is watched before them
-                // (Initial pass), and the rest of a long press is swallowed so the link does not fire.
-                .pointerInput(moveText) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        var cancelled = false
-                        val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                            if (waitForUpOrCancellation(PointerEventPass.Initial) == null) cancelled = true
+        if (moveText.text.isEmpty()) {
+            Text(
+                stringResource(R.string.no_game_info),
+                Modifier.fillMaxWidth().weight(1f).padding(16.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            val scroll = rememberScrollState()
+            var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+            // Keep the current move in view (when stepping through the game or during autoplay).
+            LaunchedEffect(moveText.currentOffset, layout) {
+                val l = layout ?: return@LaunchedEffect
+                if (moveText.currentOffset < 0 || moveText.currentOffset > l.layoutInput.text.length) return@LaunchedEffect
+                val line = l.getLineForOffset(moveText.currentOffset)
+                val top = l.getLineTop(line)
+                val bottom = l.getLineBottom(line)
+                val view = scroll.viewportSize
+                if (view > 0 && (top < scroll.value || bottom > scroll.value + view)) {
+                    scroll.animateScrollTo((top - view / 3f).toInt().coerceAtLeast(0))
+                }
+            }
+            Text(
+                moveText.text,
+                Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp)
+                    // long press on a move: comment, assessment, variations (a tap stays "go to the move")
+                    // The moves are links that take the tap; the long press is watched before them
+                    // (Initial pass), and the rest of a long press is swallowed so the link does not fire.
+                    .pointerInput(moveText) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            var cancelled = false
+                            val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                if (waitForUpOrCancellation(PointerEventPass.Initial) == null) cancelled = true
+                            }
+                            if (ended != null || cancelled) return@awaitEachGesture      // tap or scroll
+                            val n = layout?.let { moveText.nodeAt(it, down.position) }
+                            if (n == null || vm.engine.play != null) return@awaitEachGesture
+                            vm.goTo(n, animate = false)
+                            vm.dialog = Dialog.EditMove(n)
+                            do {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                event.changes.forEach { it.consume() }
+                            } while (event.changes.any { it.pressed })
                         }
-                        if (ended != null || cancelled) return@awaitEachGesture      // tap or scroll
-                        val n = layout?.let { moveText.nodeAt(it, down.position) }
-                        if (n == null || vm.engine.play != null) return@awaitEachGesture
-                        vm.goTo(n, animate = false)
-                        vm.dialog = Dialog.EditMove(n)
-                        do {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            event.changes.forEach { it.consume() }
-                        } while (event.changes.any { it.pressed })
-                    }
-                },
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontSize = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Moves).sp,
-                lineHeight = (vm.fontSize(io.github.patrickric.scidpocket.FontArea.Moves) * 1.6f).sp,
-            ),
-            onTextLayout = { layout = it },
-        )
+                    },
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Moves).sp,
+                    lineHeight = (vm.fontSize(io.github.patrickric.scidpocket.FontArea.Moves) * 1.6f).sp,
+                ),
+                onTextLayout = { layout = it },
+            )
+        }
     }
 }
 
@@ -445,7 +459,13 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
             white.takeIf { it.isNotEmpty() }?.let { "$whiteLabel $it" },
             black.takeIf { it.isNotEmpty() }?.let { "$blackLabel $it" },
         ).joinToString("   ")
-        Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val pv = vm.preview
+        if (pv != null) {
+            Text(
+                "▶ " + stringResource(R.string.preview_step, pv.step, pv.total), Modifier.weight(1f).clickable { vm.stopPreview() },
+                style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold,
+            )
+        } else Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val e = vm.engine
         val play = e.play
         val right = if (play != null && play.moveTimeMs <= 0) {

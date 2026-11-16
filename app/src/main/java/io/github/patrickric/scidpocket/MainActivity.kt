@@ -166,6 +166,9 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
         else -> lightColorScheme()
     }
     MaterialTheme(colorScheme = colors) {
+      androidx.compose.runtime.CompositionLocalProvider(
+          io.github.patrickric.scidpocket.ui.LocalBoardStyle provides io.github.patrickric.scidpocket.ui.BoardStyle(vm.boardTheme, vm.coordinates),
+      ) {
         val snackbar = remember { SnackbarHostState() }
         val message = vm.message
         val messageText = message?.let { stringResource(it.resId, *it.args) }
@@ -218,34 +221,14 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     entry(Tab.Board, R.string.tab_board) { Icon(Icons.Filled.Home, null) }
                     entry(Tab.Database, R.string.tab_database) { Icon(Icons.AutoMirrored.Filled.List, null) }
                     entry(Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
+                    // bookmarks in a window of their own (Patrick 16.11.: 100-200 do not fit into the menu)
+                    entry(Tab.Bookmarks, R.string.bookmarks_title) { Text("★", fontSize = 20.sp) }
                     entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                     val (tbFiles, tbPieces) = vm.engine.syzygyStatus
                     action(
                         if (tbFiles > 0) stringResource(R.string.drawer_syzygy, tbPieces) else stringResource(R.string.drawer_syzygy_none), "♚",
                     ) { vm.dialog = Dialog.Syzygy }
-                    // bookmarks (Patrick 16.11.: where are they?): the list unfolds here; tap = open the game
-                    var marks by remember { mutableStateOf(false) }
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.drawer_bookmarks, vm.bookmarks.size) + if (vm.bookmarks.isEmpty()) "" else if (marks) "  ▴" else "  ▾") },
-                        icon = { Text("★", fontSize = 18.sp) }, selected = false,
-                        onClick = { if (vm.bookmarks.isEmpty()) vm.message = io.github.patrickric.scidpocket.UiMessage(R.string.bookmarks_none) else marks = !marks },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                    if (marks) {
-                        for (b in vm.bookmarks) {
-                            Column(
-                                Modifier.fillMaxWidth().clickable { marks = false; scope.launch { drawer.close() }; vm.openBookmark(b) }
-                                    .padding(start = 64.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-                            ) {
-                                Text(b.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                Text(
-                                    stringResource(R.string.bookmark_info, io.github.patrickric.scidpocket.ui.baseLabel(b.path), b.game + 1),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                                )
-                            }
-                        }
-                    }
                     // opening book for the panel "Book" and for the engine when it plays
                     var books by remember { mutableStateOf(false) }
                     NavigationDrawerItem(
@@ -280,11 +263,13 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     Tab.Puzzles -> io.github.patrickric.scidpocket.ui.PuzzleScreen(vm, openMenu, m)
                     Tab.Analysis -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m, openMenu)
                     Tab.Settings -> SettingsScreen(vm, openMenu, onLanguage, m)
+                    Tab.Bookmarks -> io.github.patrickric.scidpocket.ui.BookmarksScreen(vm, openMenu, m)
                 }
             }
         }
     }
-}
+      }
+    }
 
 /** Screen of an area that is planned but not built yet (see PLAN.md). */
 @Composable

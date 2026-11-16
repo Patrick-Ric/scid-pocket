@@ -178,7 +178,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun FileRow(symbol: String, name: String, info: String?, enabled: Boolean, onRemove: (() -> Unit)? = null, onClick: () -> Unit) {
+internal fun FileRow(symbol: String, name: String, info: String?, enabled: Boolean, onRemove: (() -> Unit)? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).heightIn(min = 52.dp).padding(start = 16.dp, end = if (onRemove == null) 16.dp else 0.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

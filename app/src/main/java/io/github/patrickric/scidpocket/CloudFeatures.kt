@@ -173,6 +173,9 @@ class CloudFeatures(private val context: Context, private val prefs: SharedPrefe
         cacheCount = cache.keys.count { it.startsWith("L:") == (source == CloudSource.Lichess) }
     }
 
+    /** Positions in the own cache of [src] (without the ones that come with the app). */
+    fun countFor(src: CloudSource): Int { if (!loaded) load(); return cache.keys.count { it.startsWith("L:") == (src == CloudSource.Lichess) } }
+
     /** The positions of Scid vs PC first, then the user's cache (newer entries win). */
     private fun load() {
         loaded = true

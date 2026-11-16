@@ -43,7 +43,12 @@ enum class ArrowLabel { Difference, Rank, Absolute, Off }
 class EngineArrow(val from: Int, val to: Int, val color: Int, val label: String, val rank: Int)
 
 /** One line of the engine for the list below the board. */
-class EngineLine(val rank: Int, val scoreText: String, val depth: Int, val san: String, val firstMove: Move?, val color: Int, val uci: List<String> = emptyList())
+class EngineLine(
+    val rank: Int, val scoreText: String, val depth: Int, val san: String, val firstMove: Move?, val color: Int,
+    val uci: List<String> = emptyList(),
+    /** score from White's point of view (for the comment of an added variation) */
+    val score: Score? = null,
+)
 
 /** A game against the engine. Times in milliseconds. [moveTimeMs] > 0: fixed time per engine move, no clocks. */
 /** [useBook]: the engine plays moves of the opening book while there are any (as in DroidFish). */
@@ -173,7 +178,38 @@ class EngineFeatures(
         else -> o.default
     }
 
-    fun setOption(o: UciOption, value: String) {
+    /**
+     * Largest hash in MB: half of the phone's memory (Patrick 16.11.); the engine itself would offer
+     * up to 32 TB. Android gives a process what it asks for or ends it, so a smaller value is safer.
+     */
+    val maxHashMb: Long by lazy {
+        val am = vm.getApplication<android.app.Application>().getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        (mi.totalMem / 2 / (1024 * 1024)).coerceAtLeast(16)
+    }
+
+    /** The hash size in use (MB). */
+    val hashMb: Long get() = options.firstOrNull { it.name == "Hash" }?.let { optionValue(it).toLongOrNull() } ?: 64L
+
+    /**
+     * Memory the engine process really holds (resident, from /proc/<pid>/status "VmRSS"), in MB, or -1.
+     * This is what Android actually gave it; the hash table counts once it is filled.
+     */
+    fun engineMemoryMb(): Int {
+        return try {
+            val dirs = java.io.File("/proc").listFiles { f -> f.name.all { it.isDigit() } } ?: return -1
+            for (d in dirs) {
+                val cmd = try { java.io.File(d, "cmdline").readText() } catch (e: Exception) { continue }
+                if (!cmd.contains("libstockfish")) continue
+                val rss = java.io.File(d, "status").readLines().firstOrNull { it.startsWith("VmRSS:") } ?: continue
+                return (rss.filter { it.isDigit() }.toLong() / 1024).toInt()
+            }
+            -1
+        } catch (e: Exception) { -1 }
+    }
+
+    fun setOption(o: UciOption, value0: String) {
+        val value = if (o.name == "Hash") (value0.toLongOrNull() ?: 64L).coerceIn(1, maxHashMb).toString() else value0
         val e = prefs.edit()
         if (value == o.default && o.name != "Threads" && o.name != "Hash") e.remove("uci." + o.name) else e.putString("uci." + o.name, value)
         e.apply()
@@ -199,11 +235,13 @@ class EngineFeatures(
             engine = e
             engineName = e.name
             options = e.options.values.filter { it.name !in hiddenOptions && it.type != "button" }
+                .map { if (it.name == "Hash") it.copy(max = minOf(it.max ?: maxHashMb, maxHashMb)) else it }
             // Syzygy tablebases (Patrick 15.11.: only this format), folder chosen in the drawer
             if (e.options.keys.any { it.equals("SyzygyPath", ignoreCase = true) } && syzygyPath.isNotEmpty() && syzygyPath != "-") e.setOption("SyzygyPath", syzygyPath)
             for (o in e.options.values) {
                 if (o.name in hiddenOptions) continue
-                val v = prefs.getString("uci." + o.name, null) ?: if (o.name == "Threads" || o.name == "Hash") defaultFor(o) else null
+                var v = prefs.getString("uci." + o.name, null) ?: if (o.name == "Threads" || o.name == "Hash") defaultFor(o) else null
+                if (o.name == "Hash" && v != null) v = (v.toLongOrNull() ?: 64L).coerceIn(1, maxHashMb).toString()
                 if (v != null) e.setOption(o.name, v)
             }
             error = null
@@ -242,6 +280,8 @@ class EngineFeatures(
     fun toggleAnalysis() {
         if (analysing) {
             analysing = false
+            locked = false
+            lockedFen = null
             engine?.cancel()
             clearResult()
         } else {
@@ -270,18 +310,68 @@ class EngineFeatures(
         else (if (startFen == TextIO.startPosFEN) "startpos" else "fen $startFen") + (if (moves.isEmpty()) "" else " moves " + moves.joinToString(" "))
     }
 
+    // ---- engine lock and threat (Scid vs PC: "Lock" and "Show threat"; Patrick 16.11.)
+
+    /** The engine stays at one position while the user steps through the game. */
+    var locked by mutableStateOf(false)
+        private set
+    /** FEN of the locked position; the board shows the engine's arrows only there. */
+    var lockedFen: String? by mutableStateOf(null)
+        private set
+    /** Move text of the locked position ("23...Nf6"), for the engine panel. */
+    var lockedLabel by mutableStateOf("")
+        private set
+
+    fun toggleLock() {
+        if (locked) {
+            locked = false
+            lockedFen = null
+            restartAnalysis()
+        } else {
+            if (!analysing) toggleAnalysis()
+            if (!analysing) return
+            locked = true
+            lockedFen = TextIO.toFEN(vm.position)
+            lockedLabel = vm.node.move?.let { vm.game.moveNumber(vm.node) + vm.node.san } ?: ""
+        }
+    }
+
+    /** Show what the opponent threatens: the engine looks at the position with the other side to move (null move). */
+    var threat by mutableStateOf(false)
+        private set
+
+    fun toggleThreat() {
+        if (!threat && MoveGen.inCheck(vm.position)) { vm.message = UiMessage(R.string.engine_threat_check); return }
+        threat = !threat
+        if (threat && !analysing) toggleAnalysis() else restartAnalysis()
+    }
+
+    /** True if the engine's lines belong to the position on the board (not locked elsewhere, no threat search). */
+    val showsBoardPosition: Boolean get() = !threat && (!locked || lockedFen == TextIO.toFEN(vm.position))
+
     /** Called by the view model after every change of the position. */
     fun onPositionChanged() {
         if (annotating) return
         if (play != null) { playTurn(); return }
         if (!analysing) return
+        if (locked && lockedFen != null && infoPosition != null) return       // stays where it was locked
         clearResult()
         val e = ensureEngine() ?: run { analysing = false; return }
-        val pos = Position(vm.position)
+        var pos = Position(vm.position)
+        var command = positionCommand(vm.node)
+        if (threat) {
+            if (MoveGen.inCheck(pos)) { threat = false }
+            else {
+                // null move: the same position with the other side to move, no en passant
+                pos.setWhiteMove(!pos.whiteMove)
+                pos.setEpSquare(-1)
+                command = "fen " + TextIO.toFEN(pos)
+            }
+        }
         if (MoveGen.instance.legalMoves(Position(pos)).isEmpty()) { e.cancel(); return }
         val id = ++requestId
         e.setOption("UCI_LimitStrength", "false")
-        e.search(SearchRequest(id, positionCommand(vm.node), "infinite", multiPv, onInfo = { si ->
+        e.search(SearchRequest(id, command, "infinite", multiPv, onInfo = { si ->
             main.post { if (si.requestId == requestId && analysing) { info = si; infoPosition = pos; rebuild() } }
         }))
     }
@@ -292,7 +382,8 @@ class EngineFeatures(
         if (si == null || pos == null || si.lines.isEmpty()) { lines = emptyList(); arrows = emptyList(); score = null; return }
         val white = pos.whiteMove
         val best = si.lines[0]
-        score = toScore(best, white)
+        // a threat search is not the score of the position on the board
+        score = if (threat) null else toScore(best, white)
         val newLines = ArrayList<EngineLine>()
         val newArrows = ArrayList<EngineArrow>()
         val seen = HashSet<String>()
@@ -306,7 +397,13 @@ class EngineFeatures(
                 else -> if (l.mate == null && best.mate != null && best.mate!! > 0) TrafficLight.evalColor(-5.0)   // misses a mate
                         else TrafficLight.dropColor(drop.coerceAtLeast(0.0), moverMate)
             }
-            newLines.add(EngineLine(l.multiPv, scoreText(toScore(l, white)), l.depth, Lines.toSan(pos, l.moves, 12), move, color, l.moves))
+            val sc = toScore(l, white)
+            if (threat) {
+                newLines.add(EngineLine(l.multiPv, scoreText(sc), l.depth, Lines.toSan(pos, l.moves, 12), null, THREAT_COLOR, emptyList(), null))
+                if (arrowMode != ArrowMode.Off && move != null && seen.add(first)) newArrows.add(EngineArrow(move.from, move.to, THREAT_COLOR, l.multiPv.toString(), l.multiPv))
+                continue
+            }
+            newLines.add(EngineLine(l.multiPv, scoreText(sc), l.depth, Lines.toSan(pos, l.moves, 12), move, color, l.moves, sc))
             if (arrowMode != ArrowMode.Off && move != null && seen.add(first)) {
                 val label = when (arrowLabel) {
                     ArrowLabel.Off -> ""
@@ -326,7 +423,7 @@ class EngineFeatures(
     }
 
     /** Plays the first move of an engine line on the board. */
-    fun playLine(line: EngineLine) { line.firstMove?.let { vm.playMoveFromEngine(it, userChoice = true) } }
+    fun playLine(line: EngineLine) { if (showsBoardPosition) line.firstMove?.let { vm.playMoveFromEngine(it, userChoice = true) } }
 
     // ------------------------------------------------------------------ playing against the engine
 
@@ -348,11 +445,45 @@ class EngineFeatures(
         engine?.cancel()
         engine?.newGame()
         play = state
+        playStart = vm.node
         whiteClockMs = state.base(true)
         blackClockMs = state.base(false)
         vm.flipped = !state.userWhite
         startClock()
         playTurn()
+    }
+
+    /** The position the game against the engine started from: no take-back before it. */
+    private var playStart: Node? = null
+
+    /** True if there is an own move of the user to take back. */
+    val canTakeBack: Boolean get() = play != null && lastUserMove() != null
+
+    private fun lastUserMove(): Node? {
+        val p = play ?: return null
+        var n: Node? = vm.node
+        while (n != null && n !== playStart) {
+            val parent = n.parent ?: return null
+            if (vm.game.positionAt(parent).whiteMove == p.userWhite) return n
+            n = parent
+        }
+        return null
+    }
+
+    /**
+     * Takes back the user's last move and the engine's answer (DroidFish, Lichess app): the moves are
+     * removed from the game, the user is to move again, the clocks go on.
+     */
+    fun takeBack() {
+        val n = lastUserMove() ?: return
+        requestId++
+        engine?.cancel()
+        thinking = false
+        pondering = false
+        ponderHitDone = false
+        ponderTarget = null
+        vm.deleteFromHere(n)
+        turnStartedAt = System.currentTimeMillis()
     }
 
     fun stopPlay() {
@@ -658,6 +789,8 @@ class EngineFeatures(
 
     companion object {
         /** Most engine lines the user can choose (Scid vs PC allows more, but on a phone screen ten is plenty). */
+        /** Colour of threat arrows and dots (red). */
+        const val THREAT_COLOR = 0xD83030
         const val MAX_LINES = 10
         const val BOOK_MOVE_DELAY = 400L
         /** Scores at or above this many pawns are tablebase wins (Stockfish: 20000 cp minus plies). */

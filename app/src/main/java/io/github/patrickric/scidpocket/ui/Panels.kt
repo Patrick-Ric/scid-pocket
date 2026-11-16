@@ -47,6 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -109,6 +110,8 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     e.annotating -> stringResource(R.string.annotate_running, (e.annotateProgress * 100).toInt())
                     e.play != null && e.isPondering -> stringResource(R.string.play_your_move_ponder)
                     e.play != null -> stringResource(if (e.thinking) R.string.play_engine_thinks else R.string.play_your_move)
+                    e.locked && e.analysing -> stringResource(R.string.engine_locked_at, e.lockedLabel.ifEmpty { "–" })
+                    e.threat && e.analysing -> stringResource(R.string.engine_threat_status)
                     // depth and speed stand in the information line at the bottom (not twice)
                     info != null && e.analysing -> null
                     // no move left: the engine does not search (it would stand at "starting" for ever)
@@ -151,6 +154,8 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     Text(stringResource(R.string.play_fixed_time, play.moveTimeMs / 1000f), style = MaterialTheme.typography.bodyLarge)
                 }
                 Spacer(Modifier.weight(1f))
+                // take back the own last move with the engine's answer
+                if (e.canTakeBack) IconLikeButton(vm, "↶", stringResource(R.string.play_take_back), size = 44) { e.takeBack() }
                 Button(onClick = e::stopPlay) { Text(stringResource(R.string.play_stop)) }
             }
         }
@@ -185,16 +190,15 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     )
                     // no depth per line: it stands in the information line below (Patrick 16.11.)
                 }
-                // wrapped mode: play the line out on the board, or keep it as a variation (Scid vs PC "Add variation")
-                if (e.wrapLines && line.uci.isNotEmpty() && e.play == null) {
+                // wrapped mode: show the line once on the board (the game stays as it is), or keep it as a
+                // variation with score and depth (Scid vs PC "Add variation"); symbols, no words (translations)
+                if (e.wrapLines && line.uci.isNotEmpty() && e.play == null && e.showsBoardPosition) {
                     Row(Modifier.padding(start = 76.dp)) {
-                        val small = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                        TextButton(onClick = { vm.playOutLine(line.uci) }, contentPadding = small, modifier = Modifier.height(32.dp)) {
-                            Text("▶ " + stringResource(R.string.engine_play_out), style = MaterialTheme.typography.labelMedium)
+                        val running = vm.preview != null
+                        IconLikeButton(vm, if (running) "⏹" else "▶", stringResource(if (running) R.string.engine_preview_stop else R.string.engine_play_out)) {
+                            if (running) vm.stopPreview() else vm.previewLine(line.uci)
                         }
-                        TextButton(onClick = { vm.addEngineLine(line.uci) }, contentPadding = small, modifier = Modifier.height(32.dp)) {
-                            Text("＋ " + stringResource(R.string.engine_add_line), style = MaterialTheme.typography.labelMedium)
-                        }
+                        IconLikeButton(vm, "＋", stringResource(R.string.engine_add_line)) { vm.addEngineLine(line) }
                     }
                 }
                 }
@@ -222,14 +226,25 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     ) + if (more) "" else "  ▾",
                     style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
-                if (more) Text(
-                    stringResource(
-                        R.string.engine_info_line2,
-                        if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–",
-                        if (si.tbHits >= 0) si.tbHits.toString() else "–",
-                    ),
-                    style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1,
-                )
+                if (more) {
+                    // what the engine process really holds (Android), refreshed every 2 s while shown
+                    var rss by remember { mutableIntStateOf(-1) }
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            rss = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { e.engineMemoryMb() }
+                            kotlinx.coroutines.delay(2000)
+                        }
+                    }
+                    Text(
+                        stringResource(
+                            R.string.engine_info_line2,
+                            if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–", e.hashMb.toString(),
+                            if (rss >= 0) rss.toString() else "–",
+                            if (si.tbHits >= 0) si.tbHits.toString() else "–",
+                        ),
+                        style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 2,
+                    )
+                }
             }
         }
     }
@@ -274,6 +289,8 @@ private fun EngineMenu(vm: AppViewModel) {
             }
             HorizontalDivider()
             item((if (e.wrapLines) "☑ " else "☐ ") + stringResource(R.string.engine_wrap_lines)) { e.toggleWrapLines() }
+            item((if (e.locked) "☑ " else "☐ ") + "🔒 " + stringResource(R.string.engine_lock)) { e.toggleLock() }
+            item((if (e.threat) "☑ " else "☐ ") + "⚠ " + stringResource(R.string.engine_threat)) { e.toggleThreat() }
             // font of the engine lines (Patrick 16.11.); the menu stays open for several steps
             DropdownMenuItem(
                 text = {
@@ -583,13 +600,7 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         // PGN window of Scid vs PC (Patrick 16.11.); they change only the view, not copying or saving
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-                PgnSwitch(stringResource(R.string.pgn_short_header), short) { vm.toggleShortHeader() }
-                PgnSwitch(stringResource(R.string.pgn_variations), style.variations) { vm.changePgnStyle(style.copy(variations = !style.variations)) }
-                PgnSwitch(stringResource(R.string.pgn_comments), style.comments) { vm.changePgnStyle(style.copy(comments = !style.comments)) }
-                PgnSwitch(stringResource(R.string.pgn_evals), style.evals) { vm.changePgnStyle(style.copy(evals = !style.evals)) }
-                PgnSwitch(stringResource(R.string.pgn_times), style.times) { vm.changePgnStyle(style.copy(times = !style.times)) }
-                PgnSwitch(stringResource(R.string.pgn_marks), style.marks) { vm.changePgnStyle(style.copy(marks = !style.marks)) }
-                PgnSwitch(stringResource(R.string.pgn_symbols), style.symbols) { vm.changePgnStyle(style.copy(symbols = !style.symbols)) }
+                PgnSwitches(vm)
             }
             SmallSymbolButton("A−", stringResource(R.string.font_smaller)) { vm.changeFont(io.github.patrickric.scidpocket.FontArea.Pgn, -1) }
             SmallSymbolButton("A+", stringResource(R.string.font_bigger)) { vm.changeFont(io.github.patrickric.scidpocket.FontArea.Pgn, 1) }
@@ -634,19 +645,37 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     }
 }
 
-/** A small on/off switch in the PGN toolbar: filled when on. */
+/**
+ * The view switches of the PGN window as symbols taken from PGN itself (Patrick 16.11.: words on
+ * buttons are hard to translate into 20 languages): [ ] tags, ( ) variations, { } comments,
+ * ± evaluations, ⏱ times, ↗ arrows/squares, !? symbols. The name shows on a long press and for TalkBack.
+ */
 @Composable
-private fun PgnSwitch(label: String, on: Boolean, onClick: () -> Unit) {
+internal fun PgnSwitches(vm: AppViewModel) {
+    val st = vm.pgnStyle
+    PgnSwitch(vm, "[ ]", stringResource(R.string.pgn_full_header), !vm.pgnShortHeader) { vm.toggleShortHeader() }
+    PgnSwitch(vm, "( )", stringResource(R.string.pgn_variations), st.variations) { vm.changePgnStyle(st.copy(variations = !st.variations)) }
+    PgnSwitch(vm, "{ }", stringResource(R.string.pgn_comments), st.comments) { vm.changePgnStyle(st.copy(comments = !st.comments)) }
+    PgnSwitch(vm, "±", stringResource(R.string.pgn_evals), st.evals) { vm.changePgnStyle(st.copy(evals = !st.evals)) }
+    PgnSwitch(vm, "⏱", stringResource(R.string.pgn_times), st.times) { vm.changePgnStyle(st.copy(times = !st.times)) }
+    PgnSwitch(vm, "↗", stringResource(R.string.pgn_marks), st.marks) { vm.changePgnStyle(st.copy(marks = !st.marks)) }
+    PgnSwitch(vm, "!?", stringResource(R.string.pgn_symbols), st.symbols) { vm.changePgnStyle(st.copy(symbols = !st.symbols)) }
+}
+
+/** A small on/off switch: filled when on; long press tells its name. */
+@Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun PgnSwitch(vm: AppViewModel, symbol: String, name: String, on: Boolean, onClick: () -> Unit) {
     val state = stringResource(if (on) R.string.quick_on else R.string.quick_off)
     Text(
-        label,
+        symbol,
         Modifier.padding(end = 4.dp)
             .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, RoundedCornerShape(12.dp))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 5.dp)
-            .semantics { stateDescription = state },
-        style = MaterialTheme.typography.labelMedium, maxLines = 1,
+            .combinedClickable(onClick = onClick, onLongClick = { vm.message = UiMessage(R.string.plain_text, "$name: $state") })
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .semantics { contentDescription = name; stateDescription = state },
+        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1,
         color = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -664,6 +693,19 @@ private fun shortHeader(vm: AppViewModel): String {
     val l3 = listOf(h("Result").takeIf { it != "*" } ?: "", h("ECO"), h("Opening") + h("Variation").let { if (it.isNotEmpty()) ": $it" else "" }).filter { it.isNotEmpty() }.joinToString("  ")
     val lines = listOf(l1, l2, l3).filter { it.isNotEmpty() }
     return if (lines.isEmpty()) "" else lines.joinToString("\n") + "\n\n"
+}
+
+/** A symbol button; its name shows on a long press (and for TalkBack), so nothing on it needs translating. */
+@Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+internal fun IconLikeButton(vm: AppViewModel, symbol: String, description: String, size: Int = 40, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size.dp).combinedClickable(onClick = onClick, onLongClick = { vm.message = UiMessage(R.string.plain_text, description) })
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(symbol, fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
+    }
 }
 
 @Composable
@@ -1074,6 +1116,11 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     )
                 }
             }
+            // positions in the cache of this source (Patrick 16.11.: where is the number?)
+            Text(
+                stringResource(R.string.tree_cache, c.cacheCount, io.github.patrickric.scidpocket.CloudFeatures.CACHE_SIZE), Modifier.padding(start = 8.dp),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+            )
         }
         if (c.status == io.github.patrickric.scidpocket.CloudStatus.Wait) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
         val lichess = c.source == io.github.patrickric.scidpocket.CloudSource.Lichess
@@ -1138,6 +1185,8 @@ private fun quickSymbol(vm: AppViewModel, a: io.github.patrickric.scidpocket.Qui
     io.github.patrickric.scidpocket.QuickAction.Annotate -> "✎"
     io.github.patrickric.scidpocket.QuickAction.Play -> "⚔"
     io.github.patrickric.scidpocket.QuickAction.Bookmark -> if (vm.isBookmarked) "★" else "☆"
+    io.github.patrickric.scidpocket.QuickAction.EngineLock -> if (vm.engine.locked) "🔒" else "🔓"
+    io.github.patrickric.scidpocket.QuickAction.Threat -> "⚠"
 }
 
 /** Is the action "on" now (shown in the primary colour)? */
@@ -1149,6 +1198,8 @@ private fun quickOn(vm: AppViewModel, a: io.github.patrickric.scidpocket.QuickAc
     io.github.patrickric.scidpocket.QuickAction.Figurines -> vm.figurines
     io.github.patrickric.scidpocket.QuickAction.QuickMoves -> vm.quickMoves
     io.github.patrickric.scidpocket.QuickAction.Bookmark -> vm.isBookmarked
+    io.github.patrickric.scidpocket.QuickAction.EngineLock -> vm.engine.locked
+    io.github.patrickric.scidpocket.QuickAction.Threat -> vm.engine.threat
     else -> true
 }
 
@@ -1168,6 +1219,8 @@ private fun quickText(vm: AppViewModel, a: io.github.patrickric.scidpocket.Quick
         io.github.patrickric.scidpocket.QuickAction.Annotate -> stringResource(R.string.menu_annotate)
         io.github.patrickric.scidpocket.QuickAction.Play -> stringResource(R.string.menu_play)
         io.github.patrickric.scidpocket.QuickAction.Bookmark -> stringResource(if (vm.isBookmarked) R.string.menu_bookmark_remove else R.string.menu_bookmark)
+        io.github.patrickric.scidpocket.QuickAction.EngineLock -> stringResource(R.string.engine_lock) + ": " + if (vm.engine.locked) on else off
+        io.github.patrickric.scidpocket.QuickAction.Threat -> stringResource(R.string.engine_threat) + ": " + if (vm.engine.threat) on else off
     }
 }
 

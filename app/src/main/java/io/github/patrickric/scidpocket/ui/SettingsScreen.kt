@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -39,46 +44,51 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Section(R.string.settings_language)
-            Chips(
+            // a list, not chips: there will be about 20 languages (Patrick 16.11.)
+            ChoiceRow(
+                stringResource(R.string.settings_language),
                 listOf("" to stringResource(R.string.language_system), "de" to "Deutsch", "en" to "English"),
                 vm.language,
             ) { if (it != vm.language) onLanguage(it) }
 
             // Patrick 16.11.: every option is here again, also those that can be changed where they
             // are used (the same stored value; e.g. replay time also in the dialog "Play automatically").
+            Section(R.string.settings_board)
+            // board colours as small boards to tap (no words to translate)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (t in BoardTheme.entries) {
+                    val name = stringResource(t.label)
+                    androidx.compose.foundation.Canvas(
+                        Modifier.size(44.dp)
+                            .border(if (t == vm.boardTheme) 3.dp else 1.dp, if (t == vm.boardTheme) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+                            .clickable { vm.changeBoardTheme(t) }
+                            .semantics { contentDescription = name },
+                    ) {
+                        val q = size.width / 4
+                        for (i in 0 until 4) for (j in 0 until 4) drawRect(if ((i + j) % 2 == 0) t.light else t.dark, androidx.compose.ui.geometry.Offset(i * q, j * q), androidx.compose.ui.geometry.Size(q, q))
+                    }
+                }
+            }
+            SwitchRow(R.string.settings_coordinates, null, vm.coordinates) { vm.toggleCoordinates() }
+
             Section(R.string.settings_moves)
             SwitchRow(R.string.settings_quick_moves, R.string.settings_quick_moves_text, vm.quickMoves) { vm.toggleQuickMoves() }
             SwitchRow(R.string.menu_figurines, null, vm.figurines) { vm.toggleFigurines() }
+            SwitchRow(R.string.settings_sound, R.string.settings_sound_text, vm.sound) { vm.toggleSound() }
 
             SwitchRow(R.string.settings_keep_screen, R.string.settings_keep_screen_text, vm.keepScreenOn) { vm.toggleKeepScreenOn() }
 
-            Section(R.string.settings_fonts)
-            for (a in io.github.patrickric.scidpocket.FontArea.entries) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(when (a) {
-                            io.github.patrickric.scidpocket.FontArea.Moves -> R.string.panel_moves
-                            io.github.patrickric.scidpocket.FontArea.Pgn -> R.string.panel_pgn
-                            io.github.patrickric.scidpocket.FontArea.Engine -> R.string.settings_font_engine
-                        }),
-                        Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
-                    )
-                    androidx.compose.material3.TextButton(onClick = { vm.changeFont(a, -1) }) { Text("A−") }
-                    Text(vm.fontSize(a).toInt().toString(), style = MaterialTheme.typography.bodyLarge)
-                    androidx.compose.material3.TextButton(onClick = { vm.changeFont(a, 1) }) { Text("A+") }
-                }
+            // one size for move list, PGN and engine lines together (Patrick 16.11.); each can still be
+            // changed on its own where it is shown (A−/A+ in the PGN panel and the engine menu)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_font_all), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                androidx.compose.material3.TextButton(onClick = { for (a in io.github.patrickric.scidpocket.FontArea.entries) vm.changeFont(a, -1) }) { Text("A−") }
+                Text("${(vm.fontSize(io.github.patrickric.scidpocket.FontArea.Moves) / io.github.patrickric.scidpocket.FontArea.Moves.default * 100).toInt()} %", style = MaterialTheme.typography.bodyLarge)
+                androidx.compose.material3.TextButton(onClick = { for (a in io.github.patrickric.scidpocket.FontArea.entries) vm.changeFont(a, 1) }) { Text("A+") }
             }
-
-            Section(R.string.settings_pgn)
-            val st = vm.pgnStyle
-            SwitchRow(R.string.pgn_short_header, null, vm.pgnShortHeader) { vm.toggleShortHeader() }
-            SwitchRow(R.string.pgn_variations, null, st.variations) { vm.changePgnStyle(st.copy(variations = !st.variations)) }
-            SwitchRow(R.string.pgn_comments, null, st.comments) { vm.changePgnStyle(st.copy(comments = !st.comments)) }
-            SwitchRow(R.string.pgn_evals, null, st.evals) { vm.changePgnStyle(st.copy(evals = !st.evals)) }
-            SwitchRow(R.string.pgn_times, null, st.times) { vm.changePgnStyle(st.copy(times = !st.times)) }
-            SwitchRow(R.string.pgn_marks, null, st.marks) { vm.changePgnStyle(st.copy(marks = !st.marks)) }
-            SwitchRow(R.string.pgn_symbols, null, st.symbols) { vm.changePgnStyle(st.copy(symbols = !st.symbols)) }
+            // what the PGN window shows: the same symbol switches as in the panel, in one line
+            Label(stringResource(R.string.settings_pgn))
+            Row(Modifier.horizontalScroll(rememberScrollState())) { PgnSwitches(vm) }
 
             Section(R.string.settings_replay)
             Chips(listOf(0.5f, 1f, 1.5f, 2f, 3f, 5f, 10f).map { it to secondsText(it) }, vm.autoplaySeconds) { vm.changeAutoplaySeconds(it) }
@@ -133,6 +143,20 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             Label(stringResource(R.string.cloud_max_age))
             Chips(listOf(1, 30, 365).map { it to pluralStringResource(R.plurals.cloud_days, it, it) }, c.maxAgeDays) { c.changeMaxAge(it) }
 
+            // the caches in one place (Patrick 16.11.)
+            Label(stringResource(R.string.settings_caches))
+            val treeBase = vm.treeRefPath ?: vm.dbPath
+            Text(
+                stringResource(R.string.settings_cache_tree, if (treeBase != null) baseLabel(treeBase) else "–", vm.treeCacheCount, vm.treeCacheMax),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            for (src in io.github.patrickric.scidpocket.CloudSource.entries) {
+                Text(
+                    stringResource(R.string.settings_cache_cloud, src.label, c.countFor(src), io.github.patrickric.scidpocket.CloudFeatures.CACHE_SIZE),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             val p = vm.puzzles
             Section(R.string.tab_puzzles)
             Label(stringResource(R.string.puzzle_difficulty))
@@ -172,6 +196,8 @@ internal fun quickName(a: io.github.patrickric.scidpocket.QuickAction): Int = wh
     io.github.patrickric.scidpocket.QuickAction.Annotate -> R.string.menu_annotate
     io.github.patrickric.scidpocket.QuickAction.Play -> R.string.menu_play
     io.github.patrickric.scidpocket.QuickAction.Bookmark -> R.string.menu_bookmark
+    io.github.patrickric.scidpocket.QuickAction.EngineLock -> R.string.engine_lock
+    io.github.patrickric.scidpocket.QuickAction.Threat -> R.string.engine_threat
 }
 
 /** "Label: value ▾" in one line; a tap opens the list of choices. */
