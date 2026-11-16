@@ -1,16 +1,22 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-15.
+Letzte Änderung: 2026-11-16.
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
-> Lies /home/pg/Projekte/schach-android/STAND.md (zuerst Abschnitt 0 und 0a) und ENTSCHEIDUNGEN.md E24
-> (meine Wichtig-Liste). Mach dort weiter, wo Abschnitt 0a „Als Nächstes“ steht. Arbeite selbstständig
-> ohne Rückfragen, sichere regelmäßig mit `tools/backup.sh` und halte STAND.md aktuell. Wenn das
-> Moto G30 per USB dranhängt (`adb devices`), hole zuerst den Gerätetest aus Abschnitt 0a nach.
+> Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a mit „Als Nächstes“ zuerst, dann die
+> Einträge „Runde 16.11.“), PLAN.md (vierte Fassung) und ENTSCHEIDUNGEN.md E24/E25. Mach mit der Liste
+> „Als Nächstes“ weiter, selbstständig und ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen
+> nicht doppelt anlegen; vor Behauptungen im Code nachsehen; jede Funktion auf dem Moto G30 auslösen
+> (adb ZT3226NHSC, Hilfe tools/phone.sh; vorher fragen, ob das Handy frei ist, falls es gerade benutzt
+> wird); `./gradlew assembleFast testDebugUnitTest :chess:test` muss grün sein; regelmäßig committen und
+> tools/backup.sh; STAND.md aktuell halten.
 
 Sicherung: `tools/backup.sh` schreibt Git-Bündel und Archiv nach `/home/pg/Projekte/schach-android-backup/`.
+**Neuer Rechner / leeres build/:** zuerst `tools/make-puzzles.sh` (Aufgaben, Bücher, cloud.dat, ruft auch
+`tools/make-wcc.sh` für die WM- und Kandidaten-Basis auf; rund 10 min), dann `tools/hosttest.sh`
+(PC-Bibliothek für die Tests), dann `./gradlew assembleFast`.
 
-## 0a. STAND 15.11.2026 (neuester Stand, gilt vor Abschnitt 0)
+## 0a. STAND 15./16.11.2026 (neuester Stand, gilt vor Abschnitt 0)
 **Patricks neue Vorgaben vom 15.11. stehen in ENTSCHEIDUNGEN.md E24** (Schwerpunkt Betrachten, keine
 Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fensteraufteilung).
 
@@ -203,20 +209,22 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Reihenfolge nach E24)
-1. (erledigt: Eröffnungsbaum, Ladehinweis, Referenzbasis.) Baum-Kopf: Name der Basis antippen ->
-   offene Basis oder eine zuletzt geöffnete als Referenz („⇄ Caissabase“), gemerkt in prefs „treeRef“;
-   „beste Partien“ öffnen dann die Referenzbasis. Erste Suche je Basis: Hinweis „Index wird geladen“
-   (Moto G30, Caissabase als Referenz zu einer Carlsen-Partie: rund 16 s, danach 422.144 Partien nach 1.e4 e5).
-2. (erledigt: schnelle Zugeingabe, Einstellungen, Sprache de/en, Eröffnungsbuch.) Offen: Buch auf
-   dem Gerät prüfen; weitere Sprachen wie in Scid vs PC (KI-Übersetzung, siehe Scid-i18n-Plan).
-3. (erledigt: Taktik-Trainer.) Offen dazu: Aufgaben-Statistik/Dashboard, Puzzle Streak/Storm.
-4. Cloud: Chess.db + Lichess Eval mit Cache (2), Lichess Broadcast (3). Ab da Internet-Berechtigung.
-   Die vorgespeicherten Cloud-Stellungen von Scid vs PC liegen vermutlich in
-   `scid-bench/svn-head/books/cloud.dat` (134 KB; Format noch nicht geprüft).
-   PLAN.md ist seit 15.11. abends die vierte Fassung (nach E24).
-5. Partieanalyse als Vordergrunddienst (läuft sonst nur bei offenem Bildschirm sicher).
-6. (erledigt: Gerätetests Analyse, Graph, Uhr, Abspielen, Lesezeichen, PGN.)
+### Als Nächstes (Stand 16.11.2026 nachts, nach Patricks Rückmeldungen)
+1. **Gerätetests, die noch fehlen:** Ponder beim Spielen, getrennte Bedenkzeit, langes Drücken auf
+   Engine-Variante (Umbruch) und auf die Infozeile, Cloud online (Handy war im Flugmodus: Patrick bitten,
+   WLAN einzuschalten), Syzygy mit echten .rtbw/.rtbz-Dateien (keine vorhanden; Patrick fragen).
+2. **Syzygy am Brett** wie DroidFish (`ref/droidfish/.../tb/Probe.java`, eigene C++-Abfrage per JNI):
+   Gewinn/Remis/Verlust je Zug sichtbar machen, so bedienfreundlich wie möglich (Patrick 16.11.).
+3. **Lichess Broadcast (E24 Punkt 3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit
+   Speichern von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
+4. **Partieanalyse als Vordergrunddienst** (läuft sonst nur bei offenem Bildschirm sicher).
+5. **Weiteres für ein vollständiges Programm (E24 Punkt 17):** Kommentar-/NAG-Editor, Varianten
+   löschen/hochstufen, Stellung aufbauen, Zeitgraph aus [%clk], Querformat, Töne, Symbol, README,
+   weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichen „# ====== AI translated ======“).
+6. **Aufgaben:** Übersicht/Statistik, Serie und Sturm (wie Lichess); evtl. Mehrfachauswahl von Themen
+   wie Scid vs PC.
+7. Kleinigkeiten: Name der mitgelieferten Basen im Listenkopf übersetzen (zeigt „WorldChampionships“);
+   Weiter-Taste der Bildschirmtastatur zwischen den Suchfeldern prüfen.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 
