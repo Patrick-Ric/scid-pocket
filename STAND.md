@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-16, ca. 23:58.
+Letzte Änderung: 2026-11-17, ca. 00:15.
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -400,6 +400,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   nur vor „w …“ um. ACHTUNG: beim Test „Lösung ansehen“ in den Aufgaben gedrückt -> Patricks Aufgabenwertung
   1204 -> 1181 (−23, zählt wie bei Lichess als nicht gelöst).
 
+- **Ziehen aus der Figurenleiste (17.11., Patrick: „Figuren verschieben wäre interessant, wenn auch Figuren
+  außerhalb des Brettes gezogen werden können“), auf dem G30 geprüft:** Figuren beider Leisten lassen sich
+  in jedem Modus aufs Brett ziehen (groß über dem Finger wie beim Ziehen am Brett; `PieceDrag` in
+  SetupScreen.kt, Feld aus der Lage des Bretts). Die Hand heißt jetzt „Nur ziehen (Tippen aufs Brett bewirkt
+  nichts)“. `LiveUiTest.setupDragFromRow` mit echter Ziehgeste. Gerät: Springer aus der Leiste auf e5,
+  Bauer auf d4.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -420,8 +427,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 1. (erledigt 23:50: Querformat auf dem G30 geprüft.)
 2. Weiter aus PLAN.md: App-Symbol, README, weitere Sprachen (KI-Übersetzung,
    „# ====== AI translated ======“), Aufgaben-Statistik/Serie/Sturm.
-3. Stellung aufbauen: noch offen Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1), Figur aus der
-   Leiste aufs Brett ziehen (Lichess kann das; hier nur Tippen).
+3. Stellung aufbauen: noch offen Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1).
 4. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
 5. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem
    Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen; Infozeilen-Umbruch („Zeit 1 s“)

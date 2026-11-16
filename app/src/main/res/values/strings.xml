@@ -463,7 +463,7 @@
     <string name="setup_to_move">To move</string>
     <string name="setup_castling">Castling</string>
     <string name="setup_en_passant">En passant</string>
-    <string name="setup_hand">Move pieces</string>
+    <string name="setup_hand">Only drag pieces (tapping the board does nothing)</string>
     <string name="setup_remove">Remove pieces</string>
     <string name="setup_start">Start position</string>
     <string name="setup_clear">Clear board</string>

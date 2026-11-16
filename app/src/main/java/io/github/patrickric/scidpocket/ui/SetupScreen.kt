@@ -32,12 +32,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -105,20 +111,54 @@ private fun SetupTitle(vm: AppViewModel, context: Context, onMenu: () -> Unit) {
     }
 }
 
-/** The board with a row of pieces above and below. */
+/**
+ * A piece dragged from a row of pieces onto the board (as in the Lichess app). Positions are in
+ * root coordinates; [piece] is -1 while nothing is dragged.
+ */
+private class PieceDrag {
+    var piece by mutableIntStateOf(-1)
+    var pos by mutableStateOf(Offset.Zero)
+    var board = androidx.compose.ui.geometry.Rect.Zero
+    var origin = Offset.Zero
+
+    /** The square under [pos], or -1 outside the board. */
+    fun square(flipped: Boolean): Int {
+        if (!board.contains(pos) || board.width <= 0f) return -1
+        val s = board.width / 8f
+        val col = ((pos.x - board.left) / s).toInt().coerceIn(0, 7)
+        val row = ((pos.y - board.top) / s).toInt().coerceIn(0, 7)
+        return Position.getSquare(if (flipped) 7 - col else col, if (flipped) row else 7 - row)
+    }
+}
+
+/** The board with a row of pieces above and below; pieces can be dragged from the rows onto the board. */
 @Composable
 private fun SetupBoard(vm: AppViewModel, s: io.github.patrickric.scidpocket.SetupState) {
     // a new copy after every change: the position is changed in place, the board must see a new one
     val shown = remember(vm.setupVersion, s.position) { Position(s.position) }
-    PieceRow(vm, white = s.flipped)
-    BoardView(
-        shown, s.flipped, selected = -1, lastMove = null,
-        onSquare = { vm.setupTap(it) },
-        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-        dragAny = true,
-        onDrop = { from, to -> vm.setupMove(from, to) },
-    )
-    PieceRow(vm, white = !s.flipped)
+    val drag = remember { PieceDrag() }
+    val pieceSet = LocalBoardStyle.current.pieceSet
+    Box(Modifier.onGloballyPositioned { drag.origin = it.positionInRoot() }) {
+        Column {
+            PieceRow(vm, white = s.flipped, drag)
+            BoardView(
+                shown, s.flipped, selected = -1, lastMove = null,
+                onSquare = { vm.setupTap(it) },
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f).onGloballyPositioned { drag.board = it.boundsInRoot() },
+                dragAny = true,
+                onDrop = { from, to -> vm.setupMove(from, to) },
+            )
+            PieceRow(vm, white = !s.flipped, drag)
+        }
+        // the dragged piece, bigger and above the finger as on the board
+        if (drag.piece >= 0) {
+            Canvas(Modifier.matchParentSize()) {
+                val big = drag.board.width / 8f * 1.6f
+                val at = drag.pos - drag.origin
+                drawPiece(drag.piece, at - Offset(big / 2, big * 0.9f), big, pieceSet)
+            }
+        }
+    }
 }
 
 @Composable
@@ -188,7 +228,7 @@ internal fun problemText(p: BoardSetup.Problem): Int = when (p) {
 /** Hand, the six pieces of one colour, bin; the chosen one is framed. One square high, as in the Lichess app. */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun PieceRow(vm: AppViewModel, white: Boolean) {
+private fun PieceRow(vm: AppViewModel, white: Boolean, drag: PieceDrag) {
     val s = vm.setup ?: return
     @Suppress("UNUSED_EXPRESSION") vm.setupVersion          // read: the chosen tool is a plain field
     val pieces = if (white) listOf(Piece.WKING, Piece.WQUEEN, Piece.WROOK, Piece.WBISHOP, Piece.WKNIGHT, Piece.WPAWN)
@@ -204,8 +244,23 @@ private fun PieceRow(vm: AppViewModel, white: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         for ((tool, piece, name) in tools) {
             val chosen = s.tool == tool && (tool != SetupTool.Put || s.piece == piece)
+            var cellOrigin by remember { mutableStateOf(Offset.Zero) }
             Box(
                 Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
+                    .onGloballyPositioned { cellOrigin = it.positionInRoot() }
+                    // drag a piece onto the board, whatever tool is chosen
+                    .then(if (tool != SetupTool.Put) Modifier else Modifier.pointerInput(piece) {
+                        detectDragGestures(
+                            onDragStart = { at -> drag.pos = cellOrigin + at; drag.piece = piece },
+                            onDrag = { change, _ -> change.consume(); drag.pos = cellOrigin + change.position },
+                            onDragEnd = {
+                                val sq = drag.square(s.flipped)
+                                drag.piece = -1
+                                if (sq >= 0) vm.setupPut(sq, piece)
+                            },
+                            onDragCancel = { drag.piece = -1 },
+                        )
+                    })
                     // on the light square colour of the board: black pieces stay visible in the dark design
                     .background(if (chosen) LocalBoardStyle.current.theme.dark else LocalBoardStyle.current.theme.light, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                     .then(if (chosen) Modifier.border(3.dp, frame, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)) else Modifier)

@@ -462,7 +462,7 @@
     <string name="setup_to_move">Am Zug</string>
     <string name="setup_castling">Rochade</string>
     <string name="setup_en_passant">En passant</string>
-    <string name="setup_hand">Figuren verschieben</string>
+    <string name="setup_hand">Nur ziehen (Tippen aufs Brett bewirkt nichts)</string>
     <string name="setup_remove">Figuren entfernen</string>
     <string name="setup_start">Grundstellung</string>
     <string name="setup_clear">Brett leeren</string>

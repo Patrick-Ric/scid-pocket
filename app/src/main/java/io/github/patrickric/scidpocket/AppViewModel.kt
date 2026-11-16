@@ -1610,8 +1610,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         when (s.tool) {
             SetupTool.Put -> p.setPiece(sq, if (p.getPiece(sq) == s.piece) org.petero.droidfish.gamelogic.Piece.EMPTY else s.piece)
             SetupTool.Remove -> p.setPiece(sq, org.petero.droidfish.gamelogic.Piece.EMPTY)
-            SetupTool.Hand -> return
+            SetupTool.Hand -> return          // only dragging, from the board or from the rows of pieces
         }
+        setupChanged()
+    }
+
+    /** A piece dragged from a row of pieces onto [sq]. */
+    fun setupPut(sq: Int, piece: Int) {
+        val p = setup?.position ?: return
+        p.setPiece(sq, piece)
         setupChanged()
     }
 
