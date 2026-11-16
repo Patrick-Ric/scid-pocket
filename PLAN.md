@@ -31,7 +31,7 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
 
 ## Offen, in dieser Reihenfolge
 1. (erledigt 16.11.: Syzygy mit echten Dateien, Anzeige am Brett)
-2. **Lichess Broadcast (3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit Speichern
+2. (zurückgestellt 16.11., Zweig broadcast-entwurf) **Lichess Broadcast (3)** wie in der Lichess-App (Turniere, Runden, Partien live), mit Speichern
    von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
 3. (erledigt 16.11.: Partieanalyse als Vordergrunddienst)
 4. **Weiteres für ein vollständiges Programm (17):**

@@ -262,6 +262,25 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - Test `ScreenshotTest.tablebase` (übersprungen, wenn `build/syzygy` leer ist).
   - Bedienzeile: Knopf des Bereichs mit weniger Innenabstand („Endspiel ▾“ passt neben zwei Schnelltasten).
 
+- **Runde 16.11. mittags (Patricks Rückmeldungen), NUR AM PC geprüft (Handy war belegt):**
+  - **Lichess Broadcast zurückgestellt** (Patrick: „braucht es nicht / kann warten, höchstens klein“).
+    Ungetesteter Entwurf auf Zweig `broadcast-entwurf` (bacdc2f): BroadcastClient (öffentliche API ohne
+    Token, per curl geprüft), Turnierliste, Runden, Partien mit Mini-Brett und Uhren, Partie live am Brett
+    (10 s), Runde/Turnier in offene oder neue Basis. APK nur +26 KB; Netz nur, wenn der Bereich offen ist.
+  - **Einstellungen wieder vollständig** (Patrick: Optionen „verschwunden“; neue Regel: ALLES dort, an Ort
+    und Stelle zusätzlich, ein gespeicherter Wert): Züge (schnelle Eingabe, Figurensymbole), Abspielzeit,
+    Schnelltasten 1/2 (Auswahlliste), Engine (Variantenzahl 1-10, Pfeile, Pfeilzahlen, Umbruch,
+    Analysezeit, UCI-Optionen), Endspiel (Syzygy-Ordner, Am Brett), Eröffnungsbuch (+ Import), Cloud
+    (Quelle, online, neu abfragen nach), Aufgaben (Schwierigkeit, sofort weiter).
+  - **Partie analysieren:** Zeiten 0,01 / 0,1 / 0,5 / 1 / 2 / 5 s je Zug (letzte gemerkt, prefs
+    annotateSeconds); Text sagt „rückwärts (vom letzten Zug zum ersten, wie Scid vs PC)“ – das war schon so.
+  - **Darstellung der Fehler:** Zugliste zeigt !!, !, !?, ?!, ?, ?? als farbige Plaketten (Lichess-Farben).
+    Graph-Bereich: Zähler „?! n · ? n · ?? n“ je Seite als farbige Tasten, Tipp springt zum nächsten
+    solchen Zug dieser Seite; darunter zum aktuellen Zug „?? 8...De7 Patzer. Besser war 8...Df6.“
+    (antippen = zur besseren Variante). Graph: Achsen beschriftet (+5 +2 0 −2 −5 links, Zugnummern
+    unten), Tipp nahe einem farbigen Punkt trifft genau diesen Zug.
+  - Gerätetest dieser Runde STEHT AUS.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -278,7 +297,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Stand 16.11.2026 vormittags)
+### Als Nächstes (Stand 16.11.2026 mittags)
+0. **Gerätetest der Mittagsrunde:** Einstellungen durchscrollen (alles erreichbar, nichts abgeschnitten,
+   Deutsch), Abspielzeit dort ändern -> Abspielen-Dialog zeigt dieselbe; Partie analysieren mit 0,01 s;
+   Plaketten in der Zugliste; Zähler antippen; Urteilszeile; Achsen; Tipp auf Punkt.
+   Patrick: „Broadcast kann warten“ – Punkt 3 unten ruht.
 1. (erledigt: Syzygy mit echten Dateien und Anzeige am Brett, siehe oben)
 2. **Neu bekannt:** Stellung aufbauen fehlt; Endspiel-Stellungen kommen bisher nur per geteiltem PGN mit
    FEN aufs Brett (`am start -a android.intent.action.SEND ... -n .../.MainActivity`).
