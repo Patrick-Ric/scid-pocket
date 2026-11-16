@@ -35,6 +35,12 @@ enum class Feedback { Loading, YourTurn, BestMove, NotTheMove, Success, Complete
 /** One puzzle of this session: tapping it opens the puzzle again (then without rating). */
 data class SessionItem(val index: Int, val won: Boolean)
 
+/**
+ * One line of the puzzle history, as the table of Scid vs PC (Patrick 16.11.: without "#"):
+ * the theme chosen then, the puzzle's rating, the time needed, the date, the tries.
+ */
+data class HistoryEntry(val index: Int, val theme: Int, val rating: Int, val timeMs: Long, val date: Long, val tries: Int, val won: Boolean)
+
 /** Difficulty as in the Lichess app: offset of the puzzle rating to the user's rating. */
 enum class Difficulty(val offset: Int, val label: Int) {
     Easiest(-600, R.string.puzzle_easiest), Easier(-300, R.string.puzzle_easier), Normal(0, R.string.puzzle_normal),
@@ -136,6 +142,12 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
         private set
     var session: List<SessionItem> by mutableStateOf(emptyList())
         private set
+    /** All solved or failed puzzles, newest first (files/puzzles/history.txt). */
+    var history: List<HistoryEntry> by mutableStateOf(emptyList())
+        private set
+    var showHistory by mutableStateOf(false)
+    private var startedAt = 0L
+    private var wrongMoves = 0
 
     /** The puzzle's own data, shown when it is over. */
     val puzzleRating: Int get() = tree.header("WhiteElo").toIntOrNull() ?: 0
@@ -198,6 +210,7 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
             writeIndex(cache)
         }
         played = readPlayed()
+        history = readHistory()
         return base
     }
 
@@ -250,6 +263,18 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
                 for (b in themeBits) out.writeLong(b)
             }
         } catch (e: Exception) { Log.w(TAG, "index", e) }
+    }
+
+    private fun readHistory(): List<HistoryEntry> = try {
+        File(dir, "history.txt").readLines().mapNotNull { line ->
+            val f = line.split('\t')
+            if (f.size < 7) null else HistoryEntry(f[0].toInt(), f[1].toInt(), f[2].toInt(), f[3].toLong(), f[4].toLong(), f[5].toInt(), f[6] == "1")
+        }
+    } catch (e: Exception) { emptyList() }
+
+    private fun writeHistory() {
+        val text = history.joinToString("\n") { h -> listOf(h.index, h.theme, h.rating, h.timeMs, h.date, h.tries, if (h.won) 1 else 0).joinToString("\t") }
+        scope.launch(Dispatchers.IO) { try { File(dir, "history.txt").writeText(text) } catch (e: Exception) { Log.w(TAG, "history", e) } }
     }
 
     private fun readPlayed(): BitSet = try { BitSet.valueOf(File(dir, "played.bin").readBytes()) } catch (e: Exception) { BitSet() }
@@ -321,6 +346,8 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
         this.rated = rated
         failed = false
         hintUsed = false
+        wrongMoves = 0
+        startedAt = System.currentTimeMillis()
         done = false
         ratingDiff = 0
         hintSquare = -1
@@ -417,6 +444,7 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
             else -> {
                 // Show the wrong move for a moment, then take it back (as Lichess does).
                 fail()
+                wrongMoves++
                 feedback = Feedback.NotTheMove
                 val back = node
                 position = after
@@ -442,6 +470,10 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
 
     private fun record(won: Boolean) {
         if (index < 0) return
+        // the history keeps every puzzle played to the end, also one played again
+        val entry = HistoryEntry(index, theme, puzzleRating, System.currentTimeMillis() - startedAt, System.currentTimeMillis(), wrongMoves + 1, won)
+        history = (listOf(entry) + history).take(HISTORY_SIZE)
+        writeHistory()
         if (session.none { it.index == index }) session = (session + SessionItem(index, won)).takeLast(SESSION_SIZE)
         if (!rated) return
         rated = false
@@ -517,5 +549,6 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
         const val WRONG_DELAY = 700L
         const val SOLUTION_DELAY = 800L
         const val SESSION_SIZE = 40
+        const val HISTORY_SIZE = 5000
     }
 }

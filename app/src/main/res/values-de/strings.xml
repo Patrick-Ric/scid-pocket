@@ -304,4 +304,10 @@
     <string name="book_import">Buch importieren (.bin) …</string>
     <string name="book_imported">Buch importiert und ausgewählt.</string>
     <string name="book_not_polyglot">Diese Datei ist kein Polyglot-Buch (.bin).</string>
+    <string name="history_theme">Thema</string>
+    <string name="history_rating">Wertung</string>
+    <string name="history_time">Zeit</string>
+    <string name="history_date">Datum</string>
+    <string name="history_tries">Versuche</string>
+    <string name="history_empty">Noch keine Aufgabe zu Ende gespielt.</string>
 </resources>

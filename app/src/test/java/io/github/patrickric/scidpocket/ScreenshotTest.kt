@@ -229,6 +229,13 @@ class ScreenshotTest {
 
         p.showThemes = true
         shot("puzzle-themes", vm)
+        p.showThemes = false
+        // history: every puzzle played to the end, newest first; the first had a wrong move (2 tries)
+        org.junit.Assert.assertEquals(3, p.history.size)
+        org.junit.Assert.assertEquals(listOf(false, true, false), p.history.map { it.won }.reversed())
+        org.junit.Assert.assertEquals(2, p.history.last().tries)
+        p.showHistory = true
+        shot("puzzle-history", vm)
         p.close()
     }
 

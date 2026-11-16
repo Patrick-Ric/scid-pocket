@@ -193,6 +193,19 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     ergänzt; Interzonen und World Cups NICHT dabei): 2.290 Partien, 356 KB, gleich mit tcscid.
     Kleiner als die WM-Basis, weil dort die FIDE-K.-o.-WMs 1997/98-2004 mit je 300-420 Partien stecken.
 
+- **Nachtrag 16.11. ~02 Uhr (Patrick):**
+  - Aufgaben → Analysebrett beginnt IMMER bei der Aufgabenstellung (nach dem Gegnerzug), Engine läuft
+    sofort (vorher: bei Matt-Endstellung stand „startet“ für immer, weil ohne legalen Zug nicht gesucht
+    wird). Engine-Bereich zeigt bei Matt/Patt „Matt – keine Züge möglich“. Gerät: Matt-in-1-Aufgabe geprüft.
+  - Eröffnungsbücher: nur noch gm2600 mitgeliefert (APK 11,6 MB); „Buch importieren (.bin) …“ in
+    Buch-Bereich und Schublade (Android-Dateiauswahl, Kopie nach files/books/imported, Prüfung
+    Länge % 16). Import auf dem Gerät NICHT geprüft (Handy war gesperrt; Performance.bin liegt schon
+    in /sdcard/Download zum Testen).
+  - **Aufgabenverlauf** wie Scid vs PC ohne „#“: Thema, Wertung, Zeit, Datum (yy-MM-dd), Versuche;
+    grün/rot; Tipp öffnet die Aufgabe ungewertet; Menü ⋮ „Aufgabenverlauf“; `files/puzzles/history.txt`
+    (bis 5000). Nur PC-Test/Bild.
+  - Engine-Tests warten jetzt „bis fertig“ (Rechner war mit Scid vs PC/Stockfish ausgelastet).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -210,7 +223,7 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 16.11.2026 nachts, nach Patricks Rückmeldungen)
-1. **Gerätetests, die noch fehlen:** Ponder beim Spielen, getrennte Bedenkzeit, langes Drücken auf
+1. **Gerätetests, die noch fehlen:** Buch importieren, Aufgabenverlauf, Ponder beim Spielen, getrennte Bedenkzeit, langes Drücken auf
    Engine-Variante (Umbruch) und auf die Infozeile, Cloud online (Handy war im Flugmodus: Patrick bitten,
    WLAN einzuschalten), Syzygy mit echten .rtbw/.rtbz-Dateien (keine vorhanden; Patrick fragen).
 2. **Syzygy am Brett** wie DroidFish (`ref/droidfish/.../tb/Probe.java`, eigene C++-Abfrage per JNI):
@@ -221,8 +234,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 5. **Weiteres für ein vollständiges Programm (E24 Punkt 17):** Kommentar-/NAG-Editor, Varianten
    löschen/hochstufen, Stellung aufbauen, Zeitgraph aus [%clk], Querformat, Töne, Symbol, README,
    weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichen „# ====== AI translated ======“).
-6. **Aufgaben:** Übersicht/Statistik, Serie und Sturm (wie Lichess); evtl. Mehrfachauswahl von Themen
-   wie Scid vs PC.
+6. **Aufgaben:** (Verlauf erledigt) Übersicht/Statistik, Serie und Sturm (wie Lichess); evtl.
+   Mehrfachauswahl von Themen wie Scid vs PC.
 7. Kleinigkeiten: Name der mitgelieferten Basen im Listenkopf übersetzen (zeigt „WorldChampionships“);
    Weiter-Taste der Bildschirmtastatur zwischen den Suchfeldern prüfen.
 

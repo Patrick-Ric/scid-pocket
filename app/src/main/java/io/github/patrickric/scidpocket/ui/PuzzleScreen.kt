@@ -76,6 +76,11 @@ private val Bad = Color(0xFFCC3333)         // Lichess red
 fun PuzzleScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modifier) {
     val p = vm.puzzles
     LaunchedEffect(Unit) { vm.openPuzzles() }
+    if (p.showHistory) {
+        BackHandler { p.showHistory = false }
+        HistoryList(p, modifier, onClose = { p.showHistory = false })
+        return
+    }
     if (p.showThemes) {
         BackHandler { p.showThemes = false }
         ThemeList(p, modifier, onClose = { p.showThemes = false })
@@ -151,6 +156,8 @@ private fun PuzzleMenu(p: PuzzleTrainer) {
                 onClick = { open = false; p.toggleJumpNext() },
             )
             DropdownMenuItem(text = { Text(stringResource(R.string.flip_board)) }, onClick = { open = false; p.flipped = !p.flipped })
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text(stringResource(R.string.puzzle_history)) }, onClick = { open = false; p.showHistory = true })
         }
     }
 }
@@ -350,6 +357,65 @@ private fun ThemeList(p: PuzzleTrainer, modifier: Modifier, onClose: () -> Unit)
                 }
             }
             item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
+
+/**
+ * The puzzle history as the table of Scid vs PC (Patrick 16.11., without the "#" column): theme,
+ * rating, time, date, tries; solved green, failed red. A tap opens the puzzle again (not rated).
+ */
+@Composable
+private fun HistoryList(p: PuzzleTrainer, modifier: Modifier, onClose: () -> Unit) {
+    val names = stringArrayResource(R.array.puzzle_theme_names)
+    val dateFormat = remember { java.text.SimpleDateFormat("yy-MM-dd", java.util.Locale.ROOT) }
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cancel)) }
+            Text(stringResource(R.string.puzzle_history), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            val won = p.history.count { it.won }
+            if (p.history.isNotEmpty()) {
+                Text(
+                    "$won/${p.history.size}  (${won * 100 / p.history.size} %)", Modifier.padding(end = 16.dp),
+                    style = MaterialTheme.typography.labelLarge, color = dim,
+                )
+            }
+        }
+        @Composable
+        fun cells(theme: String, rating: String, time: String, date: String, tries: String, style: androidx.compose.ui.text.TextStyle) {
+            Text(theme, Modifier.weight(1f), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(rating, Modifier.width(52.dp), style = style, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            Text(time, Modifier.width(52.dp), style = style, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            Text(date, Modifier.width(76.dp), style = style, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            Text(tries, Modifier.width(44.dp), style = style, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+            cells(
+                stringResource(R.string.history_theme), stringResource(R.string.history_rating), stringResource(R.string.history_time),
+                stringResource(R.string.history_date), stringResource(R.string.history_tries), MaterialTheme.typography.labelMedium.copy(color = dim),
+            )
+        }
+        HorizontalDivider()
+        if (p.history.isEmpty()) {
+            Text(stringResource(R.string.history_empty), Modifier.padding(16.dp), color = dim)
+        }
+        LazyColumn(Modifier.weight(1f)) {
+            items(p.history.size) { i ->
+                val h = p.history[i]
+                val seconds = h.timeMs / 1000
+                Row(
+                    Modifier.fillMaxWidth().background((if (h.won) Good else Bad).copy(alpha = 0.22f))
+                        .clickable { p.showHistory = false; p.open(h.index) }.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    cells(
+                        names.getOrElse(h.theme) { "" }, h.rating.toString(), String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60),
+                        dateFormat.format(java.util.Date(h.date)), h.tries.toString(), MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.surface)
+            }
         }
     }
 }
