@@ -36,12 +36,18 @@ import org.petero.droidfish.gamelogic.Position
 import org.petero.droidfish.gamelogic.TextIO
 import java.io.File
 
-enum class Tab { Board, Database, Analysis, Puzzles, Bookmarks, Settings }
+enum class Tab { Board, Database, Analysis, Puzzles, Bookmarks, Settings, Setup }
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
 enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pgn }
 
 enum class FileKind { Dir, Database, Pgn }
+
+/** Tool of the board editor: move pieces (hand), put a piece, remove pieces. */
+enum class SetupTool { Hand, Put, Remove }
+
+/** State of the board editor; [position] is changed in place, [AppViewModel.setupVersion] counts the changes. */
+class SetupState(var position: org.petero.droidfish.gamelogic.Position, var tool: SetupTool = SetupTool.Put, var piece: Int = org.petero.droidfish.gamelogic.Piece.WPAWN, var flipped: Boolean = false)
 
 /** Design of the app: as the system, always light or always dark. */
 enum class ThemeMode { System, Light, Dark }
@@ -1566,6 +1572,107 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun changePieceSet(name: String) {
         pieceSet = name
         prefs.edit().putString("pieceSet", name).apply()
+    }
+
+    // ---- board editor ("Stellung aufbauen", Lichess app / DroidFish EditBoard)
+
+    var setup: SetupState? by mutableStateOf(null)
+        private set
+    var setupVersion by mutableIntStateOf(0)
+        private set
+
+    /** Opens the editor with the current position of the game (as "Edit board" in DroidFish and Lichess). */
+    fun openSetup() {
+        stopAutoplay()
+        setup = SetupState(Position(position), flipped = flipped)
+        setupVersion++
+        tab = Tab.Setup
+    }
+
+    private fun setupChanged() {
+        val p = setup?.position ?: return
+        // an en passant square that is no longer possible goes
+        if (p.getEpSquare() >= 0 && p.getEpSquare() !in io.github.patrickric.scidpocket.chess.BoardSetup.epOptions(p)) p.setEpSquare(-1)
+        setupVersion++
+    }
+
+    fun setupChoose(tool: SetupTool, piece: Int) {
+        val s = setup ?: return
+        s.tool = tool
+        if (tool == SetupTool.Put) s.piece = piece
+        setupVersion++
+    }
+
+    /** Tap on a square: put the chosen piece (the same piece again takes it away) or remove. */
+    fun setupTap(sq: Int) {
+        val s = setup ?: return
+        val p = s.position
+        when (s.tool) {
+            SetupTool.Put -> p.setPiece(sq, if (p.getPiece(sq) == s.piece) org.petero.droidfish.gamelogic.Piece.EMPTY else s.piece)
+            SetupTool.Remove -> p.setPiece(sq, org.petero.droidfish.gamelogic.Piece.EMPTY)
+            SetupTool.Hand -> return
+        }
+        setupChanged()
+    }
+
+    /** A piece dragged from [from] to [to]; outside the board (-1) it is removed. */
+    fun setupMove(from: Int, to: Int) {
+        val p = setup?.position ?: return
+        val piece = p.getPiece(from)
+        if (from == to || piece == org.petero.droidfish.gamelogic.Piece.EMPTY) return
+        p.setPiece(from, org.petero.droidfish.gamelogic.Piece.EMPTY)
+        if (to >= 0) p.setPiece(to, piece)
+        setupChanged()
+    }
+
+    fun setupSideToMove(white: Boolean) {
+        val p = setup?.position ?: return
+        if (p.whiteMove == white) return
+        p.setEpSquare(-1)
+        p.setWhiteMove(white)
+        setupChanged()
+    }
+
+    fun setupToggleCastle(flag: Int) {
+        val p = setup?.position ?: return
+        p.setCastleMask(p.getCastleMask() xor (1 shl flag))
+        setupChanged()
+    }
+
+    fun setupEp(sq: Int) {
+        val p = setup?.position ?: return
+        p.setEpSquare(if (p.getEpSquare() == sq) -1 else sq)
+        setupChanged()
+    }
+
+    fun setupClear() {
+        val s = setup ?: return
+        s.position = Position()
+        setupChanged()
+    }
+
+    fun setupFlip() {
+        val s = setup ?: return
+        s.flipped = !s.flipped
+        setupVersion++
+    }
+
+    /** Loads [fen] into the editor; false if it is no FEN. */
+    fun setupLoad(fen: String): Boolean {
+        val s = setup ?: return false
+        if (fen.count { it == '/' } != 7) return false
+        s.position = try { TextIO.readFEN(fen) } catch (e: Exception) { return false }
+        setupChanged()
+        return true
+    }
+
+    /** Done (the position becomes a new game, after asking about unsaved changes) or cancelled. */
+    fun closeSetup(apply: Boolean) {
+        val s = setup ?: run { tab = Tab.Board; return }
+        if (!apply) { tab = Tab.Board; return }
+        val problem = io.github.patrickric.scidpocket.chess.BoardSetup.problem(s.position)
+        if (problem != null) { message = UiMessage(io.github.patrickric.scidpocket.ui.problemText(problem)); return }
+        loadFen(io.github.patrickric.scidpocket.chess.BoardSetup.fen(s.position)!!)
     }
 
     /** Light or dark design, or as the system (Patrick 16.11.). */

@@ -192,6 +192,36 @@ class ScreenshotTest {
         }
     }
 
+    /** Board editor (Lichess app / DroidFish EditBoard). */
+    @Test fun setupPosition() {
+        val vm = newVm()
+        lichessGame(vm)
+        repeat(23) { vm.goForward() }
+        vm.openSetup()
+        shot("setup-from-game", vm)
+        vm.setupClear()
+        shot("setup-empty", vm)
+        fun sq(n: String) = org.petero.droidfish.gamelogic.TextIO.getSquare(n)
+        vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.WKING); vm.setupTap(sq("e1"))
+        vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.WROOK); vm.setupTap(sq("h1"))
+        vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.BKING); vm.setupTap(sq("e8"))
+        vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.BPAWN); vm.setupTap(sq("d5"))
+        vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.WPAWN); vm.setupTap(sq("e5"))
+        vm.setupMove(sq("e5"), sq("c5"))       // dragged
+        vm.setupMove(sq("c5"), sq("e5"))
+        vm.setupToggleCastle(org.petero.droidfish.gamelogic.Position.H1_CASTLE)
+        vm.setupEp(sq("d6"))
+        shot("setup-built", vm)
+        org.junit.Assert.assertEquals("4k3/8/8/3pP3/8/8/8/4K2R w K d6 0 1", io.github.patrickric.scidpocket.chess.BoardSetup.fen(vm.setup!!.position))
+        vm.newGame()                           // nothing unsaved: no question
+        vm.openSetup(); vm.setupLoad("4k3/8/8/3pP3/8/8/8/4K2R w K d6 0 1")
+        vm.closeSetup(apply = true)
+        org.junit.Assert.assertEquals(Tab.Board, vm.tab)
+        org.junit.Assert.assertEquals("4k3/8/8/3pP3/8/8/8/4K2R w K d6 0 1", vm.game.header("FEN"))
+        vm.playSan("exd6")
+        org.junit.Assert.assertEquals("exd6", vm.node.san)
+    }
+
     @Test fun graphAndPgnPanel() {
         val vm = newVm()
         lichessGame(vm)

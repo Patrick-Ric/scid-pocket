@@ -113,6 +113,8 @@ fun BoardView(
     engineArrows: List<EngineArrow> = emptyList(),
     onDragStart: (Int) -> Unit = {},
     onDrop: (from: Int, to: Int) -> Unit = { _, _ -> },
+    /** Board editor: every piece can be dragged, not only those of the side to move. */
+    dragAny: Boolean = false,
 ) {
     val onSquareState by rememberUpdatedState(onSquare)
     val onDragStartState by rememberUpdatedState(onDragStart)
@@ -154,7 +156,7 @@ fun BoardView(
                     val down = awaitFirstDown()
                     val from = squareAt(down.position)
                     val piece = if (from >= 0) positionState.getPiece(from) else Piece.EMPTY
-                    val canDrag = piece != Piece.EMPTY && Piece.isWhite(piece) == positionState.whiteMove
+                    val canDrag = piece != Piece.EMPTY && (dragAny || Piece.isWhite(piece) == positionState.whiteMove)
                     var dragging = false
                     var last = down.position
                     while (true) {

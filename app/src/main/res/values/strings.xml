@@ -456,4 +456,26 @@
     <string name="design_dark">Dark</string>
     <string name="settings_piece_set">Pieces</string>
     <string name="hidden_while_playing">Hidden while you play against the engine, since it would show the best moves.</string>
+    <string name="setup_title">Set up position</string>
+    <string name="setup_menu">Set up position …</string>
+    <string name="setup_cancel">Cancel</string>
+    <string name="setup_done">Done: play from this position</string>
+    <string name="setup_to_move">To move</string>
+    <string name="setup_castling">Castling</string>
+    <string name="setup_en_passant">En passant</string>
+    <string name="setup_hand">Move pieces</string>
+    <string name="setup_remove">Remove pieces</string>
+    <string name="setup_start">Start position</string>
+    <string name="setup_clear">Clear board</string>
+    <string name="setup_from_game">Position of the game</string>
+    <string name="setup_paste_fen">Paste position (FEN)</string>
+    <string name="setup_not_legal">The position is not legal yet.</string>
+    <string name="setup_err_white_king">White needs exactly one king.</string>
+    <string name="setup_err_black_king">Black needs exactly one king.</string>
+    <string name="setup_err_pawn_edge">Pawns cannot stand on the first or last rank.</string>
+    <string name="setup_err_too_many_white">White has too many pieces.</string>
+    <string name="setup_err_too_many_black">Black has too many pieces.</string>
+    <string name="setup_err_king_capture">The side that is not to move is in check.</string>
+    <string name="piece_king">King</string>
+    <string name="piece_pawn">Pawn</string>
 </resources>

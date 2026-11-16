@@ -455,4 +455,26 @@
     <string name="design_dark">Dunkel</string>
     <string name="settings_piece_set">Figuren</string>
     <string name="hidden_while_playing">Während du gegen die Engine spielst, ausgeblendet, weil hier die besten Züge stünden.</string>
+    <string name="setup_title">Stellung aufbauen</string>
+    <string name="setup_menu">Stellung aufbauen …</string>
+    <string name="setup_cancel">Abbrechen</string>
+    <string name="setup_done">Fertig: von dieser Stellung aus weiter</string>
+    <string name="setup_to_move">Am Zug</string>
+    <string name="setup_castling">Rochade</string>
+    <string name="setup_en_passant">En passant</string>
+    <string name="setup_hand">Figuren verschieben</string>
+    <string name="setup_remove">Figuren entfernen</string>
+    <string name="setup_start">Grundstellung</string>
+    <string name="setup_clear">Brett leeren</string>
+    <string name="setup_from_game">Stellung der Partie</string>
+    <string name="setup_paste_fen">Stellung einfügen (FEN)</string>
+    <string name="setup_not_legal">Die Stellung ist noch nicht regelgerecht.</string>
+    <string name="setup_err_white_king">Weiß braucht genau einen König.</string>
+    <string name="setup_err_black_king">Schwarz braucht genau einen König.</string>
+    <string name="setup_err_pawn_edge">Bauern können nicht auf der ersten oder letzten Reihe stehen.</string>
+    <string name="setup_err_too_many_white">Weiß hat zu viele Figuren.</string>
+    <string name="setup_err_too_many_black">Schwarz hat zu viele Figuren.</string>
+    <string name="setup_err_king_capture">Die Seite, die nicht am Zug ist, steht im Schach.</string>
+    <string name="piece_king">König</string>
+    <string name="piece_pawn">Bauer</string>
 </resources>

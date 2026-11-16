@@ -378,6 +378,7 @@ private fun GameMenu(vm: AppViewModel) {
             // the current move (at the start: the comment before the first move)
             item(R.string.menu_edit_move, enabled = vm.engine.play == null) { vm.dialog = Dialog.EditMove(vm.node) }
             item(R.string.menu_new_game) { vm.newGame() }
+            item(R.string.setup_menu, enabled = vm.engine.play == null) { vm.openSetup() }
             HorizontalDivider()
             item(R.string.flip_board) { vm.flipped = !vm.flipped }
             item(R.string.menu_goto_move, enabled = vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.GoToMove }

@@ -228,6 +228,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     // the most used actions first (Patrick 15.11.)
                     action(stringResource(R.string.menu_new_game), "＋") { vm.newGame(); vm.tab = Tab.Board }
                     action(stringResource(R.string.menu_play), "⚔") { vm.tab = Tab.Board; vm.dialog = Dialog.Play }
+                    action(stringResource(R.string.setup_menu), "✎") { vm.openSetup() }
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                     entry(Tab.Board, R.string.tab_board) { Icon(Icons.Filled.Home, null) }
                     entry(Tab.Database, R.string.tab_database) { Icon(Icons.AutoMirrored.Filled.List, null) }
@@ -275,6 +276,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     Tab.Analysis -> Placeholder(R.string.tab_puzzles, 5, R.string.puzzles_planned, m, openMenu)
                     Tab.Settings -> SettingsScreen(vm, openMenu, onLanguage, m)
                     Tab.Bookmarks -> io.github.patrickric.scidpocket.ui.BookmarksScreen(vm, openMenu, m)
+                    Tab.Setup -> io.github.patrickric.scidpocket.ui.SetupScreen(vm, openMenu, m)
                 }
             }
         }
