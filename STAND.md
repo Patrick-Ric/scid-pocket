@@ -281,6 +281,26 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     unten), Tipp nahe einem farbigen Punkt trifft genau diesen Zug.
   - Gerätetest dieser Runde STEHT AUS.
 
+- **Runde 16.11. 12 Uhr (Patricks Liste), auf dem Moto G30 geprüft:**
+  - Mittagsrunde nachgeprüft: Einstellungen vollständig, nichts abgeschnitten; Analyse 0,01 s (172
+    Halbzüge < 12 s); Zähler springen („?? 17.Td1 Patzer. Besser war 17.d5.“); Achsen; Plaketten.
+  - Engine: Tiefe je Variante entfernt; Infozeile „Tiefe · Knoten · kn/s · Zeit“, langes Drücken zeigt
+    zweite Zeile „Hash · TB-Treffer“ (bleibt beim Ziehen offen). Engine startet beim Wechsel in den
+    Bereich Engine (auch per Wischen). Umgebrochene Varianten: „▶ Vorspielen“ (Züge kommen als Variante in
+    die Partie und laufen im Abspieltempo ab, ⏸ hält an) und „＋ Als Variante übernehmen“ (Scid vs PC
+    „Add variation“). Schriftgröße A−/A+ im Engine-Menü.
+  - Baum: „Cache n/1000“ im Kopf (Scid vs PC „Cache used“); Kern-Cache jetzt 1000 Stellungen, die
+    älteste fällt heraus (vorher: bei 300 alles gelöscht). `ScidDatabase.treeCacheSize`.
+  - Lesezeichen in der Schublade („★ Lesezeichen (n)“ aufklappbar, Tipp öffnet die Partie).
+  - Suche: Namensvorschläge „max. Elo 2851 · 2.639 Partien“. Weiter-Taste der Tastatur springt zum
+    nächsten Feld (Gerät: Weiß -> Schwarz); im Feld Ereignis startet sie die Suche (nicht geprüft).
+  - PGN-Bereich: Schalter (waagrecht rollbar) Kurzer Kopf (3 Zeilen wie Scid vs PC), Varianten,
+    Kommentare, Bewertungen, Zeiten, Pfeile/Felder, „!? Symbole“; A−/A+. Nur Anzeige (`PgnStyle` in
+    `PgnWriter`), Kopieren/Teilen/Speichern bleiben vollständig. Test `GameEditTest.displayStyle`.
+  - Schriftgrößen Zugliste/PGN/Engine (8-28 sp) in den Einstellungen; dort auch die PGN-Schalter.
+  - Neu aus den Vorbildern: Partie-Menü „Stellung kopieren (FEN)“ / „Stellung einfügen (FEN oder PGN)“
+    (Scid vs PC); „Bildschirm anlassen“ während Engine, Abspielen, Spiel (DroidFish/Lichess, Standard an).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -298,10 +318,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 16.11.2026 mittags)
-0. **Gerätetest der Mittagsrunde:** Einstellungen durchscrollen (alles erreichbar, nichts abgeschnitten,
-   Deutsch), Abspielzeit dort ändern -> Abspielen-Dialog zeigt dieselbe; Partie analysieren mit 0,01 s;
-   Plaketten in der Zugliste; Zähler antippen; Urteilszeile; Achsen; Tipp auf Punkt.
-   Patrick: „Broadcast kann warten“ – Punkt 3 unten ruht.
+0. **Vorschläge an Patrick (16.11. mittags, noch nicht gebaut, auf Antwort warten):** Abfrage bei
+   abweichendem Zug (neue Variante / überschreiben / neue Hauptvariante, Scid vs PC); Engine sperren
+   (Scid vs PC Lock); Bedrohung zeigen (Nullzug); Zugliste als Tabelle; Zurücknehmen beim Spielen;
+   Ton/Vibration; Brett-/Figurenfarben, Koordinaten an/aus; „Aus Fehlern lernen“ nach der Analyse
+   (Lichess); Eröffnungsname der Stellung (ECO). Patrick: „Broadcast kann warten“ – Punkt 3 ruht.
 1. (erledigt: Syzygy mit echten Dateien und Anzeige am Brett, siehe oben)
 2. **Neu bekannt:** Stellung aufbauen fehlt; Endspiel-Stellungen kommen bisher nur per geteiltem PGN mit
    FEN aufs Brett (`am start -a android.intent.action.SEND ... -n .../.MainActivity`).

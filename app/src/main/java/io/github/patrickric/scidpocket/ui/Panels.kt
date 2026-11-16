@@ -204,8 +204,9 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         // Information line as in the engine window of Scid vs PC (analysis.tcl): depth/selective depth,
         // nodes, speed, time; a long press shows a second line with hash and tablebase hits (Patrick 16.11.).
         val si = e.info
+        // outside the "if": the info is null for a moment at every new position
+        var more by remember { mutableStateOf(false) }
         if (si != null && e.analysing) {
-            var more by remember { mutableStateOf(false) }
             HorizontalDivider()
             val sel = si.best?.selDepth ?: 0
             Column(
@@ -656,11 +657,13 @@ private fun shortHeader(vm: AppViewModel): String {
     val g = vm.game
     fun h(t: String) = g.header(t).takeIf { it.isNotBlank() && it != "?" && !it.startsWith("????") } ?: ""
     fun p(name: String, elo: String) = h(name).ifEmpty { "?" } + h(elo).takeIf { it.isNotEmpty() && it != "0" }?.let { " ($it)" }.orEmpty()
-    val l1 = p("White", "WhiteElo") + " – " + p("Black", "BlackElo")
+    // nothing that only says "unknown" ("? – ?", "*")
+    val l1 = if (h("White").isEmpty() && h("Black").isEmpty()) "" else p("White", "WhiteElo") + " – " + p("Black", "BlackElo")
     val l2 = listOf(h("Event"), h("Site"), h("Round").let { if (it.isNotEmpty()) stringResource(R.string.pgn_round, it) else "" }, h("Date").replace(".??", ""))
         .filter { it.isNotEmpty() }.joinToString(", ")
-    val l3 = listOf(h("Result"), h("ECO"), h("Opening") + h("Variation").let { if (it.isNotEmpty()) ": $it" else "" }).filter { it.isNotEmpty() }.joinToString("  ")
-    return listOf(l1, l2, l3).filter { it.isNotEmpty() }.joinToString("\n") + "\n\n"
+    val l3 = listOf(h("Result").takeIf { it != "*" } ?: "", h("ECO"), h("Opening") + h("Variation").let { if (it.isNotEmpty()) ": $it" else "" }).filter { it.isNotEmpty() }.joinToString("  ")
+    val lines = listOf(l1, l2, l3).filter { it.isNotEmpty() }
+    return if (lines.isEmpty()) "" else lines.joinToString("\n") + "\n\n"
 }
 
 @Composable
