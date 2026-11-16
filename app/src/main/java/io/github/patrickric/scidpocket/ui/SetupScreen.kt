@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -69,26 +70,60 @@ fun SetupScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modif
     val context = LocalContext.current
     @Suppress("UNUSED_EXPRESSION") vm.setupVersion          // read: redraw after every change
     val pos = s.position
-    Column(modifier.fillMaxSize()) {
-        // title bar: menu, title, more, cancel and done as symbols (names by long press)
-        Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            MenuButton(onMenu)
-            Text(stringResource(R.string.setup_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            IconLikeButton(vm, "✕", stringResource(R.string.setup_cancel), size = 44) { vm.closeSetup(apply = false) }
-            SetupMenu(vm, context)
-            IconLikeButton(vm, "✓", stringResource(R.string.setup_done), size = 44) { vm.closeSetup(apply = true) }
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+        val landscape = isLandscape(maxWidth, maxHeight)
+        if (landscape) {
+            // as the Lichess app: board and the two rows of pieces take the height (board 8/10 of it)
+            val boardSize = maxHeight * 0.8f
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.width(boardSize)) { SetupBoard(vm, s) }
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    SetupTitle(vm, context, onMenu)
+                    SetupOptions(vm, pos, Modifier.weight(1f))
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                SetupTitle(vm, context, onMenu)
+                SetupBoard(vm, s)
+                SetupOptions(vm, pos, Modifier.weight(1f))
+            }
         }
-        val topWhite = s.flipped
-        PieceRow(vm, white = topWhite)
-        BoardView(
-            pos, s.flipped, selected = -1, lastMove = null,
-            onSquare = { vm.setupTap(it) },
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-            dragAny = true,
-            onDrop = { from, to -> vm.setupMove(from, to) },
-        )
-        PieceRow(vm, white = !topWhite)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp)) {
+    }
+}
+
+/** Title bar: menu, title, cancel, more, done as symbols (names by long press). */
+@Composable
+private fun SetupTitle(vm: AppViewModel, context: Context, onMenu: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        MenuButton(onMenu)
+        Text(stringResource(R.string.setup_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        IconLikeButton(vm, "✕", stringResource(R.string.setup_cancel), size = 44) { vm.closeSetup(apply = false) }
+        SetupMenu(vm, context)
+        IconLikeButton(vm, "✓", stringResource(R.string.setup_done), size = 44) { vm.closeSetup(apply = true) }
+    }
+}
+
+/** The board with a row of pieces above and below. */
+@Composable
+private fun SetupBoard(vm: AppViewModel, s: io.github.patrickric.scidpocket.SetupState) {
+    // a new copy after every change: the position is changed in place, the board must see a new one
+    val shown = remember(vm.setupVersion, s.position) { Position(s.position) }
+    PieceRow(vm, white = s.flipped)
+    BoardView(
+        shown, s.flipped, selected = -1, lastMove = null,
+        onSquare = { vm.setupTap(it) },
+        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+        dragAny = true,
+        onDrop = { from, to -> vm.setupMove(from, to) },
+    )
+    PieceRow(vm, white = !s.flipped)
+}
+
+@Composable
+private fun SetupOptions(vm: AppViewModel, pos: Position, modifier: Modifier) {
+    @Suppress("UNUSED_EXPRESSION") vm.setupVersion          // read: recompose after every change
+        Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp)) {
             // side to move
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.setup_to_move), Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
@@ -138,7 +173,6 @@ fun SetupScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modif
                 }
             }
         }
-    }
 }
 
 internal fun problemText(p: BoardSetup.Problem): Int = when (p) {

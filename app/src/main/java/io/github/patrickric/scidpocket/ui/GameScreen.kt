@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -86,37 +87,63 @@ import org.petero.droidfish.gamelogic.Position
 
 @Composable
 fun GameScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize()) {
-        GameHeaderBar(vm, onMenu)
+    // landscape: the board on the left in full height, everything else on the right
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+        val landscape = isLandscape(maxWidth, maxHeight)
         val note = remember(vm.node, vm.treeVersion) { vm.node.annotation }
-        // a preview of an engine line is drawn instead of the game position (the engine stays with the game)
-        val pv = vm.preview
-        BoardView(
-            position = pv?.position ?: vm.position,
-            flipped = vm.flipped,
-            selected = if (pv != null) -1 else vm.selectedSquare,
-            lastMove = if (pv != null) pv.move else vm.node.move,
-            onSquare = { sq -> if (pv != null) vm.stopPreview() else vm.onSquareTapped(sq) },
-            targets = if (pv != null) emptySet() else vm.targets,
-            tbTargets = if (pv != null) emptyMap() else vm.tbTargets,
-            checkSquare = if (pv != null) -1 else vm.checkSquare,
-            arrows = if (pv != null) emptyList() else note.arrows,
-            marks = if (pv != null) emptyList() else note.marks,
-            slide = if (pv != null) pv.slide else vm.slide,
-            // locked engine: its arrows only at the locked position; threats: red arrows of the other side
-            engineArrows = if (pv != null || !(vm.engine.showsBoardPosition || vm.engine.threat)) emptyList() else vm.engine.arrows,
-            onDragStart = vm::onDragStart,
-            onDrop = vm::onDrop,
-            modifier = Modifier.fillMaxWidth(),
-        )
         // Score of the position: from the running engine, else from the comment of the move.
         val score = vm.engine.score?.takeIf { vm.engine.showsBoardPosition } ?: note.eval?.let { e -> if (e.mate != null) Score(0.0, e.mate!!) else Score(e.pawns ?: 0.0) }
-        EvalBar(score)
-        InfoBar(vm, note, score)
-        ControlRow(vm)
-        HorizontalDivider()
-        PanelPager(vm, Modifier.weight(1f))
+        if (landscape) {
+            Row(Modifier.fillMaxSize()) {
+                GameBoard(vm, note, Modifier.fillMaxHeight())
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    GameHeaderBar(vm, onMenu)
+                    EvalBar(score)
+                    InfoBar(vm, note, score)
+                    ControlRow(vm)
+                    HorizontalDivider()
+                    PanelPager(vm, Modifier.weight(1f))
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                GameHeaderBar(vm, onMenu)
+                GameBoard(vm, note, Modifier.fillMaxWidth())
+                EvalBar(score)
+                InfoBar(vm, note, score)
+                ControlRow(vm)
+                HorizontalDivider()
+                PanelPager(vm, Modifier.weight(1f))
+            }
+        }
     }
+}
+
+/** Landscape when the screen is clearly wider than high (a square-ish tablet stays portrait). */
+internal fun isLandscape(w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp): Boolean = w > h * 1.3f
+
+@Composable
+private fun GameBoard(vm: AppViewModel, note: io.github.patrickric.scidpocket.chess.CommentData, modifier: Modifier) {
+    // a preview of an engine line is drawn instead of the game position (the engine stays with the game)
+    val pv = vm.preview
+    BoardView(
+        position = pv?.position ?: vm.position,
+        flipped = vm.flipped,
+        selected = if (pv != null) -1 else vm.selectedSquare,
+        lastMove = if (pv != null) pv.move else vm.node.move,
+        onSquare = { sq -> if (pv != null) vm.stopPreview() else vm.onSquareTapped(sq) },
+        targets = if (pv != null) emptySet() else vm.targets,
+        tbTargets = if (pv != null) emptyMap() else vm.tbTargets,
+        checkSquare = if (pv != null) -1 else vm.checkSquare,
+        arrows = if (pv != null) emptyList() else note.arrows,
+        marks = if (pv != null) emptyList() else note.marks,
+        slide = if (pv != null) pv.slide else vm.slide,
+        // locked engine: its arrows only at the locked position; threats: red arrows of the other side
+        engineArrows = if (pv != null || !(vm.engine.showsBoardPosition || vm.engine.threat)) emptyList() else vm.engine.arrows,
+        onDragStart = vm::onDragStart,
+        onDrop = vm::onDrop,
+        modifier = modifier,
+    )
 }
 
 /** Thin bar below the board: White's winning chances from the left (as the gauge of Lichess, lying down). */

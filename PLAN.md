@@ -39,7 +39,7 @@ Der genaue Stand mit Belegen steht in STAND.md, Abschnitt 0a.
    von Partien/Turnieren in eine si4-Basis wie in Scid vs PC.
 3. (erledigt 16.11.: Partieanalyse als Vordergrunddienst)
 4. **Weiteres für ein vollständiges Programm (17):**
-   (erledigt: Stellung aufbauen, Suche, Zeitgraph, Töne) Querformat, Symbol, README,
+   (erledigt: Stellung aufbauen, Suche, Zeitgraph, Töne; Querformat gebaut, Gerät steht aus) Symbol, README,
    weitere Sprachen wie in Scid vs PC (KI-Übersetzung, Kennzeichnung „AI translated“).
 5. Aufgaben: Übersicht/Statistik, Serie und Sturm (wie Lichess).
 6. (erledigt 16.11.: Endspieldatenbanken nur Syzygy – Engine, Bereich „Endspiel“, Anzeige am Brett)

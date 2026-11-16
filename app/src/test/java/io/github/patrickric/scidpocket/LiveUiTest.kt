@@ -2,6 +2,7 @@ package io.github.patrickric.scidpocket
 
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -45,6 +46,21 @@ class LiveUiTest {
     private fun shot(name: String) {
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(shots, "$name.png").path)
+    }
+
+    /** The board editor must show every change while it stays on the screen. */
+    @Test fun setupFollowsChanges() {
+        val vm = AppViewModel(app).also { vms.add(it) }
+        compose.setContent { AppRoot(vm, {}) }
+        compose.runOnIdle { vm.openSetup(); vm.setupClear() }
+        shot("live-setup-1")
+        compose.runOnIdle {
+            vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.WKING); vm.setupTap(4)
+            vm.setupChoose(SetupTool.Put, org.petero.droidfish.gamelogic.Piece.BKING); vm.setupTap(60)
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("4k3/8/8/8/8/8/8/4K3 w - - 0 1").assertExists()
+        shot("live-setup-2")
     }
 
     /** Patrick 16.11.: in the second analysis run the graph of the first one did not change. */

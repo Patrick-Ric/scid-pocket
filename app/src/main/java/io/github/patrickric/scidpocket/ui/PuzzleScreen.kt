@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -86,7 +87,19 @@ fun PuzzleScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modi
         ThemeList(p, modifier, onClose = { p.showThemes = false })
         return
     }
-    Column(modifier.fillMaxSize()) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+    if (isLandscape(maxWidth, maxHeight) && p.error == null && p.preparing < 0f) {
+        // landscape: board on the left, header and controls on the right
+        Row(Modifier.fillMaxSize()) {
+            PuzzleBoard(p, Modifier.fillMaxHeight())
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                PuzzleHeader(p, onMenu, onThemes = { p.showThemes = true })
+                PuzzleControls(vm, p)
+            }
+        }
+        return@BoxWithConstraints
+    }
+    Column(Modifier.fillMaxSize()) {
         PuzzleHeader(p, onMenu, onThemes = { p.showThemes = true })
         val err = p.error
         when {
@@ -99,8 +112,9 @@ fun PuzzleScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modi
                 LinearProgressIndicator(progress = { p.preparing }, modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.puzzle_preparing_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            else -> PuzzleBody(vm, p)
+            else -> { PuzzleBoard(p, Modifier.fillMaxWidth()); PuzzleControls(vm, p) }
         }
+    }
     }
 }
 
@@ -169,7 +183,7 @@ private fun PuzzleMenu(p: PuzzleTrainer) {
 }
 
 @Composable
-private fun ColumnScope.PuzzleBody(vm: AppViewModel, p: PuzzleTrainer) {
+private fun PuzzleBoard(p: PuzzleTrainer, modifier: Modifier) {
     val pos = p.position
     BoardView(
         position = pos,
@@ -183,8 +197,12 @@ private fun ColumnScope.PuzzleBody(vm: AppViewModel, p: PuzzleTrainer) {
         slide = p.slide,
         onDragStart = p::onDragStart,
         onDrop = p::onDrop,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
     )
+}
+
+@Composable
+private fun ColumnScope.PuzzleControls(vm: AppViewModel, p: PuzzleTrainer) {
     FeedbackRow(p)
     if (p.done) PuzzleInfo(p)
     SessionRow(p)

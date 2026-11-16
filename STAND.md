@@ -385,6 +385,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
     Zug, ✓ -> Partie mit FEN `4k3/8/8/8/8/8/8/4K2R b K - 0 1`. Hinweis: Ziehen bis in die Navigationsleiste
     des Systems wird dort abgebrochen (Figur bleibt auf dem letzten Feld) – vom Brett in die Figurenleiste ziehen.
 
+- **Querformat (16.11. nachts, NUR AM PC geprüft, Gerät muss gedreht werden):** Brett-, Aufgaben- und
+  Editor-Bildschirm: ab Breite > 1,3 × Höhe (`isLandscape` in GameScreen.kt) steht das Brett links in voller
+  Höhe, rechts Kopfzeile, Infozeile, Bedienzeile und Bereiche; Editor mit Figurenleisten am Brett (Brett 8/10
+  der Höhe, wie Lichess). Bilder `ScreenshotTest.landscape` (land-*.png). Andere Bildschirme (Datenbank,
+  Einstellungen) sind Listen und bleiben, wie sie sind. `LiveUiTest.setupFollowsChanges`: Editor zeigt jede
+  Änderung in der stehenden Oberfläche.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -402,12 +409,14 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 16.11.2026, ca. 23:45)
-1. Weiter aus PLAN.md: Querformat, App-Symbol, README, weitere Sprachen (KI-Übersetzung,
+1. **Querformat auf dem G30 prüfen** (Patrick dreht das Handy; Autodrehen ist an): Brett, Bereiche,
+   Editor, Aufgaben (am PC waren die Aufgaben noch in Vorbereitung), Ziehen im Querformat.
+2. Weiter aus PLAN.md: App-Symbol, README, weitere Sprachen (KI-Übersetzung,
    „# ====== AI translated ======“), Aufgaben-Statistik/Serie/Sturm.
-2. Stellung aufbauen: noch offen Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1), Figur aus der
+3. Stellung aufbauen: noch offen Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1), Figur aus der
    Leiste aufs Brett ziehen (Lichess kann das; hier nur Tippen).
-3. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
-4. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem
+4. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
+5. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem
    Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen; Infozeilen-Umbruch („Zeit 1 s“)
    bei großer Schrift auf dem Gerät ansehen.
 

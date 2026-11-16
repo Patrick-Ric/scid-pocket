@@ -222,6 +222,27 @@ class ScreenshotTest {
         org.junit.Assert.assertEquals("exd6", vm.node.san)
     }
 
+    /** Landscape: board on the left, the rest on the right (Moto G30 turned: 914 x 411 dp). */
+    @Test @Config(qualifiers = "w914dp-h411dp-land-280dpi") fun landscape() {
+        val vm = newVm()
+        lichessGame(vm)
+        repeat(23) { vm.goForward() }
+        vm.showPanel(Panel.Moves)
+        shot("land-board", vm)
+        vm.showPanel(Panel.Graph)
+        shot("land-graph", vm)
+        vm.openSetup()
+        shot("land-setup", vm)
+        vm.closeSetup(apply = false)
+        vm.tab = Tab.Puzzles
+        waitFor(1500)
+        shot("land-puzzle", vm)
+        vm.tab = Tab.Settings
+        shot("land-settings", vm)
+        vm.tab = Tab.Database
+        shot("land-database", vm)
+    }
+
     @Test fun graphAndPgnPanel() {
         val vm = newVm()
         lichessGame(vm)
