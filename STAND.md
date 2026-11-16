@@ -346,18 +346,12 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 16.11.2026, 13 Uhr – Übergabe)
-0. **ZUERST – Patricks Aufträge vom 16.11. 13 Uhr (noch nicht begonnen):**
-   a) **Vorschau einer Engine-Variante:** der gerade gezeigte Zug soll in der Variante (Engine-Bereich,
-      umgebrochene Zeile) farblich unterlegt sein wie der aktuelle Zug im PGN-Fenster, damit man sieht, wo
-      die Brettstellung gerade ist (`vm.preview.step` -> Markierung im Text der Zeile).
-   b) **Graph-Fenster / Partie analysieren:** nach der ersten schnellen Analyse weitere Analysen möglich
-      (Taste im Graph-Bereich); dabei die alte Analyse löschen ([%eval], ?!/?/??, eingefügte bessere
-      Varianten) und die neue eintragen. Zeiten: 0,01 / 0,1 / 0,2 / 0,5 / 1 / 2 / 5 s und eine frei
-      wählbare „Benutzerzeit“. Ab 0,2 s auf Wunsch Brett und Engine während der Analyse sehen (Schalter).
-      Wie Scid vs PC Vorwärts- oder Rückwärtsanalyse wählbar; unter 0,2 s automatisch rückwärts und ohne
-      Brettansicht. (Heute: immer rückwärts, Brett bleibt stehen, `EngineFeatures.annotate`.)
-   c) **Automatisch abspielen:** dieselben Zeiten ab 0,1 s (0,1 / 0,2 / 0,5 / 1 / 2 / 5 s) plus
-      „Benutzerzeit“, im Abspielen-Dialog und in den Einstellungen (ein gespeicherter Wert).
+0. (erledigt 16.11. 13:30, auf dem Moto G30 geprüft) Vorschau markiert den gezeigten Zug in der
+   Engine-Zeile („Be7“ bei 4/20); Analyse erneut über ↻ im Graph (■ bricht ab), Zeiten 0,01/0,1/0,2/0,5/
+   1/2/5 s + ✎ eigene Zeit, rückwärts/vorwärts, ab 0,2 s Brett und Engine mitzeigen, unter 0,2 s immer
+   rückwärts ohne Brett; alte Analyse wird ersetzt (nur von einer Analyse eingefügte Varianten, erkennbar
+   am Kommentar nur mit [%eval]); Abspielen 0,1/0,2/0,5/1/2/5 s + ✎ eigene Zeit (Gerät: 0,3 s), auch in
+   den Einstellungen (`SecondsChooser` in SettingsScreen.kt).
 1. **Patrick fragen:** Ist der Zug-Ton hörbar und angenehm? (nur technisch belegt)
 2. **Vorschläge vom 16.11. 13 Uhr, Patrick hat noch nicht gewählt** – ihn zuerst fragen:
    1) Abfrage bei abweichendem Zug (neue Variante / überschreiben / neue Hauptvariante, Scid vs PC);
