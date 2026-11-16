@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -719,6 +720,87 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     )
                 }
                 HorizontalDivider()
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------- tablebase
+
+/**
+ * Syzygy tablebases (Patrick 16.11.): the verdict for the position and every move with win, draw or
+ * loss and DTZ, best first, as the tablebase view of the Lichess app. Tap = play the move.
+ * "On the board" switches the coloured target squares of DroidFish on and off.
+ */
+@Composable
+fun TablebasePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val tb = vm.tablebase
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    LaunchedEffect(Unit) { vm.updateBook() }
+    val info = tb.info?.takeIf { it.fen == org.petero.droidfish.gamelogic.TextIO.toFEN(vm.position) }
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            val here = info?.position
+            val verdict = when {
+                here == null -> ""
+                here.wdl == 0 -> stringResource(R.string.tb_drawn)
+                (here.wdl > 0) == vm.position.whiteMove -> stringResource(R.string.tb_white_wins)
+                else -> stringResource(R.string.tb_black_wins)
+            } + (here?.dtz?.takeIf { here.wdl != 0 }?.let { "  ·  " + stringResource(R.string.tb_dtz, it) } ?: "")
+            Text(
+                verdict, Modifier.weight(1f).padding(vertical = 10.dp),
+                style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = when { here == null -> dim; here.wdl == 0 -> dim; else -> MaterialTheme.colorScheme.onSurface },
+            )
+            Row(
+                Modifier.clickable { tb.toggleBoardHints() }.padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.Checkbox(checked = tb.boardHints, onCheckedChange = null)
+                Text(stringResource(R.string.tb_board), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        HorizontalDivider()
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            val note = when (info?.status) {
+                null -> null
+                io.github.patrickric.scidpocket.TbInfo.Status.Ok -> null
+                io.github.patrickric.scidpocket.TbInfo.Status.NoTables -> stringResource(R.string.tb_no_tables)
+                io.github.patrickric.scidpocket.TbInfo.Status.TooManyPieces -> stringResource(R.string.tb_too_many, info.pieces, vm.engine.syzygyStatus.second)
+                io.github.patrickric.scidpocket.TbInfo.Status.Castling -> stringResource(R.string.tb_castling)
+                io.github.patrickric.scidpocket.TbInfo.Status.Unknown -> stringResource(R.string.tb_unknown)
+            }
+            if (note != null) Text(note, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
+            for (m in info?.moves.orEmpty()) {
+                val r = m.result
+                val (label, color) = when {
+                    r.mate -> stringResource(R.string.tb_mate) to Color(0xFF2E8B3A)
+                    r.wdl > 0 -> stringResource(R.string.tb_win) to Color(0xFF2E8B3A)
+                    r.wdl < 0 -> stringResource(R.string.tb_loss) to Color(0xFFC62828)
+                    else -> stringResource(R.string.tb_draw) to Color(0xFF707880)
+                }
+                Row(
+                    Modifier.fillMaxWidth().clickable { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (vm.figurines) figurine(m.san) else m.san, Modifier.width(80.dp),
+                        style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    )
+                    Text(
+                        label, Modifier.background(color, RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 1,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    val dtz = r.dtz
+                    if (!r.mate && r.wdl != 0 && dtz != null) {
+                        Text(stringResource(R.string.tb_dtz, dtz), style = MaterialTheme.typography.bodyMedium, color = dim, maxLines = 1)
+                    }
+                }
+                HorizontalDivider()
+            }
+            if (info?.status == io.github.patrickric.scidpocket.TbInfo.Status.Ok) {
+                Text(stringResource(R.string.tb_hint), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = dim)
             }
         }
     }

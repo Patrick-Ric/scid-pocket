@@ -39,7 +39,7 @@ import java.io.File
 enum class Tab { Board, Database, Analysis, Puzzles, Settings }
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
-enum class Panel { Moves, Engine, Tree, Book, Cloud, Games, Graph, Pgn }
+enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pgn }
 
 enum class FileKind { Dir, Database, Pgn }
 
@@ -135,7 +135,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (tab != Tab.Board) return
         if (panel == Panel.Book) books.update(position)
         if (panel == Panel.Cloud) cloud.refresh(position)
+        // the tables are also needed for the hints on the board, so not only for the panel
+        tablebase.refresh(position, engine.syzygyPath)
     }
+
+    /** Syzygy tablebases: win/draw/loss per move (panel "Endgame" and hints on the board). */
+    val tablebase = TablebaseFeatures(prefs, viewModelScope)
+
+    /** For the board: results of the moves of the picked-up piece, by target square (best per square). */
+    val tbTargets: Map<Int, TbResult>
+        get() {
+            val sel = selectedSquare
+            val info = tablebase.info
+            if (sel < 0 || !tablebase.boardHints || info == null || info.status != TbInfo.Status.Ok) return emptyMap()
+            if (info.fen != TextIO.toFEN(position)) return emptyMap()
+            // moves are sorted best first: the first per square wins (a promotion to a queen, say)
+            val map = LinkedHashMap<Int, TbResult>()
+            for (m in info.moves) if (m.move.from == sel) map.putIfAbsent(m.move.to, m.result)
+            return map
+        }
 
     /** Cloud evaluations (chessdb.cn, Lichess) of the panel "Cloud". */
     val cloud = CloudFeatures(app, prefs, viewModelScope)

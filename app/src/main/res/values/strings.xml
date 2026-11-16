@@ -338,4 +338,19 @@
     <string name="nag_17">Black is better</string>
     <string name="nag_18">White is winning</string>
     <string name="nag_19">Black is winning</string>
+    <string name="panel_tablebase">Endgame</string>
+    <string name="tb_win">Win</string>
+    <string name="tb_draw">Draw</string>
+    <string name="tb_loss">Loss</string>
+    <string name="tb_mate">Mate</string>
+    <string name="tb_white_wins">White wins</string>
+    <string name="tb_black_wins">Black wins</string>
+    <string name="tb_drawn">Draw</string>
+    <string name="tb_dtz">DTZ %1$d</string>
+    <string name="tb_board">On the board</string>
+    <string name="tb_no_tables">No Syzygy tablebases found. Choose the folder in the menu ☰ under “Endgame tablebases”.</string>
+    <string name="tb_too_many">%1$d pieces on the board – the tablebases cover up to %2$d.</string>
+    <string name="tb_castling">Castling is still possible – the tablebases do not cover such positions.</string>
+    <string name="tb_unknown">The tablebases say nothing about this position (files missing?).</string>
+    <string name="tb_hint">DTZ: half moves to the next capture or pawn move. With “On the board”, the target squares of a picked-up piece show win (green), draw (grey) or loss (red).</string>
 </resources>

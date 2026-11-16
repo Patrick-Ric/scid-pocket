@@ -72,6 +72,10 @@ private fun shapeColor(letter: Char): Color = when (letter.uppercaseChar()) {
     else -> Color(0xAA15781B)       // G and anything unknown
 }
 
+private val TbWin = Color(0xE02E8B3A)
+private val TbDraw = Color(0xD0707880)
+private val TbLoss = Color(0xE0C62828)
+
 /**
  * The chess board. Squares are numbered as in DroidFish: a1 = 0, h1 = 7, a8 = 56.
  * [lastMove] is highlighted, [selected] is the square of the piece picked up (-1 = none),
@@ -87,6 +91,7 @@ fun BoardView(
     onSquare: (Int) -> Unit,
     modifier: Modifier = Modifier,
     targets: Set<Int> = emptySet(),
+    tbTargets: Map<Int, io.github.patrickric.scidpocket.TbResult> = emptyMap(),
     checkSquare: Int = -1,
     arrows: List<Arrow> = emptyList(),
     marks: List<SquareMark> = emptyList(),
@@ -213,11 +218,28 @@ fun BoardView(
             drawPiece(piece, topLeftOf(sq), s)
         }
 
-        // 3. dots on the squares the selected piece can go to
+        // 3. dots on the squares the selected piece can go to; with Syzygy tables (DroidFish) coloured
+        //    green/grey/red for win/draw/loss, with the distance (DTZ, plies) or "#" for mate
         for (sq in targets) {
             val topLeft = topLeftOf(sq)
             val center = topLeft + Offset(s / 2, s / 2)
-            if (position.getPiece(sq) == Piece.EMPTY) {
+            val tb = tbTargets[sq]
+            if (tb != null) {
+                val color = when { tb.wdl > 0 -> TbWin; tb.wdl < 0 -> TbLoss; else -> TbDraw }
+                // empty square: a big dot in the middle; a capture: a small badge in the corner (the piece stays visible)
+                val capture = position.getPiece(sq) != Piece.EMPTY
+                val at = if (capture) topLeft + Offset(s * 0.78f, s * 0.22f) else center
+                val radius = if (capture) s * 0.24f else s * 0.30f
+                drawCircle(color, radius, at)
+                val label = when { tb.mate -> "#"; tb.wdl == 0 -> "="; else -> tb.dtz?.toString() ?: (if (tb.wdl > 0) "+" else "−") }
+                val layout = measurer.measure(
+                    label, androidx.compose.ui.text.TextStyle(
+                        color = Color.White, fontSize = (s * (if (capture) 0.21f else 0.26f)).toSp(),
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    ),
+                )
+                drawText(layout, topLeft = at - Offset(layout.size.width / 2f, layout.size.height / 2f))
+            } else if (position.getPiece(sq) == Piece.EMPTY) {
                 drawCircle(ValidMoveTint, s / 6, center)
             } else {
                 // Capture: the corners of the square are tinted (square minus circle).

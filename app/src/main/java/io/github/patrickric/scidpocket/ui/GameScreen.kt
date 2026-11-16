@@ -95,6 +95,7 @@ fun GameScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = Modifi
             lastMove = vm.node.move,
             onSquare = vm::onSquareTapped,
             targets = vm.targets,
+            tbTargets = vm.tbTargets,
             checkSquare = vm.checkSquare,
             arrows = note.arrows,
             marks = note.marks,
@@ -153,7 +154,11 @@ private fun ControlRow(vm: AppViewModel) {
         var open by remember { mutableStateOf(false) }
         Box {
             val switchText = stringResource(R.string.panel_switch)
-            TextButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = switchText }) {
+            // little inner space: longer panel names ("Endspiel") must fit next to the quick buttons
+            TextButton(
+                onClick = { open = true }, modifier = Modifier.semantics { contentDescription = switchText },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+            ) {
                 Text(stringResource(panelName(vm.panel)) + " ▾", style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -175,6 +180,7 @@ internal fun panelName(p: Panel): Int = when (p) {
     Panel.Tree -> R.string.panel_tree
     Panel.Book -> R.string.panel_book
     Panel.Cloud -> R.string.panel_cloud
+    Panel.Tablebase -> R.string.panel_tablebase
     Panel.Games -> R.string.panel_games
     Panel.Graph -> R.string.panel_graph
     Panel.Pgn -> R.string.panel_pgn
@@ -193,6 +199,7 @@ private fun PanelPager(vm: AppViewModel, modifier: Modifier) {
             Panel.Tree -> TreePanel(vm)
             Panel.Book -> BookPanel(vm)
             Panel.Cloud -> CloudPanel(vm)
+            Panel.Tablebase -> TablebasePanel(vm)
             Panel.Games -> GamesPanel(vm)
             Panel.Graph -> GraphPanel(vm)
             Panel.Pgn -> PgnPanel(vm)

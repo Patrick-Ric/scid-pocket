@@ -36,7 +36,18 @@ target_include_directories(scidapi PUBLIC jni)
 set_target_properties(scidapi PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
 target_compile_options(scidapi PRIVATE -Wall -Wno-register -Wno-deprecated-register)
 
+# Syzygy probing (DroidFish's code, GPL 3) as its own library: it has a class "Position" of its
+# own, like Scid. Hidden symbols keep the two apart; only the JNI functions are exported.
+file(GLOB RTB_SRCS rtb/*.cpp)
+add_library(syzygy SHARED ${RTB_SRCS} jni/syzygy_jni.cpp)
+set_target_properties(syzygy PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON
+                      CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+# "-include cstddef": newer compilers no longer pull in size_t by themselves (rtb/move.hpp)
+target_compile_options(syzygy PRIVATE -w -DNDEBUG -include cstddef)
+target_link_libraries(syzygy PRIVATE Threads::Threads)
+
 if(ANDROID)
+  target_link_options(syzygy PRIVATE -Wl,--gc-sections)
   add_library(scidjni SHARED jni/scid_jni.cpp)
   set_target_properties(scidjni PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
   target_link_libraries(scidjni PRIVATE scidapi log)
@@ -48,6 +59,7 @@ else()
   # The JNI library for the PC, so that the app's tests (Robolectric, screenshots) can open real databases.
   find_package(JNI)
   if(JNI_FOUND)
+    target_include_directories(syzygy PRIVATE ${JNI_INCLUDE_DIRS})
     add_library(scidjni SHARED jni/scid_jni.cpp)
     set_target_properties(scidjni PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
     target_include_directories(scidjni PRIVATE ${JNI_INCLUDE_DIRS})

@@ -93,6 +93,35 @@ class ScreenshotTest {
         shot("edit-move-after", vm)
     }
 
+    /** Syzygy at the board with the real 3-4 piece tables in build/syzygy (tools: see STAND.md). */
+    @Test fun tablebase() {
+        val tables = File(root, "build/syzygy")
+        org.junit.Assume.assumeTrue("no tables in build/syzygy", (tables.list()?.size ?: 0) > 0)
+        val vm = newVm()
+        vm.engine.changeSyzygyPath(tables.path)
+        // queen against rook: White wins; Qxc2 wins at once (DTZ 1), a king move only later
+        vm.loadPgnText("[Event \"KQKR\"]\n[SetUp \"1\"]\n[FEN \"4k3/8/8/8/8/8/2r5/3QK3 w - - 0 1\"]\n\n*\n")
+        vm.showPanel(Panel.Tablebase)
+        waitUntil { vm.tablebase.info?.status == TbInfo.Status.Ok }
+        val info = vm.tablebase.info!!
+        org.junit.Assert.assertEquals(1, info.position!!.wdl)
+        org.junit.Assert.assertEquals("Qxc2", info.moves.first().san)
+        org.junit.Assert.assertEquals(1, info.moves.first().result.dtz)
+        // Kd2?? is not possible (check by the rook? no: c2 rook attacks d2) - every legal move is listed
+        org.junit.Assert.assertEquals(org.petero.droidfish.gamelogic.MoveGen.instance.legalMoves(vm.position).size, info.moves.size)
+        vm.onSquareTapped(3)             // the queen on d1: coloured targets on the board
+        org.junit.Assert.assertTrue(vm.tbTargets.isNotEmpty())
+        shot("tablebase", vm)
+        // king and pawn against king, the defender in front of the pawn: draw
+        vm.loadPgnText("[Event \"KPK\"]\n[SetUp \"1\"]\n[FEN \"4k3/8/8/8/8/8/4P3/4K3 b - - 0 1\"]\n\n*\n")
+        waitUntil { vm.tablebase.info?.fen?.startsWith("4k3/8/8/8/8/8/4P3") == true }
+        org.junit.Assert.assertEquals(0, vm.tablebase.info!!.position!!.wdl)
+        // five pieces: more than the tables cover
+        vm.loadPgnText("[Event \"5\"]\n[SetUp \"1\"]\n[FEN \"4k3/8/8/8/8/8/2r1P3/3QK3 w - - 0 1\"]\n\n*\n")
+        waitUntil { vm.tablebase.info?.status == TbInfo.Status.TooManyPieces }
+        shot("tablebase-5", vm)
+    }
+
     @Test fun boardEmpty() {
         val vm = newVm()
         vm.showPanel(Panel.Moves)

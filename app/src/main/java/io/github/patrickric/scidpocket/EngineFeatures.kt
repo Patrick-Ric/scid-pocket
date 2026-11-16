@@ -141,6 +141,7 @@ class EngineFeatures(
         syzygyPath = path.trim()
         prefs.edit().putString("syzygyPath", syzygyPath).apply()
         engine?.setOption("SyzygyPath", syzygyPath.takeIf { it.isNotEmpty() && it != "-" } ?: "<empty>")
+        vm.updateBook()             // the tablebase panel and board hints use the same folder
         restartAnalysis()
     }
 

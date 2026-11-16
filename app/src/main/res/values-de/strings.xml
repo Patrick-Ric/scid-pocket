@@ -337,4 +337,19 @@
     <string name="nag_17">Schwarz steht besser</string>
     <string name="nag_18">Weiß steht auf Gewinn</string>
     <string name="nag_19">Schwarz steht auf Gewinn</string>
+    <string name="panel_tablebase">Endspiel</string>
+    <string name="tb_win">Gewinn</string>
+    <string name="tb_draw">Remis</string>
+    <string name="tb_loss">Verlust</string>
+    <string name="tb_mate">Matt</string>
+    <string name="tb_white_wins">Weiß gewinnt</string>
+    <string name="tb_black_wins">Schwarz gewinnt</string>
+    <string name="tb_drawn">Remis</string>
+    <string name="tb_dtz">DTZ %1$d</string>
+    <string name="tb_board">Am Brett</string>
+    <string name="tb_no_tables">Keine Syzygy-Endspieldatenbanken gefunden. Ordner im Menü ☰ unter „Endspieldatenbanken“ wählen.</string>
+    <string name="tb_too_many">%1$d Steine auf dem Brett – die Endspieldatenbanken reichen bis %2$d.</string>
+    <string name="tb_castling">Rochade ist noch möglich – solche Stellungen stehen nicht in den Endspieldatenbanken.</string>
+    <string name="tb_unknown">Die Endspieldatenbanken sagen zu dieser Stellung nichts (Dateien fehlen?).</string>
+    <string name="tb_hint">DTZ: Halbzüge bis zum nächsten Schlagen oder Bauernzug. Mit „Am Brett“ zeigen die Zielfelder einer angetippten Figur Gewinn (grün), Remis (grau) oder Verlust (rot).</string>
 </resources>
