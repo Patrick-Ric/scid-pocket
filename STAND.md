@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-17, ca. 00:15.
+Letzte Änderung: 2026-11-17, ca. 01:05.
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -406,6 +406,12 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   SetupScreen.kt, Feld aus der Lage des Bretts). Die Hand heißt jetzt „Nur ziehen (Tippen aufs Brett bewirkt
   nichts)“. `LiveUiTest.setupDragFromRow` mit echter Ziehgeste. Gerät: Springer aus der Leiste auf e5,
   Bauer auf d4.
+
+- **17.11. 01 Uhr (Patrick), auf dem G30 geprüft:** „Engine belegt … MB“ aus der zweiten Infozeile entfernt
+  (samt `engineMemoryMb`); sie lautet jetzt „Hash x % von n MB · TB-Treffer n“. Engine-Name im Engine-Kopf:
+  langes Drücken zeigt den ganzen Namen („Stockfish dev-20260902-f5e5c633“).
+  Patrick fragte nach weiteren kleinen Engines zum Mitliefern -> Vorschlag Maia-1 (lc0 + Netze), Rodent IV,
+  Texel; Antwort/Entscheidung steht aus.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

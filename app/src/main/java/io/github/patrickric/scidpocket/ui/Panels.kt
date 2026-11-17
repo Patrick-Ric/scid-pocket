@@ -109,8 +109,11 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             val description = stringResource(R.string.engine_analysis)
             Switch(checked = e.analysing, onCheckedChange = { e.toggleAnalysis() }, enabled = !e.annotating)
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                // cut off on small screens: a long press shows the whole name (Patrick 17.11.)
+                val fullName = if (e.engineName.isEmpty()) description else e.engineName.removePrefix("Stockfish dev-").let { if (it != e.engineName) "Stockfish $it" else it }
                 Text(
-                    if (e.engineName.isEmpty()) description else e.engineName.removePrefix("Stockfish dev-").let { if (it != e.engineName) "Stockfish $it" else it },
+                    fullName,
+                    Modifier.combinedClickable(onClick = {}, onLongClick = { vm.message = UiMessage(R.string.plain_text, e.engineName.ifEmpty { description }) }),
                     style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 val info = e.info
@@ -247,19 +250,10 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     style = infoStyle, color = dim, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 if (more) {
-                    // what the engine process really holds (Android), refreshed every 2 s while shown
-                    var rss by remember { mutableIntStateOf(-1) }
-                    LaunchedEffect(Unit) {
-                        while (true) {
-                            rss = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { e.engineMemoryMb() }
-                            kotlinx.coroutines.delay(2000)
-                        }
-                    }
                     Text(
                         stringResource(
                             R.string.engine_info_line2,
                             if (si.hashFull >= 0) "${si.hashFull / 10}%" else "–", e.hashMb.toString(),
-                            if (rss >= 0) rss.toString() else "–",
                             if (si.tbHits >= 0) si.tbHits.toString() else "–",
                         ).keepItemsTogether(),
                         style = infoStyle, color = dim, maxLines = 2,

@@ -363,7 +363,7 @@
     <string name="judgement_mistake">Fehler</string>
     <string name="judgement_inaccuracy">Ungenauigkeit</string>
     <string name="graph_better">Besser war %1$s.</string>
-    <string name="engine_info_line2">Hash %1$s von %2$s MB · Engine belegt %3$s MB · TB-Treffer %4$s</string>
+    <string name="engine_info_line2">Hash %1$s von %2$s MB · TB-Treffer %3$s</string>
     <string name="engine_play_out">Variante einmal am Brett zeigen (die Partie bleibt unverändert)</string>
     <string name="engine_add_line">Als Variante übernehmen</string>
     <string name="engine_line_added">Engine-Variante als Variante in die Partie übernommen.</string>

@@ -364,7 +364,7 @@
     <string name="judgement_mistake">Mistake</string>
     <string name="judgement_inaccuracy">Inaccuracy</string>
     <string name="graph_better">%1$s was best.</string>
-    <string name="engine_info_line2">Hash %1$s of %2$s MB · engine holds %3$s MB · tablebase hits %4$s</string>
+    <string name="engine_info_line2">Hash %1$s of %2$s MB · tablebase hits %3$s</string>
     <string name="engine_play_out">Show the line once on the board (the game is not changed)</string>
     <string name="engine_add_line">Add as variation</string>
     <string name="engine_line_added">Engine line added to the game as a variation.</string>

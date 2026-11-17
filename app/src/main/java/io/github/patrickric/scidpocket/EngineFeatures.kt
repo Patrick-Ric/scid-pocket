@@ -191,23 +191,6 @@ class EngineFeatures(
     /** The hash size in use (MB). */
     val hashMb: Long get() = options.firstOrNull { it.name == "Hash" }?.let { optionValue(it).toLongOrNull() } ?: 64L
 
-    /**
-     * Memory the engine process really holds (resident, from /proc/<pid>/status "VmRSS"), in MB, or -1.
-     * This is what Android actually gave it; the hash table counts once it is filled.
-     */
-    fun engineMemoryMb(): Int {
-        return try {
-            val dirs = java.io.File("/proc").listFiles { f -> f.name.all { it.isDigit() } } ?: return -1
-            for (d in dirs) {
-                val cmd = try { java.io.File(d, "cmdline").readText() } catch (e: Exception) { continue }
-                if (!cmd.contains("libstockfish")) continue
-                val rss = java.io.File(d, "status").readLines().firstOrNull { it.startsWith("VmRSS:") } ?: continue
-                return (rss.filter { it.isDigit() }.toLong() / 1024).toInt()
-            }
-            -1
-        } catch (e: Exception) { -1 }
-    }
-
     fun setOption(o: UciOption, value0: String) {
         val value = if (o.name == "Hash") (value0.toLongOrNull() ?: 64L).coerceIn(1, maxHashMb).toString() else value0
         val e = prefs.edit()
