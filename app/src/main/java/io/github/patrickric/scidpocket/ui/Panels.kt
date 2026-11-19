@@ -552,6 +552,7 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
     val currentIndex = data.nodes.indexOfFirst { it === mainNode }
     val dataState by rememberUpdatedState(data)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val lineLabelStyle = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFFFFB74D), fontWeight = FontWeight.Medium)
     val scoreLine = Color(0xFF4FC3F7)
     Canvas(
         modifier
@@ -653,9 +654,10 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
             val label = listOfNotNull(
                 data.times.getOrNull(currentIndex)?.let { durationText(it) },
                 if (withScore) data.scores.getOrNull(currentIndex)?.let { EngineFeatures.scoreText(it) } else null,
-            ).joinToString("  ")
+            ).joinToString("\n")         // time above score (Patrick 19.11.)
             if (label.isNotEmpty()) {
-                val t = measurer.measure(label, labelStyle.copy(color = Color(0xFFFFB74D), fontSize = 11.sp))
+                // as big as the score below the board (Patrick 19.11.)
+                val t = measurer.measure(label, lineLabelStyle)
                 val lx = if (cx + 4f + t.size.width < w - 30.dp.toPx()) cx + 4f else cx - 4f - t.size.width
                 val at = Offset(lx.coerceAtLeast(0f), top)
                 drawRect(Color(0xC0303030), at - Offset(2f, 0f), Size(t.size.width + 4f, t.size.height.toFloat()))
