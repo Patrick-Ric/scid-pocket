@@ -478,6 +478,6 @@
     <string name="setup_err_king_capture">The side that is not to move is in check.</string>
     <string name="piece_king">King</string>
     <string name="piece_pawn">Pawn</string>
-    <string name="graph_time_total">Time used in total</string>
-    <string name="graph_time_longest">Longest move (tap: go there)</string>
+    <string name="graph_time_used">Time used so far</string>
+    <string name="graph_time_left">left on the clock</string>
 </resources>

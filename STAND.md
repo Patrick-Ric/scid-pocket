@@ -431,6 +431,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   EINE Zeile: Ansichtsknopf (bei Partien mit Uhrzeiten), dann Zeiten (⏱) oder die Fehlerzeile des aktuellen
   Zugs („?? 39...Nxd4 Patzer. Besser war …“, Tipp = bessere Variante), rechts ↻/■. Auf dem G30 geprüft.
 
+- **19.11. abends (Patrick), auf dem G30 geprüft:** Beschriftung an der Linie so groß wie die Bewertung unter dem
+  Brett (bodyMedium), Zeit und Bewertung untereinander. Zeitansicht: statt längstem Zug je Spieler „♔Σ1:03:49
+  🕐2:59“ = bis zum aktuellen Zug verbraucht / noch auf der Uhr (Name per langem Druck). Bewertungsansicht:
+  Fehlerklassen je Seite wieder in der Zeile (nur ≠ 0, „–“ wenn keine), Fehlerzeile des Zugs darunter.
+  Zeit+Bewertung: Zeile zeigt nur die Fehlerzeile des aktuellen Zugs – Patrick fragt, wie sie sinnvoll zu nutzen
+  ist (Vorschlag: Zeiten wie in der Zeitansicht, Fehlerzeile darunter).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

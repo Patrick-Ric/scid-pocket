@@ -416,36 +416,26 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         // the main line move the board stands at (in a variation: where the variation left it)
         val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
         val current = data.nodes.indexOfFirst { it === mainNode }
-        // ONE line (Patrick 19.11.: save room): view, then the times (time view) or what was wrong with the
-        // current move ("?? 39...Nxd4 Blunder. Better was ..."), analyse again on the right
+        // ONE line (Patrick 19.11.: save room): view; then the times (time view), the counts of marks
+        // (score view) or what was wrong with the current move (time and score); analyse again on the right
         val j = if (withScores) current.takeIf { it >= 0 }?.let { data.judgements[it] } else null
+        val scoreView = view == io.github.patrickric.scidpocket.GraphView.Score
         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
             if (data.hasTimes) GraphViewChooser(vm, view)
-            if (view == io.github.patrickric.scidpocket.GraphView.Time) {
-                androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) { TimeSummary(vm, data) }
-            } else if (j != null) {
-                val node = data.nodes[current]
-                val better = node.parent?.children?.firstOrNull { it !== node && it.annotation.eval != null }
-                val text = stringResource(judgementName(j)) + "." +
-                    (better?.let { " " + stringResource(R.string.graph_better, vm.game.moveNumber(it) + (if (vm.figurines) figurine(it.san) else it.san)) } ?: "")
-                Row(
-                    Modifier.weight(1f).then(if (better != null) Modifier.clickable { vm.goTo(better) } else Modifier),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        NAG_TEXT[j.nag] ?: "", Modifier.background(judgementColor(j), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
-                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White,
-                    )
-                    Text(
-                        vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san) + "  " + text,
-                        Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            } else Spacer(Modifier.weight(1f))
+            when {
+                view == io.github.patrickric.scidpocket.GraphView.Time ->
+                    androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) { TimeSummary(vm, data, current) }
+                scoreView && withScores ->
+                    androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) { MarkCounts(vm, data, current) }
+                j != null -> JudgementLine(vm, data, current, j, Modifier.weight(1f))
+                else -> Spacer(Modifier.weight(1f))
+            }
             // analyse (again): other time, direction, watching; the old analysis is replaced
             if (vm.engine.annotating) IconLikeButton(vm, "■", stringResource(R.string.annotate_stop), size = 36) { vm.engine.cancelAnnotate() }
             else IconLikeButton(vm, "↻", stringResource(if (known >= 2) R.string.annotate_again else R.string.menu_annotate), size = 36) { vm.dialog = Dialog.Annotate }
         }
+        // score view: what was wrong with the current move, below the counts (only on a marked move)
+        if (scoreView && j != null) JudgementLine(vm, data, current, j, Modifier.fillMaxWidth().padding(top = 2.dp))
         if (vm.engine.annotating) {
             LinearProgressIndicator(progress = { vm.engine.annotateProgress }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
         }
@@ -454,6 +444,51 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             view == io.github.patrickric.scidpocket.GraphView.Score -> ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
             else -> TimeGraph(vm, data, withScore = withScores, Modifier.fillMaxWidth().weight(1f))
         }
+    }
+}
+
+/** What was wrong with the move at [current], as the Lichess app says it ("?? 39...Nxd4 Blunder. Nf3 was best."); tap: to the better line. */
+@Composable
+private fun JudgementLine(vm: AppViewModel, data: GraphData, current: Int, j: Judgement, modifier: Modifier) {
+    val node = data.nodes[current]
+    val better = node.parent?.children?.firstOrNull { it !== node && it.annotation.eval != null }
+    val text = stringResource(judgementName(j)) + "." +
+        (better?.let { " " + stringResource(R.string.graph_better, vm.game.moveNumber(it) + (if (vm.figurines) figurine(it.san) else it.san)) } ?: "")
+    Row(modifier.then(if (better != null) Modifier.clickable { vm.goTo(better) } else Modifier), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            NAG_TEXT[j.nag] ?: "", Modifier.background(judgementColor(j), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White,
+        )
+        Text(
+            vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san) + "  " + text,
+            Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Inaccuracies, mistakes and blunders per side (only those that occur); tap: to the next such move of that side. */
+@Composable
+private fun MarkCounts(vm: AppViewModel, data: GraphData, current: Int) {
+    fun isWhite(i: Int) = (i % 2 == 0) == data.startWhite
+    for (white in listOf(true, false)) {
+        val kinds = listOf(Judgement.Inaccuracy, Judgement.Mistake, Judgement.Blunder)
+            .map { k -> k to data.judgements.indices.filter { data.judgements[it] == k && isWhite(it) == white } }
+            .filter { it.second.isNotEmpty() }
+        Text(if (white) "♔" else "♚", Modifier.padding(end = 3.dp), style = MaterialTheme.typography.titleSmall)
+        if (kinds.isEmpty()) Text("–", Modifier.padding(end = 10.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        for ((k, moves) in kinds) {
+            val what = stringResource(judgementName(k))
+            Text(
+                NAG_TEXT[k.nag] + "\u00a0" + moves.size,
+                Modifier.padding(end = 4.dp)
+                    .background(judgementColor(k), RoundedCornerShape(6.dp))
+                    .clickable { vm.goTo(data.nodes[moves.firstOrNull { it > current } ?: moves.first()], animate = false) }
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                    .semantics { contentDescription = "${moves.size} $what" },
+                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, color = Color.White,
+            )
+        }
+        if (white && kinds.isNotEmpty()) Spacer(Modifier.width(8.dp))
     }
 }
 
@@ -516,28 +551,25 @@ private fun durationText(s: Double): String {
  * the current move stand at the line in the graph (Patrick 19.11.: not a second time above it).
  */
 @Composable
-private fun TimeSummary(vm: AppViewModel, data: GraphData) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun TimeSummary(vm: AppViewModel, data: GraphData, current: Int) {
+    // per player up to the move the board stands at (Patrick 19.11.): time used so far and time left on the clock
     fun isWhite(i: Int) = (i % 2 == 0) == data.startWhite
-    val total = stringResource(R.string.graph_time_total)
-    val longestName = stringResource(R.string.graph_time_longest)
+    val usedName = stringResource(R.string.graph_time_used)
+    val leftName = stringResource(R.string.graph_time_left)
     for (white in listOf(true, false)) {
-        val mine = data.times.withIndex().filter { (i, t) -> t != null && isWhite(i) == white }
-        val sum = mine.sumOf { it.value!! }
-        val longest = mine.maxByOrNull { it.value!! }
+        val upTo = (0..current).filter { isWhite(it) == white }
+        val used = upTo.sumOf { data.times.getOrNull(it) ?: 0.0 }
+        val left = upTo.lastOrNull { data.clocks.getOrNull(it) != null }?.let { data.clocks[it] }
+        val usedText = if (upTo.isEmpty()) "0:00" else durationText(used)
+        val leftText = left?.let { durationText(it) } ?: "–"
         Text(
-            (if (white) "♔" else "♚") + "\u00a0" + durationText(sum),
-            Modifier.padding(end = 4.dp).semantics { contentDescription = "$total ${durationText(sum)}" },
+            (if (white) "♔" else "♚") + "Σ" + usedText + "\u00a0🕐" + leftText,
+            Modifier.padding(end = 8.dp)
+                .combinedClickable(onClick = {}, onLongClick = { vm.message = UiMessage(R.string.plain_text, "$usedName $usedText · $leftName $leftText") })
+                .semantics { contentDescription = "$usedName $usedText, $leftName $leftText" },
             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1,
         )
-        if (longest != null) {
-            val node = data.nodes[longest.index]
-            Text(
-                "⌛\u00a0" + durationText(longest.value!!),
-                Modifier.padding(end = 8.dp).clickable { vm.goTo(node, animate = false) }.padding(vertical = 3.dp)
-                    .semantics { contentDescription = "$longestName ${vm.game.moveNumber(node)}${node.san}" },
-                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1,
-            )
-        }
     }
 }
 
