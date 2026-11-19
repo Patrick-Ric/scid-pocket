@@ -514,7 +514,6 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(4.dp))
         if (view == io.github.patrickric.scidpocket.GraphView.TimeScore) {
-            TimeHeader(vm, data, totals = false)
             TimeGraph(vm, data, withScore = true, Modifier.fillMaxWidth().weight(1f))
         } else ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
     }
@@ -542,13 +541,13 @@ private fun durationText(s: Double): String {
 }
 
 /**
- * Time used per side (sum, longest move; tap on the longest move jumps there) and the time of the
- * current move with its score, as the red line of the Scid vs PC time graph says it ("65 s  +0.47").
+ * Time used per side (sum, longest move; tap on the longest move jumps there). The time and score of
+ * the current move stand at the line in the graph (Patrick 19.11.: not a second time above it).
  */
 @Composable
-private fun TimeHeader(vm: AppViewModel, data: GraphData, totals: Boolean = true) {
+private fun TimeHeader(vm: AppViewModel, data: GraphData) {
     fun isWhite(i: Int) = (i % 2 == 0) == data.startWhite
-    if (totals) for (white in listOf(true, false)) {
+    for (white in listOf(true, false)) {
         val mine = data.times.withIndex().filter { (i, t) -> t != null && isWhite(i) == white }
         val sum = mine.sumOf { it.value!! }
         val longest = mine.maxByOrNull { it.value!! }
@@ -567,18 +566,6 @@ private fun TimeHeader(vm: AppViewModel, data: GraphData, totals: Boolean = true
                 )
             }
         }
-    }
-    val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
-    val cur = data.nodes.indexOfFirst { it === mainNode }
-    if (cur >= 0) {
-        val node = data.nodes[cur]
-        val parts = listOfNotNull(
-            vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san),
-            data.times.getOrNull(cur)?.let { "⏱ " + durationText(it) },
-            data.clocks.getOrNull(cur)?.let { "🕐 " + durationText(it) },
-            data.scores.getOrNull(cur)?.let { EngineFeatures.scoreText(it) },
-        )
-        Text(parts.joinToString("   "), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -614,7 +601,7 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
         if (n == 0) return@Canvas
         val w = size.width
         val h = size.height
-        val top = 6.dp.toPx()
+        val top = 16.dp.toPx()             // room for the label at the line and the top of the scale
         val bottom = h - 14.dp.toPx()          // room for the move numbers
         fun x(i: Int) = (i + 0.5f) / n * w
         val labelStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFBDBDBD), fontSize = 10.sp)
@@ -657,6 +644,20 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
             fun yS(p: Double) = (bottom - (p - lo) / (hi - lo) * (bottom - top)).toFloat()
             // zero line and the scale on the right in steps of 1, 2 or 5
             drawLine(Color(0xFF9E9E9E), Offset(0f, yS(0.0)), Offset(w, yS(0.0)), 1.dp.toPx())
+            // the score as steps, one step above each move's bar, jumping at the border to the next bar
+            // (as Patrick's "Time and Score" graph of Scid vs PC, 17.11.)
+            val half = w / n / 2f
+            val path = Path()
+            var lastI = -2
+            for ((i, p) in pawns.withIndex()) {
+                if (p == null) continue
+                val y = yS(p)
+                if (lastI == i - 1) path.lineTo(x(i) - half, y) else path.moveTo(x(i) - half, y)
+                path.lineTo(x(i) + half, y)
+                lastI = i
+            }
+            drawPath(path, scoreLine, style = Stroke(2.dp.toPx()))
+            // the scale after the line, so that the line does not cover it
             val sStep = listOf(1, 2, 5).first { (hi - lo) / it <= 6 }
             var v = kotlin.math.ceil(lo / sStep) * sStep
             while (v <= hi) {
@@ -666,13 +667,6 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
                 drawText(t, topLeft = at)
                 v += sStep
             }
-            val path = Path()
-            var started = false
-            for ((i, p) in pawns.withIndex()) {
-                if (p == null) continue
-                if (!started) { path.moveTo(x(i), yS(p)); started = true } else path.lineTo(x(i), yS(p))
-            }
-            drawPath(path, scoreLine, style = Stroke(2.dp.toPx()))
             for ((i, j) in data.judgements.withIndex()) {
                 val p = pawns[i] ?: continue
                 val color = judgementColor(j ?: continue)
@@ -680,7 +674,22 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
                 drawCircle(color, 3.5.dp.toPx(), Offset(x(i), yS(p)))
             }
         }
-        if (currentIndex >= 0) drawLine(Color(0xFFFF9800), Offset(x(currentIndex), 0f), Offset(x(currentIndex), h), 2.dp.toPx())
+        if (currentIndex >= 0) {
+            val cx = x(currentIndex)
+            drawLine(Color(0xFFFF9800), Offset(cx, 0f), Offset(cx, h), 2.dp.toPx())
+            // time and score of the move at the line, as Scid vs PC writes them there ("493 s  +0.09")
+            val label = listOfNotNull(
+                data.times.getOrNull(currentIndex)?.let { durationText(it) },
+                if (withScore) data.scores.getOrNull(currentIndex)?.let { EngineFeatures.scoreText(it) } else null,
+            ).joinToString("  ")
+            if (label.isNotEmpty()) {
+                val t = measurer.measure(label, labelStyle.copy(color = Color(0xFFFFB74D), fontSize = 11.sp))
+                val lx = if (cx + 4f + t.size.width < w - 30.dp.toPx()) cx + 4f else cx - 4f - t.size.width
+                val at = Offset(lx.coerceAtLeast(0f), top)
+                drawRect(Color(0xC0303030), at - Offset(2f, 0f), Size(t.size.width + 4f, t.size.height.toFloat()))
+                drawText(t, topLeft = at)
+            }
+        }
         // move numbers at the bottom
         val firstNumber = vm.game.startPosition.fullMoveCounter
         val moves = (n + 1) / 2

@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-17, ca. 01:05.
+Letzte Änderung: 2026-11-19, ca. 17:15.
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -412,6 +412,14 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   langes Drücken zeigt den ganzen Namen („Stockfish dev-20260902-f5e5c633“).
   Patrick fragte nach weiteren kleinen Engines zum Mitliefern -> Vorschlag Maia-1 (lc0 + Netze), Rodent IV,
   Texel; Antwort/Entscheidung steht aus.
+
+- **19.11. Zeitgraph an Patricks Scid-vs-PC-Stand angeglichen, auf dem G30 mit `Total Chess lichess.si4`
+  (120 Partien, liegt auch in /sdcard/Download) geprüft:** Rechnung war schon gleich (Diff gegen Steves r3783:
+  GuessIncrement, ClockTimes, Tag-Auswertung identisch). Neu: Bewertung in ⏱± als Treppe (eine Stufe je Zug
+  über dem Balken, wie scid-time-graph-r3781.patch), an der Linie „Zeit  Bewertung“ (wie „493 s +0.09“),
+  Skala nach der Linie gezeichnet („+10“ lesbar). Zeile über dem Graph („39...Nxd4 ⏱ 1:21 🕐 3:57 +4.79“) auf
+  Patricks Wunsch entfernt (steht im Graph und unter dem Brett). Vorschlag mitgelieferte Zeit-Basis
+  (1-2.000 Spitzenpartien nur mit [%clk], ~3-5 MB) gemacht, Antwort steht aus. Danach: Rodent IV (gewählt).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
