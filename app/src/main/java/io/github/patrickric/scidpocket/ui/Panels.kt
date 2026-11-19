@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -412,69 +413,41 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
             return@Column
         }
-        val startWhite = vm.game.startPosition.whiteMove
-        fun isWhite(i: Int) = (i % 2 == 0) == startWhite
         // the main line move the board stands at (in a variation: where the variation left it)
         val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
         val current = data.nodes.indexOfFirst { it === mainNode }
-        // ONE line (Patrick 19.11.: save room): view, accuracy and marks per side (or the times), analyse again
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) {
-                if (data.hasTimes) GraphViewChooser(vm, view)
-                if (withScores) {
-                    val pawns = listOf<Double?>(if (vm.game.header("FEN").isEmpty()) 0.15 else data.scores.firstOrNull()?.asPawns) + data.scores.map { it?.asPawns?.coerceIn(-10.0, 10.0) }
-                    val enough = known >= 0.85 * data.nodes.size
-                    val (wa, ba) = if (enough) Analysis.gameAccuracy(pawns, startWhite) else (null to null)
-                    for (white in listOf(true, false)) {
-                        SideAccuracy(vm, white, if (white) wa else ba)
-                        // tap: to the next such move of this side (Patrick 16.11.: the marks must be reachable); only marks that occur
-                        for (j in listOf(Judgement.Inaccuracy, Judgement.Mistake, Judgement.Blunder)) {
-                            val moves = data.judgements.indices.filter { data.judgements[it] == j && isWhite(it) == white }
-                            if (moves.isEmpty()) continue
-                            val what = stringResource(judgementName(j))
-                            Text(
-                                NAG_TEXT[j.nag] + "\u00a0" + moves.size,
-                                Modifier.padding(end = 4.dp)
-                                    .background(judgementColor(j), RoundedCornerShape(6.dp))
-                                    .clickable { vm.goTo(data.nodes[moves.firstOrNull { it > current } ?: moves.first()], animate = false) }
-                                    .padding(horizontal = 5.dp, vertical = 2.dp)
-                                    .semantics { contentDescription = "${moves.size} $what" },
-                                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, color = Color.White,
-                            )
-                        }
-                        if (white) Spacer(Modifier.width(6.dp))
-                    }
-                } else {
-                    TimeSummary(vm, data)
+        // ONE line (Patrick 19.11.: save room): view, then the times (time view) or what was wrong with the
+        // current move ("?? 39...Nxd4 Blunder. Better was ..."), analyse again on the right
+        val j = if (withScores) current.takeIf { it >= 0 }?.let { data.judgements[it] } else null
+        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (data.hasTimes) GraphViewChooser(vm, view)
+            if (view == io.github.patrickric.scidpocket.GraphView.Time) {
+                androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) { TimeSummary(vm, data) }
+            } else if (j != null) {
+                val node = data.nodes[current]
+                val better = node.parent?.children?.firstOrNull { it !== node && it.annotation.eval != null }
+                val text = stringResource(judgementName(j)) + "." +
+                    (better?.let { " " + stringResource(R.string.graph_better, vm.game.moveNumber(it) + (if (vm.figurines) figurine(it.san) else it.san)) } ?: "")
+                Row(
+                    Modifier.weight(1f).then(if (better != null) Modifier.clickable { vm.goTo(better) } else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        NAG_TEXT[j.nag] ?: "", Modifier.background(judgementColor(j), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White,
+                    )
+                    Text(
+                        vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san) + "  " + text,
+                        Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
                 }
-            }
+            } else Spacer(Modifier.weight(1f))
             // analyse (again): other time, direction, watching; the old analysis is replaced
             if (vm.engine.annotating) IconLikeButton(vm, "■", stringResource(R.string.annotate_stop), size = 36) { vm.engine.cancelAnnotate() }
             else IconLikeButton(vm, "↻", stringResource(if (known >= 2) R.string.annotate_again else R.string.menu_annotate), size = 36) { vm.dialog = Dialog.Annotate }
         }
         if (vm.engine.annotating) {
             LinearProgressIndicator(progress = { vm.engine.annotateProgress }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
-        }
-        // what was wrong with the current move, as the Lichess app says it ("Blunder. Nh3 was best.")
-        val j = if (withScores) current.takeIf { it >= 0 }?.let { data.judgements[it] } else null
-        if (j != null) {
-            val node = data.nodes[current]
-            val better = node.parent?.children?.firstOrNull { it !== node && it.annotation.eval != null }
-            val text = stringResource(judgementName(j)) + "." +
-                (better?.let { " " + stringResource(R.string.graph_better, vm.game.moveNumber(it) + (if (vm.figurines) figurine(it.san) else it.san)) } ?: "")
-            Row(
-                Modifier.fillMaxWidth().padding(top = 2.dp).then(if (better != null) Modifier.clickable { vm.goTo(better) } else Modifier),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    NAG_TEXT[j.nag] ?: "", Modifier.background(judgementColor(j), RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
-                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White,
-                )
-                Text(
-                    vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san) + "  " + text,
-                    Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
         Spacer(Modifier.height(4.dp))
         when {
@@ -515,21 +488,6 @@ private fun GraphViewChooser(vm: AppViewModel, view: io.github.patrickric.scidpo
             }
         }
     }
-}
-
-/** "♔ 97 %": accuracy of one side, its name by long press (no word: translations, room). */
-@Composable
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun SideAccuracy(vm: AppViewModel, white: Boolean, acc: Double?) {
-    val name = stringResource(if (white) R.string.graph_accuracy_white else R.string.graph_accuracy_black)
-    val value = if (acc != null) String.format(java.util.Locale.getDefault(), "%.0f\u00a0%%", acc) else "–"
-    Text(
-        (if (white) "♔" else "♚") + "\u00a0" + value,
-        Modifier.padding(end = 4.dp)
-            .combinedClickable(onClick = {}, onLongClick = { vm.message = UiMessage(R.string.plain_text, "$name: $value") })
-            .semantics { contentDescription = "$name $value" },
-        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1,
-    )
 }
 
 /** Spaces inside each "Tiefe 12 · Zeit 1 s" item do not break: with a big font only whole items wrap. */

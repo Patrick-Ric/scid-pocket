@@ -426,6 +426,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   nur Fehlerzähler ≠ 0 (antippbar wie bisher), rechts ↻/■; Zeitansicht: „♔ 1:22:49 ⌛ 6:38 ♚ … ⌛ …“, ⌛ springt
   zum längsten Zug. Bricht bei sehr vielen Zählern um (FlowRow), schneidet nichts ab.
 
+- **19.11. Graph-Kopf weiter verkleinert (Patrick):** Genauigkeit und Fehlerzähler ganz entfernt (Genauigkeit
+  steht nur noch in den PGN-Tags WhiteAccuracy/BlackAccuracy nach „Partie analysieren“). Über dem Graph genau
+  EINE Zeile: Ansichtsknopf (bei Partien mit Uhrzeiten), dann Zeiten (⏱) oder die Fehlerzeile des aktuellen
+  Zugs („?? 39...Nxd4 Patzer. Besser war …“, Tipp = bessere Variante), rechts ↻/■. Auf dem G30 geprüft.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

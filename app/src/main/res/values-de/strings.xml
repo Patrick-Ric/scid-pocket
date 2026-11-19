@@ -477,8 +477,6 @@
     <string name="setup_err_king_capture">Die Seite, die nicht am Zug ist, steht im Schach.</string>
     <string name="piece_king">König</string>
     <string name="piece_pawn">Bauer</string>
-    <string name="graph_accuracy_white">Genauigkeit Weiß</string>
-    <string name="graph_accuracy_black">Genauigkeit Schwarz</string>
     <string name="graph_time_total">Gesamte Bedenkzeit</string>
     <string name="graph_time_longest">Längster Zug (Tippen: dorthin)</string>
 </resources>
