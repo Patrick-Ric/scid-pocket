@@ -21,6 +21,16 @@ class GameEditTest {
         return n
     }
 
+    /** Patrick 19.11.: on the screen "1.d4 ♘f6 2.c4", also when hidden [%eval] comments follow each move. */
+    @Test fun readableMoves() {
+        val g = game("1.d4 {[%eval 0.1] [%clk 1:30:00]} 1...Nf6 {[%eval 0.2]} 2.c4 {Gut} 2...g6 (2...e6 3.Nc3) 3.Nc3")
+        val screen = PgnStyle(headers = false, evals = false, times = false, readable = true, figurines = true)
+        val text = PgnWriter.write(g, 0, null, screen).trim()
+        assertEquals("1.d4 ♘f6 2.c4 {Gut} 2...g6 (2...e6 3.♘c3) 3.♘c3 *", text)
+        // the export stays plain PGN
+        assertTrue(PgnWriter.write(g, 0).contains("1. d4 {[%eval 0.1] [%clk 0:30:00]} 1... Nf6".replace("0:30:00", "1:30:00")))
+    }
+
     @Test fun promoteOneLevelAndMakeMainLine() {
         val g = game("1.e4 e5 (1...c5 2.Nf3 (2.c3 d5) 2...d6) 2.Nf3")
         val c3 = at(g, "e4", "c5", "c3")

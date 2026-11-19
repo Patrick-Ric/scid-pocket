@@ -304,6 +304,7 @@ private fun EngineMenu(vm: AppViewModel) {
             }
             HorizontalDivider()
             item((if (e.wrapLines) "☑ " else "☐ ") + stringResource(R.string.engine_wrap_lines)) { e.toggleWrapLines() }
+            item((if (e.lineUnderBoard) "☑ " else "☐ ") + stringResource(R.string.engine_line_under_board)) { e.toggleLineUnderBoard() }
             item((if (e.locked) "☑ " else "☐ ") + "🔒 " + stringResource(R.string.engine_lock)) { e.toggleLock() }
             item((if (e.threat) "☑ " else "☐ ") + "⚠ " + stringResource(R.string.engine_threat)) { e.toggleThreat() }
             // font of the engine lines (Patrick 16.11.); the menu stays open for several steps
@@ -416,26 +417,18 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         // the main line move the board stands at (in a variation: where the variation left it)
         val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
         val current = data.nodes.indexOfFirst { it === mainNode }
-        // ONE line (Patrick 19.11.: save room): view; then the times (time view), the counts of marks
-        // (score view) or what was wrong with the current move (time and score); analyse again on the right
-        val j = if (withScores) current.takeIf { it >= 0 }?.let { data.judgements[it] } else null
+        // exactly ONE line (Patrick 19.11.: room for the graph): view; then the counts of marks (score view)
+        // or the times used and left (time views); analyse again on the right
         val scoreView = view == io.github.patrickric.scidpocket.GraphView.Score
         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
             if (data.hasTimes) GraphViewChooser(vm, view)
-            when {
-                view == io.github.patrickric.scidpocket.GraphView.Time ->
-                    androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) { TimeSummary(vm, data, current) }
-                scoreView && withScores ->
-                    androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) { MarkCounts(vm, data, current) }
-                j != null -> JudgementLine(vm, data, current, j, Modifier.weight(1f))
-                else -> Spacer(Modifier.weight(1f))
+            androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) {
+                if (scoreView) { if (withScores) MarkCounts(vm, data, current) } else TimeSummary(vm, data, current)
             }
             // analyse (again): other time, direction, watching; the old analysis is replaced
             if (vm.engine.annotating) IconLikeButton(vm, "■", stringResource(R.string.annotate_stop), size = 36) { vm.engine.cancelAnnotate() }
             else IconLikeButton(vm, "↻", stringResource(if (known >= 2) R.string.annotate_again else R.string.menu_annotate), size = 36) { vm.dialog = Dialog.Annotate }
         }
-        // score view: what was wrong with the current move, below the counts (only on a marked move)
-        if (scoreView && j != null) JudgementLine(vm, data, current, j, Modifier.fillMaxWidth().padding(top = 2.dp))
         if (vm.engine.annotating) {
             LinearProgressIndicator(progress = { vm.engine.annotateProgress }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
         }
@@ -444,25 +437,6 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             view == io.github.patrickric.scidpocket.GraphView.Score -> ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
             else -> TimeGraph(vm, data, withScore = withScores, Modifier.fillMaxWidth().weight(1f))
         }
-    }
-}
-
-/** What was wrong with the move at [current], as the Lichess app says it ("?? 39...Nxd4 Blunder. Nf3 was best."); tap: to the better line. */
-@Composable
-private fun JudgementLine(vm: AppViewModel, data: GraphData, current: Int, j: Judgement, modifier: Modifier) {
-    val node = data.nodes[current]
-    val better = node.parent?.children?.firstOrNull { it !== node && it.annotation.eval != null }
-    val text = stringResource(judgementName(j)) + "." +
-        (better?.let { " " + stringResource(R.string.graph_better, vm.game.moveNumber(it) + (if (vm.figurines) figurine(it.san) else it.san)) } ?: "")
-    Row(modifier.then(if (better != null) Modifier.clickable { vm.goTo(better) } else Modifier), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            NAG_TEXT[j.nag] ?: "", Modifier.background(judgementColor(j), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
-            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White,
-        )
-        Text(
-            vm.game.moveNumber(node) + (if (vm.figurines) figurine(node.san) else node.san) + "  " + text,
-            Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -838,9 +812,11 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val style = vm.pgnStyle
     val short = vm.pgnShortHeader
     val shortHeader = if (short) shortHeader(vm) else ""
-    val data = remember(vm.game, vm.treeVersion, style, short, shortHeader) {
+    val figurines = vm.figurines
+    val data = remember(vm.game, vm.treeVersion, style, short, shortHeader, figurines) {
         val raw = ArrayList<io.github.patrickric.scidpocket.chess.MoveSpan>()
-        val body = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, raw, style.copy(headers = !short))
+        // readable on the screen: "1.d4 ♘f6 2.c4" (Patrick 19.11.); copying, sharing and saving stay plain PGN
+        val body = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, raw, style.copy(headers = !short, readable = true, figurines = figurines))
             .replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0")
         // the short header stands before the moves; the move positions move by its length
         val text = shortHeader + body

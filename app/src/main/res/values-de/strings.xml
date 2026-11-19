@@ -479,4 +479,6 @@
     <string name="piece_pawn">Bauer</string>
     <string name="graph_time_used">Bisher verbraucht</string>
     <string name="graph_time_left">noch auf der Uhr</string>
+    <string name="engine_line_under_board">Engine-Zeile unter dem Brett</string>
+    <string name="engine_line_under_board_text">Während die Engine rechnet: ihre beste Variante mit Tiefe, z. B. „[18] 1.e4 e5 2.Nf3“.</string>
 </resources>

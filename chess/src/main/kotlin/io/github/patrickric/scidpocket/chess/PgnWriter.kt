@@ -27,6 +27,13 @@ data class PgnStyle(
     val marks: Boolean = true,
     /** "!?" instead of "$5" (Scid vs PC: "Symbolic annotations") */
     val symbols: Boolean = false,
+    /**
+     * For reading on the screen, not for export (Patrick 19.11.): "1.d4 Nf6 2.c4" – the number joined to the
+     * move, Black's number only after a comment that is shown or a variation.
+     */
+    val readable: Boolean = false,
+    /** "♘f6" instead of "Nf6" (only with [readable]; the same length, so the move positions stay right). */
+    val figurines: Boolean = false,
 ) {
     companion object { val FULL = PgnStyle() }
 }
@@ -88,14 +95,14 @@ object PgnWriter {
         var forceNumber = firstNeedsNumber
         while (true) {
             val main = parent.mainChild ?: break
-            move(game, out, main, forceNumber)
-            forceNumber = main.commentAfter.isNotEmpty()
+            // after a comment that was written, Black's move needs its number again
+            forceNumber = move(game, out, main, forceNumber)
             for (i in 1 until parent.children.size) {
                 if (!out.style.variations) break
                 val v = parent.children[i]
                 out.add("(", glueNext = true)
-                move(game, out, v, true)
-                line(game, out, v, v.commentAfter.isNotEmpty())
+                val commented = move(game, out, v, true)
+                line(game, out, v, commented)
                 out.glue(")")
                 forceNumber = true
             }
@@ -103,33 +110,39 @@ object PgnWriter {
         }
     }
 
-    private fun move(game: GameTree, out: Tokens, n: Node, forceNumber: Boolean) {
-        comment(out, n.commentBefore)
+    /** Writes one move; returns true if a comment was written after it. */
+    private fun move(game: GameTree, out: Tokens, n: Node, forceNumber: Boolean): Boolean {
+        val before = comment(out, n.commentBefore)
         val number = game.moveNumber(n)
         val white = !number.endsWith("...")
+        val san = if (out.style.readable && out.style.figurines && !n.san.startsWith("O-")) n.san.map { FIGURINE[it] ?: it }.joinToString("") else n.san
         // A comment before the move separates it from its number in the reader's eyes: repeat it.
-        val text = if (white || forceNumber || n.commentBefore.isNotEmpty()) "$number ${n.san}" else n.san
-        // "12. e4" is two tokens for wrapping but must keep the blank.
-        if (text.contains(' ')) {
-            val (a, b) = text.split(' ', limit = 2)
-            out.add(a); out.add(b)
+        val withNumber = white || forceNumber || before
+        if (withNumber && out.style.readable) {
+            out.add(number + san)                   // "1.d4" as one token
+        } else if (withNumber) {
+            // "12. e4" is two tokens for wrapping but must keep the blank.
+            out.add(number); out.add(san)
         } else {
-            out.add(text)
+            out.add(san)
         }
         // the SAN is at the end of what was just written
-        out.spans?.add(MoveSpan(out.sb.length - n.san.length, out.sb.length, n))
+        out.spans?.add(MoveSpan(out.sb.length - san.length, out.sb.length, n))
         for (nag in n.nags) {
             val sym = if (out.style.symbols) NAG_SYMBOLS[nag] else null
             if (sym != null) out.glue(sym) else out.add("$$nag")
         }
-        comment(out, n.commentAfter)
+        return comment(out, n.commentAfter)
     }
+
+    private val FIGURINE = mapOf('K' to '♔', 'Q' to '♕', 'R' to '♖', 'B' to '♗', 'N' to '♘')
 
     /** NAGs written as symbols when [PgnStyle.symbols] is on (move assessments stick to the move). */
     private val NAG_SYMBOLS = mapOf(1 to "!", 2 to "?", 3 to "!!", 4 to "??", 5 to "!?", 6 to "?!")
 
-    private fun comment(out: Tokens, raw: String) {
-        if (raw.isEmpty()) return
+    /** Writes the part of a comment the style shows; returns true if something was written. */
+    private fun comment(out: Tokens, raw: String): Boolean {
+        if (raw.isEmpty()) return false
         val st = out.style
         val text = if (st == PgnStyle.FULL) raw else {
             val c = CommentData.parse(raw)
@@ -141,9 +154,10 @@ object PgnWriter {
                 text = if (st.comments) c.text else "",
             ).format()
         }
-        if (text.isEmpty()) return
+        if (text.isEmpty()) return false
         // "}" would end the comment early; there is no way to escape it in PGN.
         out.add("{" + text.replace('}', ')').replace('\n', ' ') + "}")
+        return true
     }
 
     /** Collects tokens into lines of at most [wrap] characters. */

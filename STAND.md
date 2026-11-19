@@ -438,6 +438,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Zeit+Bewertung: Zeile zeigt nur die Fehlerzeile des aktuellen Zugs – Patrick fragt, wie sie sinnvoll zu nutzen
   ist (Vorschlag: Zeiten wie in der Zeitansicht, Fehlerzeile darunter).
 
+- **19.11. spät (Patrick), auf dem G30 geprüft:** Graph: genau EINE Zeile in allen Ansichten (± Fehlerklassen,
+  ⏱ und ⏱± verbraucht/verbleibend je Spieler); die Fehlerzeile „?? … Patzer. Besser war …“ gibt es nicht mehr.
+  Unter dem Brett: Uhr und Zugzeit entfernt (zeigte nur eine Seite), rechts nur Bewertung (PGN oder Engine);
+  bei laufender Engine dazwischen „[Tiefe] beste Variante“ (prefs lineUnderBoard, Standard an; Einstellungen >
+  Engine und Engine-Menü). PGN-Bereich lesbar „1.d4 d5 2.c4“ (PgnStyle.readable/figurines; Schwarz-Nummer nur
+  nach gezeigtem Kommentar/Variante), Export bleibt normgerechtes PGN. Test `GameEditTest.readableMoves`.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

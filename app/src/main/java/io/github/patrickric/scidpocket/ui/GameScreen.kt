@@ -482,27 +482,34 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
     val (white, black) = remember(pos) { materialDifference(pos) }
     val whiteLabel = stringResource(R.string.white_short)
     val blackLabel = stringResource(R.string.black_short)
+    val e = vm.engine
+    val play = e.play
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         val material = listOfNotNull(
             white.takeIf { it.isNotEmpty() }?.let { "$whiteLabel $it" },
             black.takeIf { it.isNotEmpty() }?.let { "$blackLabel $it" },
         ).joinToString("   ")
+        // the engine's best line with depth, as far as there is room (Patrick 19.11.; can be switched off)
+        val best = e.lines.firstOrNull()?.takeIf { e.lineUnderBoard && e.analysing && e.showsBoardPosition && play == null && it.san.isNotEmpty() }
         val pv = vm.preview
         if (pv != null) {
             Text(
                 "▶ " + stringResource(R.string.preview_step, pv.step, pv.total), Modifier.weight(1f).clickable { vm.stopPreview() },
                 style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold,
             )
+        } else if (best != null) {
+            if (material.isNotEmpty()) Text(material, Modifier.padding(end = 10.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val moves = if (vm.figurines) best.san.split(' ').joinToString(" ") { figurine(it) } else best.san
+            Text(
+                "[${best.depth}] $moves", Modifier.weight(1f).padding(end = 8.dp),
+                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         } else Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val e = vm.engine
-        val play = e.play
+        // only the score (from the PGN, or from the running engine); no clock: it was always one side only (Patrick 19.11.)
         val right = if (play != null && play.moveTimeMs <= 0) {
             "♔ " + EngineFeatures.clockText(e.whiteClockMs) + "   ♚ " + EngineFeatures.clockText(e.blackClockMs)
-        } else listOfNotNull(
-            score?.takeIf { play == null }?.let { EngineFeatures.scoreText(it) },
-            note.clock?.let { "⏱ " + CommentData.formatTime(it) },
-            note.moveTime?.let { "Δ " + CommentData.formatTime(it) },
-        ).joinToString("   ")
+        } else score?.takeIf { play == null }?.let { EngineFeatures.scoreText(it) } ?: ""
         Text(right, style = MaterialTheme.typography.bodyMedium, maxLines = 1, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
     }
 }

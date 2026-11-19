@@ -159,6 +159,15 @@ class EngineFeatures(
         prefs.edit().putBoolean("wrapLines", wrapLines).apply()
     }
 
+    /** The engine's best line with its depth in the line below the board (Patrick 19.11.), on by default. */
+    var lineUnderBoard by mutableStateOf(prefs.getBoolean("lineUnderBoard", true))
+        private set
+
+    fun toggleLineUnderBoard() {
+        lineUnderBoard = !lineUnderBoard
+        prefs.edit().putBoolean("lineUnderBoard", lineUnderBoard).apply()
+    }
+
     fun changeArrowLabel(label: ArrowLabel) {
         arrowLabel = label
         prefs.edit().putString("arrowLabel", label.name).apply()

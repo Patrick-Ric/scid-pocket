@@ -162,6 +162,7 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             Label(stringResource(R.string.arrow_labels))
             Chips(io.github.patrickric.scidpocket.ArrowLabel.entries.map { it to stringResource(arrowLabelName(it)) }, e.arrowLabel) { e.changeArrowLabel(it) }
             SwitchRow(R.string.engine_wrap_lines, null, e.wrapLines) { e.toggleWrapLines() }
+            SwitchRow(R.string.engine_line_under_board, R.string.engine_line_under_board_text, e.lineUnderBoard) { e.toggleLineUnderBoard() }
             Label(stringResource(R.string.settings_annotate))
             SecondsChooser(ANNOTATE_SECONDS, vm.annotateSeconds, 0.01f) { vm.changeAnnotateSeconds(it) }
             androidx.compose.material3.OutlinedButton(onClick = { e.loadEngineInfo(); vm.dialog = io.github.patrickric.scidpocket.Dialog.EngineOptions }) {

@@ -480,4 +480,6 @@
     <string name="piece_pawn">Pawn</string>
     <string name="graph_time_used">Time used so far</string>
     <string name="graph_time_left">left on the clock</string>
+    <string name="engine_line_under_board">Engine line below the board</string>
+    <string name="engine_line_under_board_text">While the engine runs: its best line with the depth, e.g. "[18] 1.e4 e5 2.Nf3".</string>
 </resources>
