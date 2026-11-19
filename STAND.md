@@ -421,6 +421,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Patricks Wunsch entfernt (steht im Graph und unter dem Brett). Vorschlag mitgelieferte Zeit-Basis
   (1-2.000 Spitzenpartien nur mit [%clk], ~3-5 MB) gemacht, Antwort steht aus. Danach: Rodent IV (gewählt).
 
+- **19.11. Graph-Kopf in EINER Zeile (Patrick: Platz sparen), auf dem G30 geprüft:** Ansicht als ein Knopf
+  „⏱± ▾“ mit Auswahlliste (Name per langem Druck), Genauigkeit „♔ 97 %“ ohne Wort (Name per langem Druck),
+  nur Fehlerzähler ≠ 0 (antippbar wie bisher), rechts ↻/■; Zeitansicht: „♔ 1:22:49 ⌛ 6:38 ♚ … ⌛ …“, ⌛ springt
+  zum längsten Zug. Bricht bei sehr vielen Zählern um (FlowRow), schneidet nichts ab.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

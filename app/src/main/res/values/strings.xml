@@ -478,4 +478,8 @@
     <string name="setup_err_king_capture">The side that is not to move is in check.</string>
     <string name="piece_king">King</string>
     <string name="piece_pawn">Pawn</string>
+    <string name="graph_accuracy_white">Accuracy of White</string>
+    <string name="graph_accuracy_black">Accuracy of Black</string>
+    <string name="graph_time_total">Time used in total</string>
+    <string name="graph_time_longest">Longest move (tap: go there)</string>
 </resources>
