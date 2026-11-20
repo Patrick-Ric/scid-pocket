@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (Rodent IV mit gekürzten Büchern, Buchtiefe einstellbar; auf dem G30 geprüft).
+Letzte Änderung: 2026-11-20 abends (Rodent-Bücher nach Anteil 25 % gekürzt, 3 MB; auf dem G30 geprüft).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -487,6 +487,16 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Einmal in der vollen Testreihe fehlgeschlagen, in 4 Wiederholungen nicht: `UciEngineTest.replacedSearchesStaySilent`
   („info of 3 while 4 is newest“, vermutlich Wettlauf im Test selbst: newest wird vor search() gesetzt,
   während der Reader noch eine Info von 3 ausliefert) – beobachten.
+
+- **20.11. später: Bücher nach ANTEIL statt Gewicht (Patrick: „25 % als Grenze für jede Persönlichkeit“, Morphy
+  mit 8 Einträgen war nicht gewollt; Buchgröße darf 2-4 MB sein), auf dem G30 geprüft:** `BookPrune` behält je
+  Stellung die Züge mit mindestens 25 % der Gewichte der Stellung, der meistgespielte Zug (auch gleichauf)
+  bleibt immer, Gewicht 0 nie; weiter bis 24 Halbzüge. Mitgeliefert 4,67 MB roh, 3,03 MB gepackt; APK 16,10 MB
+  (Rodent insgesamt +3,35 MB gegenüber 19.11.). Einträge je Persönlichkeit (eigenes Buch / Hauptbuch): Tal
+  5.514 / 22.666, Kasparov 12.646 / 48.395, Karpov 4.312 / 48.395, Morphy 18 / 6.815 (sein Originalbuch hat
+  nur 90 Einträge), Partisan 14 / 67.630. Gerät: Tal spielte 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 aus dem
+  Buch (am PC mit VerboseBook bestätigt: d6 57 % / e6 42 %, nach 5.Nc3 a6). Der Eintrag davor (Gewicht >= 25)
+  ist damit überholt.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

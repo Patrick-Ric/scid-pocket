@@ -29,11 +29,12 @@ fi
 
 # Rodent IV: ein Aufruf des Compilers (die Makefile ist fuer den Mac); Persoenlichkeiten als Assets.
 RSRC=engines/src/rodent/sources/src
-# Buecher (Patrick 20.11.): nur Zuege mit Gewicht >= 25 und nur bis 24 Halbzuege (BookPrune im chess-Modul),
-# nur die Buecher der Persoenlichkeiten und die beiden Standardbuecher: 57 MB -> 0,7 MB.
+# Buecher (Patrick 20.11.): je Stellung nur Zuege mit mindestens 25 % Anteil (der meistgespielte bleibt immer)
+# und nur bis 24 Halbzuege (BookPrune im chess-Modul); nur die Buecher der Persoenlichkeiten und die beiden
+# Standardbuecher: 57 MB -> 4,7 MB (in der APK gepackt 3,0 MB).
 rodent_books() {
   local ALL=$ROOT/engines/build/rodent-books-all
-  rm -rf "$ALL" && ./gradlew -q :chess:pruneBooks --args="25 24 $ROOT/engines/src/rodent/books $ALL" > /dev/null
+  rm -rf "$ALL" && ./gradlew -q :chess:pruneBooks --args="25% 24 $ROOT/engines/src/rodent/books $ALL" > /dev/null
   rm -rf "$1" && mkdir -p "$1"
   (grep -h "BookFile" engines/src/rodent/personalities/*.txt | awk '{print $5}'; echo guide.bin; echo rodent.bin) | sort -u |
     while read -r b; do [ -f "$ALL/$b" ] && mkdir -p "$1/$(dirname "$b")" && cp "$ALL/$b" "$1/$b"; done
