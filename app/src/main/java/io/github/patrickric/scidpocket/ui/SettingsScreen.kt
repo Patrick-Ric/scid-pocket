@@ -294,16 +294,19 @@ internal fun quickName(a: io.github.patrickric.scidpocket.QuickAction): Int = wh
     io.github.patrickric.scidpocket.QuickAction.Threat -> R.string.engine_threat
 }
 
-/** "Label: value ▾" in one line; a tap opens the list of choices. */
+/** "Label (?): value ▾" in one line; a tap opens the list of choices; [help]: text behind (?). */
 @Composable
-internal fun <T> ChoiceRow(label: String, choices: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+internal fun <T> ChoiceRow(label: String, choices: List<Pair<T, String>>, selected: T, help: Int? = null, onSelect: (T) -> Unit) {
     var open by remember { androidx.compose.runtime.mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
         Row(
             Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.bodyLarge)
+            Row(Modifier.weight(1f).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+                if (help != null) HelpButton(label, help)
+            }
             Text(
                 (choices.firstOrNull { it.first == selected }?.second ?: "") + " ▾",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
@@ -361,7 +364,7 @@ internal fun PersonalityRow(vm: AppViewModel) {
     e.optionsVersion      // read: drawn again after a change
     val o = e.personalityOption ?: return
     val none = stringResource(R.string.engine_personality_none)
-    ChoiceRow(stringResource(R.string.engine_personality), o.choices.map { it to if (it == o.default) none else it }, e.optionValue(o)) { e.setOption(o, it) }
+    ChoiceRow(stringResource(R.string.engine_personality), o.choices.map { it to if (it == o.default) none else it }, e.optionValue(o), help = R.string.help_opt_Personality) { e.setOption(o, it) }
 }
 
 /**
@@ -384,4 +387,46 @@ internal fun BookMovesRow(vm: AppViewModel) {
         e.bookMoves.toFloat(), { e.changeBookMoves(kotlin.math.round(it).toInt()) },
         valueRange = 0f..io.github.patrickric.scidpocket.EngineFeatures.MAX_BOOK_MOVES.toFloat(),
     )
+}
+
+/**
+ * A small (?) after a name: a tap shows a short explanation (Patrick 20.11.: "where it makes
+ * sense", e.g. the options of the engines and the personalities of Rodent IV).
+ */
+@Composable
+internal fun HelpButton(title: String, text: Int) {
+    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val description = stringResource(R.string.help)
+    androidx.compose.foundation.layout.Box(
+        Modifier.padding(start = 6.dp).size(28.dp).clickable { open = true }.semantics { contentDescription = "$description: $title" },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(20.dp).border(1.5.dp, MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("?", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+    if (open) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = { Text(stringResource(text), Modifier.verticalScroll(rememberScrollState()), style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(stringResource(R.string.ok)) } },
+    )
+}
+
+/** Explanation of an engine option for its (?), or null where the name says enough. */
+internal fun optionHelp(name: String): Int? = when (name) {
+    "Threads" -> R.string.help_opt_Threads
+    "Hash" -> R.string.help_opt_Hash
+    "Skill Level" -> R.string.help_opt_Skill_Level
+    "Move Overhead" -> R.string.help_opt_Move_Overhead
+    "TimeBuffer" -> R.string.help_opt_TimeBuffer
+    "SyzygyProbeDepth" -> R.string.help_opt_SyzygyProbeDepth
+    "Syzygy50MoveRule" -> R.string.help_opt_Syzygy50MoveRule
+    "SyzygyProbeLimit" -> R.string.help_opt_SyzygyProbeLimit
+    "MobilityRebalancing" -> R.string.help_opt_MobilityRebalancing
+    "Personality" -> R.string.help_opt_Personality
+    else -> null
 }

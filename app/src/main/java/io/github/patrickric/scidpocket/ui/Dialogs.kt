@@ -532,21 +532,32 @@ private fun EngineOptionsDialog(vm: AppViewModel) {
                 Text(e.engineName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 for (o in e.options) {
                     val value = e.optionValue(o)
+                    // (?) with a short explanation where the name says too little (Patrick 20.11.)
+                    val help = optionHelp(o.name)
                     when (o.type) {
                         "check" -> Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text(o.name, Modifier.weight(1f))
+                            Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Text(o.name)
+                                if (help != null) HelpButton(o.name, help)
+                            }
                             Switch(checked = value == "true", onCheckedChange = { e.setOption(o, it.toString()) })
                         }
                         "combo" -> Column {
-                            Text(o.name, style = MaterialTheme.typography.labelLarge)
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Text(o.name, style = MaterialTheme.typography.labelLarge)
+                                if (help != null) HelpButton(o.name, help)
+                            }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                for (c in o.choices) FilterChip(selected = value == c, onClick = { e.setOption(o, c) }, label = { Text(c) })
+                                // Rodent's "---" (no personality) in words, as in the settings
+                                val none = stringResource(R.string.engine_personality_none)
+                                for (c in o.choices) FilterChip(selected = value == c, onClick = { e.setOption(o, c) }, label = { Text(if (o.name == "Personality" && c == o.default) none else c) })
                             }
                         }
                         else -> {
                             var text by remember(o.name) { mutableStateOf(value) }
                             val number = o.type == "spin"
                             val range = if (number && o.min != null && o.max != null) "${o.min} – ${o.max}" else null
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             OutlinedTextField(
                                 text,
                                 { new ->
@@ -556,10 +567,12 @@ private fun EngineOptionsDialog(vm: AppViewModel) {
                                         if (n != null && (o.min == null || n >= o.min!!) && (o.max == null || n <= o.max!!)) e.setOption(o, n.toString())
                                     } else e.setOption(o, text)
                                 },
-                                label = { Text(o.name) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                label = { Text(o.name) }, singleLine = true, modifier = Modifier.weight(1f),
                                 supportingText = range?.let { { Text(it) } },
                                 keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
                             )
+                            if (help != null) HelpButton(o.name, help)
+                            }
                         }
                     }
                 }

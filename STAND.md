@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (Rodent-Bücher nach Anteil 25 % gekürzt, 3 MB; auf dem G30 geprüft).
+Letzte Änderung: 2026-11-20 abends ((?)-Erklärungen, Rodent 1 Thread; auf dem G30 geprüft).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -497,6 +497,19 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   nur 90 Einträge), Partisan 14 / 67.630. Gerät: Tal spielte 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 aus dem
   Buch (am PC mit VerboseBook bestätigt: d6 57 % / e6 42 %, nach 5.Nc3 a6). Der Eintrag davor (Gewicht >= 25)
   ist damit überholt.
+
+- **20.11. abends (?)-Erklärungen und Rodent-Optionen (Patrick), auf dem G30 geprüft:** Rodent standardmäßig
+  Threads = 1 („es geht mehr um die Persönlichkeit als um die Spielstärke“; `defaultFor`). Ausgeblendet, weil
+  ohne Wirkung in der App: Verbose und Taunting (nur „info string“-Zeilen, die die App nicht zeigt; Taunting =
+  Sticheleien laut Handbuch), PrintPv (aus = leerer Engine-Bereich), PersonalityB (nur Rodents Android-Fassung:
+  zweite Persönlichkeit für Schwarz, für Engine-gegen-Engine). (?) als `HelpButton` (SettingsScreen.kt) mit
+  Erklärung im Dialog: im UCI-Dialog bei Threads, Hash, Skill Level, Move Overhead, TimeBuffer, SyzygyProbeDepth,
+  Syzygy50MoveRule, SyzygyProbeLimit, MobilityRebalancing, Personality (`optionHelp`); bei „Persönlichkeit“ in
+  den Einstellungen und im Spiel-Dialog (`ChoiceRow(help = …)`). Persönlichkeitstext nach Rodent-Handbuch
+  (engines/src/rodent/docs/FinalRodent.pdf): Amanda, Cloe, Deborah, Defender, Grumpy, Partisan, Pawnsacker,
+  Pedrita, Preston, Simple, Spitfire, Strangler sind erfunden; Ampere und Dynamic dort nicht beschrieben.
+  „---“ heißt auch im UCI-Dialog „keine (Rodent selbst)“. Neue Texte nur de/en (weitere Sprachen später mit
+  der KI-Übersetzung).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

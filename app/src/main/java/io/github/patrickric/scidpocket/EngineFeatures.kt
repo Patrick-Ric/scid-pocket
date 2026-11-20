@@ -241,8 +241,9 @@ class EngineFeatures(
     fun optionValue(o: UciOption): String = prefs.getString(key(o.name), null) ?: defaultFor(o)
 
     private fun defaultFor(o: UciOption): String = when (o.name) {
-        // Half of the cores, at most 4; 64 MB hash (ARCHITEKTUR.md 4.3).
-        "Threads" -> (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4).toString()
+        // Half of the cores, at most 4; 64 MB hash (ARCHITEKTUR.md 4.3). Rodent IV: one thread, it is
+        // about the personality more than the strength (Patrick 20.11.)
+        "Threads" -> if (kind == EngineKind.Rodent) "1" else (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4).toString()
         "Hash" -> "64"
         else -> o.default
     }
@@ -289,7 +290,11 @@ class EngineFeatures(
     private val hiddenOptions = setOf("SyzygyPath", "MultiPV", "UCI_Chess960", "Ponder", "UCI_ShowWDL", "Debug Log File", "EvalFile", "NumaPolicy", "nodestime", "UCI_LimitStrength", "UCI_Elo", "Clear Hash",
         // Rodent IV: the app brings no Rodent books (they would add 36 MB), the log and the file name of
         // a personality are not for the user (the personality is chosen by name)
-        "UseBook", "VerboseBook", "LogFile", "PersonalityFile", "GuideBookFile", "MainBookFile", "BookFilter")
+        "UseBook", "VerboseBook", "LogFile", "PersonalityFile", "GuideBookFile", "MainBookFile", "BookFilter",
+        // Rodent IV, without an effect in the app (Patrick 20.11. asked what they mean): Verbose and Taunting
+        // only write "info string" lines, which the app does not show; without PrintPv the engine panel
+        // stays empty; PersonalityB is a second personality for Black (games engine against engine)
+        "Verbose", "Taunting", "PrintPv", "PersonalityB")
 
     // ------------------------------------------------------------------ engine process
 
