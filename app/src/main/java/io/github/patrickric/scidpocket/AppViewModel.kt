@@ -38,8 +38,9 @@ import java.io.File
 
 enum class Tab { Board, Database, Analysis, Puzzles, Bookmarks, Broadcast, Settings, Setup }
 
-/** "Base" of the tree panel that stands for the Lichess masters database (not a file). */
+/** "Bases" of the tree panel that stand for the Lichess opening explorer (not files). */
 const val TREE_MASTERS = "lichess:masters"
+const val TREE_GAMES = "lichess:games"
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
 enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pgn }
@@ -1215,7 +1216,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Reference base for the tree: the tree comes from this base while the games come from another
      * (as "Open base as tree" in Scid vs PC). null = the tree of the open base.
      */
-    var treeRefPath: String? by mutableStateOf(prefs.getString("treeRef", null)?.takeIf { it == TREE_MASTERS || File(it).exists() })
+    var treeRefPath: String? by mutableStateOf(prefs.getString("treeRef", null)?.takeIf { it == TREE_MASTERS || it == TREE_GAMES || File(it).exists() })
         private set
     private var refDb: ScidDatabase? = null
     /** Bases whose index the core has loaded once (the first tree search of a big base takes long). */
@@ -1238,21 +1239,33 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         tree = null
         treeBestGames = emptyList()
         mastersGames = emptyList()
-        mastersMissing = false
+        explorerProblem = null
         treeBusy = false
+        updateTree()
+    }
+
+    /** The tree shows the Lichess opening explorer (Masters or Games). */
+    val treeIsExplorer: Boolean get() = treeRefPath == TREE_MASTERS || treeRefPath == TREE_GAMES
+    private val explorerSource: ExplorerSource get() = if (treeRefPath == TREE_GAMES) ExplorerSource.Games else ExplorerSource.Masters
+
+    /** After a new token or filter: ask again for the position on the board. */
+    fun refreshExplorer() {
+        tree = null
+        mastersGames = emptyList()
+        explorerProblem = null
         updateTree()
     }
 
     // ---- Lichess masters database as a base of the tree (Patrick 20.11.)
 
-    val masters = MastersExplorer(app, viewModelScope)
+    val masters = MastersExplorer(app, prefs, viewModelScope)
 
     /** Best games of the masters database for the position (the tree panel lists them). */
     var mastersGames: List<MastersGame> by mutableStateOf(emptyList())
         private set
 
-    /** The position is neither in the cache nor could Lichess be asked (offline, or asking switched off). */
-    var mastersMissing by mutableStateOf(false)
+    /** Why the explorer shows nothing (no connection, no token, token not accepted), or null. */
+    var explorerProblem: ExplorerProblem? by mutableStateOf(null)
         private set
     private var mastersJob: Job? = null
 
@@ -1265,10 +1278,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         treeLoadingIndex = false
         mastersJob = viewModelScope.launch {
             delay(MASTERS_DELAY)        // stepping quickly through a game asks only where the user stops
-            val r = try { masters.lookup(fen, cloud.online) } catch (e: Exception) { Log.w(TAG, "masters", e); null }
+            val a = try { masters.lookup(explorerSource, fen, cloud.online) } catch (e: Exception) {
+                Log.w(TAG, "explorer", e); ExplorerAnswer(null, ExplorerProblem.Missing)
+            }
             treeBusy = false
             treeCacheCount = masters.cacheCount
-            mastersMissing = r == null
+            explorerProblem = a.problem
+            val r = a.result
             tree = r?.tree
             mastersGames = r?.games ?: emptyList()
             treeBestGames = emptyList()
@@ -1279,7 +1295,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openMastersGame(g: MastersGame) {
         val key = MastersExplorer.key(TextIO.toFEN(position))
         viewModelScope.launch {
-            val pgn = try { masters.gamePgn(g.id) } catch (e: Exception) {
+            val pgn = try { masters.gamePgn(explorerSource, g.id) } catch (e: Exception) {
                 message = UiMessage(R.string.error_open, e.message ?: e.toString()); return@launch
             }
             val t = try { PgnReader.read(pgn) } catch (e: Exception) {
@@ -1295,7 +1311,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun treeDb(): ScidDatabase? {
-        val ref = treeRefPath?.takeIf { it != TREE_MASTERS } ?: return db
+        val ref = treeRefPath?.takeIf { it != TREE_MASTERS && it != TREE_GAMES } ?: return db
         refDb?.let { return it }
         return try {
             withContext(Dispatchers.IO) { ScidDatabase.open(ref, readOnly = true) }.also { refDb = it }
@@ -1317,7 +1333,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Searches the tree for the current position, if the tree panel is shown and a database is open. */
     fun updateTree() {
         if (panel != Panel.Tree || tab != Tab.Board) return
-        if (treeRefPath == TREE_MASTERS) { updateMasters(); return }
+        if (treeIsExplorer) { updateMasters(); return }
         if (db == null && treeRefPath == null) return
         if (treeRefPath != null && refDb == null) {
             viewModelScope.launch { if (treeDb() != null) updateTreeWith(treeDb()!!) }
@@ -1329,7 +1345,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Positions in the tree cache of the tree's base (Scid vs PC: "Cache used: n / size"). */
     var treeCacheCount by mutableIntStateOf(0)
         private set
-    val treeCacheMax: Int get() = if (treeRefPath == TREE_MASTERS) MastersExplorer.CACHE_SIZE else (refDb ?: db)?.treeCacheMax ?: 1000
+    val treeCacheMax: Int get() = if (treeIsExplorer) MastersExplorer.CACHE_SIZE else (refDb ?: db)?.treeCacheMax ?: 1000
 
     private fun updateTreeWith(d: ScidDatabase) {
         val fen = TextIO.toFEN(position)

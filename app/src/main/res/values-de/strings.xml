@@ -517,5 +517,24 @@
     <string name="tree_masters">Lichess Masters</string>
     <string name="tree_masters_offline">Keine Verbindung zu Lichess, und die Stellung ist nicht im Zwischenspeicher.</string>
     <string name="tree_masters_asking_off">Die Stellung ist nicht im Zwischenspeicher. Abfragen beim Server ist ausgeschaltet (Cloud-Bereich bzw. Einstellungen > Cloud).</string>
-    <string name="settings_cache_masters">Lichess Masters: %1$d von %2$d Stellungen</string>
+    <string name="settings_cache_masters">Lichess Masters/Games: %1$d von %2$d Stellungen</string>
+    <string name="tree_lichess_games">Lichess Games</string>
+    <string name="explorer_token">Lichess-Zugangsschlüssel</string>
+    <string name="explorer_token_help">Lichess Games antwortet nur mit einem persönlichen Zugangsschlüssel (kostenlos, ein Lichess-Konto ist nötig).\n\n„Schlüssel anlegen …“ öffnet die Lichess-Seite dafür (vorher anmelden). Dort nichts ankreuzen, nur unten auf den Knopf tippen. Dann den Schlüssel (beginnt mit lip_) in dieses Feld kopieren.\n\nOhne Häkchen kann der Schlüssel nur öffentliche Daten lesen. Lichess Masters geht auch ohne Schlüssel.</string>
+    <string name="explorer_token_create">Schlüssel anlegen …</string>
+    <string name="explorer_token_set">eingetragen</string>
+    <string name="explorer_token_none">fehlt</string>
+    <string name="explorer_token_edit">Schlüssel eintragen …</string>
+    <string name="explorer_needs_token">Lichess Games braucht einen kostenlosen persönlichen Lichess-Zugangsschlüssel. Hier tippen, um ihn einzutragen.</string>
+    <string name="explorer_token_bad">Lichess hat den Zugangsschlüssel nicht angenommen. Hier tippen, um ihn zu ändern.</string>
+    <string name="explorer_settings">Filter und Zugangsschlüssel</string>
+    <string name="explorer_speeds">Bedenkzeit</string>
+    <string name="explorer_ratings">Durchschnitts-Elo</string>
+    <string name="speed_ultrabullet">UltraBullet</string>
+    <string name="speed_bullet">Bullet</string>
+    <string name="speed_blitz">Blitz</string>
+    <string name="speed_rapid">Schnellschach</string>
+    <string name="speed_classical">Klassisch</string>
+    <string name="speed_correspondence">Fernschach</string>
+    <string name="explorer_token_title">Zugangsschlüssel</string>
 </resources>

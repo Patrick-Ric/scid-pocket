@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (Lichess Masters im Baum; als Nächstes Lichess Games mit Schlüssel).
+Letzte Änderung: 2026-11-20 abends (Lichess Masters + Games im Baum; Games wartet auf Patricks Schlüssel).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -562,6 +562,17 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (nur DB-Öffnen/Zug stieß die Suche an) -> TreePanel stößt beim Anzeigen an. Partienzahlen mit Tausenderpunkt
   (tree_games, db_games, files_games, import_done). Vorbild für Lichess Games/Schlüssel: Scid-vs-PC-Fassung
   clouddb/work/l/tcl/tools/cloud.tcl (tokenDialog, Filter, game/export). Test `MastersExplorerTest`.
+
+- **20.11. abends Lichess Games im Baum (Patrick: Technik und Token-Eingabe von der Scid-vs-PC-Fassung abschauen),
+  auf dem G30 ohne Schlüssel geprüft:** `MastersExplorer` jetzt für beide Quellen (`ExplorerSource`), Schlüssel
+  (prefs „lichessToken“) geht wie in Scid vs PC bei jeder Anfrage als Bearer mit; Games: explorer.lichess.org/lichess
+  mit speeds/ratings (Vorgabe blitz,rapid,classical / 2000,2200,2500 wie Scid vs PC), topGames 4, Partie über
+  lichess.org/game/export/<id>; Cache-Schlüssel „G:Filter:FEN“ (Filterwechsel verliert nichts). Ohne Schlüssel wird
+  nicht gefragt -> Hinweis „… Hier tippen“ (Dialog), 401 -> „nicht angenommen“. Dialog (ui/ExplorerDialogs.kt):
+  Erklärung, „Schlüssel anlegen …“ öffnet lichess.org/account/oauth/token/create?description=Scid+Pocket
+  (Firefox, geprüft), Feld mit Punkten statt Zeichen. ⚙ im Baumkopf bei Games: Filter-Chips + Schlüssel; dieselben
+  Werte in Einstellungen > Cloud. Zählerzeile „Lichess Masters/Games“ (nicht doppelt mit der Baumzeile).
+  NICHT geprüft: Antworten MIT echtem Schlüssel (Patrick trägt ihn selbst ein). Test `MastersExplorerTest.gamesNeedAToken`.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

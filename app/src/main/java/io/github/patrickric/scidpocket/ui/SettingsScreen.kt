@@ -191,14 +191,21 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             Section(R.string.panel_cloud)
             Chips(io.github.patrickric.scidpocket.CloudSource.entries.map { it to it.label }, c.source) { c.changeSource(it) }
             SwitchRow(R.string.cloud_online, null, c.online) { c.toggleOnline() }
+            // Lichess Games of the tree panel: filter and access token (the same values as its ⚙)
+            Label(stringResource(R.string.tree_lichess_games))
+            LichessGamesFilter(vm)
+            var tokenDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
+            TokenRow(vm) { tokenDialog = true }
+            if (tokenDialog) LichessTokenDialog(vm) { tokenDialog = false }
             Label(stringResource(R.string.cloud_max_age))
             Chips(listOf(1, 30, 365).map { it to pluralStringResource(R.plurals.cloud_days, it, it) }, c.maxAgeDays) { c.changeMaxAge(it) }
 
             // the caches in one place (Patrick 16.11.)
             Label(stringResource(R.string.settings_caches))
-            val treeBase = vm.treeRefPath ?: vm.dbPath
-            Text(
-                stringResource(R.string.settings_cache_tree, if (treeBase != null) baseLabel(treeBase) else "–", vm.treeCacheCount, vm.treeCacheMax),
+            // the tree of a Scid base (the Lichess explorer has its own line below, not twice)
+            val treeBase = vm.treeRefPath?.takeIf { !vm.treeIsExplorer } ?: vm.dbPath
+            if (treeBase != null) Text(
+                stringResource(R.string.settings_cache_tree, baseLabel(treeBase), if (vm.treeIsExplorer) 0 else vm.treeCacheCount, if (vm.treeIsExplorer) 1000 else vm.treeCacheMax),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(

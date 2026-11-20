@@ -36,4 +36,23 @@ class MastersExplorerTest {
         // one cache entry per position, whatever the move counters say
         assertEquals(MastersExplorer.key(fen), MastersExplorer.key(fen.replace(" 0 1", " 3 17")))
     }
+
+    /** Lichess Games without a token does not ask Lichess at all, it asks for the token (as Scid vs PC). */
+    @Test fun gamesNeedAToken() {
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+        val prefs = app.getSharedPreferences("explorer-test", android.content.Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val x = MastersExplorer(app, prefs, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
+        val fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+        val a = kotlinx.coroutines.runBlocking { x.lookup(ExplorerSource.Games, fen, online = true) }
+        assertEquals(ExplorerProblem.NeedsToken, a.problem)
+        // Masters offline and not cached: missing, not a token problem
+        val b = kotlinx.coroutines.runBlocking { x.lookup(ExplorerSource.Masters, fen, online = false) }
+        assertEquals(ExplorerProblem.Missing, b.problem)
+        // filter: a group never becomes empty
+        x.changeFilter(emptySet(), setOf(2000))
+        assertEquals(MastersExplorer.DEFAULT_SPEEDS, x.speeds)
+        x.changeToken("  lip_abc  ")
+        assertEquals("lip_abc", x.token)
+    }
 }

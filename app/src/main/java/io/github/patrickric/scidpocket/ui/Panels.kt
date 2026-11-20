@@ -1068,10 +1068,12 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                             onClick = { choose = false; vm.setTreeBase(null) },
                         )
                     }
-                    DropdownMenuItem(
-                        text = { Text((if (vm.treeRefPath == io.github.patrickric.scidpocket.TREE_MASTERS) "● " else "○ ") + stringResource(R.string.tree_masters)) },
-                        onClick = { choose = false; vm.setTreeBase(io.github.patrickric.scidpocket.TREE_MASTERS) },
-                    )
+                    for ((ref, name) in listOf(io.github.patrickric.scidpocket.TREE_MASTERS to R.string.tree_masters, io.github.patrickric.scidpocket.TREE_GAMES to R.string.tree_lichess_games)) {
+                        DropdownMenuItem(
+                            text = { Text((if (vm.treeRefPath == ref) "● " else "○ ") + stringResource(name)) },
+                            onClick = { choose = false; vm.setTreeBase(ref) },
+                        )
+                    }
                     for (path in vm.recent.filter { it != open }) {
                         DropdownMenuItem(
                             text = { Text((if (vm.treeRefPath == path) "● " else "○ ") + baseLabel(path)) },
@@ -1089,6 +1091,12 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     )
                 }
             }
+            // Lichess Games: filter (time control, rating) and access token
+            if (vm.treeRefPath == io.github.patrickric.scidpocket.TREE_GAMES) {
+                var settings by remember { mutableStateOf(false) }
+                IconLikeButton(vm, "⚙", stringResource(R.string.explorer_settings), size = 36) { settings = true }
+                if (settings) LichessGamesDialog(vm) { settings = false }
+            }
             // positions in the tree cache, as Scid vs PC's "Cache info" (Patrick 16.11.)
             if (vm.treeCacheCount > 0) {
                 Text(
@@ -1105,13 +1113,24 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyMedium, color = dim,
             )
         }
-        val isMasters = vm.treeRefPath == io.github.patrickric.scidpocket.TREE_MASTERS
-        if (isMasters && vm.mastersMissing && !vm.treeBusy) {
+        val isMasters = vm.treeIsExplorer
+        var tokenDialog by remember { mutableStateOf(false) }
+        val problem = vm.explorerProblem
+        if (isMasters && problem != null && !vm.treeBusy) {
+            val tokenProblem = problem != io.github.patrickric.scidpocket.ExplorerProblem.Missing
             Text(
-                stringResource(if (vm.cloud.online) R.string.tree_masters_offline else R.string.tree_masters_asking_off), Modifier.padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium, color = dim,
+                stringResource(
+                    when (problem) {
+                        io.github.patrickric.scidpocket.ExplorerProblem.NeedsToken -> R.string.explorer_needs_token
+                        io.github.patrickric.scidpocket.ExplorerProblem.TokenRejected -> R.string.explorer_token_bad
+                        else -> if (vm.cloud.online) R.string.tree_masters_offline else R.string.tree_masters_asking_off
+                    }
+                ),
+                Modifier.then(if (tokenProblem) Modifier.clickable { tokenDialog = true } else Modifier).padding(16.dp),
+                style = MaterialTheme.typography.bodyMedium, color = if (tokenProblem) MaterialTheme.colorScheme.primary else dim,
             )
         }
+        if (tokenDialog) LichessTokenDialog(vm) { tokenDialog = false }
         if (tree == null) return@Column
         val whiteToMove = vm.position.whiteMove
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {

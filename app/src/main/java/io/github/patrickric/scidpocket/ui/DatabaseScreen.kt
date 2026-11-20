@@ -333,6 +333,7 @@ private fun playerText(name: String, elo: Int): String = if (elo > 0) "$name ($e
 fun baseLabel(path: String?): String {
     if (path == null) return ""
     if (path == io.github.patrickric.scidpocket.TREE_MASTERS) return stringResource(R.string.tree_masters)
+    if (path == io.github.patrickric.scidpocket.TREE_GAMES) return stringResource(R.string.tree_lichess_games)
     val f = File(path)
     val name = f.name.removeSuffix(".si4")
     if (f.parentFile?.name != "bases" || f.parentFile?.parentFile?.path != LocalContext.current.filesDir.path) return name
