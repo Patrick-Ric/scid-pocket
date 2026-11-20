@@ -20,6 +20,50 @@ index d593726..bbbcbdc 100755
  Botvinnik=botvinnik.txt
  Fischer=fischer.txt
  Karpov=karpov.txt
+diff --git a/sources/src/rodent.h b/sources/src/rodent.h
+index 30ccf22..769cb98 100755
+--- a/sources/src/rodent.h
++++ b/sources/src/rodent.h
+@@ -59,7 +59,10 @@ If not, see <http://www.gnu.org/licenses/>.
+ // https://docs.microsoft.com/en-us/visualstudio/debugger/finding-memory-leaks-using-the-crt-library
+ #if defined(_MSC_VER) && !defined(NDEBUG)
+     #define _CRTDBG_MAP_ALLOC
+-    #include <stdlib.h>
++    #if defined(ANDROID)
++#include <pthread.h>
++#endif
++#include <stdlib.h>
+     #include <crtdbg.h>
+ #endif
+ 
+@@ -977,7 +980,26 @@ class cEngine {
+     cEngine& operator=(const cEngine&) = delete;
+     cEngine(int th = 0): mcThreadId(th) { ClearAll(); };
+ 
+-#ifdef USE_THREADS
++#if defined(USE_THREADS) && defined(ANDROID)
++    // ScidPocket: Android gives a std::thread only about 1 MB of stack, the search needs more
++    // (stack overflow in Widen on the Moto G30, 20.11.2026). Linux gives 8 MB: the same here.
++    pthread_t mPthread;
++    bool mPthreadRunning = false;
++    POS *mThinkPos = nullptr;
++    static void *ThinkEntry(void *self) { cEngine *e = (cEngine *)self; e->Think(e->mThinkPos); return nullptr; }
++    void StartThinkThread(POS *p) {
++        mDpCompleted = 0;
++        mThinkPos = p;
++        pthread_attr_t attr;
++        pthread_attr_init(&attr);
++        pthread_attr_setstacksize(&attr, 8 * 1024 * 1024);
++        mPthreadRunning = pthread_create(&mPthread, &attr, ThinkEntry, this) == 0;
++        pthread_attr_destroy(&attr);
++    }
++
++    ~cEngine() { WaitThinkThread(); };
++    void WaitThinkThread() { if (mPthreadRunning) { pthread_join(mPthread, nullptr); mPthreadRunning = false; } }
++#elif defined(USE_THREADS)
+     std::thread mWorker;
+     void StartThinkThread(POS *p) {
+         mDpCompleted = 0;
 diff --git a/sources/src/rodenthome.cpp b/sources/src/rodenthome.cpp
 index 058cdaa..48140fb 100755
 --- a/sources/src/rodenthome.cpp

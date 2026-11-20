@@ -262,6 +262,16 @@ class EngineFeatures(
     var optionsVersion by mutableIntStateOf(0)
         private set
 
+    /**
+     * Rodent IV gives only one or two of the requested lines when it searches with several threads
+     * (lazy SMP; PC and Moto G30, 20.11.2026): with more than one line it searches with one thread.
+     */
+    private fun fitThreads(e: UciEngine, lines: Int) {
+        if (kind != EngineKind.Rodent) return
+        val o = rawOptions["Threads"] ?: return
+        e.setOption("Threads", if (lines > 1) "1" else optionValue(o))
+    }
+
     /** Options the app sets itself; they are not offered in the options dialog. */
     private val hiddenOptions = setOf("SyzygyPath", "MultiPV", "UCI_Chess960", "Ponder", "UCI_ShowWDL", "Debug Log File", "EvalFile", "NumaPolicy", "nodestime", "UCI_LimitStrength", "UCI_Elo", "Clear Hash",
         // Rodent IV: the app brings no Rodent books (they would add 36 MB), the log and the file name of
@@ -419,6 +429,7 @@ class EngineFeatures(
         if (MoveGen.instance.legalMoves(Position(pos)).isEmpty()) { e.cancel(); return }
         val id = ++requestId
         e.setOption("UCI_LimitStrength", "false")
+        fitThreads(e, multiPv)
         e.search(SearchRequest(id, command, "infinite", multiPv, onInfo = { si ->
             main.post { if (si.requestId == requestId && analysing) { info = si; infoPosition = pos; rebuild() } }
         }))
@@ -628,6 +639,7 @@ class EngineFeatures(
         val id = ++requestId
         setStrength(e, p)
         thinking = true
+        fitThreads(e, 1)
         e.search(SearchRequest(id, positionCommand(node), goCommand(p, pos.whiteMove), 1, onDone = { best, info ->
             main.post { engineMoved(p, id, node, best, info) }
         }))
@@ -665,12 +677,23 @@ class EngineFeatures(
         if (id != requestId || play !== p || vm.node !== node) return
         thinking = false
         val pos = vm.position
-        val move = best?.let { Lines.legalMove(pos, it) } ?: return
+        // Rodent IV, much weakened, once answered "bestmove 0000" (Moto G30, 20.11.2026): then the
+        // first move of its last line, or one new search; without this the game stood still.
+        val move = best?.let { Lines.legalMove(pos, it) }
+            ?: info.lines.firstOrNull()?.moves?.firstOrNull()?.let { Lines.legalMove(pos, it) }
+        if (move == null) {
+            if (retriedAt !== node) { retriedAt = node; playTurn() }
+            else vm.message = UiMessage(R.string.engine_error, "bestmove ${best ?: "–"}")
+            return
+        }
         if (p.moveTimeMs <= 0) { if (pos.whiteMove) whiteClockMs += p.inc(true) else blackClockMs += p.inc(false) }
         vm.playMoveFromEngine(move, userChoice = false)
         val reply = info.ponder
         if (p.ponder && reply != null && play === p && vm.node.children.isEmpty()) startPonder(p, reply)
     }
+
+    /** Position in which the engine gave no move and was asked once more. */
+    private var retriedAt: Node? = null
 
     /** Thinks in the user's time on the reply the engine expects (UCI "go ponder"). */
     private fun startPonder(p: PlayState, reply: String) {
@@ -683,6 +706,7 @@ class EngineFeatures(
         ponderBase = base
         ponderMove = reply
         val cmd = positionCommand(base).let { if (it.contains(" moves ")) "$it $reply" else "$it moves $reply" }
+        fitThreads(e, 1)
         e.search(SearchRequest(id, cmd, "ponder " + goCommand(p, !vm.position.whiteMove), 1, onDone = { best, info ->
             main.post {
                 // only a search that became normal by "ponderhit" plays its move
@@ -769,6 +793,7 @@ class EngineFeatures(
                         val id = ++requestId
                         val answer = CompletableDeferred<SearchInfo>()
                         val shown = Position(pos)
+                        fitThreads(e, if (watch) multiPv.coerceAtMost(2) else 1)
                         e.search(SearchRequest(id, positionCommand(all[i]), "movetime $moveTimeMs", if (watch) multiPv.coerceAtMost(2) else 1,
                             onInfo = if (!watch) null else { si -> main.post { if (si.requestId == requestId && annotating) { info = si; infoPosition = shown; rebuild() } } },
                             onDone = { _, si -> answer.complete(si) }))

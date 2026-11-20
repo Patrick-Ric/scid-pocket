@@ -112,11 +112,11 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 // cut off on small screens: a long press shows the whole name (Patrick 17.11.);
                 // a tap chooses the engine (Stockfish or Rodent IV, Patrick 19.11.)
-                val fullName = if (e.engineName.isEmpty()) e.kind.label else e.engineName.removePrefix("Stockfish dev-").let { if (it != e.engineName) "Stockfish $it" else it }
                 var chooseEngine by remember { mutableStateOf(false) }
                 Box {
                     Text(
-                        "$fullName ▾",
+                        // the short name, so that ▾ is never cut off (the version comes with a long press)
+                        e.kind.label + " ▾",
                         Modifier.combinedClickable(
                             onClick = { if (e.play != null || e.annotating) vm.message = UiMessage(R.string.engine_choose_busy) else chooseEngine = true },
                             onLongClick = { vm.message = UiMessage(R.string.plain_text, e.engineName.ifEmpty { e.kind.label + " – " + description }) },

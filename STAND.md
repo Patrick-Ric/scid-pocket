@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 (Übergabe an neuen Chat).
+Letzte Änderung: 2026-11-20 nachmittags (Rodent IV als zweite Engine, auf dem G30 geprüft).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -9,8 +9,8 @@ Letzte Änderung: 2026-11-20 (Übergabe an neuen Chat).
 > ALLE Optionen (an Ort und Stelle zusätzlich, ein gespeicherter Wert); Symbole statt Wörter auf Knöpfen
 > (Name per langem Druck, wegen 20 Sprachen); vor Behauptungen im Code nachsehen; jeden geänderten
 > Bildschirm wie ein Nutzer prüfen und mit DroidFish, Lichess-App, Scid vs PC abgleichen; jede Funktion
-> auf dem Moto G30 auslösen (adb ZT3226NHSC, tools/phone.sh, FLIP=1 bei gedrehtem Brett; vorher fragen,
-> ob das Handy frei ist; den Bildschirm nie selbst ausschalten, er ist PIN-gesperrt); Internet am Handy
+> auf dem Moto G30 auslösen (adb ZT3226NHSC, tools/phone.sh, FLIP=1 bei gedrehtem Brett; NICHT fragen, ob das
+> Handy frei ist, sondern selbst per adb nachsehen; den Bildschirm nie selbst ausschalten, er ist PIN-gesperrt); Internet am Handy
 > über gnirehtet; `./gradlew assembleFast testDebugUnitTest :chess:test` muss grün sein; regelmäßig
 > committen und tools/backup.sh; STAND.md aktuell halten.
 
@@ -445,6 +445,31 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Engine und Engine-Menü). PGN-Bereich lesbar „1.d4 d5 2.c4“ (PgnStyle.readable/figurines; Schwarz-Nummer nur
   nach gezeigtem Kommentar/Variante), Export bleibt normgerechtes PGN. Test `GameEditTest.readableMoves`.
 
+- **20.11. Rodent IV als zweite Engine (Patrick gewählt), auf dem G30 geprüft:** Quelle nescitus/rodent-iv
+  e8d84c8 + `tools/rodent-scidpocket.patch` (RODENT4HOME auch auf Android; 8 MB Stack für die Such-Threads –
+  Android gibt std::thread nur ~1 MB, Rodent stürzte bei MultiPV 1 = jedem Spielzug mit SIGSEGV in Widen ab;
+  Bosboom-Name in basic.ini). Bauen: `tools/fetch-engines.sh`, `tools/build-engines.sh rodent` (PC + Handy,
+  Persönlichkeiten nach engines/src/main/assets/rodent/, App entpackt sie nach filesDir/rodent).
+  Größe: librodent.so 0,8 MB (gepackt 0,28 MB), Persönlichkeiten 36 KB, APK 12,75 -> 13,07 MB. Rodents
+  Bücher (57 MB, gepackt 36 MB) NICHT mitgeliefert; beim Spielen gilt das App-Buch. Bücher-Analyse: fast nur
+  Einzelzüge (3,16 Mio. Stellungen / 3,56 Mio. Einträge), alle 47 Bücher zusammen 1,6 Mio. verschiedene
+  Einträge (25,7 MB); Eintrag Gewicht >= 10: 11 MB. Kürzen nach Zugtiefe noch nicht gemessen.
+  Oberfläche: Engine-Kopf zeigt „Stockfish ▾“/„Rodent IV ▾“ (Tippen = Wahl, langes Drücken = voller Name;
+  der lange Name schnitt vorher das ▾ ab); Einstellungen > Engine: „Engine“ und (nur Rodent) „Persönlichkeit“;
+  Spiel-Dialog: Engine-Chips, Persönlichkeit, Elo-Bereich der Engine (Rodent 800-2800, SF 1320-3190).
+  Ein gespeicherter Wert je Einstellung („engine“, Optionen von Rodent unter „uci.rodent.*“, Stockfish wie
+  bisher „uci.*“). Nebenbei behoben: nach einem Spiel mit Elo-Grenze blieb UCI_LimitStrength an (auch bei
+  Stockfish), jetzt aus bei Spielende und Engine-Start. Rodent-Eigenheiten in der App: mit mehreren Threads
+  liefert es nur 1-2 der MultiPV-Zeilen -> bei mehr als einer Zeile 1 Thread (`fitThreads`); derselbe Zug
+  stand beim Umsortieren kurz doppelt -> ältere Kopie fällt weg (UciEngine, Test mit Skript-Engine,
+  Gegenprobe schlägt fehl); Persönlichkeitswechsel leert die Hashtabelle (`UciEngine.clearHash`); einmal
+  „bestmove 0000“ bei Elo 1220 -> App nimmt ersten Zug der letzten Variante bzw. rechnet einmal neu.
+  Gerät: Wahl im Kopf und in den Einstellungen, Liste der 37 Persönlichkeiten, Analyse (3 Zeilen, ~330 kn/s
+  mit 1 Thread, Tiefe 18 bei 4 Threads 1,3 Mn/s), Spiel Tal/Elo 1220/Ponder über 4 Züge, zurück zu Stockfish.
+  Tests: `RodentTest` (Persönlichkeiten, Elo-Bereich, Tal bewertet anders, „---“ setzt zurück, 3 Zeilen mit
+  1 Thread, kein Zug doppelt). Texel zum Vergleich gemessen: Texel 1.12 arm64 7,6 MB (mit NN-Netz 6,5 MB),
+  APK würde ~7 MB größer.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -462,12 +487,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
 ### Als Nächstes (Stand 20.11.2026 – Übergabe)
-Stand: alles committet (letzter Commit fc650e0), volle Testreihe grün, Backup 19.11. 22:25.
+Stand: alles committet, volle Testreihe grün, Backup 20.11. nachmittags.
 Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk` (Kopie von app-fast.apk, 12,7 MB, Debug-Schlüssel) –
 nach jedem Stand, den Patrick verschicken will, neu kopieren.
-1. **Rodent IV als zweite Engine** (Patrick gewählt): vorher echte Größe messen (arm64-Build, Persönlichkeits-
-   dateien, Bücher) und Patrick die APK-Zunahme nennen; Auswahl der Engine im Engine-Bereich und in den
-   Einstellungen; Persönlichkeiten (Tal, Morphy …) und UCI_Elo im Spiel-Dialog. Danach evtl. Maia-1 (lc0 + Netze).
+1. (erledigt 20.11.: Rodent IV, siehe Eintrag oben.) Offen: Patrick fragte, ob Rodents Bücher kleiner gehen –
+   Polyglot (.bin) IST schon das Buchformat von Scid vs PC (16 Byte je Eintrag), kleiner nur durch Kürzen
+   (Zugtiefe, Gewicht) oder Zusammenlegen; Messung nach Zugtiefe anbieten. Texel (7,6 MB) evtl. als dritte
+   Engine – Patrick entscheidet. Danach evtl. Maia-1 (lc0 + Netze).
 2. **Mitgelieferte Datenbank mit Uhrzeiten** (Vorschlag gemacht, Patrick hat noch nicht entschieden):
    1-2.000 klassische Spitzenpartien aus Lichess-Übertragungen nur mit [%clk] (kein [%eval]), ~3-5 MB;
    Quelle `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn` oder database.lichess.org; nur Partien mit

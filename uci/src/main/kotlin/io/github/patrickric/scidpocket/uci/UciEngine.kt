@@ -335,6 +335,9 @@ class UciEngine(
             // Bounds of the first line are shown only until an exact score arrives (they jump around).
             if (bound != 0 && lines[multiPv]?.let { it.depth >= d - 1 } == true) return
             lines[multiPv] = PvLine(multiPv, d, selDepth, cp, mate, bound, moves)
+            // Rodent IV re-orders its lines from depth to depth: the same move could stand twice
+            // (new rank, new depth, and its old rank from the depth before). The older one goes.
+            lines.values.removeIf { it.multiPv != multiPv && it.depth < d && it.moves[0] == moves[0] }
             if (multiPv == 1 || d > depth) depth = maxOf(depth, d)
             // Lines of a lower depth than the first one stay until they are replaced; that is what
             // every chess GUI shows. Ranks above the requested number cannot occur.

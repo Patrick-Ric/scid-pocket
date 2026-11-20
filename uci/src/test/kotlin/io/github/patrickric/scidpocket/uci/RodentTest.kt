@@ -57,4 +57,51 @@ class RodentTest {
             assertEquals(plain, scoreOf(e, fen))
         } finally { e.quit() }
     }
+
+    /** With one thread Rodent gives all requested lines (the app uses one thread for more than one line). */
+    @Test fun threeLinesWithOneThread() {
+        val e = engine()
+        try {
+            e.setOption("UCI_LimitStrength", "false")
+            e.setOption("Threads", "1")
+            val done = CountDownLatch(1)
+            var last: SearchInfo? = null
+            e.search(SearchRequest(1, "startpos", "depth 10", multiPv = 3, onDone = { _, info -> last = info; done.countDown() }))
+            assertTrue(done.await(20, TimeUnit.SECONDS))
+            assertEquals(listOf(1, 2, 3), last!!.lines.map { it.multiPv })
+            assertEquals(3, last!!.lines.map { it.moves[0] }.toSet().size)
+        } finally { e.quit() }
+    }
+
+    /**
+     * Rodent's order of lines at a change of depth (seen on the PC, 20.11.2026): e2e4 comes as
+     * line 2 of depth 12 while line 3 of depth 11 still is e2e4. A small script plays the engine.
+     */
+    @Test fun noMoveTwiceWhenLinesAreReordered() {
+        val script = File.createTempFile("fake-uci", ".sh")
+        script.writeText("""#!/bin/sh
+while read cmd; do
+  case "${'$'}cmd" in
+    uci) echo "id name Fake"; echo "uciok";;
+    isready) echo "readyok";;
+    go*) echo "info depth 11 multipv 1 score cp 30 pv g1f3"
+         echo "info depth 11 multipv 2 score cp 20 pv d2d4"
+         echo "info depth 11 multipv 3 score cp 10 pv e2e4"
+         echo "info depth 12 multipv 1 score cp 30 pv g1f3"
+         echo "info depth 12 multipv 2 score cp 25 pv e2e4"
+         echo "bestmove g1f3";;
+    quit) exit 0;;
+  esac
+done
+""")
+        script.setExecutable(true)
+        val e = UciEngine(listOf(script.absolutePath)).also { it.start() }
+        try {
+            val done = CountDownLatch(1)
+            var last: SearchInfo? = null
+            e.search(SearchRequest(1, "startpos", "depth 12", multiPv = 3, onDone = { _, info -> last = info; done.countDown() }))
+            assertTrue(done.await(10, TimeUnit.SECONDS))
+            assertEquals(listOf("g1f3", "e2e4"), last!!.lines.map { it.moves[0] })
+        } finally { e.quit(); script.delete() }
+    }
 }
