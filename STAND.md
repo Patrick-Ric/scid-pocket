@@ -1,10 +1,10 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-19, ca. 17:15.
+Letzte Änderung: 2026-11-20 (Übergabe an neuen Chat).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
-> Einträge „Runde 16.11.“ bis „abends“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
+> Einträge ab „17.11.“ bis „19.11. spät“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
 > weiter, selbstständig, ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen-Bildschirm zeigt
 > ALLE Optionen (an Ort und Stelle zusätzlich, ein gespeicherter Wert); Symbole statt Wörter auf Knöpfen
 > (Name per langem Druck, wegen 20 Sprachen); vor Behauptungen im Code nachsehen; jeden geänderten
@@ -461,15 +461,26 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Stand 16.11.2026, ca. 23:45)
-1. (erledigt 23:50: Querformat auf dem G30 geprüft.)
-2. Weiter aus PLAN.md: App-Symbol, README, weitere Sprachen (KI-Übersetzung,
-   „# ====== AI translated ======“), Aufgaben-Statistik/Serie/Sturm.
-3. Stellung aufbauen: noch offen Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1).
-4. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
-5. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem
-   Gerät prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen; Infozeilen-Umbruch („Zeit 1 s“)
-   bei großer Schrift auf dem Gerät ansehen.
+### Als Nächstes (Stand 20.11.2026 – Übergabe)
+Stand: alles committet (letzter Commit fc650e0), volle Testreihe grün, Backup 19.11. 22:25.
+Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk` (Kopie von app-fast.apk, 12,7 MB, Debug-Schlüssel) –
+nach jedem Stand, den Patrick verschicken will, neu kopieren.
+1. **Rodent IV als zweite Engine** (Patrick gewählt): vorher echte Größe messen (arm64-Build, Persönlichkeits-
+   dateien, Bücher) und Patrick die APK-Zunahme nennen; Auswahl der Engine im Engine-Bereich und in den
+   Einstellungen; Persönlichkeiten (Tal, Morphy …) und UCI_Elo im Spiel-Dialog. Danach evtl. Maia-1 (lc0 + Netze).
+2. **Mitgelieferte Datenbank mit Uhrzeiten** (Vorschlag gemacht, Patrick hat noch nicht entschieden):
+   1-2.000 klassische Spitzenpartien aus Lichess-Übertragungen nur mit [%clk] (kein [%eval]), ~3-5 MB;
+   Quelle `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn` oder database.lichess.org; nur Partien mit
+   lückenlosen Uhrzeiten. Später größere Pakete zum Herunterladen (passt zum Broadcast-Bereich).
+   Testbasis mit Uhrzeiten: `/home/pg/Projekte/Total Chess lichess.si4` (auch /sdcard/Download auf dem G30).
+3. Weiter aus PLAN.md: App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“),
+   Aufgaben-Statistik/Serie/Sturm.
+4. Stellung aufbauen: Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1).
+5. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
+6. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem Gerät
+   prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen.
+Hinweise: Aufgaben am Gerät nur ohne „Lösung ansehen“ testen (senkt Patricks Wertung). Graph-Kopf und Zeile
+unter dem Brett hat Patrick bewusst auf je EINE Zeile gebracht – keine zweite Zeile hinzufügen.
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 
