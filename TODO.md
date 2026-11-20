@@ -1,0 +1,27 @@
+# TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
+
+Stand: 2026-11-20 18:25. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
+
+## Erledigt (20.11.)
+- Rodent IV als zweite Engine (Wahl im Engine-Kopf, Einstellungen, Spiel-Dialog; 37 Persönlichkeiten)
+- Rodent-Bücher gekürzt (je Stellung ≥ 25 %, bis Zug 12), 3 MB gepackt; Buchtiefe 0–30 (0 = aus)
+- Rodent standardmäßig 1 Thread; unwirksame Optionen ausgeblendet; (?)-Erklärungen
+- Buch-Bereich: Eintrag „Rodent (Persönlichkeit)“
+- PGN-Bereich: Varianten farbig; Figurenbuchstaben je Sprache (de: K D T L S) überall in der Anzeige
+- UciEngine: Zustellsperre, wackelnder Test korrigiert
+- Lichess Broadcast in main: Liste, Runde, live am Brett, Runde speichern – auf dem G30 geprüft
+
+## Offen
+- Broadcast: „Ganzes Turnier“ speichern, ältere Turniere nachladen, Rundenwahl ▾, ohne Netz prüfen;
+  Basisname ohne Unterstriche?
+- Texel als dritte Engine (7,6 MB) – Patrick entscheidet
+- Mitgelieferte Datenbank mit Uhrzeiten – Patrick entscheidet
+- App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“)
+- Aufgaben: Statistik, Serie, Sturm
+- Stellung aufbauen: Zugnummer/50-Züge-Zähler
+- Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Taste „Suchen“ im Feld Ereignis prüfen; Text-Knöpfe -> Symbole
+- GitHub/Push: nur auf Patricks ausdrücklichen Wunsch (kein Remote eingerichtet)
+
+## Nächster Schritt
+Broadcast-Reste auf dem G30 prüfen: „Ganzes Turnier“ speichern, ältere Turniere nachladen, Rundenwahl.
