@@ -616,6 +616,12 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   [%eval] je Zug (bis auf 7). Lichess-IDs: BLA70Vds xj4qM8Nw 3COxSfdj Ee0xddnN kDQUxYbE NjcX8cBn 2sMqschv e5GlrSdz
   vSyxclHS NPYDsod4 (PGN: /api/broadcast/ID.pgn). WM Gukesh–Sindarov ab 24.11. evtl. später.
 
+- **20.11. spät Partienzahlen ab 1 Mio. (Patrick: „die ersten 4 Ziffern und dann K, M oder G, z. B. 1,234M“):**
+  `shortCount` in Panels.kt: unter 1 Mio. ausgeschrieben („997.412“), darüber 4 Ziffern abgeschnitten (nicht
+  gerundet) + M/G („1,234M“, „692,1M“, „1,240G“), im Baumkopf, im Cloud-Kopf und in den Zeilen. Test
+  `MastersExplorerTest.shortNumbers`. Auf dem Gerät NICHT geprüft (Patrick benutzte das Handy; Stand gesichert
+  bei 90 % des Nutzungsvolumens).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

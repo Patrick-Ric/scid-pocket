@@ -61,4 +61,15 @@ class MastersExplorerTest {
         x.changeToken("  lip_abc  ")
         assertEquals("lip_abc", x.token)
     }
+
+    /** Patrick 20.11.: from a million on only four digits and M or G. */
+    @Test fun shortNumbers() {
+        val de = java.util.Locale.GERMANY
+        assertEquals("997.412", io.github.patrickric.scidpocket.ui.shortCount(997_412, de))
+        assertEquals("1,234M", io.github.patrickric.scidpocket.ui.shortCount(1_234_567, de))
+        assertEquals("2,997M", io.github.patrickric.scidpocket.ui.shortCount(2_997_412, de))
+        assertEquals("692,1M", io.github.patrickric.scidpocket.ui.shortCount(692_113_648, de))
+        assertEquals("1,240G", io.github.patrickric.scidpocket.ui.shortCount(1_240_584_121, de))
+        assertEquals("1.234M", io.github.patrickric.scidpocket.ui.shortCount(1_234_567, java.util.Locale.US))
+    }
 }

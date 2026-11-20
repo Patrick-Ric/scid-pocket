@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 21:25. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-11-20 21:35. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -35,6 +35,8 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (3-4 frei wählbar) – nach Lichess Games
 
 - Patrick: Turnier-Basis (Vorschlag 1.400 Partien, STAND.md) bestätigen; Masters/Games im Baum behalten oder entfernen?
+
+- Partienzahlen „1,234M“ auf dem G30 ansehen (nur am PC getestet)
 
 ## Nächster Schritt
 Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (frei wählbar, z. B. Brett, Engine, Graph, Baum).

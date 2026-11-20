@@ -1602,15 +1602,25 @@ internal fun QuickButton(vm: AppViewModel, slot: Int) {
 }
 
 /**
- * "997.412 Partien"; from a million on in the short form of the language ("692 Mio. Partien"):
+ * "997.412 Partien"; from a million on four digits and M or G, as Patrick wants it (20.11.: "1,234M"):
  * the full number of Lichess Games (692.113.648) was cut off beside ⚙ on the Moto G30.
  */
 @Composable
 internal fun gamesText(n: Int): String {
     if (n < 1_000_000) return stringResource(R.string.tree_games, n)
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    val short = android.icu.text.CompactDecimalFormat.getInstance(locale, android.icu.text.CompactDecimalFormat.CompactStyle.SHORT).format(n.toLong())
-    return stringResource(R.string.tree_games_short, short)
+    return stringResource(R.string.tree_games_short, countText(n.toLong()))
+}
+
+/** A number of games: "997.412", from a million on four digits and M or G ("1,234M", "692,1M", "1,241G"). */
+@Composable
+internal fun countText(n: Long): String = shortCount(n, androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
+
+internal fun shortCount(n: Long, locale: java.util.Locale): String {
+    if (n < 1_000_000) return String.format(locale, "%,d", n)
+    val (v, unit) = if (n < 1_000_000_000) n / 1e6 to "M" else n / 1e9 to "G"
+    val digits = when { v < 10 -> 3; v < 100 -> 2; else -> 1 }      // always the first four digits, cut, not rounded
+    val scale = Math.pow(10.0, digits.toDouble())
+    return String.format(locale, "%.${digits}f", Math.floor(v * scale + 1e-9) / scale) + unit
 }
 
 /** Why the Lichess explorer shows nothing; a token problem opens the token dialog on a tap. */
@@ -1652,7 +1662,7 @@ internal fun TreeMoveRows(vm: AppViewModel, tree: io.github.patrickric.scidpocke
                 Modifier.width(56.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 color = if (end) dim else MaterialTheme.colorScheme.onSurface,
             )
-            Text(String.format("%,d", m.total), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+            Text(countText(m.total.toLong()), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             Text(
                 String.format("%.1f%%", m.total * 100.0 / tree.total.coerceAtLeast(1)), Modifier.width(52.dp),
                 style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
