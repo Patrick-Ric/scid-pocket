@@ -65,6 +65,9 @@ class PolyglotBook(val file: File) {
             return r
         }
 
+        /** Polyglot move bits -> move (for [BookPrune]). */
+        fun decodeMove(bits: Int, pos: Position): Move = decode(bits, pos)
+
         /** Polyglot move bits -> move; castling is stored as "king takes rook" (as in DroidFish). */
         private fun decode(bits: Int, pos: Position): Move {
             val wtm = pos.whiteMove

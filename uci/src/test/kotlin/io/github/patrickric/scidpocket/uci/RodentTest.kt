@@ -19,7 +19,9 @@ class RodentTest {
 
     private fun engine(): UciEngine {
         assumeTrue("no host Rodent, run tools/build-engines.sh rodent", binary.canExecute() && File(home, "personalities/basic.ini").isFile)
-        return UciEngine(listOf(binary.absolutePath), env = mapOf("RODENT4HOME" to home.absolutePath + "/")).also { it.start() }
+        // without its book (the tests that want it switch it on): a book move has no score
+        return UciEngine(listOf(binary.absolutePath), env = mapOf("RODENT4HOME" to home.absolutePath + "/"))
+            .also { it.start(); it.setOption("UseBook", "false") }
     }
 
     private fun scoreOf(e: UciEngine, fen: String): Int {
@@ -103,5 +105,22 @@ done
             assertTrue(done.await(10, TimeUnit.SECONDS))
             assertEquals(listOf("g1f3", "e2e4"), last!!.lines.map { it.moves[0] })
         } finally { e.quit(); script.delete() }
+    }
+
+    /** The shortened book of Tal (players/ph-tal2.bin): after 1.e4 e5 2.Nf3 at once Nc6, not after 3 s of search. */
+    @Test fun bookOfThePersonality() {
+        assumeTrue("no shortened books, run tools/build-engines.sh rodent", File(home, "books/players/ph-tal2.bin").isFile)
+        val e = engine()
+        try {
+            e.setOption("Personality", "Tal")
+            e.setOption("UseBook", "true")
+            val done = CountDownLatch(1)
+            var best: String? = null
+            val t0 = System.currentTimeMillis()
+            e.search(SearchRequest(1, "startpos moves e2e4 e7e5 g1f3", "movetime 3000", multiPv = 1, onDone = { m, _ -> best = m; done.countDown() }))
+            assertTrue(done.await(10, TimeUnit.SECONDS))
+            assertEquals("b8c6", best)
+            assertTrue("book move took ${System.currentTimeMillis() - t0} ms", System.currentTimeMillis() - t0 < 1500)
+        } finally { e.quit() }
     }
 }

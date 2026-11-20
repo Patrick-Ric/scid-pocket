@@ -19,3 +19,9 @@ kotlin {
 dependencies {
     testImplementation("junit:junit:4.13.2")
 }
+
+// Smaller Polyglot books (BookPrune), used by tools/build-engines.sh for the books of Rodent IV.
+tasks.register<JavaExec>("pruneBooks") {
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("io.github.patrickric.scidpocket.chess.BookPrune")
+}

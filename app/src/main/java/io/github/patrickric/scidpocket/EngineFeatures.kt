@@ -60,9 +60,13 @@ class EngineLine(
 )
 
 /** A game against the engine. Times in milliseconds. [moveTimeMs] > 0: fixed time per engine move, no clocks. */
-/** [useBook]: the engine plays moves of the opening book while there are any (as in DroidFish). */
+/**
+ * [bookMoves]: the engine plays moves of the opening book up to this move number (0 = no book;
+ * Patrick 20.11.: the depth can be set). Stockfish uses the book of the app, Rodent IV its own
+ * books (those of the personality, shortened by tools/build-engines.sh).
+ */
 class PlayState(
-    val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int, val useBook: Boolean = false,
+    val userWhite: Boolean, val baseMs: Long, val incMs: Long, val moveTimeMs: Long, val elo: Int, val bookMoves: Int = 0,
     /** The engine thinks while the user thinks (UCI "go ponder"), Patrick 16.11. */
     val ponder: Boolean = false,
     /** The engine's own time (Patrick 15.11.: "human much time, computer little"); -1 = same as the user's. */
@@ -195,6 +199,15 @@ class EngineFeatures(
         engine?.setOption("SyzygyPath", syzygyPath.takeIf { it.isNotEmpty() && it != "-" } ?: "<empty>")
         vm.updateBook()             // the tablebase panel and board hints use the same folder
         restartAnalysis()
+    }
+
+    /** Engine plays from the opening book up to this move (0 = off); also in the dialog "Play". */
+    var bookMoves by mutableIntStateOf(prefs.getInt("play.bookMoves", if (prefs.getBoolean("play.book", true)) 12 else 0))
+        private set
+
+    fun changeBookMoves(n: Int) {
+        bookMoves = n.coerceIn(0, MAX_BOOK_MOVES)
+        prefs.edit().putInt("play.bookMoves", bookMoves).apply()
     }
 
     /** Engine lines over several lines (false = one line, cut off at the edge; Patrick 15.11.). */
@@ -546,8 +559,9 @@ class EngineFeatures(
     }
 
     fun stopPlay() {
-        // after a game with less strength the analysis is at full strength again
+        // after a game with less strength the analysis is at full strength again (and without book)
         if (play?.elo?.let { it > 0 } == true) engine?.setOption("UCI_LimitStrength", "false")
+        if (play != null && kind == EngineKind.Rodent) engine?.setOption("UseBook", "false")
         play = null
         thinking = false
         pondering = false
@@ -608,7 +622,8 @@ class EngineFeatures(
         // The engine only moves at the end of the line (the user may step back and look).
         if (pos.whiteMove == p.userWhite || vm.node.children.isNotEmpty()) { thinking = false; if (!pondering) engine?.cancel(); return }
         val node = vm.node
-        if (p.useBook) {
+        val inBook = p.bookMoves > 0 && pos.fullMoveCounter <= p.bookMoves
+        if (inBook && kind != EngineKind.Rodent) {
             val bookMove = vm.books.pick(pos)
             if (bookMove != null) {
                 val id = ++requestId
@@ -638,6 +653,7 @@ class EngineFeatures(
         pondering = false
         val id = ++requestId
         setStrength(e, p)
+        if (kind == EngineKind.Rodent) e.setOption("UseBook", inBook.toString())
         thinking = true
         fitThreads(e, 1)
         e.search(SearchRequest(id, positionCommand(node), goCommand(p, pos.whiteMove), 1, onDone = { best, info ->
@@ -699,7 +715,13 @@ class EngineFeatures(
     private fun startPonder(p: PlayState, reply: String) {
         val e = engine ?: return
         val base = vm.node
-        if (Lines.legalMove(vm.position, reply) == null || gameOverText(vm.position) != null) return
+        val replyMove = Lines.legalMove(vm.position, reply)
+        if (replyMove == null || gameOverText(vm.position) != null) return
+        // Rodent takes a book move at once and would not think in the user's time: no pondering
+        // while the position after the reply is still in the book
+        val after = Position(vm.position).also { it.makeMove(replyMove, org.petero.droidfish.gamelogic.UndoInfo()) }
+        if (kind == EngineKind.Rodent && p.bookMoves > 0 && after.fullMoveCounter <= p.bookMoves) return
+        if (kind == EngineKind.Rodent) e.setOption("UseBook", "false")
         val id = ++requestId
         pondering = true
         ponderHitDone = false
@@ -894,6 +916,7 @@ class EngineFeatures(
         /** Colour of threat arrows and dots (red). */
         const val THREAT_COLOR = 0xD83030
         const val MAX_LINES = 10
+        const val MAX_BOOK_MOVES = 30
         const val BOOK_MOVE_DELAY = 400L
         /** Scores at or above this many pawns are tablebase wins (Stockfish: 20000 cp minus plies). */
         const val TB_WIN_PAWNS = 190.0

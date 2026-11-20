@@ -294,9 +294,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val stamp = File(dir, "version")
         val version = BuildConfig.VERSION_CODE.toString() + "/" + app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
         if (stamp.isFile && stamp.readText() == version) return dir
-        val pers = File(dir, "personalities").apply { deleteRecursively(); mkdirs() }
-        for (name in app.assets.list("rodent/personalities").orEmpty())
-            app.assets.open("rodent/personalities/$name").use { inp -> File(pers, name).outputStream().use { inp.copyTo(it) } }
+        // personalities and books (books/players/ph-tal2.bin …, 0.7 MB, shortened by tools/build-engines.sh)
+        fun copy(asset: String, to: File) {
+            val children = app.assets.list(asset).orEmpty()
+            if (children.isEmpty()) { app.assets.open(asset).use { inp -> to.outputStream().use { inp.copyTo(it) } }; return }
+            to.mkdirs()
+            for (c in children) copy("$asset/$c", File(to, c))
+        }
+        for (sub in listOf("personalities", "books")) {
+            File(dir, sub).deleteRecursively()
+            copy("rodent/$sub", File(dir, sub))
+        }
         stamp.writeText(version)
         return dir
     }

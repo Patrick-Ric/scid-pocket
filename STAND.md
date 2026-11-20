@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 nachmittags (Rodent IV als zweite Engine, auf dem G30 geprüft).
+Letzte Änderung: 2026-11-20 abends (Rodent IV mit gekürzten Büchern, Buchtiefe einstellbar; auf dem G30 geprüft).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -470,6 +470,24 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   1 Thread, kein Zug doppelt). Texel zum Vergleich gemessen: Texel 1.12 arm64 7,6 MB (mit NN-Netz 6,5 MB),
   APK würde ~7 MB größer.
 
+- **20.11. abends Rodent-Bücher und Buchtiefe (Patrick: „nur Züge mit Gewicht ab 25, Begrenzung 12 Züge =
+  24 Halbzüge, Buch abschaltbar, Tiefe einstellbar, 0 = aus“; Ziel unter ca. 2 MB), auf dem G30 geprüft:**
+  `BookPrune` (chess-Modul, läuft am PC: `./gradlew :chess:pruneBooks --args="25 24 <ein> <aus>"`, von
+  `tools/build-engines.sh rodent` aufgerufen) geht vom Anfang alle Buchzüge bis 24 Halbzüge ab (auch schwache,
+  damit Abweichungen erreichbar bleiben) und behält nur Einträge mit Gewicht >= 25. Alle 47 Bücher 71,5 MB ->
+  0,83 MB; mitgeliefert nur die der Persönlichkeiten + guide.bin/rodent.bin: 38 Bücher, 0,71 MB (guide/low.bin
+  wird leer = Partisan ohne Leitbuch). Patch korrigiert Buchnamen in deborah/strangler/swapper/spassky.txt.
+  APK 13,07 -> 13,53 MB, Rodent insgesamt +0,78 MB gegenüber 19.11. Einstellung „play.bookMoves“ (0-30,
+  0 = aus; alte „play.book“=false wird 0, sonst 12) als Regler im Spiel-Dialog und in Einstellungen >
+  Eröffnungsbuch, ein gespeicherter Wert; Text „Eröffnungsbuch (Tal) bis Zug 12“ bzw. „(gm2600)“ bei
+  Stockfish. Stockfish nimmt das App-Buch, Rodent sein eigenes (UseBook vor jeder Spielsuche je nach
+  Zugnummer, sonst aus; kein Pondern, solange die Stellung nach der erwarteten Antwort noch im Buch ist).
+  Gerät: Antwort auf 1.e4 sofort (Buch, 1...c5), Gegenprobe Buch 0 -> 2,26 s; „bis Zug 1“: Zug 1 sofort,
+  Zug 2 nach 2,6 s; Regler 0/3/12/30, ohne Rasterpunkte. Tests `BookPruneTest`, `RodentTest.bookOfThePersonality`.
+  Einmal in der vollen Testreihe fehlgeschlagen, in 4 Wiederholungen nicht: `UciEngineTest.replacedSearchesStaySilent`
+  („info of 3 while 4 is newest“, vermutlich Wettlauf im Test selbst: newest wird vor search() gesetzt,
+  während der Reader noch eine Info von 3 ausliefert) – beobachten.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -490,10 +508,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
 Stand: alles committet, volle Testreihe grün, Backup 20.11. nachmittags.
 Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk` (Kopie von app-fast.apk, 12,7 MB, Debug-Schlüssel) –
 nach jedem Stand, den Patrick verschicken will, neu kopieren.
-1. (erledigt 20.11.: Rodent IV, siehe Eintrag oben.) Offen: Patrick fragte, ob Rodents Bücher kleiner gehen –
-   Polyglot (.bin) IST schon das Buchformat von Scid vs PC (16 Byte je Eintrag), kleiner nur durch Kürzen
-   (Zugtiefe, Gewicht) oder Zusammenlegen; Messung nach Zugtiefe anbieten. Texel (7,6 MB) evtl. als dritte
-   Engine – Patrick entscheidet. Danach evtl. Maia-1 (lc0 + Netze).
+1. (erledigt 20.11.: Rodent IV mit gekürzten Büchern und Buchtiefe, siehe Einträge oben.) Texel (7,6 MB)
+   evtl. als dritte Engine – Patrick entscheidet. Danach evtl. Maia-1 (lc0 + Netze).
 2. **Mitgelieferte Datenbank mit Uhrzeiten** (Vorschlag gemacht, Patrick hat noch nicht entschieden):
    1-2.000 klassische Spitzenpartien aus Lichess-Übertragungen nur mit [%clk] (kein [%eval]), ~3-5 MB;
    Quelle `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn` oder database.lichess.org; nur Partien mit

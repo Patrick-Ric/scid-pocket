@@ -182,6 +182,7 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             SwitchRow(R.string.settings_tb_board, R.string.settings_tb_board_text, vm.tablebase.boardHints) { vm.tablebase.toggleBoardHints() }
 
             Section(R.string.book_choose)
+            BookMovesRow(vm)
             val books = remember(vm.books.selected) { vm.books.available(listOf(vm.dbPath?.let { java.io.File(it).parentFile })) }
             Chips(books.map { it to vm.books.label(it) }, vm.books.selected) { vm.selectBook(it) }
             androidx.compose.material3.TextButton(onClick = { vm.pickBook?.invoke() }) { Text(stringResource(R.string.book_import)) }
@@ -361,4 +362,26 @@ internal fun PersonalityRow(vm: AppViewModel) {
     val o = e.personalityOption ?: return
     val none = stringResource(R.string.engine_personality_none)
     ChoiceRow(stringResource(R.string.engine_personality), o.choices.map { it to if (it == o.default) none else it }, e.optionValue(o)) { e.setOption(o, it) }
+}
+
+/**
+ * Up to which move the engine plays from the opening book, 0 = off (Patrick 20.11.); the same stored
+ * value in the settings and in "Play". The book: Rodent IV its own (that of the personality), Stockfish
+ * the book chosen in the app.
+ */
+@Composable
+internal fun BookMovesRow(vm: AppViewModel) {
+    val e = vm.engine
+    val rodent = e.kind == io.github.patrickric.scidpocket.EngineKind.Rodent
+    val name = if (rodent) e.personalityOption?.let { o -> e.optionValue(o).takeIf { it != o.default } } ?: "Rodent" else vm.books.label(vm.books.selected)
+    e.optionsVersion      // read: the name follows the personality
+    Text(
+        if (e.bookMoves == 0) stringResource(R.string.play_book_off) else stringResource(R.string.play_book_moves, name, e.bookMoves),
+        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp),
+    )
+    androidx.compose.material3.Slider(
+        // whole moves, without 29 tick marks on the bar (they looked restless on the Moto G30)
+        e.bookMoves.toFloat(), { e.changeBookMoves(kotlin.math.round(it).toInt()) },
+        valueRange = 0f..io.github.patrickric.scidpocket.EngineFeatures.MAX_BOOK_MOVES.toFloat(),
+    )
 }

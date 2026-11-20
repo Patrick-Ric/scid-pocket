@@ -431,7 +431,7 @@ class ScreenshotTest {
         org.junit.Assert.assertTrue(sans.toString(), "e4" in sans && "d4" in sans)
         shot("book", vm)
         // the engine answers from the book at once instead of thinking 5 s
-        vm.engine.startPlay(PlayState(userWhite = false, baseMs = 0, incMs = 0, moveTimeMs = 5000, elo = 0, useBook = true))
+        vm.engine.startPlay(PlayState(userWhite = false, baseMs = 0, incMs = 0, moveTimeMs = 5000, elo = 0, bookMoves = 12))
         waitFor(1200)
         org.junit.Assert.assertEquals("book move played", 1, vm.game.mainLine().size)
         org.junit.Assert.assertTrue(vm.game.mainLine()[0].san in sans)

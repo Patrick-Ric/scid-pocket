@@ -29,12 +29,23 @@ fi
 
 # Rodent IV: ein Aufruf des Compilers (die Makefile ist fuer den Mac); Persoenlichkeiten als Assets.
 RSRC=engines/src/rodent/sources/src
+# Buecher (Patrick 20.11.): nur Zuege mit Gewicht >= 25 und nur bis 24 Halbzuege (BookPrune im chess-Modul),
+# nur die Buecher der Persoenlichkeiten und die beiden Standardbuecher: 57 MB -> 0,7 MB.
+rodent_books() {
+  local ALL=$ROOT/engines/build/rodent-books-all
+  rm -rf "$ALL" && ./gradlew -q :chess:pruneBooks --args="25 24 $ROOT/engines/src/rodent/books $ALL" > /dev/null
+  rm -rf "$1" && mkdir -p "$1"
+  (grep -h "BookFile" engines/src/rodent/personalities/*.txt | awk '{print $5}'; echo guide.bin; echo rodent.bin) | sort -u |
+    while read -r b; do [ -f "$ALL/$b" ] && mkdir -p "$1/$(dirname "$b")" && cp "$ALL/$b" "$1/$b"; done
+  echo "Rodent-Buecher: $(du -sb "$1" | cut -f1) Bytes in $1"
+}
 RFLAGS="-O3 -DNDEBUG -w -std=c++14 -fno-rtti -fno-exceptions"
 if [ "$WHAT" = host ] || [ "$WHAT" = all ] || [ "$WHAT" = rodent ]; then
   mkdir -p engines/build/host
   g++ $RFLAGS -pthread $RSRC/*.cpp -o engines/build/host/rodent -lm
   rm -rf engines/build/host/rodent-home && mkdir -p engines/build/host/rodent-home
   cp -r engines/src/rodent/personalities engines/build/host/rodent-home/
+  rodent_books engines/build/host/rodent-home/books
   echo "PC: engines/build/host/rodent ($(stat -c %s engines/build/host/rodent) Bytes)"
 fi
 if [ "$WHAT" = android ] || [ "$WHAT" = all ] || [ "$WHAT" = rodent ]; then
@@ -44,5 +55,6 @@ if [ "$WHAT" = android ] || [ "$WHAT" = all ] || [ "$WHAT" = rodent ]; then
   $T/llvm-strip engines/src/main/jniLibs/arm64-v8a/librodent.so
   rm -rf engines/src/main/assets/rodent && mkdir -p engines/src/main/assets/rodent
   cp -r engines/src/rodent/personalities engines/src/main/assets/rodent/
+  rodent_books engines/src/main/assets/rodent/books
   echo "Handy: engines/src/main/jniLibs/arm64-v8a/librodent.so ($(stat -c %s engines/src/main/jniLibs/arm64-v8a/librodent.so) Bytes)"
 fi

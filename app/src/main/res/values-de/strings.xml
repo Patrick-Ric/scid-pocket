@@ -223,7 +223,8 @@
     <string name="book_empty">Keine Buchzüge in dieser Stellung.</string>
     <string name="book_choose">Eröffnungsbuch</string>
     <string name="book_hint">gm2600 von Scid vs PC ist dabei. Weitere Polyglot-Bücher (.bin) importieren, z. B. aus DroidFish oder Scid vs PC; .bin-Dateien im Ordner scid und im Ordner der offenen Basis werden auch gefunden.</string>
-    <string name="play_use_book">Engine spielt aus dem Eröffnungsbuch (%1$s)</string>
+    <string name="play_book_moves">Eröffnungsbuch (%1$s) bis Zug %2$d</string>
+    <string name="play_book_off">Eröffnungsbuch: aus (0)</string>
     <string name="panel_cloud">Cloud</string>
     <string name="cloud_status_cache">Cache %1$s</string>
     <string name="cloud_status_wait">Verbinde mit Server</string>

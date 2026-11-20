@@ -427,7 +427,6 @@ private fun PlayDialog(vm: AppViewModel) {
     var perMove by remember { mutableStateOf(prefs.getFloat("play.perMove", 2f)) }
     var limit by remember { mutableStateOf(prefs.getBoolean("play.limit", false)) }
     var elo by remember { mutableStateOf(prefs.getFloat("play.elo", 1600f)) }
-    var useBook by remember { mutableStateOf(prefs.getBoolean("play.book", true)) }
     var ponder by remember { mutableStateOf(prefs.getBoolean("play.ponder", false)) }
     var ownEngineTime by remember { mutableStateOf(prefs.getBoolean("play.ownEngineTime", false)) }
     var engineMinutes by remember { mutableStateOf(prefs.getFloat("play.engineMinutes", 1f)) }
@@ -486,10 +485,7 @@ private fun PlayDialog(vm: AppViewModel) {
                     FilterChip(selected = limit, onClick = { limit = true }, label = { Text(stringResource(R.string.play_elo, shownElo.toInt())) })
                 }
                 if (limit) Slider(shownElo, { elo = (it / 10).toInt() * 10f }, valueRange = range.first.toFloat()..range.last.toFloat())
-                Row(Modifier.fillMaxWidth().clickable { useBook = !useBook }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.Checkbox(checked = useBook, onCheckedChange = null)
-                    Text(stringResource(R.string.play_use_book, vm.books.label(vm.books.selected)), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
-                }
+                BookMovesRow(vm)
                 Row(Modifier.fillMaxWidth().clickable { ponder = !ponder }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.Checkbox(checked = ponder, onCheckedChange = null)
                     Text(stringResource(R.string.play_ponder), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
@@ -500,7 +496,7 @@ private fun PlayDialog(vm: AppViewModel) {
             TextButton(onClick = {
                 vm.dialog = null
                 prefs.edit().putBoolean("play.clock", clock).putFloat("play.minutes", minutes).putFloat("play.increment", increment)
-                    .putFloat("play.perMove", perMove).putBoolean("play.limit", limit).putFloat("play.elo", elo).putBoolean("play.book", useBook).putBoolean("play.ponder", ponder)
+                    .putFloat("play.perMove", perMove).putBoolean("play.limit", limit).putFloat("play.elo", elo).putBoolean("play.ponder", ponder)
                     .putBoolean("play.ownEngineTime", ownEngineTime).putFloat("play.engineMinutes", engineMinutes)
                     .putFloat("play.engineIncrement", engineIncrement).apply()
                 vm.engine.startPlay(
@@ -510,7 +506,7 @@ private fun PlayDialog(vm: AppViewModel) {
                         incMs = if (clock) increment.toLong() * 1000 else 0,
                         moveTimeMs = if (clock) 0 else (perMove * 1000).toLong(),
                         elo = if (limit) elo.toInt().coerceIn(vm.engine.eloRange ?: 0..9999) else 0,
-                        useBook = useBook,
+                        bookMoves = vm.engine.bookMoves,
                         ponder = ponder,
                         engineBaseMs = if (clock && ownEngineTime) engineMinutes.toLong() * 60_000 else -1,
                         engineIncMs = if (clock && ownEngineTime) engineIncrement.toLong() * 1000 else -1,

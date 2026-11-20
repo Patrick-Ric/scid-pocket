@@ -224,7 +224,8 @@
     <string name="book_empty">No book moves in this position.</string>
     <string name="book_choose">Opening book</string>
     <string name="book_hint">gm2600 of Scid vs PC comes with the app. Import further Polyglot books (.bin), e.g. from DroidFish or Scid vs PC; .bin files in the folder scid and in the folder of the open base are found too.</string>
-    <string name="play_use_book">Engine plays from the opening book (%1$s)</string>
+    <string name="play_book_moves">Opening book (%1$s) up to move %2$d</string>
+    <string name="play_book_off">Opening book: off (0)</string>
     <string name="panel_cloud">Cloud</string>
     <string name="cloud_status_cache">Cache %1$s</string>
     <string name="cloud_status_wait">Asking the server</string>

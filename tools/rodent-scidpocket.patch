@@ -20,6 +20,52 @@ index d593726..bbbcbdc 100755
  Botvinnik=botvinnik.txt
  Fischer=fischer.txt
  Karpov=karpov.txt
+diff --git a/personalities/deborah.txt b/personalities/deborah.txt
+index c7bc774..7a34f9d 100644
+--- a/personalities/deborah.txt
++++ b/personalities/deborah.txt
+@@ -64,5 +64,5 @@ setoption name SlowMover value 100
+ setoption name Selectivity value 175
+ setoption name SearchSkill value 10
+ setoption name BookFilter value 20
+-setoption name GuideBookFile value guide/guide.bin
++setoption name GuideBookFile value guide.bin
+ setoption name MainBookFile value rodent.bin
+diff --git a/personalities/spassky.txt b/personalities/spassky.txt
+index fc3a9f2..2e6cbb7 100755
+--- a/personalities/spassky.txt
++++ b/personalities/spassky.txt
+@@ -67,7 +67,7 @@ setoption name SlowMover value 100
+ setoption name Selectivity value 175
+ setoption name SearchSkill value 10
+ setoption name BookFilter value 20
+-setoption name GuideBookFile value players/ph_spassky2.bin
++setoption name GuideBookFile value players/ph-spassky2.bin
+ setoption name MainBookFile value hist/_31to80.bin
+ ;
+ ; ToDo
+diff --git a/personalities/strangler.txt b/personalities/strangler.txt
+index eec8a29..99c33b6 100644
+--- a/personalities/strangler.txt
++++ b/personalities/strangler.txt
+@@ -64,5 +64,5 @@ setoption name SlowMover value 100
+ setoption name Selectivity value 175
+ setoption name SearchSkill value 10
+ setoption name BookFilter value 20
+-setoption name GuideBookFile value guide/strangler.bin
++setoption name GuideBookFile value guide/Strangler.bin
+ setoption name MainBookFile value rodent.bin
+diff --git a/personalities/swapper.txt b/personalities/swapper.txt
+index 2cdfd4d..e2a8f9b 100644
+--- a/personalities/swapper.txt
++++ b/personalities/swapper.txt
+@@ -64,5 +64,5 @@ setoption name SlowMover value 100
+ setoption name Selectivity value 175
+ setoption name SearchSkill value 10
+ setoption name BookFilter value 20
+-setoption name GuideBookFile value guide/guide.bin
++setoption name GuideBookFile value guide.bin
+ setoption name MainBookFile value rodent.bin
 diff --git a/sources/src/rodent.h b/sources/src/rodent.h
 index 30ccf22..769cb98 100755
 --- a/sources/src/rodent.h
