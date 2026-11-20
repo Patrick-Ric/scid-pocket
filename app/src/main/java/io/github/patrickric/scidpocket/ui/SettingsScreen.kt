@@ -201,6 +201,10 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
                 stringResource(R.string.settings_cache_tree, if (treeBase != null) baseLabel(treeBase) else "–", vm.treeCacheCount, vm.treeCacheMax),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(
+                stringResource(R.string.settings_cache_masters, vm.masters.cacheCount, io.github.patrickric.scidpocket.MastersExplorer.CACHE_SIZE),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             for (src in io.github.patrickric.scidpocket.CloudSource.entries) {
                 Text(
                     stringResource(R.string.settings_cache_cloud, src.label, c.countFor(src), io.github.patrickric.scidpocket.CloudFeatures.CACHE_SIZE),

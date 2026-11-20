@@ -97,7 +97,7 @@ class MastersExplorer(context: Context, private val scope: CoroutineScope) {
 
     companion object {
         private const val TAG = "ScidPocket"
-        private const val BASE = "https://explorer.lichess.ovh/masters"
+        private const val BASE = "https://explorer.lichess.org/masters"
         const val CACHE_SIZE = 5000
 
         /** The explorer does not care for the move counters: one entry per position. */

@@ -26,10 +26,10 @@
     <string name="files_permission_button">Zugriff auf alle Dateien erlauben</string>
     <string name="files_parent">Übergeordneter Ordner</string>
     <string name="files_empty">Hier gibt es keine Ordner, Scid-Datenbanken (.si4) oder PGN-Dateien.</string>
-    <string name="files_games">%1$d Partien</string>
+    <string name="files_games">%1$,d Partien</string>
     <string name="files_incomplete">Die .sg4- oder .sn4-Datei fehlt</string>
     <string name="close_database">Datenbank schließen</string>
-    <string name="db_games">%1$d Partien</string>
+    <string name="db_games">%1$,d Partien</string>
     <string name="db_empty">Diese Datenbank enthält keine Partien.</string>
     <string name="error_open">Die Datenbank lässt sich nicht öffnen: %1$s</string>
     <string name="error_game">Die Partie lässt sich nicht laden: %1$s</string>
@@ -95,8 +95,8 @@
     <string name="import_text">„%1$s“ wird in eine Scid-Datenbank umgewandelt: %2$s. Die PGN-Datei bleibt unverändert.</string>
     <string name="import_yes">Umwandeln</string>
     <string name="import_running">PGN wird umgewandelt … %1$d %%</string>
-    <string name="import_done">%1$d Partien nach %2$s übernommen.</string>
-    <string name="import_done_warnings">%1$d Partien nach %2$s übernommen. Der PGN-Leser hat %3$d Hinweise gemeldet.</string>
+    <string name="import_done">%1$,d Partien nach %2$s übernommen.</string>
+    <string name="import_done_warnings">%1$,d Partien nach %2$s übernommen. Der PGN-Leser hat %3$d Hinweise gemeldet.</string>
     <string name="import_empty">In der Datei wurde keine Partie gefunden.</string>
     <string name="error_import">Die PGN-Datei lässt sich nicht umwandeln: %1$s</string>
     <string name="error_save">Speichern fehlgeschlagen: %1$s</string>
@@ -190,7 +190,7 @@
     <string name="games_panel_empty">Keine Datenbank geöffnet.</string>
     <string name="panel_tree">Baum</string>
     <string name="tree_no_database">Der Baum zeigt, welche Züge in der geöffneten Datenbank in dieser Stellung gespielt wurden. Dazu muss eine Datenbank geöffnet sein.</string>
-    <string name="tree_games">%1$d Partien</string>
+    <string name="tree_games">%1$,d Partien</string>
     <string name="tree_columns">Spalten: Anzahl · Anteil · Ergebnis · Erfolg · Elo</string>
     <string name="tree_empty">Diese Stellung kommt in der Datenbank nicht vor.</string>
     <string name="tree_end">(Ende)</string>
@@ -514,4 +514,8 @@
     <string name="bc_tour_into">Ganzes Turnier in „%1$s“ übernehmen</string>
     <string name="bc_tour_new">Ganzes Turnier als neue Datenbank</string>
     <string name="bc_save_hint">Die Partien kommen als PGN mit Bedenkzeiten und Lichess-Bewertungen. Eine neue Datenbank bekommt den Namen des Turniers.</string>
+    <string name="tree_masters">Lichess Masters</string>
+    <string name="tree_masters_offline">Keine Verbindung zu Lichess, und die Stellung ist nicht im Zwischenspeicher.</string>
+    <string name="tree_masters_asking_off">Die Stellung ist nicht im Zwischenspeicher. Abfragen beim Server ist ausgeschaltet (Cloud-Bereich bzw. Einstellungen > Cloud).</string>
+    <string name="settings_cache_masters">Lichess Masters: %1$d von %2$d Stellungen</string>
 </resources>

@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (Lichess Broadcast eingeführt und auf dem G30 geprüft).
+Letzte Änderung: 2026-11-20 abends (Lichess Masters im Baum; als Nächstes Lichess Games mit Schlüssel).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -551,6 +551,17 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   an (Reihenfolge wie die API: Seite 2 reicht bis 06/2024). Basisname jetzt mit Leerzeichen statt „_“ (Gerät:
   „German Chess Amateur Championship 2026 2027 DSAM Group A Round 2“, 8 Partien). Noch offen: Verhalten ohne Netz.
   Auf Patricks Handy liegen dadurch drei Test-Basen (Total Chess Runde 13, Total Chess ganz, DSAM Runde 2).
+
+- **20.11. abends Lichess Masters im Baum (Patrick: Masters/Games oder Mehrfenster? Empfehlung Masters zuerst),
+  auf dem G30 geprüft:** `MastersExplorer` (explorer.lichess.org/masters, ohne Konto – /lichess antwortet 401 ohne
+  Schlüssel), kompakter Cache 5000 Stellungen (files/masters-cache.txt, Trenner 0x1D/1E/1F, weil Namen Kommas
+  haben), folgt dem Cloud-Schalter „beim Server abfragen“. Im Baum als Basis „Lichess Masters“ (Basiswahl ▾,
+  `TREE_MASTERS`; ohne offene Basis Knopf neben „Datenbank“), Zeilen wie der Scid-Baum, „Beste Partien“ (15)
+  laden die PGN von Lichess und springen zur Baum-Stellung. Gerät: Grundstellung 2.997.412 Partien, e4/d4/Sf3,
+  nach 1.e4 c5 627.286; Carlsen–Erigaisi geladen bei 1.e4. Behoben: nach App-Neustart blieb der Masters-Baum leer
+  (nur DB-Öffnen/Zug stieß die Suche an) -> TreePanel stößt beim Anzeigen an. Partienzahlen mit Tausenderpunkt
+  (tree_games, db_games, files_games, import_done). Vorbild für Lichess Games/Schlüssel: Scid-vs-PC-Fassung
+  clouddb/work/l/tcl/tools/cloud.tcl (tokenDialog, Filter, game/export). Test `MastersExplorerTest`.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

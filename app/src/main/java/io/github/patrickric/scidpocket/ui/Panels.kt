@@ -42,6 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -1027,13 +1028,19 @@ fun GamesPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
 /** The moves played in the current position in the open database ("Open base as tree" of Scid vs PC). */
 @Composable
 fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
+    // shown: search the tree (Lichess Masters needs no open base, so nothing else asks after a start)
+    LaunchedEffect(Unit) { vm.updateTree() }
     Column(modifier.fillMaxSize()) {
         if (vm.dbName == null && vm.treeRefPath == null) {
             Text(
                 stringResource(R.string.tree_no_database), Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = { vm.tab = Tab.Database }, modifier = Modifier.padding(start = 16.dp)) { Text(stringResource(R.string.tab_database)) }
+            Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { vm.tab = Tab.Database }) { Text(stringResource(R.string.tab_database)) }
+                // the masters database of Lichess needs no base of its own (Patrick 20.11.)
+                OutlinedButton(onClick = { vm.setTreeBase(io.github.patrickric.scidpocket.TREE_MASTERS) }) { Text(stringResource(R.string.tree_masters)) }
+            }
             return@Column
         }
         val tree = vm.tree
@@ -1061,6 +1068,10 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                             onClick = { choose = false; vm.setTreeBase(null) },
                         )
                     }
+                    DropdownMenuItem(
+                        text = { Text((if (vm.treeRefPath == io.github.patrickric.scidpocket.TREE_MASTERS) "● " else "○ ") + stringResource(R.string.tree_masters)) },
+                        onClick = { choose = false; vm.setTreeBase(io.github.patrickric.scidpocket.TREE_MASTERS) },
+                    )
                     for (path in vm.recent.filter { it != open }) {
                         DropdownMenuItem(
                             text = { Text((if (vm.treeRefPath == path) "● " else "○ ") + baseLabel(path)) },
@@ -1091,6 +1102,13 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             // The first search in a base loads its whole index (Caissabase on the Moto G30: about 11 s).
             Text(
                 stringResource(R.string.tree_loading_index), Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.bodyMedium, color = dim,
+            )
+        }
+        val isMasters = vm.treeRefPath == io.github.patrickric.scidpocket.TREE_MASTERS
+        if (isMasters && vm.mastersMissing && !vm.treeBusy) {
+            Text(
+                stringResource(if (vm.cloud.online) R.string.tree_masters_offline else R.string.tree_masters_asking_off), Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodyMedium, color = dim,
             )
         }
@@ -1131,6 +1149,26 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     )
                 }
                 HorizontalDivider()
+            }
+            // best games of the masters database: tap = the game from Lichess, at this position
+            if (isMasters && vm.mastersGames.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.tree_best_games), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelLarge, color = dim,
+                )
+                for (g in vm.mastersGames) {
+                    Row(Modifier.fillMaxWidth().clickable { vm.openMastersGame(g) }.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                g.white + (if (g.whiteElo > 0) " (${g.whiteElo})" else "") + " – " + g.black + (if (g.blackElo > 0) " (${g.blackElo})" else ""),
+                                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            if (g.year > 0) Text(g.year.toString(), style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1)
+                        }
+                        Text(g.resultText, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
+                    }
+                    HorizontalDivider()
+                }
             }
             if (vm.treeBestGames.isNotEmpty()) {
                 Text(

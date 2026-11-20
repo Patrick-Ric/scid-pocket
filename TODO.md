@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 18:40. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-11-20 19:00. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -13,6 +13,8 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - Lichess Broadcast in main: Liste, Runde, Rundenwahl, live am Brett, Runde/ganzes Turnier speichern,
   ältere Turniere nachladen, Basisname mit Leerzeichen – auf dem G30 geprüft
   (drei Test-Basen liegen dadurch auf dem Handy)
+- Lichess Masters als Basis im Baum (ohne Konto; Züge, beste Partien laden an der Stellung, Cache 5000)
+- Partienzahlen mit Tausenderpunkt (Baum, Datenbank, Import)
 
 ## Offen
 - Broadcast: Verhalten ohne Netz prüfen (braucht gnirehtet aus – mit Patrick abstimmen)
@@ -21,9 +23,12 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“)
 - Aufgaben: Statistik, Serie, Sturm
 - Stellung aufbauen: Zugnummer/50-Züge-Zähler
-- Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Taste „Suchen“ im Feld Ereignis prüfen; Text-Knöpfe -> Symbole
+- Kleinigkeiten: Taste „Suchen“ im Feld Ereignis prüfen; Text-Knöpfe -> Symbole
 - GitHub/Push: nur auf Patricks ausdrücklichen Wunsch (kein Remote eingerichtet)
 
+- Lichess Games (Baum): braucht Lichess-Zugangsschlüssel – Dialog wie Scid vs PC (clouddb/work/l/tcl/tools/cloud.tcl:
+  tokenDialog, Filter speeds/ratings, game/export/<id>)
+- Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (3-4 frei wählbar) – nach Lichess Games
+
 ## Nächster Schritt
-PLAN.md Punkt 4 (App-Symbol, README) oder was Patrick als Nächstes wählt; Broadcast ohne Netz,
-wenn gnirehtet aus sein darf.
+Lichess Games im Baum mit Schlüssel-Dialog (Schlüssel trägt Patrick selbst ein) und Filter (Bedenkzeit, Elo).
