@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 19:15. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-11-20 19:55. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -16,7 +16,8 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - Lichess Masters als Basis im Baum (ohne Konto; Züge, beste Partien laden an der Stellung, Cache 5000)
 - Partienzahlen mit Tausenderpunkt (Baum, Datenbank, Import)
 - Lichess Games als Basis im Baum: Schlüssel-Dialog (wie Scid vs PC), Filter Bedenkzeit/Elo (⚙ und Einstellungen);
-  ohne Schlüssel Hinweis zum Antippen – auf dem G30 geprüft, MIT echtem Schlüssel noch nicht
+  ohne Schlüssel Hinweis zum Antippen; MIT Patricks Schlüssel geprüft (692 Mio. Partien, Filter 2500+ = 15 Mio.);
+  Elo als Doppel-Schieberegler wie Scid vs PC (Grenzen 0…2500, ∞); Schlüssel beim Eintippen lesbar
 
 ## Offen
 - Broadcast: Verhalten ohne Netz prüfen (braucht gnirehtet aus – mit Patrick abstimmen)
@@ -28,9 +29,10 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - Kleinigkeiten: Taste „Suchen“ im Feld Ereignis prüfen; Text-Knöpfe -> Symbole
 - GitHub/Push: nur auf Patricks ausdrücklichen Wunsch (kein Remote eingerichtet)
 
-- Lichess Games mit echtem Schlüssel prüfen (Patrick trägt ihn ein: Baum ▾ Lichess Games -> Hinweis antippen)
+- Lichess Games liefert keine Spitzenpartien (topGames leer, auch mit Schlüssel) – nur Masters zeigt welche
+- Die ~210 vorgespeicherten Stellungen (cloud.dat) auch für Masters und Games mitliefern (Patrick 20.11.)
 - Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (3-4 frei wählbar) – nach Lichess Games
 
 ## Nächster Schritt
-Patrick trägt den Lichess-Schlüssel ein -> Lichess Games auf dem Gerät prüfen (Züge, Spitzenpartien,
-Filterwechsel). Danach: mehrere Bereiche gleichzeitig auf großen Geräten/Tablets.
+Vorgespeicherte Stellungen für Masters (ohne Schlüssel) und Games (braucht einen Schlüssel am PC); danach
+mehrere Bereiche gleichzeitig auf großen Geräten/Tablets.

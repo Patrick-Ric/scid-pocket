@@ -110,6 +110,7 @@ class MastersExplorer(context: Context, private val prefs: SharedPreferences, pr
             Log.i(TAG, "explorer: $e")
             return@withContext ExplorerAnswer(null, ExplorerProblem.Missing)
         }
+        // Lichess Games sends "topGames" empty (seen on the Moto G30, 20.11.2026, with a token): only Masters lists games
         val compact = encode(JSONObject(body))
         synchronized(cache) {
             cache[key] = System.currentTimeMillis() / 1000 to compact

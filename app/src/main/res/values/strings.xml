@@ -538,4 +538,5 @@
     <string name="speed_classical">Classical</string>
     <string name="speed_correspondence">Correspondence</string>
     <string name="explorer_token_title">Access token</string>
+    <string name="tree_games_short">%1$s games</string>
 </resources>

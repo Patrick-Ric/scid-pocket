@@ -1051,7 +1051,7 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             Box(Modifier.weight(1f)) {
                 Text(
                     (if (vm.treeRefPath != null) "⇄ " else "") + baseLabel(vm.treeRefPath ?: vm.dbPath) + " ▾" +
-                        (if (tree != null) "  ·  " + stringResource(R.string.tree_games, tree.total) else ""),
+                        (if (tree != null) "  ·  " + gamesText(tree.total) else ""),
                     Modifier.clickable { choose = true }.padding(vertical = 4.dp),
                     style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.primary,
@@ -1630,4 +1630,16 @@ internal fun QuickButton(vm: AppViewModel, slot: Int) {
             )
         }
     }
+}
+
+/**
+ * "2.997.412 Partien"; from ten million on in the short form of the language ("692 Mio. Partien"):
+ * the full number of Lichess Games (692.113.648) was cut off beside ⚙ on the Moto G30.
+ */
+@Composable
+internal fun gamesText(n: Int): String {
+    if (n < 10_000_000) return stringResource(R.string.tree_games, n)
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val short = android.icu.text.CompactDecimalFormat.getInstance(locale, android.icu.text.CompactDecimalFormat.CompactStyle.SHORT).format(n.toLong())
+    return stringResource(R.string.tree_games_short, short)
 }

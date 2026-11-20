@@ -574,6 +574,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Werte in Einstellungen > Cloud. Zählerzeile „Lichess Masters/Games“ (nicht doppelt mit der Baumzeile).
   NICHT geprüft: Antworten MIT echtem Schlüssel (Patrick trägt ihn selbst ein). Test `MastersExplorerTest.gamesNeedAToken`.
 
+- **20.11. abends Lichess Games MIT Patricks Schlüssel geprüft (G30):** Grundstellung 692.113.648 Partien (Kopf zeigt
+  „692 Mio. Partien“, CompactDecimalFormat ab 10 Mio., sonst abgeschnitten), Filter Elo 2500+ -> 15.003.069.
+  Lichess liefert bei /lichess `topGames` leer (Log: „20 moves, 0 top games“) -> nur Masters zeigt Spitzenpartien.
+  Schlüsselfeld lesbar (Patrick: Tippfehler sehen). Elo-Filter als Doppel-Schieberegler wie in Scid vs PC
+  (cloud.tcl ::cloud::sliderDraw: Regler = GRENZEN 0,1000,1200…2200,2500,∞, mind. eine Gruppe, Text „1800-2000“/
+  „2000+“), Grenzzahlen in zwei versetzten Reihen (eine Reihe überlappte). Auf 2000+ zurückgestellt.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
