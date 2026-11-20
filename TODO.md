@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 20:05. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-11-20 21:05. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -15,6 +15,7 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
   (drei Test-Basen liegen dadurch auf dem Handy)
 - Lichess Masters als Basis im Baum (ohne Konto; Züge, beste Partien laden an der Stellung, Cache 5000)
 - Partienzahlen mit Tausenderpunkt (Baum, Datenbank, Import)
+- Mitgelieferte ~215 Stellungen auch für Masters (Datei) und Lichess Games (App lädt sie mit dem Schlüssel selbst)
 - Lichess Games als Basis im Baum: Schlüssel-Dialog (wie Scid vs PC), Filter Bedenkzeit/Elo (⚙ und Einstellungen);
   ohne Schlüssel Hinweis zum Antippen; MIT Patricks Schlüssel geprüft (692 Mio. Partien, Filter 2500+ = 15 Mio.);
   Elo als Doppel-Schieberegler wie Scid vs PC (Grenzen 0…2500, ∞); Schlüssel beim Eintippen lesbar
@@ -30,8 +31,6 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - GitHub/Push: nur auf Patricks ausdrücklichen Wunsch (kein Remote eingerichtet)
 
 - Lichess Games liefert keine Spitzenpartien (topGames leer, auch mit Schlüssel) – nur Masters zeigt welche
-- Vorgespeicherte Stellungen für Lichess Games: Patrick startet am PC `LICHESS_TOKEN=lip_… tools/prefill-explorer.py`
-  (Masters ist ohne Schlüssel schon dabei)
 - Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (3-4 frei wählbar) – nach Lichess Games
 
 ## Nächster Schritt

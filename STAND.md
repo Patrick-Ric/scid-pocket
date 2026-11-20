@@ -593,6 +593,15 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Nebenbei: ScreenshotTest.playWithOwnEngineTime wackelte (prüfte die Nutzeruhr vor ihrem ersten 100-ms-Takt) –
   wartet jetzt 400 ms; der Commit c8954f0 war versehentlich bei roter Testreihe erfolgt, c64f9ea behebt es.
 
+- **20.11. abends Lichess-Games-Stellungen lädt die App selbst (Patrick: Schlüssel steht schon in der App):**
+  `MastersExplorer.prefillGames`: beim Start und nach neuem Schlüssel/Filter einmal im Hintergrund die ~215
+  mitgelieferten Stellungen für den aktuellen Filter in den eigenen Cache (Merker „explorerPrefill“ = Hash des
+  Schlüssels + Filter, nicht der Schlüssel), nur mit eingeschalteter Server-Abfrage. Erste Fassung (1/s) bekam
+  nach ~40 Anfragen HTTP 429 und hörte auf -> jetzt 2 s Abstand, bei 429 eine Minute Pause und weiter
+  (`ExplorerProblem.TooMany`, im Baum Hinweis „Lichess bremst gerade“). Fortschritt in Einstellungen > Cloud
+  („noch n“). Gerät: fertig ohne 429, Cache 272; mit ausgeschalteter Abfrage 1.c4 in Lichess Games (71 Mio.);
+  Abfrage wieder an (1.g3 h5 online). tools/prefill-explorer.py bleibt für Masters (Games dort optional).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
