@@ -148,6 +148,11 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
 
             val e = vm.engine
             Section(R.string.panel_engine)
+            // the same stored value as the engine name in the engine panel and the choice in "Play"
+            ChoiceRow(stringResource(R.string.engine_choose), io.github.patrickric.scidpocket.EngineKind.entries.map { it to it.label }, e.kind) {
+                if (e.play != null || e.annotating) vm.message = io.github.patrickric.scidpocket.UiMessage(R.string.engine_choose_busy) else e.changeEngine(it)
+            }
+            PersonalityRow(vm)
             Label(stringResource(R.string.settings_lines))
             Chips((1..io.github.patrickric.scidpocket.EngineFeatures.MAX_LINES).map { it to it.toString() }, e.multiPv) { e.changeMultiPv(it) }
             Label(stringResource(R.string.settings_arrows))
@@ -290,7 +295,7 @@ internal fun quickName(a: io.github.patrickric.scidpocket.QuickAction): Int = wh
 
 /** "Label: value ▾" in one line; a tap opens the list of choices. */
 @Composable
-private fun <T> ChoiceRow(label: String, choices: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+internal fun <T> ChoiceRow(label: String, choices: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     var open by remember { androidx.compose.runtime.mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
         Row(
@@ -344,4 +349,16 @@ private fun <T> Chips(choices: List<Pair<T, String>>, selected: T, onSelect: (T)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for ((value, label) in choices) FilterChip(selected = value == selected, onClick = { onSelect(value) }, label = { Text(label) })
     }
+}
+
+/** Personality of Rodent IV (Tal, Morphy …), shown only while Rodent IV is the engine; also in "Play". */
+@Composable
+internal fun PersonalityRow(vm: AppViewModel) {
+    val e = vm.engine
+    if (e.kind != io.github.patrickric.scidpocket.EngineKind.Rodent) return
+    androidx.compose.runtime.LaunchedEffect(e.kind) { e.loadEngineInfo() }
+    e.optionsVersion      // read: drawn again after a change
+    val o = e.personalityOption ?: return
+    val none = stringResource(R.string.engine_personality_none)
+    ChoiceRow(stringResource(R.string.engine_personality), o.choices.map { it to if (it == o.default) none else it }, e.optionValue(o)) { e.setOption(o, it) }
 }

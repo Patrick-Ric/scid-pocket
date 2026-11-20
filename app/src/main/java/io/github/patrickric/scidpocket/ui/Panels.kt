@@ -110,13 +110,26 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             val description = stringResource(R.string.engine_analysis)
             Switch(checked = e.analysing, onCheckedChange = { e.toggleAnalysis() }, enabled = !e.annotating)
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                // cut off on small screens: a long press shows the whole name (Patrick 17.11.)
-                val fullName = if (e.engineName.isEmpty()) description else e.engineName.removePrefix("Stockfish dev-").let { if (it != e.engineName) "Stockfish $it" else it }
-                Text(
-                    fullName,
-                    Modifier.combinedClickable(onClick = {}, onLongClick = { vm.message = UiMessage(R.string.plain_text, e.engineName.ifEmpty { description }) }),
-                    style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                // cut off on small screens: a long press shows the whole name (Patrick 17.11.);
+                // a tap chooses the engine (Stockfish or Rodent IV, Patrick 19.11.)
+                val fullName = if (e.engineName.isEmpty()) e.kind.label else e.engineName.removePrefix("Stockfish dev-").let { if (it != e.engineName) "Stockfish $it" else it }
+                var chooseEngine by remember { mutableStateOf(false) }
+                Box {
+                    Text(
+                        "$fullName ▾",
+                        Modifier.combinedClickable(
+                            onClick = { if (e.play != null || e.annotating) vm.message = UiMessage(R.string.engine_choose_busy) else chooseEngine = true },
+                            onLongClick = { vm.message = UiMessage(R.string.plain_text, e.engineName.ifEmpty { e.kind.label + " – " + description }) },
+                        ),
+                        style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    DropdownMenu(expanded = chooseEngine, onDismissRequest = { chooseEngine = false }) {
+                        for (k in io.github.patrickric.scidpocket.EngineKind.entries) DropdownMenuItem(
+                            text = { Text((if (k == e.kind) "● " else "○ ") + k.label) },
+                            onClick = { chooseEngine = false; e.changeEngine(k) },
+                        )
+                    }
+                }
                 val info = e.info
                 val status = when {
                     e.error != null -> stringResource(R.string.engine_error, e.error ?: "")

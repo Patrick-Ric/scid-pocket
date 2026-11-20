@@ -1,7 +1,7 @@
 #!/bin/bash
-# Baut Stockfish 19 lite: fuer das Handy (arm64, als libstockfish.so in engines/src/main/jniLibs)
+# Baut Stockfish 19 lite und Rodent IV: fuer das Handy (arm64, als libstockfish.so in engines/src/main/jniLibs)
 # und fuer den PC (engines/build/host/stockfish, fuer die Tests des uci-Moduls).
-# Vorher: tools/fetch-engines.sh. Aufruf: tools/build-engines.sh [host|android|all]
+# Vorher: tools/fetch-engines.sh. Aufruf: tools/build-engines.sh [host|android|all|rodent]  (rodent = nur Rodent, PC und Handy)
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -25,4 +25,24 @@ if [ "$WHAT" = android ] || [ "$WHAT" = all ]; then
   cp $SRC/stockfish engines/src/main/jniLibs/arm64-v8a/libstockfish.so
   echo "Handy: engines/src/main/jniLibs/arm64-v8a/libstockfish.so ($(stat -c %s $SRC/stockfish) Bytes)"
   make -C $SRC clean > /dev/null
+fi
+
+# Rodent IV: ein Aufruf des Compilers (die Makefile ist fuer den Mac); Persoenlichkeiten als Assets.
+RSRC=engines/src/rodent/sources/src
+RFLAGS="-O3 -DNDEBUG -w -std=c++14 -fno-rtti -fno-exceptions"
+if [ "$WHAT" = host ] || [ "$WHAT" = all ] || [ "$WHAT" = rodent ]; then
+  mkdir -p engines/build/host
+  g++ $RFLAGS -pthread $RSRC/*.cpp -o engines/build/host/rodent -lm
+  rm -rf engines/build/host/rodent-home && mkdir -p engines/build/host/rodent-home
+  cp -r engines/src/rodent/personalities engines/build/host/rodent-home/
+  echo "PC: engines/build/host/rodent ($(stat -c %s engines/build/host/rodent) Bytes)"
+fi
+if [ "$WHAT" = android ] || [ "$WHAT" = all ] || [ "$WHAT" = rodent ]; then
+  T=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
+  # ANDROID: Ordner aus RODENT4HOME (Patch), kein wordexp; Mindest-API wie die App (24)
+  $T/aarch64-linux-android24-clang++ $RFLAGS -DANDROID -static-libstdc++ $RSRC/*.cpp -o engines/src/main/jniLibs/arm64-v8a/librodent.so -lm
+  $T/llvm-strip engines/src/main/jniLibs/arm64-v8a/librodent.so
+  rm -rf engines/src/main/assets/rodent && mkdir -p engines/src/main/assets/rodent
+  cp -r engines/src/rodent/personalities engines/src/main/assets/rodent/
+  echo "Handy: engines/src/main/jniLibs/arm64-v8a/librodent.so ($(stat -c %s engines/src/main/jniLibs/arm64-v8a/librodent.so) Bytes)"
 fi

@@ -276,8 +276,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val engine = EngineFeatures(
         this, prefs, viewModelScope,
-        System.getProperty("scidpocket.engine") ?: (app.applicationInfo.nativeLibraryDir + "/libstockfish.so"),
+        enginePath = { k ->
+            System.getProperty("scidpocket.${if (k == EngineKind.Stockfish) "engine" else k.id}")
+                ?: (app.applicationInfo.nativeLibraryDir + "/" + k.lib)
+        },
+        engineEnv = { k -> if (k == EngineKind.Rodent) mapOf("RODENT4HOME" to rodentHome().path + "/") else emptyMap() },
     )
+
+    /**
+     * Folder with the personalities of Rodent IV (the engine reads them as files): unpacked from the
+     * assets once for each version of the app (System property in the tests on the PC).
+     */
+    private fun rodentHome(): File {
+        System.getProperty("scidpocket.rodentHome")?.let { return File(it) }
+        val app = getApplication<Application>()
+        val dir = File(app.filesDir, "rodent")
+        val stamp = File(dir, "version")
+        val version = BuildConfig.VERSION_CODE.toString() + "/" + app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
+        if (stamp.isFile && stamp.readText() == version) return dir
+        val pers = File(dir, "personalities").apply { deleteRecursively(); mkdirs() }
+        for (name in app.assets.list("rodent/personalities").orEmpty())
+            app.assets.open("rodent/personalities/$name").use { inp -> File(pers, name).outputStream().use { inp.copyTo(it) } }
+        stamp.writeText(version)
+        return dir
+    }
     var dialog: Dialog? by mutableStateOf(null)
 
     // ------------------------------------------------------------------ current game

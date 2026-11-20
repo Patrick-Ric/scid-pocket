@@ -58,7 +58,12 @@ class SearchRequest(
  * of a replaced search are never handed out, so the user of this class cannot see results that
  * belong to an older position.
  */
-class UciEngine(private val command: List<String>, private val workDir: File? = null) {
+class UciEngine(
+    private val command: List<String>,
+    private val workDir: File? = null,
+    /** Extra environment variables for the engine process (Rodent IV: RODENT4HOME). */
+    private val env: Map<String, String> = emptyMap(),
+) {
 
     var name: String = ""
         private set
@@ -97,6 +102,7 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
     fun start(timeoutMs: Long = 10000) {
         val pb = ProcessBuilder(command).redirectErrorStream(true)
         if (workDir != null) pb.directory(workDir)
+        if (env.isNotEmpty()) pb.environment().putAll(env)
         val p = pb.start()
         synchronized(lock) {
             process = p
@@ -196,6 +202,21 @@ class UciEngine(private val command: List<String>, private val workDir: File? = 
             setOptions[k] = v
         }
         pendingOptions.clear()
+        if (clearHashPending) { clearHashPending = false; sendLocked("ucinewgame") }
+    }
+
+    private var clearHashPending = false
+
+    /**
+     * Empties the engine's hash table before the next search (UCI "ucinewgame"), never in the middle
+     * of one. Needed after an option that changes the evaluation: Rodent IV kept the scores of
+     * the personality Tal in its table after going back to none (PC, 20.11.2026).
+     */
+    fun clearHash() {
+        synchronized(lock) {
+            clearHashPending = true
+            if (running == null) flushOptions()
+        }
     }
 
     private fun startPending() {

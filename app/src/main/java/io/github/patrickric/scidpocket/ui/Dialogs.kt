@@ -468,12 +468,24 @@ private fun PlayDialog(vm: AppViewModel) {
                     Text(stringResource(R.string.seconds_per_move, perMove))
                     Slider(perMove, { perMove = (it * 2).toInt() / 2f }, valueRange = 0.5f..30f)
                 }
+                // engine and its personality (Rodent IV: Tal, Morphy …), the same stored values as in the settings
+                val e = vm.engine
+                Text(stringResource(R.string.engine_choose), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (k in io.github.patrickric.scidpocket.EngineKind.entries)
+                        FilterChip(selected = e.kind == k, onClick = { e.changeEngine(k) }, label = { Text(k.label) })
+                }
+                PersonalityRow(vm)
+                androidx.compose.runtime.LaunchedEffect(e.kind) { e.loadEngineInfo() }
+                // Elo range of the engine (Stockfish 1320-3190, Rodent IV 800-2800)
+                val range = e.eloRange ?: if (e.kind == io.github.patrickric.scidpocket.EngineKind.Rodent) 800..2800 else 1320..3190
+                val shownElo = elo.coerceIn(range.first.toFloat(), range.last.toFloat())
                 Text(stringResource(R.string.play_strength), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = !limit, onClick = { limit = false }, label = { Text(stringResource(R.string.play_full)) })
-                    FilterChip(selected = limit, onClick = { limit = true }, label = { Text(stringResource(R.string.play_elo, elo.toInt())) })
+                    FilterChip(selected = limit, onClick = { limit = true }, label = { Text(stringResource(R.string.play_elo, shownElo.toInt())) })
                 }
-                if (limit) Slider(elo, { elo = (it / 10).toInt() * 10f }, valueRange = 1320f..3190f)
+                if (limit) Slider(shownElo, { elo = (it / 10).toInt() * 10f }, valueRange = range.first.toFloat()..range.last.toFloat())
                 Row(Modifier.fillMaxWidth().clickable { useBook = !useBook }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.Checkbox(checked = useBook, onCheckedChange = null)
                     Text(stringResource(R.string.play_use_book, vm.books.label(vm.books.selected)), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
@@ -497,7 +509,7 @@ private fun PlayDialog(vm: AppViewModel) {
                         baseMs = if (clock) minutes.toLong() * 60_000 else 0,
                         incMs = if (clock) increment.toLong() * 1000 else 0,
                         moveTimeMs = if (clock) 0 else (perMove * 1000).toLong(),
-                        elo = if (limit) elo.toInt() else 0,
+                        elo = if (limit) elo.toInt().coerceIn(vm.engine.eloRange ?: 0..9999) else 0,
                         useBook = useBook,
                         ponder = ponder,
                         engineBaseMs = if (clock && ownEngineTime) engineMinutes.toLong() * 60_000 else -1,

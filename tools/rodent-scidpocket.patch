@@ -1,0 +1,39 @@
+diff --git a/personalities/basic.ini b/personalities/basic.ini
+index d593726..bbbcbdc 100755
+--- a/personalities/basic.ini
++++ b/personalities/basic.ini
+@@ -28,7 +28,7 @@ Amanda=amanda.txt
+ Ampere=ampere.txt
+ Anand=anand.txt
+ Anderssen=anderssen.txt
+-Bosboom.txt=bosboom.txt
++Bosboom=bosboom.txt
+ Botvinnik=botvinnik.txt
+ Classicist=classicist.txt
+ Cloe=cloe.txt
+@@ -86,7 +86,7 @@ PERSONALITY_SET=famous
+ Alekhine=alekhine.txt
+ Anand=anand.txt
+ Anderssen=anderssen.txt
+-Bosboom.txt=bosboom.txt
++Bosboom=bosboom.txt
+ Botvinnik=botvinnik.txt
+ Fischer=fischer.txt
+ Karpov=karpov.txt
+diff --git a/sources/src/rodenthome.cpp b/sources/src/rodenthome.cpp
+index 058cdaa..48140fb 100755
+--- a/sources/src/rodenthome.cpp
++++ b/sources/src/rodenthome.cpp
+@@ -180,6 +180,12 @@ void SetRodentHomeDir() {
+ #elif defined (ANDROID)
+     RodentHomeDirWStr = L"";
+ 
++    // ScidPocket: the app unpacks the personalities into its own folder and names it here
++    if (getenv("RODENT4HOME") != NULL) {
++        std::wstring envHome = CStr2WStr(getenv("RODENT4HOME"));
++        PathEndSlash(envHome);
++        CheckRodentHome(envHome);
++    }
+     CheckRodentHome(L"/sdcard/Rodent4/");
+     CheckRodentHome(L"/sdcard/Android/data/ccc.chess.engines/files/");
+ 

@@ -40,6 +40,15 @@ enum class ArrowMode { Off, Relative, Absolute }
 enum class ArrowLabel { Difference, Rank, Absolute, Off }
 
 /** An engine arrow on the board. [color] is 0xRRGGBB, [label] may be empty. */
+/**
+ * The engines that come with the app (Patrick 19.11.: Rodent IV as second engine, for its
+ * personalities such as Tal or Morphy). [lib] is the program in the native library folder.
+ */
+enum class EngineKind(val id: String, val label: String, val lib: String) {
+    Stockfish("stockfish", "Stockfish", "libstockfish.so"),
+    Rodent("rodent", "Rodent IV", "librodent.so"),
+}
+
 class EngineArrow(val from: Int, val to: Int, val color: Int, val label: String, val rank: Int)
 
 /** One line of the engine for the list below the board. */
@@ -74,7 +83,10 @@ class EngineFeatures(
     private val vm: AppViewModel,
     private val prefs: SharedPreferences,
     private val scope: CoroutineScope,
-    private val enginePath: String,
+    /** Program of an engine (the native library, or a PC program in the tests). */
+    private val enginePath: (EngineKind) -> String,
+    /** Extra environment of an engine process (Rodent IV: folder with its personalities). */
+    private val engineEnv: (EngineKind) -> Map<String, String> = { emptyMap() },
 ) {
     private val main = Handler(Looper.getMainLooper())
     private var engine: UciEngine? = null
@@ -82,6 +94,41 @@ class EngineFeatures(
 
     var engineName by mutableStateOf("")
         private set
+
+    /** The engine in use for analysis, games and annotation; one stored value ("engine"). */
+    var kind by mutableStateOf(EngineKind.entries.firstOrNull { it.id == prefs.getString("engine", null) } ?: EngineKind.Stockfish)
+        private set
+
+    /**
+     * Changes the engine: the old process ends, a running analysis goes on with the new one.
+     * Not during a game or an annotation (the dialogs offer the choice only before they start).
+     */
+    fun changeEngine(k: EngineKind) {
+        if (k == kind || play != null || annotating) return
+        val was = analysing
+        if (was) { analysing = false; clearResult() }
+        shutdown()
+        kind = k
+        prefs.edit().putString("engine", k.id).apply()
+        engineName = ""
+        options = emptyList()
+        rawOptions = emptyMap()
+        error = null
+        optionsVersion++
+        if (was) toggleAnalysis()
+    }
+
+    /** All options of the running engine, also those the app sets itself (UCI_Elo range, Personality). */
+    private var rawOptions: Map<String, UciOption> by mutableStateOf(emptyMap())
+
+    /** Range of UCI_Elo of the engine (Stockfish 1320-3190, Rodent IV 800-2800); null = unknown yet. */
+    val eloRange: IntRange? get() = rawOptions["UCI_Elo"]?.let { o -> if (o.min != null && o.max != null) o.min!!.toInt()..o.max!!.toInt() else null }
+
+    /** The personalities of Rodent IV (UCI option "Personality"; "---" = none), empty for other engines. */
+    val personalityOption: UciOption? get() = options.firstOrNull { it.name == "Personality" && it.type == "combo" }
+
+    /** Stored values of an engine's options: "uci.Hash" for Stockfish (as before 20.11.), "uci.rodent.Hash" … */
+    private fun key(name: String) = if (kind == EngineKind.Stockfish) "uci.$name" else "uci.${kind.id}.$name"
     var options: List<UciOption> by mutableStateOf(emptyList())
         private set
 
@@ -178,7 +225,7 @@ class EngineFeatures(
     fun cycleArrowLabel() = changeArrowLabel(ArrowLabel.entries[(arrowLabel.ordinal + 1) % ArrowLabel.entries.size])
 
     /** Value of a UCI option as set by the user, or the engine's default. */
-    fun optionValue(o: UciOption): String = prefs.getString("uci." + o.name, null) ?: defaultFor(o)
+    fun optionValue(o: UciOption): String = prefs.getString(key(o.name), null) ?: defaultFor(o)
 
     private fun defaultFor(o: UciOption): String = when (o.name) {
         // Half of the cores, at most 4; 64 MB hash (ARCHITEKTUR.md 4.3).
@@ -203,9 +250,11 @@ class EngineFeatures(
     fun setOption(o: UciOption, value0: String) {
         val value = if (o.name == "Hash") (value0.toLongOrNull() ?: 64L).coerceIn(1, maxHashMb).toString() else value0
         val e = prefs.edit()
-        if (value == o.default && o.name != "Threads" && o.name != "Hash") e.remove("uci." + o.name) else e.putString("uci." + o.name, value)
+        if (value == o.default && o.name != "Threads" && o.name != "Hash") e.remove(key(o.name)) else e.putString(key(o.name), value)
         e.apply()
         engine?.setOption(o.name, value)
+        // a new personality evaluates differently: no old scores from the hash table
+        if (o.name == "Personality") engine?.clearHash()
         optionsVersion++
         restartAnalysis()
     }
@@ -214,15 +263,19 @@ class EngineFeatures(
         private set
 
     /** Options the app sets itself; they are not offered in the options dialog. */
-    private val hiddenOptions = setOf("SyzygyPath", "MultiPV", "UCI_Chess960", "Ponder", "UCI_ShowWDL", "Debug Log File", "EvalFile", "NumaPolicy", "nodestime", "UCI_LimitStrength", "UCI_Elo", "Clear Hash")
+    private val hiddenOptions = setOf("SyzygyPath", "MultiPV", "UCI_Chess960", "Ponder", "UCI_ShowWDL", "Debug Log File", "EvalFile", "NumaPolicy", "nodestime", "UCI_LimitStrength", "UCI_Elo", "Clear Hash",
+        // Rodent IV: the app brings no Rodent books (they would add 36 MB), the log and the file name of
+        // a personality are not for the user (the personality is chosen by name)
+        "UseBook", "VerboseBook", "LogFile", "PersonalityFile", "GuideBookFile", "MainBookFile", "BookFilter")
 
     // ------------------------------------------------------------------ engine process
 
     private fun ensureEngine(): UciEngine? {
         engine?.let { if (it.isAlive) return it }
         return try {
-            val e = UciEngine(listOf(enginePath))
+            val e = UciEngine(listOf(enginePath(kind)), env = engineEnv(kind))
             e.start()
+            rawOptions = LinkedHashMap(e.options)
             e.onDied = { main.post { if (engine === e) { engine = null; error = "engine stopped"; analysing = false; info = null; rebuild() } } }
             engine = e
             engineName = e.name
@@ -232,14 +285,17 @@ class EngineFeatures(
             if (e.options.keys.any { it.equals("SyzygyPath", ignoreCase = true) } && syzygyPath.isNotEmpty() && syzygyPath != "-") e.setOption("SyzygyPath", syzygyPath)
             for (o in e.options.values) {
                 if (o.name in hiddenOptions) continue
-                var v = prefs.getString("uci." + o.name, null) ?: if (o.name == "Threads" || o.name == "Hash") defaultFor(o) else null
+                var v = prefs.getString(key(o.name), null) ?: if (o.name == "Threads" || o.name == "Hash") defaultFor(o) else null
                 if (o.name == "Hash" && v != null) v = (v.toLongOrNull() ?: 64L).coerceIn(1, maxHashMb).toString()
                 if (v != null) e.setOption(o.name, v)
             }
+            // Rodent IV starts with UCI_LimitStrength on (Elo 2800): analysis always at full strength
+            if (e.options.containsKey("UCI_LimitStrength")) e.setOption("UCI_LimitStrength", "false")
+            if (e.options.containsKey("UseBook")) e.setOption("UseBook", "false")
             error = null
             e
         } catch (ex: Exception) {
-            Log.w(TAG, "engine start $enginePath", ex)
+            Log.w(TAG, "engine start ${enginePath(kind)}", ex)
             error = ex.message ?: ex.toString()
             null
         }
@@ -479,6 +535,8 @@ class EngineFeatures(
     }
 
     fun stopPlay() {
+        // after a game with less strength the analysis is at full strength again
+        if (play?.elo?.let { it > 0 } == true) engine?.setOption("UCI_LimitStrength", "false")
         play = null
         thinking = false
         pondering = false

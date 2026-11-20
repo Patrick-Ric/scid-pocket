@@ -133,6 +133,10 @@
     <string name="panel_games">Partien</string>
     <string name="panel_graph">Graph</string>
     <string name="panel_pgn">PGN</string>
+    <string name="engine_choose">Engine</string>
+    <string name="engine_personality">Persönlichkeit</string>
+    <string name="engine_personality_none">keine (Rodent selbst)</string>
+    <string name="engine_choose_busy">Die Engine lässt sich nach der Partie bzw. der Analyse wechseln.</string>
     <string name="engine_analysis">Engine-Analyse</string>
     <string name="engine_off">aus – Schalter oder ⚙ tippen</string>
     <string name="engine_starting">startet …</string>

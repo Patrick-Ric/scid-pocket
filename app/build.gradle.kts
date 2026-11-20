@@ -58,6 +58,8 @@ android {
                 System.getProperty("scidpocket.online")?.let { v -> it.systemProperty("scidpocket.online", v) }
                 it.systemProperty("scidpocket.books", rootProject.file("build/extra-assets/books").absolutePath)
                 it.systemProperty("scidpocket.engine", rootProject.file("engines/build/host/stockfish").absolutePath)
+                it.systemProperty("scidpocket.rodent", rootProject.file("engines/build/host/rodent").absolutePath)
+                it.systemProperty("scidpocket.rodentHome", rootProject.file("engines/build/host/rodent-home").absolutePath)
                 it.maxHeapSize = "2g"
             }
         }

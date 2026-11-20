@@ -1,0 +1,60 @@
+package io.github.patrickric.scidpocket.uci
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * Rodent IV, the second engine (PC build from tools/build-engines.sh rodent). It finds its
+ * personalities through RODENT4HOME, as the app starts it on the phone. Skipped if it is not there.
+ */
+class RodentTest {
+    private val binary = File("../engines/build/host/rodent")
+    private val home = File("../engines/build/host/rodent-home")
+
+    private fun engine(): UciEngine {
+        assumeTrue("no host Rodent, run tools/build-engines.sh rodent", binary.canExecute() && File(home, "personalities/basic.ini").isFile)
+        return UciEngine(listOf(binary.absolutePath), env = mapOf("RODENT4HOME" to home.absolutePath + "/")).also { it.start() }
+    }
+
+    private fun scoreOf(e: UciEngine, fen: String): Int {
+        val done = CountDownLatch(1)
+        var last: SearchInfo? = null
+        e.search(SearchRequest(1, "fen $fen", "depth 6", multiPv = 1, onDone = { _, info -> last = info; done.countDown() }))
+        assertTrue(done.await(20, TimeUnit.SECONDS))
+        return last!!.best!!.cp!!
+    }
+
+    @Test fun personalitiesAndStrength() {
+        val e = engine()
+        try {
+            assertTrue(e.name, e.name.startsWith("Rodent IV"))
+            val p = e.options["Personality"]!!
+            assertEquals("combo", p.type)
+            assertEquals("---", p.default)
+            // the names from basic.ini, Bosboom without ".txt" (tools/rodent-scidpocket.patch)
+            assertTrue(p.choices.containsAll(listOf("Tal", "Morphy", "Karpov", "Bosboom")))
+            val elo = e.options["UCI_Elo"]!!
+            assertEquals(800L, elo.min)
+            assertEquals(2800L, elo.max)
+
+            // a personality changes the evaluation: Tal values attack and material differently
+            val fen = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+            e.setOption("UCI_LimitStrength", "false")
+            val plain = scoreOf(e, fen)
+            e.setOption("Personality", "Tal")
+            e.clearHash()
+            val tal = scoreOf(e, fen)
+            assertNotEquals("Tal evaluates like plain Rodent", plain, tal)
+            // "---" (none) brings back Rodent's own values
+            e.setOption("Personality", "---")
+            e.clearHash()
+            assertEquals(plain, scoreOf(e, fen))
+        } finally { e.quit() }
+    }
+}

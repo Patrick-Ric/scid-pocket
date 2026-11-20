@@ -134,6 +134,10 @@
     <string name="panel_games">Games</string>
     <string name="panel_graph">Graph</string>
     <string name="panel_pgn">PGN</string>
+    <string name="engine_choose">Engine</string>
+    <string name="engine_personality">Personality</string>
+    <string name="engine_personality_none">none (Rodent itself)</string>
+    <string name="engine_choose_busy">The engine can be changed after the game or the annotation.</string>
     <string name="engine_analysis">Engine analysis</string>
     <string name="engine_off">off – tap the switch or ⚙</string>
     <string name="engine_starting">starting …</string>
