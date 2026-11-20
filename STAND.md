@@ -546,8 +546,10 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   mit 12 Partien (laufende mit *), danach bietet ⋮ auch „in die offene Datenbank übernehmen“.
   Behoben: Ergebnis klebte an der Wertung („2704“+„1“ = „27041“) -> Ergebnis/Uhr rechtsbündig.
   Test `BroadcastClientTest` mit echten Antworten vom 20.11. (src/test/resources/broadcast).
-  Offen/nicht geprüft: „Ganzes Turnier“ speichern, ältere Turniere nachladen, Rundenwahl ▾, Verhalten
-  ohne Netz; Basisname mit Unterstrichen (Dateiname).
+  Danach auf dem Gerät: Rundenwahl ▾ (13 Runden mit Datum, Wechsel auf Game 1 | Blitz), „Ganzes Turnier als
+  neue Datenbank“ -> 169 Partien (API-Gegenprobe: 169), „Mehr laden“ hängt die nächste Seite älterer Turniere
+  an (Reihenfolge wie die API: Seite 2 reicht bis 06/2024). Noch offen: Verhalten ohne Netz; Basisname mit
+  Unterstrichen (Dateiname).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

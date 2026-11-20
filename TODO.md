@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 18:25. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-11-20 18:35. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -10,11 +10,11 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - Buch-Bereich: Eintrag „Rodent (Persönlichkeit)“
 - PGN-Bereich: Varianten farbig; Figurenbuchstaben je Sprache (de: K D T L S) überall in der Anzeige
 - UciEngine: Zustellsperre, wackelnder Test korrigiert
-- Lichess Broadcast in main: Liste, Runde, live am Brett, Runde speichern – auf dem G30 geprüft
+- Lichess Broadcast in main: Liste, Runde, Rundenwahl, live am Brett, Runde/ganzes Turnier speichern,
+  ältere Turniere nachladen – auf dem G30 geprüft
 
 ## Offen
-- Broadcast: „Ganzes Turnier“ speichern, ältere Turniere nachladen, Rundenwahl ▾, ohne Netz prüfen;
-  Basisname ohne Unterstriche?
+- Broadcast: Verhalten ohne Netz prüfen; Basisname ohne Unterstriche?
 - Texel als dritte Engine (7,6 MB) – Patrick entscheidet
 - Mitgelieferte Datenbank mit Uhrzeiten – Patrick entscheidet
 - App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“)
@@ -24,4 +24,5 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - GitHub/Push: nur auf Patricks ausdrücklichen Wunsch (kein Remote eingerichtet)
 
 ## Nächster Schritt
-Broadcast-Reste auf dem G30 prüfen: „Ganzes Turnier“ speichern, ältere Turniere nachladen, Rundenwahl.
+Broadcast ohne Netz prüfen (gnirehtet kurz aus) und Basisnamen lesbar machen; danach PLAN.md Punkt 4
+(App-Symbol, README) oder was Patrick als Nächstes wählt.
