@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (Lichess Masters + Games im Baum; Games wartet auf Patricks Schlüssel).
+Letzte Änderung: 2026-11-20 abends (Lichess Masters + Games im Baum, mitgelieferte Explorer-Stellungen).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -580,6 +580,18 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Schlüsselfeld lesbar (Patrick: Tippfehler sehen). Elo-Filter als Doppel-Schieberegler wie in Scid vs PC
   (cloud.tcl ::cloud::sliderDraw: Regler = GRENZEN 0,1000,1200…2200,2500,∞, mind. eine Gruppe, Text „1800-2000“/
   „2000+“), Grenzzahlen in zwei versetzten Reihen (eine Reihe überlappte). Auf 2000+ zurückgestellt.
+
+- **20.11. abends mitgelieferte Explorer-Stellungen (Patrick: dieselben ~210 Stellungen wie bei der Cloud-DB auch
+  für die anderen Online-Datenbanken), auf dem G30 geprüft:** `tools/prefill-explorer.py` holt für die 215
+  Stellungen aus cloud.dat Lichess Masters (ohne Schlüssel) und – nur mit `LICHESS_TOKEN` in der Umgebung –
+  Lichess Games mit dem Standardfilter; schreibt app/src/main/assets/books/explorer.dat (Format wie
+  `MastersExplorer.encode`, 215 Masters-Einträge, 243 KB). Lichess Eval hatte das schon (cloud-lichess.dat).
+  App liest die Datei als Grundstock, eigener Cache hat Vorrang und zählt allein. Gerät mit ausgeschalteter
+  Server-Abfrage: 1.c4 aus der Datei (206.316 Partien), 1.c4 a5 -> Hinweis „nicht im Zwischenspeicher“;
+  Abfrage wieder an (wie vorher). Games-Teil fehlt noch: Patrick startet am PC
+  `LICHESS_TOKEN=lip_… tools/prefill-explorer.py` (Patricks Schlüssel liegt nur im Handy, wird nicht ausgelesen).
+  Nebenbei: ScreenshotTest.playWithOwnEngineTime wackelte (prüfte die Nutzeruhr vor ihrem ersten 100-ms-Takt) –
+  wartet jetzt 400 ms; der Commit c8954f0 war versehentlich bei roter Testreihe erfolgt, c64f9ea behebt es.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

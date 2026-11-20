@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 19:55. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-11-20 20:05. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -30,9 +30,9 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - GitHub/Push: nur auf Patricks ausdrücklichen Wunsch (kein Remote eingerichtet)
 
 - Lichess Games liefert keine Spitzenpartien (topGames leer, auch mit Schlüssel) – nur Masters zeigt welche
-- Die ~210 vorgespeicherten Stellungen (cloud.dat) auch für Masters und Games mitliefern (Patrick 20.11.)
+- Vorgespeicherte Stellungen für Lichess Games: Patrick startet am PC `LICHESS_TOKEN=lip_… tools/prefill-explorer.py`
+  (Masters ist ohne Schlüssel schon dabei)
 - Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (3-4 frei wählbar) – nach Lichess Games
 
 ## Nächster Schritt
-Vorgespeicherte Stellungen für Masters (ohne Schlüssel) und Games (braucht einen Schlüssel am PC); danach
-mehrere Bereiche gleichzeitig auf großen Geräten/Tablets.
+Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (frei wählbar, z. B. Brett, Engine, Graph, Baum).

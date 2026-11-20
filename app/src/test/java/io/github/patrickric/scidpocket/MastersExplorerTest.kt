@@ -46,9 +46,15 @@ class MastersExplorerTest {
         val fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
         val a = kotlinx.coroutines.runBlocking { x.lookup(ExplorerSource.Games, fen, online = true) }
         assertEquals(ExplorerProblem.NeedsToken, a.problem)
-        // Masters offline and not cached: missing, not a token problem
-        val b = kotlinx.coroutines.runBlocking { x.lookup(ExplorerSource.Masters, fen, online = false) }
+        // Masters offline and not cached (a position no one plays): missing, not a token problem
+        val odd = "rnbqkbnr/pppppppp/8/8/8/P6P/1PPPPPP1/RNBQKBNR b KQkq - 0 2"
+        val b = kotlinx.coroutines.runBlocking { x.lookup(ExplorerSource.Masters, odd, online = false) }
         assertEquals(ExplorerProblem.Missing, b.problem)
+        // the start position comes with the app (assets/books/explorer.dat, tools/prefill-explorer.py): also offline
+        val c = kotlinx.coroutines.runBlocking { x.lookup(ExplorerSource.Masters, fen, online = false) }
+        assertEquals(null, c.problem)
+        assertEquals(listOf("e4", "d4"), c.result!!.tree.moves.take(2).map { it.san })
+        assertEquals("the bundled positions are not counted as own cache", 0, x.cacheCount)
         // filter: a group never becomes empty
         x.changeFilter(emptySet(), setOf(2000))
         assertEquals(MastersExplorer.DEFAULT_SPEEDS, x.speeds)

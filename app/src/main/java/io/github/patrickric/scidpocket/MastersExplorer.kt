@@ -58,13 +58,19 @@ class ExplorerAnswer(val result: MastersResult?, val problem: ExplorerProblem?)
  * of [CACHE_SIZE] positions; Games with the filter in the key, so that changing the filter loses nothing.
  * Without the switch "ask the server" of the cloud only the cache is used.
  */
-class MastersExplorer(context: Context, private val prefs: SharedPreferences, private val scope: CoroutineScope) {
+class MastersExplorer(private val context: Context, private val prefs: SharedPreferences, private val scope: CoroutineScope) {
     private val file = File(context.filesDir, "masters-cache.txt")
+    /**
+     * The ~215 positions of Scid vs PC's cloud.dat, fetched by tools/prefill-explorer.py (assets/books/explorer.dat;
+     * Patrick 20.11.: the same positions as for chessdb.cn and Lichess Eval). Never written; the own cache wins.
+     */
+    private val bundled = HashMap<String, String>()
     /** key -> (time in s, compact entry); oldest first. Masters: FEN without counters; Games: "G:filter:" + FEN */
     private val cache = LinkedHashMap<String, Pair<Long, String>>(256, 0.75f, true)
     private var loaded = false
     private var saveJob: Job? = null
 
+    /** Positions in the own cache (without the ones that come with the app, as the cloud counts them). */
     val cacheCount: Int get() { load(); return cache.size }
 
     /** Personal access token of Lichess ("lip_…"); "" = none. The user enters it in the token dialog. */
@@ -96,8 +102,8 @@ class MastersExplorer(context: Context, private val prefs: SharedPreferences, pr
     suspend fun lookup(source: ExplorerSource, fen: String, online: Boolean): ExplorerAnswer = withContext(Dispatchers.IO) {
         load()
         val key = if (source == ExplorerSource.Masters) key(fen) else "G:$filterKey:" + key(fen)
-        val hit = synchronized(cache) { cache[key] }
-        if (hit != null) return@withContext ExplorerAnswer(decode(fen, hit.second), null)
+        val hit = synchronized(cache) { cache[key]?.second } ?: bundled[key]
+        if (hit != null) return@withContext ExplorerAnswer(decode(fen, hit), null)
         if (source == ExplorerSource.Games && token.isEmpty()) return@withContext ExplorerAnswer(null, ExplorerProblem.NeedsToken)
         if (!online) return@withContext ExplorerAnswer(null, ExplorerProblem.Missing)
         val f = URLEncoder.encode(fen, "UTF-8")
@@ -128,6 +134,14 @@ class MastersExplorer(context: Context, private val prefs: SharedPreferences, pr
     private fun load() {
         if (loaded) return
         loaded = true
+        try {
+            val text = System.getProperty("scidpocket.explorer")?.let { File(it).readText() }
+                ?: context.assets.open("books/explorer.dat").use { it.readBytes().toString(Charsets.UTF_8) }
+            for (line in text.lineSequence()) {
+                val f = line.split('\t')
+                if (f.size == 3) bundled[f[0]] = f[2]
+            }
+        } catch (e: Exception) { Log.i(TAG, "no explorer.dat: $e") }
         if (!file.exists()) return
         try {
             synchronized(cache) {
