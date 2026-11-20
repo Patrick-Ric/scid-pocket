@@ -622,6 +622,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `MastersExplorerTest.shortNumbers`. Auf dem Gerät NICHT geprüft (Patrick benutzte das Handy; Stand gesichert
   bei 90 % des Nutzungsvolumens).
 
+- **20.11. spät mitgelieferte Basis „Spitzenturniere 2025/26“ (Patrick einverstanden):** `tools/make-lichess-top.sh`
+  lädt /api/broadcast/<id>.pgn der 10 Lichess-Turniere (Grand Swiss 2025 Open/Frauen, Tata Steel 2026 Masters/
+  Challengers, Candidates 2026 Open/Frauen, Norway Chess 2026 Open/Frauen, Sinquefield Cup 2026, GCT Finals 2026)
+  und importiert sie mit tools/hosttest.sh nach build/extra-assets/bases/TopTournaments.s?4: 1.400 Partien,
+  6,4 MB PGN -> sg4 4,9 MB; APK 17,3 MB. Name in der Datenbankliste „Spitzenturniere 2025/26“ (bundled_top).
+  Volle Testreihe grün; auf dem Gerät prüft Patrick selbst (bat darum).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
