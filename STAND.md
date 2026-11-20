@@ -4,7 +4,7 @@ Letzte Änderung: 2026-11-20 abends (Lichess Masters + Games im Baum, mitgeliefe
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
-> Einträge ab „17.11.“ bis „19.11. spät“), PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
+> Einträge ab „20.11.“), TODO.md, PLAN.md und ENTSCHEIDUNGEN.md E24/E25. Mach mit „Als Nächstes“
 > weiter, selbstständig, ohne nach jedem Teilschritt zu fragen. Regeln: Einstellungen-Bildschirm zeigt
 > ALLE Optionen (an Ort und Stelle zusätzlich, ein gespeicherter Wert); Symbole statt Wörter auf Knöpfen
 > (Name per langem Druck, wegen 20 Sprachen); vor Behauptungen im Code nachsehen; jeden geänderten
@@ -12,7 +12,7 @@ Letzte Änderung: 2026-11-20 abends (Lichess Masters + Games im Baum, mitgeliefe
 > auf dem Moto G30 auslösen (adb ZT3226NHSC, tools/phone.sh, FLIP=1 bei gedrehtem Brett; NICHT fragen, ob das
 > Handy frei ist, sondern selbst per adb nachsehen; den Bildschirm nie selbst ausschalten, er ist PIN-gesperrt); Internet am Handy
 > über gnirehtet; `./gradlew assembleFast testDebugUnitTest :chess:test` muss grün sein; regelmäßig
-> committen und tools/backup.sh; STAND.md aktuell halten.
+> committen (nur bei grüner Testreihe) und tools/backup.sh; STAND.md und TODO.md aktuell halten.
 
 Sicherung: `tools/backup.sh` schreibt Git-Bündel und Archiv nach `/home/pg/Projekte/schach-android-backup/`.
 **Neuer Rechner / leeres build/:** zuerst `tools/make-puzzles.sh` (Aufgaben, Bücher, cloud.dat, ruft auch
@@ -618,25 +618,28 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn`): aus 52 Partien werden 57. Nur mit dem Kern
   (hosttest) gesehen, NICHT in der GUI nachgewiesen. Der eigene Kotlin-Leser liest sie richtig.
 
-### Als Nächstes (Stand 20.11.2026 – Übergabe)
-Stand: alles committet, volle Testreihe grün, Backup 20.11. nachmittags.
-Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk` (Kopie von app-fast.apk, 12,7 MB, Debug-Schlüssel) –
+### Als Nächstes (Stand 20.11.2026 abends – Übergabe an neuen Chat)
+Stand: alles committet auf `main` (kein Remote, kein Push), volle Testreihe grün, Backup 20.11. 20:59.
+Kurzliste erledigt/offen auch in TODO.md (bei jedem Schritt mitpflegen, nach jedem Schritt committen + Backup).
+Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk` (Kopie von app-fast.apk, ~16 MB, Debug-Schlüssel) –
 nach jedem Stand, den Patrick verschicken will, neu kopieren.
-1. (erledigt 20.11.: Rodent IV mit gekürzten Büchern und Buchtiefe, siehe Einträge oben.) Texel (7,6 MB)
-   evtl. als dritte Engine – Patrick entscheidet. Danach evtl. Maia-1 (lc0 + Netze).
-2. **Mitgelieferte Datenbank mit Uhrzeiten** (Vorschlag gemacht, Patrick hat noch nicht entschieden):
-   1-2.000 klassische Spitzenpartien aus Lichess-Übertragungen nur mit [%clk] (kein [%eval]), ~3-5 MB;
-   Quelle `/home/pg/Downloads/Schach/pgn/lichess_broadcasts.pgn` oder database.lichess.org; nur Partien mit
-   lückenlosen Uhrzeiten. Später größere Pakete zum Herunterladen (passt zum Broadcast-Bereich).
-   Testbasis mit Uhrzeiten: `/home/pg/Projekte/Total Chess lichess.si4` (auch /sdcard/Download auf dem G30).
-3. Weiter aus PLAN.md: App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“),
-   Aufgaben-Statistik/Serie/Sturm.
-4. Stellung aufbauen: Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1).
-5. Lichess Broadcast: seit 20.11. in main und auf dem Gerät geprüft (Rest siehe Eintrag 20.11. abends).
-6. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem Gerät
-   prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen.
+1. **Mehrere Bereiche gleichzeitig auf großen Handys/Tablets** (Patrick 20.11., nächster Schritt): statt Brett +
+   ein Bereich auch 3 oder 4 Bereiche auf dem Bildschirm, frei wählbar (z. B. Brett, Engine, Graph, Baum).
+   E25 (Brett oben, wischbare Bereiche, Schublade) gilt für kleine Handys weiter; das Querformat ist schon da
+   (Brett links, Rest rechts – GameScreen). Mit Patrick klären: ab welcher Breite automatisch, Wahl je Fenster,
+   Einstellung „Bereiche nebeneinander“. Testen: Querformat des G30 und ein Tablet-Emulator (Robolectric-
+   Bildschirmfotos mit Tablet-Größe).
+2. Texel als dritte Engine (7,6 MB) – Patrick entscheidet. Danach evtl. Maia-1 (lc0 + Netze).
+3. **Mitgelieferte Datenbank mit Uhrzeiten** (Vorschlag, Patrick hat noch nicht entschieden): 1-2.000 klassische
+   Spitzenpartien aus Lichess-Übertragungen nur mit [%clk], ~3-5 MB. Testbasis: `/home/pg/Projekte/Total Chess lichess.si4`.
+4. Weiter aus PLAN.md: App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“;
+   neue Texte gibt es nur de/en), Aufgaben-Statistik/Serie/Sturm.
+5. Stellung aufbauen: Zugnummer/50-Züge-Zähler. Broadcast ohne Netz prüfen (gnirehtet aus – mit Patrick).
+6. Kleinigkeiten: Tastatur-Taste „Suchen“ im Feld Ereignis prüfen; ältere Text-Knöpfe durch Symbole ersetzen.
 Hinweise: Aufgaben am Gerät nur ohne „Lösung ansehen“ testen (senkt Patricks Wertung). Graph-Kopf und Zeile
-unter dem Brett hat Patrick bewusst auf je EINE Zeile gebracht – keine zweite Zeile hinzufügen.
+unter dem Brett bewusst je EINE Zeile. Handy: nicht fragen, ob frei – per adb selbst nachsehen; Patrick benutzt
+es zwischendurch (dann nichts antippen). Lichess-Schlüssel steht in der App (prefs „lichessToken“) – nie auslesen.
+Auf dem Handy liegen drei Broadcast-Test-Basen (Total Chess Runde 13 / ganz, DSAM Runde 2).
 
 ## 0. ZWISCHENSTAND (hier weitermachen)
 
