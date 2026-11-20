@@ -40,3 +40,5 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 
 ## Nächster Schritt
 Mehrere Bereiche gleichzeitig auf großen Geräten/Tablets (frei wählbar, z. B. Brett, Engine, Graph, Baum).
+
+- **20.11. spät Basis „Spitzenturniere 2025/26“** (TopTournaments.s?4, tools/make-lichess-top.sh, 1.400 Partien mit [%clk]/[%eval]): gebaut, assembleFast ok, installiert; Testreihe und Geräteprüfung NICHT gelaufen (Nutzungslimit) – nächster Chat: Testreihe laufen lassen.

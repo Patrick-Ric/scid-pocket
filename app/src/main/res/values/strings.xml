@@ -541,4 +541,6 @@
     <string name="tree_games_short">%1$s games</string>
     <string name="explorer_prefill">Lichess Games: loading the positions that come with the app, %1$d to go (one every 2 seconds).</string>
     <string name="explorer_too_many">Lichess asks to slow down (too many requests). Try again in a minute.</string>
+    <string name="bundled_top">Top tournaments 2025/26</string>
+    <string name="bundled_top_info">Grand Swiss, Tata Steel, Candidates, Norway Chess, Sinquefield, GCT – 1,400 games with clock times and Lichess evaluations</string>
 </resources>

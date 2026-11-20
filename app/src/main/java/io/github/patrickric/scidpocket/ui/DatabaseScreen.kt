@@ -118,6 +118,7 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
                 val (label, info) = when (name) {
                     "WorldChampionships" -> stringResource(R.string.bundled_wcc) to stringResource(R.string.bundled_wcc_info)
                     "Candidates" -> stringResource(R.string.bundled_candidates) to stringResource(R.string.bundled_candidates_info)
+                    "TopTournaments" -> stringResource(R.string.bundled_top) to stringResource(R.string.bundled_top_info)
                     else -> name to ""
                 }
                 FileRow(if (name == "WorldChampionships") "🏆" else "♛", label, info, enabled = true) { vm.openBundledBase(name) }
@@ -340,6 +341,7 @@ fun baseLabel(path: String?): String {
     return when (name) {
         "WorldChampionships" -> stringResource(R.string.bundled_wcc)
         "Candidates" -> stringResource(R.string.bundled_candidates)
+        "TopTournaments" -> stringResource(R.string.bundled_top)
         else -> name
     }
 }

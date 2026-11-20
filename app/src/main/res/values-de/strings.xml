@@ -540,4 +540,6 @@
     <string name="tree_games_short">%1$s Partien</string>
     <string name="explorer_prefill">Lichess Games: die mitgelieferten Stellungen werden geladen, noch %1$d (eine je 2 Sekunden).</string>
     <string name="explorer_too_many">Lichess bremst gerade (zu viele Anfragen). In einer Minute geht es wieder.</string>
+    <string name="bundled_top">Spitzenturniere 2025/26</string>
+    <string name="bundled_top_info">Grand Swiss, Tata Steel, Candidates, Norway Chess, Sinquefield, GCT – 1.400 Partien mit Zeiten und Lichess-Bewertungen</string>
 </resources>
