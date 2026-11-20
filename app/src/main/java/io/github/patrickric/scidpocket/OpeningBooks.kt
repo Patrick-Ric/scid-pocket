@@ -30,7 +30,7 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
 
     var selected by mutableStateOf((prefs.getString("book", DEFAULT) ?: DEFAULT).let { b ->
         // books that no longer come with the app (Elo2400, Performance, varied until 16.11.)
-        if (!b.contains('/') && b !in BUNDLED) DEFAULT else b
+        if (!b.contains('/') && b !in BUNDLED && b != RODENT) DEFAULT else b
     })
         private set
     private val importDir = File(dir, "imported")
@@ -39,16 +39,24 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
         private set
     var movesFen by mutableStateOf("")
         private set
+    private var movesKey = ""
     var error: String? by mutableStateOf(null)
         private set
     private var job: Job? = null
 
-    /** Name shown to the user: the file name without ".bin". */
-    fun label(book: String) = File(book).name.removeSuffix(".bin")
+    /**
+     * The books of Rodent IV for its current personality (Patrick 20.11.: "in the book panel I see
+     * nothing of a Rodent book"): set by the view model; null while Rodent's files are not there.
+     */
+    var rodent: (() -> RodentBooks?)? = null
+
+    /** Name shown to the user: the file name without ".bin"; "Rodent (Tal)" for Rodent's books. */
+    fun label(book: String) = if (book == RODENT) rodent?.invoke()?.label ?: "Rodent" else File(book).name.removeSuffix(".bin")
 
     /** All books to choose from. [extraDirs]: e.g. the folder of the open base. */
     fun available(extraDirs: List<File?>): List<String> {
         val found = LinkedHashSet<String>(BUNDLED)
+        if (rodent?.invoke() != null) found.add(RODENT)
         @Suppress("DEPRECATION")
         val dirs = listOf(importDir, File(android.os.Environment.getExternalStorageDirectory(), "scid")) + extraDirs.filterNotNull()
         for (d in dirs) {
@@ -63,6 +71,20 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
         selected = book
         prefs.edit().putString("book", book).apply()
         movesFen = ""
+        movesKey = ""
+    }
+
+    /**
+     * Moves of [book] for [pos]. Rodent's books as Rodent itself looks them up: the guide book of the
+     * personality first, its main book only when the guide book has no move here.
+     */
+    private fun lookup(book: String, pos: Position): List<BookMove> {
+        if (book == RODENT) {
+            val r = rodent?.invoke() ?: return emptyList()
+            return r.guide?.takeIf { it.isFile && it.length() > 0 }?.let { PolyglotBook(it).moves(pos) }?.takeIf { it.isNotEmpty() }
+                ?: r.main?.takeIf { it.isFile && it.length() > 0 }?.let { PolyglotBook(it).moves(pos) } ?: emptyList()
+        }
+        return PolyglotBook(file(book)).moves(pos)
     }
 
     /** The file of [book]; a bundled book is copied out of the assets the first time. */
@@ -81,21 +103,25 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
 
     /** Looks up the moves for [pos] in the background (the first lookup of a bundled book copies it). */
     fun update(pos: Position) {
-        val fen = TextIO.toFEN(pos)
-        if (fen == movesFen) return
         val book = selected
+        // the Rodent book changes with the personality: its label is part of the key
+        val fen = TextIO.toFEN(pos)
+        val key = fen + "|" + book + "|" + (if (book == RODENT) label(book) else "")
+        if (key == movesKey) return
         val p = Position(pos)
         job?.cancel()
         job = scope.launch {
             try {
-                val list = withContext(Dispatchers.IO) { PolyglotBook(file(book)).moves(p) }
+                val list = withContext(Dispatchers.IO) { lookup(book, p) }
                 moves = list
                 movesFen = fen
+                movesKey = key
                 error = null
             } catch (e: Exception) {
                 Log.w("ScidPocket", "book $book", e)
                 moves = emptyList()
                 movesFen = fen
+                movesKey = key
                 error = e.message ?: e.toString()
             }
         }
@@ -124,10 +150,44 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
     }
 
     /** A book move for the engine when it plays (chosen by weight), or null. Runs on the calling thread. */
-    fun pick(pos: Position): Move? = try { PolyglotBook(file(selected)).pick(Position(pos)) } catch (e: Exception) { null }
+    fun pick(pos: Position): Move? = try {
+        val moves = lookup(selected, Position(pos)).filter { it.weight > 0 }
+        val total = moves.sumOf { it.weight }
+        if (total <= 0) null else {
+            var r = kotlin.random.Random.nextInt(total)
+            moves.firstOrNull { r -= it.weight; r < 0 }?.move ?: moves.last().move
+        }
+    } catch (e: Exception) { null }
 
     companion object {
         const val DEFAULT = "gm2600.bin"
+        /** Name of the entry for the books of Rodent IV (no file name). */
+        const val RODENT = "rodent:"
         val BUNDLED = listOf("gm2600.bin")
+    }
+}
+
+/** The two books Rodent IV uses for a personality (files in its folder) and the name for the book panel. */
+class RodentBooks(val label: String, val guide: File?, val main: File?) {
+    companion object {
+        /**
+         * Books of [personality] ("---" = none) in Rodent's folder [home]: the lines "GuideBookFile" and
+         * "MainBookFile" of its file (e.g. players/ph-tal2.bin, hist/_31to80.bin); without personality the
+         * defaults of Rodent (guide.bin, rodent.bin).
+         */
+        fun of(home: File, personality: String): RodentBooks {
+            var guide = "guide.bin"
+            var main = "rodent.bin"
+            if (personality != "---") {
+                val f = File(home, "personalities/" + personality.lowercase() + ".txt")
+                if (f.isFile) for (line in f.readLines()) {
+                    val w = line.trim().split(Regex("\\s+"))
+                    if (w.size >= 5 && w[0] == "setoption" && w[2] == "GuideBookFile") guide = w[4]
+                    if (w.size >= 5 && w[0] == "setoption" && w[2] == "MainBookFile") main = w[4]
+                }
+            }
+            val books = File(home, "books")
+            return RodentBooks(if (personality == "---") "Rodent" else "Rodent ($personality)", File(books, guide), File(books, main))
+        }
     }
 }

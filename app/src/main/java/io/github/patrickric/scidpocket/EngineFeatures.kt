@@ -268,7 +268,7 @@ class EngineFeatures(
         e.apply()
         engine?.setOption(o.name, value)
         // a new personality evaluates differently: no old scores from the hash table
-        if (o.name == "Personality") engine?.clearHash()
+        if (o.name == "Personality") { engine?.clearHash(); vm.updateBook() }     // the Rodent book follows the personality
         optionsVersion++
         restartAnalysis()
     }

@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends ((?)-Erklärungen, Rodent 1 Thread; auf dem G30 geprüft).
+Letzte Änderung: 2026-11-20 abends (Rodent-Buch im Buch-Bereich; auf dem G30 geprüft).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -510,6 +510,16 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Pedrita, Preston, Simple, Spitfire, Strangler sind erfunden; Ampere und Dynamic dort nicht beschrieben.
   „---“ heißt auch im UCI-Dialog „keine (Rodent selbst)“. Neue Texte nur de/en (weitere Sprachen später mit
   der KI-Übersetzung).
+
+- **20.11. abends Rodent-Buch im Buch-Bereich (Patrick: „Wenn ich auf den Buch-Tab klicke, sehe ich nichts von
+  einem Rodent-Buch“), auf dem G30 geprüft:** Eintrag „Rodent (Persönlichkeit)“ (`OpeningBooks.RODENT` =
+  "rodent:", `RodentBooks.of`) in der Buchwahl des Buch-Bereichs und in Einstellungen > Eröffnungsbuch. Zeigt,
+  was Rodent nachschlägt: Leitbuch der Persönlichkeit (GuideBookFile), ohne Zug dort ihr Hauptbuch
+  (MainBookFile); ohne Persönlichkeit guide.bin/rodent.bin. Folgt dem Persönlichkeitswechsel (`vm.updateBook()`
+  in `setOption`). Wird dieser Eintrag beim Spiel mit Stockfish gewählt, spielt Stockfish aus Rodents Buch
+  (`pick` über dieselbe Suche). Gerät: Liste zeigt „Rodent (Alekhine)“, Grundstellung d4 51 % / e4 49 %;
+  nach Wechsel auf Tal und 1.e4: „Rodent (Tal)“ c5 100 %; Patricks Alekhine wieder eingestellt, Buchwahl
+  bleibt „Rodent (Alekhine)“. Test `RodentBooksTest`.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

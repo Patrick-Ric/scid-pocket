@@ -150,7 +150,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Opening books (Polyglot) of the panel "Book" and for the engine when it plays. */
-    val books = OpeningBooks(app, prefs, viewModelScope)
+    val books = OpeningBooks(app, prefs, viewModelScope).also { b ->
+        // Rodent's books for its personality (the same stored value as in the settings)
+        b.rodent = {
+            try { RodentBooks.of(rodentHome(), prefs.getString("uci.rodent.Personality", null) ?: "---") }
+            catch (e: Exception) { null }
+        }
+    }
 
     fun updateBook() {
         if (tab != Tab.Board) return
