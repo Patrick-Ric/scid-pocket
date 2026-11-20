@@ -498,4 +498,21 @@
     <string name="help_opt_SyzygyProbeLimit">Largest number of pieces for which the tablebases are used (e.g. 5 = only positions with at most 5 pieces).</string>
     <string name="help_opt_MobilityRebalancing">According to the Rodent manual this option does not make Rodent stronger: it weighs two evaluations of piece mobility differently against each other. Just try whether you like its play better.</string>
     <string name="help_opt_Personality">Rodent IV can play like a certain player: a different evaluation (attack, mobility, pawn structure, material) and an opening book of its own.\n\nFamous players (Alekhine, Anand, Anderssen, Botvinnik, Fischer, Karpov, Kasparov, Kortchnoi, Larsen, Lasker, Marshall, Morphy, Nimzowitsch, Petrosian, Reti, Rubinstein, Spassky, Steinitz, Tal, Tarrasch, Topalov) follow their style, the book comes from their games. Bosboom: Manuel Bosboom, Dutch master, known for wild blitz games.\n\nCharacters made up by the author of Rodent (descriptions from the Rodent manual):\n• Amanda – an attacker first, then piece activity; plays gambits.\n• Cloe – likes closed positions, pawn storms, sound pawn structure; French and King\'s Indian.\n• Deborah – defensive, likes bishops.\n• Defender – solid, rational, a little pessimistic; takes a draw in dead equal positions.\n• Grumpy – older player, restricts the opponent and attacks; older openings (e.g. Tarrasch Defence).\n• Partisan – starts quietly, attacks hard later.\n• Pawnsacker – young talent, likes flashy moves, gives up pawns.\n• Pedrita – \"pawns, defence, restraint\": solid, defence first.\n• Preston – a little materialistic, fights for the initiative; Slav and Caro-Kann.\n• Simple – without the finer parts of the evaluation; the most computer-like personality.\n• Spitfire – active play, does not like being attacked; keeps the queens on the board.\n• Strangler – boa constrictor style with a liking for attack, sacrifices for positional reasons; very human.\n• Ampere, Dynamic – not described in the Rodent manual.\n\n\"none\": Rodent with its own evaluation.</string>
+    <string name="tab_broadcast">Broadcasts</string>
+    <string name="bc_back">Back to the list</string>
+    <string name="bc_refresh">Load again</string>
+    <string name="bc_error">No connection to Lichess: %1$s</string>
+    <string name="bc_current">Live and current</string>
+    <string name="bc_past">Past</string>
+    <string name="bc_more">Load more</string>
+    <string name="bc_rounds">Rounds</string>
+    <string name="bc_no_games">No games in this round yet.</string>
+    <string name="bc_running">playing</string>
+    <string name="bc_menu">Save</string>
+    <string name="bc_live">Live</string>
+    <string name="bc_round_into">%1$s into “%2$s”</string>
+    <string name="bc_round_new">%1$s as a new database</string>
+    <string name="bc_tour_into">Whole tournament into “%1$s”</string>
+    <string name="bc_tour_new">Whole tournament as a new database</string>
+    <string name="bc_save_hint">The games are added as PGN with clocks and Lichess evaluations. A new database is named after the tournament.</string>
 </resources>

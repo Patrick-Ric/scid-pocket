@@ -36,7 +36,7 @@ import org.petero.droidfish.gamelogic.Position
 import org.petero.droidfish.gamelogic.TextIO
 import java.io.File
 
-enum class Tab { Board, Database, Analysis, Puzzles, Bookmarks, Settings, Setup }
+enum class Tab { Board, Database, Analysis, Puzzles, Bookmarks, Broadcast, Settings, Setup }
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
 enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pgn }
@@ -427,6 +427,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private fun show(newGame: GameTree, index: Int, ply: Int = 0) {
+        broadcast.stopFollowing()
         analysingPuzzle = false
         stopAutoplay()
         if (engine.play != null) engine.stopPlay()
@@ -439,6 +440,70 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         var n = newGame.root
         repeat(ply) { n = n.mainChild ?: return@repeat }
         goTo(n)
+    }
+
+    // ---- Lichess Broadcast
+
+    /** Lichess Broadcast: tournaments, rounds, games, a game followed live. */
+    val broadcast = BroadcastFeatures(this, viewModelScope)
+
+    /** A broadcast game onto the board (at its last move, as the Lichess app); [then] starts following it. */
+    fun showBroadcastGame(tree: GameTree, then: () -> Unit) = guarded {
+        show(tree, -1)
+        goEnd()
+        tab = Tab.Board
+        then()
+    }
+
+    /**
+     * New state of the followed broadcast game. Who stands at the last move goes with the game;
+     * who looks at an earlier move stays there. Own moves or comments (changed game) stop the updates.
+     */
+    fun updateBroadcastGame(tree: GameTree) {
+        if (modified || autoplay || engine.play != null) return
+        if (PgnWriter.write(tree, 0) == PgnWriter.write(game, 0)) return
+        val atEnd = node.mainChild == null && node.isMainLine
+        val path = game.pathTo(node).map { it.san }
+        val old = node
+        game = tree
+        treeVersion++
+        collapsed = emptySet()
+        var n = tree.root
+        if (atEnd) while (true) n = n.mainChild ?: break
+        else for (san in path) n = n.children.firstOrNull { it.san == san } ?: break
+        // one new move while following: let it slide like a normal step forward
+        val oneMore = atEnd && game.pathTo(n).map { it.san }.dropLast(1) == path
+        goTo(n, animate = false)
+        val m = n.move
+        if (oneMore && m != null && m.from != m.to && old !== n) slide = Slide(m.to, m.from, ++slideSerial)
+    }
+
+    /** Adds the games of a PGN file to the open database (Scid vs PC: import into the current base). */
+    fun appendPgnToOpen(pgn: File) {
+        if (db == null) { message = UiMessage(R.string.save_needs_database); tab = Tab.Database; return }
+        withWritable {
+            val d = db ?: return@withWritable
+            busy = true
+            viewModelScope.launch {
+                try {
+                    val before = d.gameCount
+                    val result = withContext(Dispatchers.IO) { d.importPgn(pgn.path) }
+                    if (db !== d) return@launch
+                    gameCount = d.gameCount
+                    pages.clear()
+                    this@AppViewModel.tree = null
+                    updateTree()
+                    val added = d.gameCount - before
+                    message = if (result.warnings.isEmpty()) UiMessage(R.string.import_done, added, dbName ?: "")
+                    else UiMessage(R.string.import_done_warnings, added, dbName ?: "", result.warnings.lines().size)
+                } catch (e: Exception) {
+                    Log.w(TAG, "appendPgn", e)
+                    message = UiMessage(R.string.error_import, e.message ?: e.toString())
+                } finally {
+                    busy = false
+                }
+            }
+        }
     }
 
     /** Runs [action] at once, or after the user agreed to lose the changes of the current game. */

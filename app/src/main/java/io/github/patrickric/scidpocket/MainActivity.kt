@@ -235,6 +235,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     entry(Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
                     // bookmarks in a window of their own (Patrick 16.11.: 100-200 do not fit into the menu)
                     entry(Tab.Bookmarks, R.string.bookmarks_title) { Text("★", fontSize = 20.sp) }
+                    entry(Tab.Broadcast, R.string.tab_broadcast) { Icon(io.github.patrickric.scidpocket.ui.AppIcons.Live, null) }
                     entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                     val (tbFiles, tbPieces) = vm.engine.syzygyStatus
@@ -277,6 +278,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     Tab.Settings -> SettingsScreen(vm, openMenu, onLanguage, m)
                     Tab.Bookmarks -> io.github.patrickric.scidpocket.ui.BookmarksScreen(vm, openMenu, m)
                     Tab.Setup -> io.github.patrickric.scidpocket.ui.SetupScreen(vm, openMenu, m)
+                    Tab.Broadcast -> io.github.patrickric.scidpocket.ui.BroadcastScreen(vm, openMenu, m)
                 }
             }
         }

@@ -401,3 +401,30 @@ internal fun DrawScope.drawPiece(piece: Int, topLeft: Offset, squareSize: Float,
         }
     }
 }
+
+/**
+ * A small board without touch and coordinates, for lists (broadcast games). [fen] is the position,
+ * [lastMove] in UCI ("e2e4", may be empty) is tinted.
+ */
+@Composable
+fun MiniBoard(fen: String, lastMove: String, modifier: Modifier = Modifier, flipped: Boolean = false) {
+    val pos = remember(fen) { try { org.petero.droidfish.gamelogic.TextIO.readFEN(fen) } catch (e: Exception) { null } }
+    val marked = remember(lastMove) {
+        if (lastMove.length < 4) emptySet()
+        else setOf(lastMove.substring(0, 2), lastMove.substring(2, 4)).map { (it[0] - 'a') + 8 * (it[1] - '1') }.toSet()
+    }
+    Canvas(modifier.aspectRatio(1f)) {
+        val s = size.width / 8f
+        for (sq in 0 until 64) {
+            val col = sq % 8
+            val row = sq / 8
+            val x = (if (flipped) 7 - col else col) * s
+            val y = (if (flipped) row else 7 - row) * s
+            val dark = (col + row) % 2 == 0
+            drawRect(if (dark) DarkSquare else LightSquare, Offset(x, y), Size(s, s))
+            if (sq in marked) drawRect(LastMoveTint, Offset(x, y), Size(s, s))
+            val p = pos?.getPiece(sq) ?: Piece.EMPTY
+            if (p != Piece.EMPTY) drawPiece(p, Offset(x, y), s)
+        }
+    }
+}

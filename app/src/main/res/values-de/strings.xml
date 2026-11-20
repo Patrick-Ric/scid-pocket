@@ -497,4 +497,21 @@
     <string name="help_opt_SyzygyProbeLimit">Höchste Zahl der Steine, für die die Endspieldatenbanken benutzt werden (z. B. 5 = nur Stellungen mit höchstens 5 Steinen).</string>
     <string name="help_opt_MobilityRebalancing">Laut Rodent-Handbuch macht diese Option Rodent nicht stärker: Sie gewichtet zwei Bewertungen der Beweglichkeit der Figuren anders gegeneinander. Einfach ausprobieren, ob einem das Spiel damit besser gefällt.</string>
     <string name="help_opt_Personality">Rodent IV kann wie ein bestimmter Spieler spielen: andere Bewertung (Angriff, Beweglichkeit, Bauernstruktur, Material) und ein eigenes Eröffnungsbuch.\n\nBerühmte Spieler (Alekhine, Anand, Anderssen, Botvinnik, Fischer, Karpov, Kasparov, Kortchnoi, Larsen, Lasker, Marshall, Morphy, Nimzowitsch, Petrosian, Reti, Rubinstein, Spassky, Steinitz, Tal, Tarrasch, Topalov) sind deren Stil nachempfunden, das Buch stammt aus ihren Partien. Bosboom: Manuel Bosboom, niederländischer Meister, bekannt für wilde Blitzpartien.\n\nErfundene Figuren des Rodent-Autors (Beschreibung aus dem Rodent-Handbuch):\n• Amanda – vor allem Angreiferin, dann Figurenaktivität; spielt Gambits.\n• Cloe – liebt geschlossene Stellungen, Bauernstürme, gesunde Bauernstruktur; Französisch und Königsindisch.\n• Deborah – defensiv, mag Läufer.\n• Defender – solide, rational, etwas pessimistisch; nimmt in toter Ausgleichsstellung Remis.\n• Grumpy – älterer Spieler, schränkt den Gegner ein und greift an; ältere Eröffnungen (z. B. Tarrasch-Verteidigung).\n• Partisan – beginnt zurückhaltend, greift später heftig an.\n• Pawnsacker – junges Talent, mag effektvolle Züge, opfert gern Bauern.\n• Pedrita – „Bauern, Verteidigung, Zurückhaltung“: solide, denkt zuerst an Verteidigung.\n• Preston – leicht materialistisch, kämpft um die Initiative; Slawisch und Caro-Kann.\n• Simple – ohne die feineren Teile der Bewertung; die „computerhafteste“ Persönlichkeit.\n• Spitfire – aktives Spiel, mag es nicht, angegriffen zu werden; behält die Damen gern auf dem Brett.\n• Strangler – Würgegriff-Stil mit Vorliebe für Angriff, opfert aus Stellungsgründen; sehr menschlich.\n• Ampere, Dynamic – im Rodent-Handbuch nicht beschrieben.\n\n„keine“: Rodent mit seiner eigenen Bewertung.</string>
+    <string name="tab_broadcast">Übertragungen</string>
+    <string name="bc_back">Zurück zur Liste</string>
+    <string name="bc_refresh">Neu laden</string>
+    <string name="bc_error">Keine Verbindung zu Lichess: %1$s</string>
+    <string name="bc_current">Live und aktuell</string>
+    <string name="bc_past">Vergangen</string>
+    <string name="bc_more">Mehr laden</string>
+    <string name="bc_rounds">Runden</string>
+    <string name="bc_no_games">In dieser Runde gibt es noch keine Partien.</string>
+    <string name="bc_running">läuft</string>
+    <string name="bc_menu">Speichern</string>
+    <string name="bc_live">Live</string>
+    <string name="bc_round_into">%1$s in „%2$s“ übernehmen</string>
+    <string name="bc_round_new">%1$s als neue Datenbank</string>
+    <string name="bc_tour_into">Ganzes Turnier in „%1$s“ übernehmen</string>
+    <string name="bc_tour_new">Ganzes Turnier als neue Datenbank</string>
+    <string name="bc_save_hint">Die Partien kommen als PGN mit Bedenkzeiten und Lichess-Bewertungen. Eine neue Datenbank bekommt den Namen des Turniers.</string>
 </resources>
