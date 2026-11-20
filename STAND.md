@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (PGN: Varianten farbig, Figurenbuchstaben je Sprache; danach Broadcast).
+Letzte Änderung: 2026-11-20 abends (Lichess Broadcast eingeführt und auf dem G30 geprüft).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -537,6 +537,18 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   schließen sich aus, eine Info einer ersetzten Suche kann nicht mehr nach `search()` ankommen (Lücke
   nach Code; Gegenprobe ohne Sperre in 5 Läufen nicht reproduziert). 6 Läufe grün.
 
+- **20.11. abends Lichess Broadcast wieder aufgenommen (Patrick), auf dem G30 über gnirehtet geprüft:** Zweig
+  `broadcast-entwurf` (bacdc2f) nach main gebracht (Konflikte nur Tabs/Schublade/Texte, beide Seiten behalten).
+  Schublade „Übertragungen“. Gerät (Total Chess WM-Tour Finale, Game 13 Rapid, live): Turnierliste „Live und
+  aktuell“ mit Ort/Bedenkzeit/Spielern; Runde mit Mini-Brettern, Titeln, Wertungen, Uhren (Seite am Zug
+  hinterlegt), „läuft“; Partie aufs Brett mit „● Live“ im Kopf, beim letzten Zug; Live-Verfolgung: Züge
+  59.Tb4 … 63.De5 kamen von selbst (mit API verglichen); Speichern „Runde als neue Datenbank“ -> neue Basis
+  mit 12 Partien (laufende mit *), danach bietet ⋮ auch „in die offene Datenbank übernehmen“.
+  Behoben: Ergebnis klebte an der Wertung („2704“+„1“ = „27041“) -> Ergebnis/Uhr rechtsbündig.
+  Test `BroadcastClientTest` mit echten Antworten vom 20.11. (src/test/resources/broadcast).
+  Offen/nicht geprüft: „Ganzes Turnier“ speichern, ältere Turniere nachladen, Rundenwahl ▾, Verhalten
+  ohne Netz; Basisname mit Unterstrichen (Dateiname).
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
@@ -567,7 +579,7 @@ nach jedem Stand, den Patrick verschicken will, neu kopieren.
 3. Weiter aus PLAN.md: App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“),
    Aufgaben-Statistik/Serie/Sturm.
 4. Stellung aufbauen: Zugnummer/50-Züge-Zähler (übernimmt die der Partie bzw. 1).
-5. Lichess Broadcast ruht (Zweig `broadcast-entwurf`, bacdc2f).
+5. Lichess Broadcast: seit 20.11. in main und auf dem Gerät geprüft (Rest siehe Eintrag 20.11. abends).
 6. Kleinigkeiten: „2969 Partien“ ohne Tausenderpunkt; Tastatur-Taste „Suchen“ im Feld Ereignis auf dem Gerät
    prüfen; ältere Text-Knöpfe nach und nach durch Symbole ersetzen.
 Hinweise: Aufgaben am Gerät nur ohne „Lösung ansehen“ testen (senkt Patricks Wertung). Graph-Kopf und Zeile

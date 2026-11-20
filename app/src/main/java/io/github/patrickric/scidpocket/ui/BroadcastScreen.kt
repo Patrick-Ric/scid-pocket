@@ -223,17 +223,23 @@ private fun resultFor(status: String, white: Boolean): String? = when (status) {
 
 @Composable
 private fun PlayerLine(p: BcPlayer, toMove: Boolean, score: String?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (p.title.isNotEmpty()) {
-            Text(p.title + " ", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE6A23C), fontWeight = FontWeight.Bold)
+    // name and rating on the left, result or clock on the right edge (as the Lichess app); before
+    // 20.11. the result stood right after the rating ("2704" + "1" read as "27041")
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            if (p.title.isNotEmpty()) {
+                Text(p.title + " ", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE6A23C), fontWeight = FontWeight.Bold)
+            }
+            Text(p.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (p.rating > 0) Text(" " + p.rating, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
-        Text(p.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (p.rating > 0) Text(" " + p.rating, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.weight(0.001f).width(4.dp))
         when {
-            score != null -> Text(score, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            score != null -> Text(
+                score, Modifier.padding(start = 8.dp).width(28.dp), style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            )
             p.clockMs >= 0 -> Text(
-                clockText(p.clockMs), Modifier.padding(start = 6.dp)
+                clockText(p.clockMs), Modifier.padding(start = 8.dp)
                     .background(if (toMove) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                     .padding(horizontal = 4.dp),
                 style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace,
