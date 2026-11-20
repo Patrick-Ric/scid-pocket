@@ -629,6 +629,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   6,4 MB PGN -> sg4 4,9 MB; APK 17,3 MB. Name in der Datenbankliste „Spitzenturniere 2025/26“ (bundled_top).
   Volle Testreihe grün; auf dem Gerät prüft Patrick selbst (bat darum).
 
+- **20.11. spät Zeitgraph-Farben (Patrick: schwarze Balken kaum zu erkennen; hell-/dunkelblau, Bewertungslinie
+  muss sich unterscheiden):** Balken Weiß 0xFF90CAF9, Schwarz 0xFF1565C0 mit Rand 0xFF64B5F6, Bewertungslinie und
+  ihre Skala grün 0xFF76FF03 (vorher hellblau). Am PC per Bildschirmfoto geprüft (graph-time-score.png), installiert;
+  auf dem Gerät schaut Patrick selbst.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

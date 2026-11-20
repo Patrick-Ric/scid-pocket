@@ -573,7 +573,9 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
     val dataState by rememberUpdatedState(data)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val lineLabelStyle = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFFFFB74D), fontWeight = FontWeight.Medium)
-    val scoreLine = Color(0xFF4FC3F7)
+    // bars light blue (White) and dark blue (Black), the score line green so that it stands apart from both
+    // (Patrick 20.11.: the black bars could hardly be seen on the dark ground)
+    val scoreLine = Color(0xFF76FF03)
     Canvas(
         modifier
             .background(Color(0xFF3A3A3A))
@@ -615,8 +617,8 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
             if (t == null) continue
             val white = (i % 2 == 0) == data.startWhite
             val y = yT(t)
-            drawRect(if (white) Color(0xFFEEEEEE) else Color(0xFF101010), Offset(x(i) - bw / 2, y), Size(bw, (bottom - y).coerceAtLeast(1f)))
-            if (!white && bw >= 3f) drawRect(Color(0xFF8A8A8A), Offset(x(i) - bw / 2, y), Size(bw, (bottom - y).coerceAtLeast(1f)), style = Stroke(1f))
+            drawRect(if (white) Color(0xFF90CAF9) else Color(0xFF1565C0), Offset(x(i) - bw / 2, y), Size(bw, (bottom - y).coerceAtLeast(1f)))
+            if (!white && bw >= 3f) drawRect(Color(0xFF64B5F6), Offset(x(i) - bw / 2, y), Size(bw, (bottom - y).coerceAtLeast(1f)), style = Stroke(1f))
         }
         drawLine(Color(0xFF9A9A9A), Offset(0f, bottom), Offset(w, bottom), 1f)
         // seconds on the left, over the bars on a dark ground so that they stay readable
