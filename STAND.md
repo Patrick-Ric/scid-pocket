@@ -638,7 +638,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   die Punkte):** `ScoreGraph` zeichnet jetzt Bauerneinheiten als Treppe mit derselben Skala (`scoreScale`: mind.
   −1..+1, ganze Bauern, höchstens ±10), grün, Skala rechts, Wert am orangen Strich; statt der hellgrauen
   Gewinnchance-Fläche nur ein Schleier zwischen Treppe und 0. Antippen nahe eines Punktes trifft weiter genau ihn.
-  Am PC per Bildschirmfoto (graph.png) geprüft, installiert; Gerät schaut Patrick selbst.
+  Am PC per Bildschirmfoto (graph.png) geprüft, installiert; Gerät schaut Patrick selbst. Grün danach gedämpft
+  (0xFF9CCC65 statt 0xFF76FF03, Patrick: „etwas zu grell“), in beiden Ansichten.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

@@ -574,8 +574,8 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val lineLabelStyle = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFFFFB74D), fontWeight = FontWeight.Medium)
     // bars light blue (White) and dark blue (Black), the score line green so that it stands apart from both
-    // (Patrick 20.11.: the black bars could hardly be seen on the dark ground)
-    val scoreLine = Color(0xFF76FF03)
+    // (Patrick 20.11.: the black bars could hardly be seen on the dark ground; 21.11.: a softer green, the first was too bright)
+    val scoreLine = Color(0xFF9CCC65)
     Canvas(
         modifier
             .background(Color(0xFF3A3A3A))
@@ -715,7 +715,7 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
     val currentIndex = data.nodes.indexOfFirst { it === mainNode }
     val dataState by rememberUpdatedState(data)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val scoreLine = Color(0xFF76FF03)
+    val scoreLine = Color(0xFF9CCC65)
     val lineLabelStyle = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFFFFB74D), fontWeight = FontWeight.Medium)
     Canvas(
         modifier
