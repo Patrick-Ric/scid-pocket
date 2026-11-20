@@ -245,9 +245,9 @@ private fun MovesPanel(vm: AppViewModel) {
     val commentColor = MaterialTheme.colorScheme.tertiary
     val currentBackground = MaterialTheme.colorScheme.primaryContainer
     // treeVersion and node are read here so that the text is rebuilt when they change.
-    val moveText = remember(vm.game, vm.treeVersion, vm.node, vm.collapsed, vm.figurines) {
+    val moveText = remember(vm.game, vm.treeVersion, vm.node, vm.collapsed, vm.figurines, vm.pieceLetters) {
         buildMoveText(
-            vm.game, vm.node, vm.collapsed, vm.figurines,
+            vm.game, vm.node, vm.collapsed, vm::showSan,
             linkColor, variationColor, commentColor, currentBackground, vm::goTo, vm::toggleCollapsed,
         )
     }
@@ -499,7 +499,7 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
             )
         } else if (best != null) {
             if (material.isNotEmpty()) Text(material, Modifier.padding(end = 10.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            val moves = if (vm.figurines) best.san.split(' ').joinToString(" ") { figurine(it) } else best.san
+            val moves = vm.showSan(best.san)
             Text(
                 "[${best.depth}] $moves", Modifier.weight(1f).padding(end = 8.dp),
                 style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
@@ -565,7 +565,7 @@ internal class MoveSpanNode(val start: Int, val end: Int, val node: Node)
  * Of the comments only the free text is shown (commands like [%eval] appear on the board and below it).
  */
 private fun buildMoveText(
-    game: GameTree, current: Node, collapsed: Set<Node>, figurines: Boolean,
+    game: GameTree, current: Node, collapsed: Set<Node>, showSan: (String) -> String,
     moveColor: Color, variationColor: Color, commentColor: Color, currentBackground: Color,
     onMove: (Node) -> Unit, onFold: (Node) -> Unit,
 ): MoveText {
@@ -602,7 +602,7 @@ private fun buildMoveText(
             withLink(LinkAnnotation.Clickable("move", styles = plainLink, linkInteractionListener = { onMove(n) })) {
                 withStyle(style) {
                     if (white || forceNumber) append(number)
-                    append(if (figurines) figurine(n.san) else n.san)
+                    append(showSan(n.san))
                 }
                 for (nag in n.nags) {
                     val t = NAG_TEXT[nag] ?: "$$nag"

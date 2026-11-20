@@ -75,6 +75,8 @@ class UciEngine(
     private var process: Process? = null
     private var writer: BufferedWriter? = null
     private val lock = Any()
+    /** Held while an info is handed to its listener; always taken before [lock]. */
+    private val deliveryLock = Any()
 
     // All fields below are guarded by lock.
     private var running: SearchRequest? = null        // "go" was sent, "bestmove" not yet seen
@@ -128,12 +130,15 @@ class UciEngine(
     /** Starts [request], replacing a running search. */
     fun search(request: SearchRequest) {
         var replaced: SearchRequest? = null
-        synchronized(lock) {
-            if (dead) { replaced = request }
-            else {
-                replaced = pending
-                pending = request
-                if (running == null) startPending() else stopRunning()
+        // after this block no info of an older search can still be on its way to its listener
+        synchronized(deliveryLock) {
+            synchronized(lock) {
+                if (dead) { replaced = request }
+                else {
+                    replaced = pending
+                    pending = request
+                    if (running == null) startPending() else stopRunning()
+                }
             }
         }
         replaced?.onDone?.invoke(null, SearchInfo(replaced!!.id, emptyList(), 0, 0, 0, 0))
@@ -154,10 +159,12 @@ class UciEngine(
     /** Ends the running search and throws its result away. Nothing is searched afterwards. */
     fun cancel() {
         var dropped: SearchRequest? = null
-        synchronized(lock) {
-            dropped = pending
-            pending = null
-            stopRunning()
+        synchronized(deliveryLock) {
+            synchronized(lock) {
+                dropped = pending
+                pending = null
+                stopRunning()
+            }
         }
         dropped?.onDone?.invoke(null, SearchInfo(dropped!!.id, emptyList(), 0, 0, 0, 0))
     }
@@ -348,7 +355,14 @@ class UciEngine(
                 callback = r.onInfo
             }
         }
-        deliver?.let { callback?.invoke(it) }
+        // Handed out under deliveryLock, and only if the search is still the current one: search() and
+        // cancel() take the same lock, so an info of a replaced search can no longer slip through
+        // between taking the snapshot and calling the listener (seen twice in UciEngineTest, 20.11.2026).
+        val info = deliver ?: return
+        synchronized(deliveryLock) {
+            val current = synchronized(lock) { running?.id == info.requestId && !cancelled && pending == null }
+            if (current) callback?.invoke(info)
+        }
     }
 
     private fun handleBestMove(line: String) {

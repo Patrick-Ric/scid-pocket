@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (Rodent-Buch im Buch-Bereich; auf dem G30 geprüft).
+Letzte Änderung: 2026-11-20 abends (PGN: Varianten farbig, Figurenbuchstaben je Sprache; danach Broadcast).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -520,6 +520,22 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   (`pick` über dieselbe Suche). Gerät: Liste zeigt „Rodent (Alekhine)“, Grundstellung d4 51 % / e4 49 %;
   nach Wechsel auf Tal und 1.e4: „Rodent (Tal)“ c5 100 %; Patricks Alekhine wieder eingestellt, Buchwahl
   bleibt „Rodent (Alekhine)“. Test `RodentBooksTest`.
+
+- **20.11. abends PGN-Varianten farbig und Figurenbuchstaben je Sprache (Patrick), auf dem G30 geprüft:**
+  PGN-Bereich: Varianten von „(“ bis „)“ in `colorScheme.primary` (blau, wie Scid vs PC), samt Zügen
+  (`PgnWriter.write(..., variations)` liefert `VariationSpan`). Buchstaben aus Scid vs PC `tcl/language.tcl`
+  (transPieces) in `chess/PieceLetters.kt`: de/no/sv KDTLS, fr RDTFC, es/it RDTAC, nl KDTLP, cs KDVSJ,
+  hu KVBFH, tr SVKFA, pt RDTBC; Griechisch weggelassen (8-Bit-Kodierung in Scid vs PC). Gilt überall,
+  wo Züge angezeigt werden (`vm.showSan`: Züge, PGN, Engine-Zeilen und -Vorschau, Zeile unter dem Brett,
+  Baum, Buch, Cloud, Endspiel, Zugmenüs); Kopieren/Teilen/Speichern bleiben englisches PGN. Gerät:
+  „1.e4 e5 2.Sf3 (2.Lc4 Sf6) 2...Sc6“ mit blauer Variante, Engine „3.Sf3 Sxe4 4.Sc3“. Der Schalter „( )“
+  stand bei Patrick auf aus – eingeschaltet. Tests `PieceLettersTest`,
+  `GameEditTest.lettersOfTheLanguageAndVariationRanges`.
+  Dabei `UciEngineTest.replacedSearchesStaySilent` (wackelte): Test setzte „newest“ vor `search()` (Info der
+  alten Suche in der Lücke war korrekt) -> jetzt danach, Prüfung „älter als newest“. Zusätzlich in
+  `UciEngine` eine Zustellsperre (`deliveryLock`): `search()`/`cancel()` und das Ausliefern einer Info
+  schließen sich aus, eine Info einer ersetzten Suche kann nicht mehr nach `search()` ankommen (Lücke
+  nach Code; Gegenprobe ohne Sperre in 5 Läufen nicht reproduziert). 6 Läufe grün.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

@@ -31,6 +31,19 @@ class GameEditTest {
         assertTrue(PgnWriter.write(g, 0).contains("1. d4 {[%eval 0.1] [%clk 0:30:00]} 1... Nf6".replace("0:30:00", "1:30:00")))
     }
 
+    /** German letters on the screen and the variations as ranges for their colour (Patrick 20.11.). */
+    @Test fun lettersOfTheLanguageAndVariationRanges() {
+        val g = game("1.e4 e5 (1...c5 2.Nf3 (2.c3 d5) 2...d6) 2.Nf3 Nc6 3.Bb5")
+        val vars = ArrayList<VariationSpan>()
+        val text = PgnWriter.write(g, 0, null, PgnStyle(headers = false, readable = true, letters = PieceLetters.of("de")), vars).trim()
+        assertEquals("1.e4 e5 (1...c5 2.Sf3 (2.c3 d5) 2...d6) 2.Sf3 Sc6 3.Lb5 *", text)
+        // inner variation first (written first), then the outer one
+        assertEquals(listOf("(2.c3 d5)", "(1...c5 2.Sf3 (2.c3 d5) 2...d6)"), vars.map { text.substring(it.start, it.end) })
+        assertEquals(listOf(2, 1), vars.map { it.depth })
+        // the export keeps the English letters
+        assertTrue(PgnWriter.write(g, 0).contains("2. Nf3 Nc6 3. Bb5"))
+    }
+
     @Test fun promoteOneLevelAndMakeMainLine() {
         val g = game("1.e4 e5 (1...c5 2.Nf3 (2.c3 d5) 2...d6) 2.Nf3")
         val c3 = at(g, "e4", "c5", "c3")

@@ -10,6 +10,9 @@ import org.petero.droidfish.gamelogic.TextIO
 /** Where a move stands in the written PGN text: [start] until [end] (exclusive). */
 data class MoveSpan(val start: Int, val end: Int, val node: Node)
 
+/** A variation in the written text, from its "(" to its ")" (inclusive); [depth] 1 = side line of the game. */
+data class VariationSpan(val start: Int, val end: Int, val depth: Int)
+
 /**
  * What the PGN text shows (the PGN window of Scid vs PC has such switches). Only for showing:
  * copying and saving always write everything ([FULL]).
@@ -34,6 +37,8 @@ data class PgnStyle(
     val readable: Boolean = false,
     /** "♘f6" instead of "Nf6" (only with [readable]; the same length, so the move positions stay right). */
     val figurines: Boolean = false,
+    /** Piece letters of the user's language, e.g. "Sf6" in German ([PieceLetters]; only with [readable]). */
+    val letters: Map<Char, Char> = emptyMap(),
 ) {
     companion object { val FULL = PgnStyle() }
 }
@@ -47,7 +52,11 @@ object PgnWriter {
      * @param wrap column at which lines of moves are broken (0 = one long line). Breaks are only
      *             made between moves and comments, never inside a comment.
      */
-    fun write(game: GameTree, wrap: Int = 80, spans: MutableList<MoveSpan>? = null, style: PgnStyle = PgnStyle.FULL): String {
+    fun write(
+        game: GameTree, wrap: Int = 80, spans: MutableList<MoveSpan>? = null, style: PgnStyle = PgnStyle.FULL,
+        /** filled with the variations in the text (for colouring them, Patrick 20.11.) */
+        variations: MutableList<VariationSpan>? = null,
+    ): String {
         val sb = StringBuilder()
         val headers = LinkedHashMap<String, String>()
         for (name in ROSTER) headers[name] = game.headers[name] ?: ROSTER_DEFAULT[name] ?: "?"
@@ -75,6 +84,7 @@ object PgnWriter {
 
         val out = Tokens(sb, wrap)
         out.spans = spans
+        out.variations = variations
         out.style = style
         comment(out, game.root.commentAfter)
         line(game, out, game.root)
@@ -90,7 +100,7 @@ object PgnWriter {
     } catch (e: Exception) { false }
 
     /** Writes the continuation of [start]: its main child, the alternatives to it, and so on. */
-    private fun line(game: GameTree, out: Tokens, start: Node, firstNeedsNumber: Boolean = true) {
+    private fun line(game: GameTree, out: Tokens, start: Node, firstNeedsNumber: Boolean = true, depth: Int = 0) {
         var parent = start
         var forceNumber = firstNeedsNumber
         while (true) {
@@ -101,9 +111,11 @@ object PgnWriter {
                 if (!out.style.variations) break
                 val v = parent.children[i]
                 out.add("(", glueNext = true)
+                val from = out.sb.length - 1
                 val commented = move(game, out, v, true)
-                line(game, out, v, commented)
+                line(game, out, v, commented, depth + 1)
                 out.glue(")")
+                out.variations?.add(VariationSpan(from, out.sb.length, depth + 1))
                 forceNumber = true
             }
             parent = main
@@ -115,7 +127,11 @@ object PgnWriter {
         val before = comment(out, n.commentBefore)
         val number = game.moveNumber(n)
         val white = !number.endsWith("...")
-        val san = if (out.style.readable && out.style.figurines && !n.san.startsWith("O-")) n.san.map { FIGURINE[it] ?: it }.joinToString("") else n.san
+        val san = when {
+            !out.style.readable -> n.san
+            out.style.figurines -> if (n.san.startsWith("O-")) n.san else n.san.map { FIGURINE[it] ?: it }.joinToString("")
+            else -> PieceLetters.apply(n.san, out.style.letters)
+        }
         // A comment before the move separates it from its number in the reader's eyes: repeat it.
         val withNumber = white || forceNumber || before
         if (withNumber && out.style.readable) {
@@ -163,6 +179,7 @@ object PgnWriter {
     /** Collects tokens into lines of at most [wrap] characters. */
     private class Tokens(val sb: StringBuilder, val wrap: Int) {
         var spans: MutableList<MoveSpan>? = null
+        var variations: MutableList<VariationSpan>? = null
         var style: PgnStyle = PgnStyle.FULL
         private var column = 0
         private var glueNext = false

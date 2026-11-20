@@ -72,14 +72,17 @@ class UciEngineTest {
                 val pos = TextIO.readFEN(TextIO.startPosFEN)
                 for (m in moves.take(n)) pos.makeMove(TextIO.UCIstringToMove(m), UndoInfo())
                 val legal = MoveGen.instance.legalMoves(pos).map { TextIO.moveToUCIString(it) }.toSet()
-                newest.set(id)
                 e.search(SearchRequest(id, "startpos moves " + moves.take(n).joinToString(" "), "infinite", multiPv = 2,
                     onInfo = { info ->
-                        if (info.requestId != newest.get()) stale.add("info of ${info.requestId} while ${newest.get()} is newest")
+                        // once search() of a newer request has returned, no info of an older one may come
+                        // (before 20.11.2026 "newest" was set before search(): an info of the old search in
+                        // that gap is still right, the test failed now and then without a fault)
+                        if (info.requestId < newest.get()) stale.add("info of ${info.requestId} while ${newest.get()} is newest")
                         for (l in info.lines) if (l.moves[0] !in legal) stale.add("request $id: move ${l.moves[0]} is not legal here")
                         if (info.requestId == 30 && info.depth >= 6) gotLast.countDown()
                     },
                     onDone = { m, _ -> if (m == null) cancelledDone.incrementAndGet() }))
+                newest.set(id)
                 Thread.sleep(if (round % 4 == 0) 40 else 3)
             }
             assertTrue("the last search must deliver", gotLast.await(20, TimeUnit.SECONDS))

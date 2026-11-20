@@ -211,12 +211,12 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     )
                     // one line, cut off at the edge (default), or the whole line wrapped
                     val mark = MaterialTheme.colorScheme.primaryContainer
-                    val shown: androidx.compose.ui.text.AnnotatedString = if (pv == null) androidx.compose.ui.text.AnnotatedString(line.san)
+                    val shown: androidx.compose.ui.text.AnnotatedString = if (pv == null) androidx.compose.ui.text.AnnotatedString(vm.showSan(line.san))
                     else androidx.compose.ui.text.buildAnnotatedString {
                         for ((k, w) in pv.moves.withIndex()) {
                             if (k > 0) append(' ')
-                            if (k == pv.step - 1) withStyle(androidx.compose.ui.text.SpanStyle(background = mark, fontWeight = FontWeight.Bold)) { append(w) }
-                            else append(w)
+                            if (k == pv.step - 1) withStyle(androidx.compose.ui.text.SpanStyle(background = mark, fontWeight = FontWeight.Bold)) { append(vm.showSan(w)) }
+                            else append(vm.showSan(w))
                         }
                     }
                     Text(
@@ -826,23 +826,32 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     val short = vm.pgnShortHeader
     val shortHeader = if (short) shortHeader(vm) else ""
     val figurines = vm.figurines
-    val data = remember(vm.game, vm.treeVersion, style, short, shortHeader, figurines) {
+    val letters = vm.pieceLetters
+    // variations in their own colour, as in the PGN window of Scid vs PC (Patrick 20.11.)
+    val variationColor = MaterialTheme.colorScheme.primary
+    val data = remember(vm.game, vm.treeVersion, style, short, shortHeader, figurines, letters) {
         val raw = ArrayList<io.github.patrickric.scidpocket.chess.MoveSpan>()
-        // readable on the screen: "1.d4 ♘f6 2.c4" (Patrick 19.11.); copying, sharing and saving stay plain PGN
-        val body = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, raw, style.copy(headers = !short, readable = true, figurines = figurines))
+        val vars = ArrayList<io.github.patrickric.scidpocket.chess.VariationSpan>()
+        // readable on the screen: "1.d4 ♘f6 2.c4" (Patrick 19.11.), "2.Sf3" in German (20.11.); copying,
+        // sharing and saving stay plain PGN
+        val body = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, raw, style.copy(headers = !short, readable = true, figurines = figurines, letters = letters), vars)
             .replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0")
         // the short header stands before the moves; the move positions move by its length
         val text = shortHeader + body
-        text to raw.map { it.copy(start = it.start + shortHeader.length, end = it.end + shortHeader.length) }
+        val k = shortHeader.length
+        Triple(text, raw.map { it.copy(start = it.start + k, end = it.end + k) }, vars.map { it.copy(start = it.start + k, end = it.end + k) })
     }
-    val (pgn, spans) = data
-    val annotated = remember(pgn, current, currentBackground) {
+    val (pgn, spans, variations) = data
+    val annotated = remember(pgn, current, currentBackground, variationColor) {
         androidx.compose.ui.text.buildAnnotatedString {
             append(pgn)
             val plain = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = moveColor))
+            val inVariation = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = variationColor))
+            for (v in variations) addStyle(androidx.compose.ui.text.SpanStyle(color = variationColor), v.start, v.end)
             for (sp in spans) {
                 val node = sp.node
-                addLink(androidx.compose.ui.text.LinkAnnotation.Clickable("move", plain) { vm.goTo(node) }, sp.start, sp.end)
+                val side = variations.any { sp.start >= it.start && sp.end <= it.end }
+                addLink(androidx.compose.ui.text.LinkAnnotation.Clickable("move", if (side) inVariation else plain) { vm.goTo(node) }, sp.start, sp.end)
                 if (node === current) addStyle(androidx.compose.ui.text.SpanStyle(background = currentBackground, fontWeight = FontWeight.Bold), sp.start, sp.end)
             }
         }
@@ -1099,7 +1108,7 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (end) stringResource(R.string.tree_end) else if (vm.figurines) figurine(m.san) else m.san,
+                        if (end) stringResource(R.string.tree_end) else vm.showSan(m.san),
                         Modifier.width(56.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
                         color = if (end) dim else MaterialTheme.colorScheme.onSurface,
                     )
@@ -1218,7 +1227,7 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (vm.figurines) figurine(m.san) else m.san, Modifier.width(64.dp),
+                        vm.showSan(m.san), Modifier.width(64.dp),
                         style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     )
                     Canvas(Modifier.weight(1f).height(9.dp)) {
@@ -1301,7 +1310,7 @@ fun TablebasePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (vm.figurines) figurine(m.san) else m.san, Modifier.width(80.dp),
+                        vm.showSan(m.san), Modifier.width(80.dp),
                         style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     )
                     Text(
@@ -1409,7 +1418,7 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        (if (vm.figurines) figurine(l.san) else l.san) + l.mark, Modifier.width(64.dp),
+                        vm.showSan(l.san) + l.mark, Modifier.width(64.dp),
                         style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     )
                     Text(l.score, Modifier.width(58.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, textAlign = TextAlign.End)

@@ -211,7 +211,7 @@ private fun EditMoveDialog(vm: AppViewModel, d: Dialog.EditMove) {
         title = {
             Text(
                 if (root) stringResource(R.string.edit_game_comment)
-                else stringResource(R.string.edit_move_title, vm.game.moveNumber(n) + (if (vm.figurines) figurine(n.san) else n.san)),
+                else stringResource(R.string.edit_move_title, vm.game.moveNumber(n) + vm.showSan(n.san)),
             )
         },
         text = {
@@ -287,7 +287,7 @@ private fun MoveMenuDialog(vm: AppViewModel, d: Dialog.MoveMenu) {
             Text(
                 stringResource(
                     R.string.move_menu_title,
-                    if (n.isRoot) stringResource(R.string.move_menu_start) else vm.game.moveNumber(n) + (if (vm.figurines) figurine(n.san) else n.san),
+                    if (n.isRoot) stringResource(R.string.move_menu_start) else vm.game.moveNumber(n) + vm.showSan(n.san),
                 ),
             )
         },

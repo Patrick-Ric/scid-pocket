@@ -67,6 +67,8 @@ class FileEntry(val file: File, val kind: FileKind, val complete: Boolean)
 /** Text for the user. Either a string resource with arguments or (for core errors) plain text. */
 class UiMessage(val resId: Int, vararg val args: Any)
 
+private val FIGURINES = mapOf('K' to '♔', 'Q' to '♕', 'R' to '♖', 'B' to '♗', 'N' to '♘')
+
 /** A piece that slides to its square: it stands on [square] now and came from [from]. */
 class Slide(val square: Int, val from: Int, val serial: Int)
 
@@ -396,6 +398,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         language = code
         prefs.edit().putString("language", code).commit()
     }
+
+    /**
+     * Piece letters of the language of the app (Scid vs PC "translate pieces"; Patrick 20.11.: "in Germany
+     * S for Springer"); empty for English and languages without own letters.
+     */
+    val pieceLetters: Map<Char, Char>
+        get() = io.github.patrickric.scidpocket.chess.PieceLetters.of(language.ifEmpty { java.util.Locale.getDefault().language })
+
+    /** Moves as shown on the screen: ♘f3 with figurines, else with the letters of the language ("Sf3"). */
+    fun showSan(text: String): String =
+        if (figurines) buildString(text.length) { for (c in text) append(FIGURINES[c] ?: c) }
+        else io.github.patrickric.scidpocket.chess.PieceLetters.apply(text, pieceLetters)
 
     fun toggleFigurines() {
         figurines = !figurines
