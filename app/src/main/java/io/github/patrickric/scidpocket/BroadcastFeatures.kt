@@ -146,7 +146,8 @@ class BroadcastFeatures(private val vm: AppViewModel, private val scope: Corouti
         val t = tour ?: return
         val r = round
         val name = (t.tour.name + if (wholeTour || r == null) "" else " " + r.round.name)
-            .replace(Regex("[^\\p{L}\\p{N} ._-]+"), " ").trim().replace(Regex("\\s+"), "_").take(80).ifEmpty { "broadcast" }
+            .replace(Regex("[^\\p{L}\\p{N} ._-]+"), " ").trim().replace(Regex("\\s+"), " ").take(80).trim().ifEmpty { "broadcast" }
+            // blanks instead of "_" (20.11.): the name of the base reads like the tournament
         val file = File(vm.getApplication<Application>().cacheDir, "incoming").apply { mkdirs() }.let { File(it, "$name.pgn") }
         run({
             val pgn = if (wholeTour || r == null) BroadcastClient.tourPgn(t.tour.id) else BroadcastClient.roundPgn(r.round.id)

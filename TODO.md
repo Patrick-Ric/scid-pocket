@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 18:35. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-11-20 18:40. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -11,10 +11,11 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - PGN-Bereich: Varianten farbig; Figurenbuchstaben je Sprache (de: K D T L S) überall in der Anzeige
 - UciEngine: Zustellsperre, wackelnder Test korrigiert
 - Lichess Broadcast in main: Liste, Runde, Rundenwahl, live am Brett, Runde/ganzes Turnier speichern,
-  ältere Turniere nachladen – auf dem G30 geprüft
+  ältere Turniere nachladen, Basisname mit Leerzeichen – auf dem G30 geprüft
+  (drei Test-Basen liegen dadurch auf dem Handy)
 
 ## Offen
-- Broadcast: Verhalten ohne Netz prüfen; Basisname ohne Unterstriche?
+- Broadcast: Verhalten ohne Netz prüfen (braucht gnirehtet aus – mit Patrick abstimmen)
 - Texel als dritte Engine (7,6 MB) – Patrick entscheidet
 - Mitgelieferte Datenbank mit Uhrzeiten – Patrick entscheidet
 - App-Symbol, README, weitere Sprachen (KI-Übersetzung, „# ====== AI translated ======“)
@@ -24,5 +25,5 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - GitHub/Push: nur auf Patricks ausdrücklichen Wunsch (kein Remote eingerichtet)
 
 ## Nächster Schritt
-Broadcast ohne Netz prüfen (gnirehtet kurz aus) und Basisnamen lesbar machen; danach PLAN.md Punkt 4
-(App-Symbol, README) oder was Patrick als Nächstes wählt.
+PLAN.md Punkt 4 (App-Symbol, README) oder was Patrick als Nächstes wählt; Broadcast ohne Netz,
+wenn gnirehtet aus sein darf.

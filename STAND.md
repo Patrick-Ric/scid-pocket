@@ -548,8 +548,9 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Test `BroadcastClientTest` mit echten Antworten vom 20.11. (src/test/resources/broadcast).
   Danach auf dem Gerät: Rundenwahl ▾ (13 Runden mit Datum, Wechsel auf Game 1 | Blitz), „Ganzes Turnier als
   neue Datenbank“ -> 169 Partien (API-Gegenprobe: 169), „Mehr laden“ hängt die nächste Seite älterer Turniere
-  an (Reihenfolge wie die API: Seite 2 reicht bis 06/2024). Noch offen: Verhalten ohne Netz; Basisname mit
-  Unterstrichen (Dateiname).
+  an (Reihenfolge wie die API: Seite 2 reicht bis 06/2024). Basisname jetzt mit Leerzeichen statt „_“ (Gerät:
+  „German Chess Amateur Championship 2026 2027 DSAM Group A Round 2“, 8 Partien). Noch offen: Verhalten ohne Netz.
+  Auf Patricks Handy liegen dadurch drei Test-Basen (Total Chess Runde 13, Total Chess ganz, DSAM Runde 2).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
