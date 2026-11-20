@@ -707,13 +707,16 @@ private fun TimeGraph(vm: AppViewModel, data: GraphData, withScore: Boolean, mod
 /** Curve of the winning percentage (as on Lichess): White's share is white, Black's is dark. Tap or drag jumps to the move. */
 @Composable
 private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
+    // The same line as in "Time and score" (Patrick 20.11.): score in pawns as steps, range at least
+    // −1..+1, whole pawns, at most ±10 (Scid vs PC score graph), green, scale on the right, the value at
+    // the orange line. Under the line only a faint area down to 0 (the light area hid the dots).
     // In a variation the line stands at the main line move the variation left from.
     val mainNode = generateSequence(vm.node) { it.parent }.firstOrNull { it.isMainLine }
     val currentIndex = data.nodes.indexOfFirst { it === mainNode }
     val dataState by rememberUpdatedState(data)
-    val line = MaterialTheme.colorScheme.primary
-    val mid = MaterialTheme.colorScheme.outline
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val scoreLine = Color(0xFF76FF03)
+    val lineLabelStyle = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFFFFB74D), fontWeight = FontWeight.Medium)
     Canvas(
         modifier
             .background(Color(0xFF3A3A3A))
@@ -724,13 +727,14 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
                     if (n == 0) return
                     var i = ((p.x / size.width) * n).toInt().coerceIn(0, n - 1)
                     // a tap near a coloured dot takes exactly that move (the dots are small, the moves close)
+                    val sc = scoreScale(d, size.height.toFloat())
                     val near = 16.dp.toPx()
                     var best = near * near
                     for ((k, jd) in d.judgements.withIndex()) {
-                        val sc = d.scores[k] ?: continue
+                        val pw = sc.pawns[k] ?: continue
                         if (jd == null) continue
                         val dx = (k + 0.5f) / n * size.width - p.x
-                        val dy = (size.height * (1 - Analysis.winPercent(sc) / 100.0)).toFloat() - p.y
+                        val dy = sc.y(pw) - p.y
                         if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; i = k }
                     }
                     vm.goTo(d.nodes[i], animate = false)
@@ -749,69 +753,91 @@ private fun ScoreGraph(vm: AppViewModel, data: GraphData, modifier: Modifier) {
         val w = size.width
         val h = size.height
         fun x(i: Int) = (i + 0.5f) / n * w
-        // points with a score; gaps are bridged by straight lines
-        val pts = data.scores.mapIndexedNotNull { i, s -> s?.let { Offset(x(i), (h * (1 - Analysis.winPercent(it) / 100.0)).toFloat()) } }
-        if (pts.isNotEmpty()) {
-            // a running analysis has only a part of the moves: no flat line to the edges
-            val left = if (data.partial) pts.first().x else 0f
-            val right = if (data.partial) pts.last().x else w
-            val area = Path().apply {
-                moveTo(left, h)
-                lineTo(left, pts.first().y)
-                for (p in pts) lineTo(p.x, p.y)
-                lineTo(right, pts.last().y)
-                lineTo(right, h)
-                close()
-            }
-            drawPath(area, Color(0xFFE8E8E8))
-            val curve = Path().apply {
-                moveTo(left, pts.first().y)
-                for (p in pts) lineTo(p.x, p.y)
-                lineTo(right, pts.last().y)
-            }
-            drawPath(curve, line, style = Stroke(2.dp.toPx()))
+        val sc = scoreScale(data, h)
+        val labelStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFBDBDBD), fontSize = 10.sp)
+        val pad = 3.dp.toPx()
+        val half = w / n / 2f
+        // grid at the scale steps
+        val sStep = listOf(1, 2, 5).first { (sc.hi - sc.lo) / it <= 6 }
+        var v = kotlin.math.ceil(sc.lo / sStep) * sStep
+        while (v <= sc.hi) {
+            if (v != 0.0) drawLine(Color(0x40FFFFFF), Offset(0f, sc.y(v)), Offset(w, sc.y(v)), 1f)
+            v += sStep
         }
-        drawLine(mid, Offset(0f, h / 2), Offset(w, h / 2), 1.dp.toPx())
-        // mistakes and blunders as dots
+        // faint area between the steps and 0, then the steps themselves
+        val zero = sc.y(0.0)
+        for ((i, p) in sc.pawns.withIndex()) {
+            if (p == null) continue
+            val y = sc.y(p)
+            drawRect(if (p >= 0) Color(0x30FFFFFF) else Color(0x30000000), Offset(x(i) - half, minOf(y, zero)), Size(2 * half, kotlin.math.abs(zero - y)))
+        }
+        drawLine(Color(0xFF9E9E9E), Offset(0f, zero), Offset(w, zero), 1.dp.toPx())
+        val path = Path()
+        var lastI = -2
+        for ((i, p) in sc.pawns.withIndex()) {
+            if (p == null) continue
+            val y = sc.y(p)
+            if (lastI == i - 1) path.lineTo(x(i) - half, y) else path.moveTo(x(i) - half, y)
+            path.lineTo(x(i) + half, y)
+            lastI = i
+        }
+        drawPath(path, scoreLine, style = Stroke(2.dp.toPx()))
+        // the scale on the right, after the line so that the line does not cover it
+        v = kotlin.math.ceil(sc.lo / sStep) * sStep
+        while (v <= sc.hi) {
+            val t = measurer.measure(if (v > 0) "+" + v.toInt() else if (v < 0) "−" + (-v).toInt() else "0", labelStyle.copy(color = scoreLine))
+            val at = Offset(w - t.size.width - pad, (sc.y(v) - t.size.height / 2f).coerceIn(0f, sc.bottom - t.size.height))
+            drawRect(Color(0xB0303030), at - Offset(1f, 0f), Size(t.size.width + 2f, t.size.height.toFloat()))
+            drawText(t, topLeft = at)
+            v += sStep
+        }
+        // mistakes and blunders as dots on the line
         for ((i, j) in data.judgements.withIndex()) {
-            val s = data.scores[i] ?: continue
+            val p = sc.pawns[i] ?: continue
             val color = judgementColor(j ?: continue)
-            val at = Offset(x(i), (h * (1 - Analysis.winPercent(s) / 100.0)).toFloat())
-            drawCircle(Color.Black, 4.5.dp.toPx(), at)
-            drawCircle(color, 3.5.dp.toPx(), at)
+            drawCircle(Color.Black, 4.5.dp.toPx(), Offset(x(i), sc.y(p)))
+            drawCircle(color, 3.5.dp.toPx(), Offset(x(i), sc.y(p)))
         }
         if (currentIndex >= 0) {
-            drawLine(Color(0xFFFF9800), Offset(x(currentIndex), 0f), Offset(x(currentIndex), h), 2.dp.toPx())
+            val cx = x(currentIndex)
+            drawLine(Color(0xFFFF9800), Offset(cx, 0f), Offset(cx, h), 2.dp.toPx())
+            // the score at the line, as in "Time and score"
+            data.scores.getOrNull(currentIndex)?.let { score ->
+                val t = measurer.measure(EngineFeatures.scoreText(score), lineLabelStyle)
+                val lx = if (cx + 4f + t.size.width < w - 30.dp.toPx()) cx + 4f else cx - 4f - t.size.width
+                val at = Offset(lx.coerceAtLeast(0f), sc.top)
+                drawRect(Color(0xC0303030), at - Offset(2f, 0f), Size(t.size.width + 4f, t.size.height.toFloat()))
+                drawText(t, topLeft = at)
+            }
         }
-        // axes (Patrick 16.11.): score in pawns on the left (the curve is the winning chance, so
-        // +5 lies near the top), move numbers at the bottom
-        val labelStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFF9A9A9A), fontSize = 10.sp)
-        val pad = 3.dp.toPx()
-        for (pawns in listOf(5.0, 2.0, 0.0, -2.0, -5.0)) {
-            val y = (h * (1 - Analysis.winPercent(pawns) / 100.0)).toFloat()
-            if (pawns != 0.0) drawLine(Color(0x40808080), Offset(0f, y), Offset(w, y), 1f)
-            val t = measurer.measure(if (pawns > 0) "+" + pawns.toInt() else if (pawns < 0) "−" + (-pawns).toInt() else "0", labelStyle)
-            drawText(t, topLeft = Offset(pad, (y - t.size.height / 2f).coerceIn(0f, h - t.size.height)))
-        }
+        // move numbers at the bottom
         val firstNumber = vm.game.startPosition.fullMoveCounter
-        val plies = n
-        val moves = (plies + 1) / 2
+        val moves = (n + 1) / 2
         val step = when { moves <= 20 -> 5; moves <= 60 -> 10; moves <= 120 -> 20; else -> 40 }
         var mv = ((firstNumber + step - 1) / step) * step
         while (true) {
-            // ply index of White's move mv
             val ply = (mv - firstNumber) * 2 - (if (data.startWhite) 0 else 1)
-            if (ply >= plies) break
+            if (ply >= n) break
             if (ply >= 0) {
                 val t = measurer.measure(mv.toString(), labelStyle)
-                val xx = x(ply)
-                drawLine(Color(0x40808080), Offset(xx, h - 4.dp.toPx()), Offset(xx, h), 1f)
-                drawText(t, topLeft = Offset((xx - t.size.width / 2f).coerceIn(0f, w - t.size.width), h - t.size.height - 4.dp.toPx()))
+                drawText(t, topLeft = Offset((x(ply) - t.size.width / 2f).coerceIn(0f, w - t.size.width), h - t.size.height - 1f))
             }
             mv += step
         }
-        drawRect(mid, Offset.Zero, Size(w, h), style = Stroke(1.dp.toPx()))
+        drawRect(Color(0xFF9A9A9A), Offset.Zero, Size(w, h), style = Stroke(1.dp.toPx()))
     }
+}
+
+/** Score range of the graphs in pawns, as in the score graph of Scid vs PC: at least −1..+1, whole pawns, at most ±10. */
+private class ScoreScale(val pawns: List<Double?>, val lo: Double, val hi: Double, val top: Float, val bottom: Float) {
+    fun y(p: Double): Float = (bottom - (p - lo) / (hi - lo) * (bottom - top)).toFloat()
+}
+
+private fun androidx.compose.ui.unit.Density.scoreScale(data: GraphData, h: Float): ScoreScale {
+    val pawns = data.scores.map { it?.asPawns?.coerceIn(-10.0, 10.0) }
+    val lo = kotlin.math.floor(minOf(-1.0, pawns.filterNotNull().minOrNull() ?: -1.0)).coerceAtLeast(-10.0)
+    val hi = (kotlin.math.floor(maxOf(1.0, pawns.filterNotNull().maxOrNull() ?: 1.0)) + 1).coerceAtMost(10.0)
+    return ScoreScale(pawns, lo, hi, 16.dp.toPx(), h - 14.dp.toPx())
 }
 
 // ---------------------------------------------------------------------------- PGN panel

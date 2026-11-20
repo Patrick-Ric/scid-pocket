@@ -634,6 +634,12 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   ihre Skala grün 0xFF76FF03 (vorher hellblau). Am PC per Bildschirmfoto geprüft (graph-time-score.png), installiert;
   auf dem Gerät schaut Patrick selbst.
 
+- **21.11. Bewertungsgraph wie „Zeit und Bewertung“ (Patrick: Linie soll gleich verlaufen, helle Fläche verdeckte
+  die Punkte):** `ScoreGraph` zeichnet jetzt Bauerneinheiten als Treppe mit derselben Skala (`scoreScale`: mind.
+  −1..+1, ganze Bauern, höchstens ±10), grün, Skala rechts, Wert am orangen Strich; statt der hellgrauen
+  Gewinnchance-Fläche nur ein Schleier zwischen Treppe und 0. Antippen nahe eines Punktes trifft weiter genau ihn.
+  Am PC per Bildschirmfoto (graph.png) geprüft, installiert; Gerät schaut Patrick selbst.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
