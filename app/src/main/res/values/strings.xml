@@ -539,4 +539,6 @@
     <string name="speed_correspondence">Correspondence</string>
     <string name="explorer_token_title">Access token</string>
     <string name="tree_games_short">%1$s games</string>
+    <string name="explorer_prefill">Lichess Games: loading the positions that come with the app, %1$d to go (one every 2 seconds).</string>
+    <string name="explorer_too_many">Lichess asks to slow down (too many requests). Try again in a minute.</string>
 </resources>

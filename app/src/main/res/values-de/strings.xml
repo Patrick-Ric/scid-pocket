@@ -538,4 +538,6 @@
     <string name="speed_correspondence">Fernschach</string>
     <string name="explorer_token_title">Zugangsschlüssel</string>
     <string name="tree_games_short">%1$s Partien</string>
+    <string name="explorer_prefill">Lichess Games: die mitgelieferten Stellungen werden geladen, noch %1$d (eine je 2 Sekunden).</string>
+    <string name="explorer_too_many">Lichess bremst gerade (zu viele Anfragen). In einer Minute geht es wieder.</string>
 </resources>

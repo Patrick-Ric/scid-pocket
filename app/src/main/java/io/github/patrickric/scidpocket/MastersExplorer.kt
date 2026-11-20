@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.patrickric.scidpocket.scidcore.TreeMove
@@ -43,6 +44,8 @@ enum class ExplorerProblem {
     NeedsToken,
     /** Lichess answered 401: the token is wrong or was deleted */
     TokenRejected,
+    /** Lichess answered 429 (too many requests): wait a minute, as Lichess asks */
+    TooMany,
 }
 
 /** Answer of [MastersExplorer.lookup]: a result, or the reason why there is none. */
@@ -112,6 +115,9 @@ class MastersExplorer(private val context: Context, private val prefs: SharedPre
             "&speeds=" + SPEEDS.filter { it in speeds }.joinToString(",") + "&ratings=" + RATINGS.filter { it in ratings }.joinToString(",")
         val body = try { get(url, token) } catch (e: TokenException) {
             return@withContext ExplorerAnswer(null, if (token.isEmpty()) ExplorerProblem.NeedsToken else ExplorerProblem.TokenRejected)
+        } catch (e: TooManyException) {
+            Log.i(TAG, "explorer: 429")
+            return@withContext ExplorerAnswer(null, ExplorerProblem.TooMany)
         } catch (e: IOException) {
             Log.i(TAG, "explorer: $e")
             return@withContext ExplorerAnswer(null, ExplorerProblem.Missing)
@@ -124,6 +130,45 @@ class MastersExplorer(private val context: Context, private val prefs: SharedPre
         }
         scheduleSave()
         ExplorerAnswer(decode(fen, compact), null)
+    }
+
+    /** Positions of Lichess Games still to be fetched in the background (0 = none), for the settings. */
+    var prefillLeft by mutableIntStateOf(0)
+        private set
+    private var prefillJob: Job? = null
+
+    /**
+     * Lichess Games for the positions that come with the app (the same ~215 as for Masters and the cloud;
+     * Patrick 20.11.: the token is in the app, not on the PC): fetched once in the background with the
+     * user's token, one request a second, into the own cache. Again after a new token or another filter;
+     * a connection problem stops it, the next start goes on with the positions still missing.
+     */
+    fun prefillGames(online: Boolean) {
+        if (token.isEmpty() || !online || prefillJob?.isActive == true) return
+        val mark = token.hashCode().toString() + "|" + filterKey
+        if (prefs.getString("explorerPrefill", null) == mark) return
+        prefillJob = scope.launch(Dispatchers.IO) {
+            load()
+            val filter = filterKey
+            val todo = bundled.keys.filter { !it.startsWith("G:") }
+                .filter { synchronized(cache) { cache["G:$filter:$it"] } == null && bundled["G:$filter:$it"] == null }
+            var left = todo.size
+            prefillLeft = left
+            for (k in todo) {
+                if (filterKey != filter || token.isEmpty()) break
+                var a = lookup(ExplorerSource.Games, "$k 0 1", true)
+                // 429 (seen on the Moto G30 after ~40 requests at one a second): a minute's pause, then on
+                while (a.problem == ExplorerProblem.TooMany && filterKey == filter) {
+                    delay(60_000)
+                    a = lookup(ExplorerSource.Games, "$k 0 1", true)
+                }
+                if (a.problem != null) { Log.i(TAG, "explorer prefill stopped: ${a.problem}"); break }
+                prefillLeft = --left
+                delay(PREFILL_PAUSE)
+            }
+            if (left == 0) prefs.edit().putString("explorerPrefill", mark).apply()
+            prefillLeft = 0
+        }
     }
 
     /** PGN of a game: Masters from the explorer, Lichess Games from lichess.org (with event, date and Elo). */
@@ -169,6 +214,7 @@ class MastersExplorer(private val context: Context, private val prefs: SharedPre
     }
 
     private class TokenException : IOException("401")
+    private class TooManyException : IOException("429")
 
     companion object {
         private const val TAG = "ScidPocket"
@@ -182,6 +228,8 @@ class MastersExplorer(private val context: Context, private val prefs: SharedPre
         /** Page of Lichess where the user makes a personal token (nothing to tick: public data only). */
         const val TOKEN_URL = "https://lichess.org/account/oauth/token/create?description=Scid+Pocket"
         const val CACHE_SIZE = 5000
+        /** Pause between two requests of the background prefill (ms); 1 s led to 429 after ~40 requests. */
+        const val PREFILL_PAUSE = 2000L
 
         /** The explorer does not care for the move counters: one entry per position. */
         fun key(fen: String) = fen.split(' ').take(4).joinToString(" ")
@@ -245,6 +293,7 @@ class MastersExplorer(private val context: Context, private val prefs: SharedPre
             try {
                 val code = c.responseCode
                 if (code == 401) throw TokenException()
+                if (code == 429) throw TooManyException()
                 if (code != 200) throw IOException("HTTP $code")
                 return c.inputStream.bufferedReader().use { it.readText() }
             } finally {

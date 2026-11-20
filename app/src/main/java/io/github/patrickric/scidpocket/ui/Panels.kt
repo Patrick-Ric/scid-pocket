@@ -1117,12 +1117,13 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         var tokenDialog by remember { mutableStateOf(false) }
         val problem = vm.explorerProblem
         if (isMasters && problem != null && !vm.treeBusy) {
-            val tokenProblem = problem != io.github.patrickric.scidpocket.ExplorerProblem.Missing
+            val tokenProblem = problem == io.github.patrickric.scidpocket.ExplorerProblem.NeedsToken || problem == io.github.patrickric.scidpocket.ExplorerProblem.TokenRejected
             Text(
                 stringResource(
                     when (problem) {
                         io.github.patrickric.scidpocket.ExplorerProblem.NeedsToken -> R.string.explorer_needs_token
                         io.github.patrickric.scidpocket.ExplorerProblem.TokenRejected -> R.string.explorer_token_bad
+                        io.github.patrickric.scidpocket.ExplorerProblem.TooMany -> R.string.explorer_too_many
                         else -> if (vm.cloud.online) R.string.tree_masters_offline else R.string.tree_masters_asking_off
                     }
                 ),

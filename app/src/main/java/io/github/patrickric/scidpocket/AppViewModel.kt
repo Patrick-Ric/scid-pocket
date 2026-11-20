@@ -1254,11 +1254,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         mastersGames = emptyList()
         explorerProblem = null
         updateTree()
+        masters.prefillGames(cloud.online)       // new token or filter: the positions that come with the app
     }
 
     // ---- Lichess masters database as a base of the tree (Patrick 20.11.)
 
-    val masters = MastersExplorer(app, prefs, viewModelScope)
+    val masters = MastersExplorer(app, prefs, viewModelScope).also { it.prefillGames(cloud.online) }
 
     /** Best games of the masters database for the position (the tree panel lists them). */
     var mastersGames: List<MastersGame> by mutableStateOf(emptyList())
