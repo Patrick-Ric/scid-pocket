@@ -189,7 +189,13 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
 
             val c = vm.cloud
             Section(R.string.panel_cloud)
-            Chips(io.github.patrickric.scidpocket.CloudSource.entries.map { it to it.label }, c.source) { c.changeSource(it) }
+            // the four sources of the cloud panel (as the cloud window of Scid vs PC): one stored value with it
+            val sources: List<Pair<Any, String>> = io.github.patrickric.scidpocket.CloudSource.entries.map { it to it.label } +
+                io.github.patrickric.scidpocket.ExplorerSource.entries.map { it to stringResource(explorerName(it)) }
+            Chips(sources, vm.cloudExplorer ?: c.source) { s ->
+                if (s is io.github.patrickric.scidpocket.ExplorerSource) vm.changeCloudExplorer(s)
+                else if (s is io.github.patrickric.scidpocket.CloudSource) { vm.changeCloudExplorer(null); c.changeSource(s) }
+            }
             SwitchRow(R.string.cloud_online, null, c.online) { c.toggleOnline() }
             // Lichess Games of the tree panel: filter and access token (the same values as its ⚙)
             Label(stringResource(R.string.tree_lichess_games))

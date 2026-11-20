@@ -1114,82 +1114,16 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             )
         }
         val isMasters = vm.treeIsExplorer
-        var tokenDialog by remember { mutableStateOf(false) }
-        val problem = vm.explorerProblem
-        if (isMasters && problem != null && !vm.treeBusy) {
-            val tokenProblem = problem == io.github.patrickric.scidpocket.ExplorerProblem.NeedsToken || problem == io.github.patrickric.scidpocket.ExplorerProblem.TokenRejected
-            Text(
-                stringResource(
-                    when (problem) {
-                        io.github.patrickric.scidpocket.ExplorerProblem.NeedsToken -> R.string.explorer_needs_token
-                        io.github.patrickric.scidpocket.ExplorerProblem.TokenRejected -> R.string.explorer_token_bad
-                        io.github.patrickric.scidpocket.ExplorerProblem.TooMany -> R.string.explorer_too_many
-                        else -> if (vm.cloud.online) R.string.tree_masters_offline else R.string.tree_masters_asking_off
-                    }
-                ),
-                Modifier.then(if (tokenProblem) Modifier.clickable { tokenDialog = true } else Modifier).padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium, color = if (tokenProblem) MaterialTheme.colorScheme.primary else dim,
-            )
-        }
-        if (tokenDialog) LichessTokenDialog(vm) { tokenDialog = false }
+        if (isMasters && !vm.treeBusy) ExplorerProblemText(vm, vm.explorerProblem)
         if (tree == null) return@Column
         val whiteToMove = vm.position.whiteMove
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (tree.moves.isEmpty()) {
                 Text(stringResource(R.string.tree_empty), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
             }
-            for (m in tree.moves) {
-                val end = m.san == "[end]"
-                // One line per move (Patrick, 15.11.): move, games, share, narrow result bar, score, Elo.
-                Row(
-                    Modifier.fillMaxWidth().clickable(enabled = !end) { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        if (end) stringResource(R.string.tree_end) else vm.showSan(m.san),
-                        Modifier.width(56.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                        color = if (end) dim else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(String.format("%,d", m.total), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                    Text(
-                        String.format("%.1f%%", m.total * 100.0 / tree.total.coerceAtLeast(1)), Modifier.width(52.dp),
-                        style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
-                    )
-                    // results: White wins | draws | Black wins
-                    ResultBar(m.whiteWins, m.draws + m.noResult, m.blackWins, Modifier.padding(start = 8.dp).width(44.dp).height(9.dp))
-                    // score from the point of view of the side to move, as it helps to choose a move
-                    val score = if (whiteToMove) m.whiteScore else 100 - m.whiteScore
-                    Text(
-                        String.format("%.0f%%", score), Modifier.width(44.dp), style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium, maxLines = 1, textAlign = TextAlign.End,
-                    )
-                    Text(
-                        if (m.averageElo > 0) m.averageElo.toString() else "–", Modifier.width(44.dp),
-                        style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
-                    )
-                }
-                HorizontalDivider()
-            }
+            TreeMoveRows(vm, tree)
             // best games of the masters database: tap = the game from Lichess, at this position
-            if (isMasters && vm.mastersGames.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.tree_best_games), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 5.dp),
-                    style = MaterialTheme.typography.labelLarge, color = dim,
-                )
-                for (g in vm.mastersGames) {
-                    Row(Modifier.fillMaxWidth().clickable { vm.openMastersGame(g) }.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                g.white + (if (g.whiteElo > 0) " (${g.whiteElo})" else "") + " – " + g.black + (if (g.blackElo > 0) " (${g.blackElo})" else ""),
-                                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                            if (g.year > 0) Text(g.year.toString(), style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1)
-                        }
-                        Text(g.resultText, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
-                    }
-                    HorizontalDivider()
-                }
-            }
+            if (isMasters) ExplorerGames(vm, vm.mastersGames) { vm.openMastersGame(it) }
             if (vm.treeBestGames.isNotEmpty()) {
                 Text(
                     stringResource(R.string.tree_best_games), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 5.dp),
@@ -1433,13 +1367,28 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     io.github.patrickric.scidpocket.CloudStatus.Wait -> "⏳"
                     else -> "⚠"
                 }
+                val exp = vm.cloudExplorer
+                val expTree = vm.cloudExpTree
                 Text(
-                    c.source.label + " ▾  ·  " + symbol + " " + status, Modifier.clickable { choose = true }.padding(vertical = 4.dp),
+                    // Lichess Masters/Games: the name and the number of games instead of the evaluation status
+                    if (exp != null) stringResource(explorerName(exp)) + " ▾" + (if (expTree != null) "  ·  " + gamesText(expTree.total) else "")
+                    else c.source.label + " ▾  ·  " + symbol + " " + status,
+                    Modifier.clickable { choose = true }.padding(vertical = 4.dp),
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
+                    // the four sources of the cloud window of Scid vs PC (Patrick 20.11.)
                     for (s in io.github.patrickric.scidpocket.CloudSource.entries) {
-                        DropdownMenuItem(text = { Text((if (s == c.source) "● " else "○ ") + s.label) }, onClick = { choose = false; c.changeSource(s) })
+                        DropdownMenuItem(
+                            text = { Text((if (exp == null && s == c.source) "● " else "○ ") + s.label) },
+                            onClick = { choose = false; vm.changeCloudExplorer(null); c.changeSource(s) },
+                        )
+                    }
+                    for (x in io.github.patrickric.scidpocket.ExplorerSource.entries) {
+                        DropdownMenuItem(
+                            text = { Text((if (exp == x) "● " else "○ ") + stringResource(explorerName(x))) },
+                            onClick = { choose = false; vm.changeCloudExplorer(x) },
+                        )
                     }
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text((if (c.online) "☑ " else "☐ ") + stringResource(R.string.cloud_online)) }, onClick = { choose = false; c.toggleOnline() })
@@ -1461,11 +1410,30 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     )
                 }
             }
+            if (vm.cloudExplorer == io.github.patrickric.scidpocket.ExplorerSource.Games) {
+                var settings by remember { mutableStateOf(false) }
+                IconLikeButton(vm, "⚙", stringResource(R.string.explorer_settings), size = 36) { settings = true }
+                if (settings) LichessGamesDialog(vm) { settings = false }
+            }
             // positions in the cache of this source (Patrick 16.11.: where is the number?)
             Text(
-                stringResource(R.string.tree_cache, c.cacheCount, io.github.patrickric.scidpocket.CloudFeatures.CACHE_SIZE), Modifier.padding(start = 8.dp),
+                if (vm.cloudExplorer != null) stringResource(R.string.tree_cache, vm.masters.cacheCount, io.github.patrickric.scidpocket.MastersExplorer.CACHE_SIZE)
+                else stringResource(R.string.tree_cache, c.cacheCount, io.github.patrickric.scidpocket.CloudFeatures.CACHE_SIZE), Modifier.padding(start = 8.dp),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
             )
+        }
+        val exp = vm.cloudExplorer
+        if (exp != null) {
+            // Lichess Masters / Games: the same lines as the tree, best games of Masters below
+            if (vm.cloudExpBusy) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
+            if (!vm.cloudExpBusy) ExplorerProblemText(vm, vm.cloudExpProblem)
+            val t = vm.cloudExpTree ?: return@Column
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                if (t.moves.isEmpty()) Text(stringResource(R.string.tree_empty), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
+                TreeMoveRows(vm, t)
+                ExplorerGames(vm, vm.cloudExpGames) { vm.openMastersGame(it, exp) }
+            }
+            return@Column
         }
         if (c.status == io.github.patrickric.scidpocket.CloudStatus.Wait) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
         val lichess = c.source == io.github.patrickric.scidpocket.CloudSource.Lichess
@@ -1634,13 +1602,101 @@ internal fun QuickButton(vm: AppViewModel, slot: Int) {
 }
 
 /**
- * "2.997.412 Partien"; from ten million on in the short form of the language ("692 Mio. Partien"):
+ * "997.412 Partien"; from a million on in the short form of the language ("692 Mio. Partien"):
  * the full number of Lichess Games (692.113.648) was cut off beside ⚙ on the Moto G30.
  */
 @Composable
 internal fun gamesText(n: Int): String {
-    if (n < 10_000_000) return stringResource(R.string.tree_games, n)
+    if (n < 1_000_000) return stringResource(R.string.tree_games, n)
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val short = android.icu.text.CompactDecimalFormat.getInstance(locale, android.icu.text.CompactDecimalFormat.CompactStyle.SHORT).format(n.toLong())
     return stringResource(R.string.tree_games_short, short)
 }
+
+/** Why the Lichess explorer shows nothing; a token problem opens the token dialog on a tap. */
+@Composable
+internal fun ExplorerProblemText(vm: AppViewModel, problem: io.github.patrickric.scidpocket.ExplorerProblem?) {
+    if (problem == null) return
+    var tokenDialog by remember { mutableStateOf(false) }
+    val tokenProblem = problem == io.github.patrickric.scidpocket.ExplorerProblem.NeedsToken || problem == io.github.patrickric.scidpocket.ExplorerProblem.TokenRejected
+    Text(
+        stringResource(
+            when (problem) {
+                io.github.patrickric.scidpocket.ExplorerProblem.NeedsToken -> R.string.explorer_needs_token
+                io.github.patrickric.scidpocket.ExplorerProblem.TokenRejected -> R.string.explorer_token_bad
+                io.github.patrickric.scidpocket.ExplorerProblem.TooMany -> R.string.explorer_too_many
+                else -> if (vm.cloud.online) R.string.tree_masters_offline else R.string.tree_masters_asking_off
+            }
+        ),
+        Modifier.then(if (tokenProblem) Modifier.clickable { tokenDialog = true } else Modifier).padding(16.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (tokenProblem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (tokenDialog) LichessTokenDialog(vm) { tokenDialog = false }
+}
+
+/** The moves of a tree (a Scid base or the Lichess explorer), one line each; tap = play the move. */
+@Composable
+internal fun TreeMoveRows(vm: AppViewModel, tree: io.github.patrickric.scidpocket.scidcore.TreeResult) {
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    val whiteToMove = vm.position.whiteMove
+    for (m in tree.moves) {
+        val end = m.san == "[end]"
+        // One line per move (Patrick, 15.11.): move, games, share, narrow result bar, score, Elo.
+        Row(
+            Modifier.fillMaxWidth().clickable(enabled = !end) { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                if (end) stringResource(R.string.tree_end) else vm.showSan(m.san),
+                Modifier.width(56.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                color = if (end) dim else MaterialTheme.colorScheme.onSurface,
+            )
+            Text(String.format("%,d", m.total), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+            Text(
+                String.format("%.1f%%", m.total * 100.0 / tree.total.coerceAtLeast(1)), Modifier.width(52.dp),
+                style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
+            )
+            // results: White wins | draws | Black wins
+            ResultBar(m.whiteWins, m.draws + m.noResult, m.blackWins, Modifier.padding(start = 8.dp).width(44.dp).height(9.dp))
+            // score from the point of view of the side to move, as it helps to choose a move
+            val score = if (whiteToMove) m.whiteScore else 100 - m.whiteScore
+            Text(
+                String.format("%.0f%%", score), Modifier.width(44.dp), style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium, maxLines = 1, textAlign = TextAlign.End,
+            )
+            Text(
+                if (m.averageElo > 0) m.averageElo.toString() else "–", Modifier.width(44.dp),
+                style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,
+            )
+        }
+        HorizontalDivider()
+    }
+}
+
+/** Best games of the Lichess masters database; tap = the game from Lichess, at this position. */
+@Composable
+internal fun ExplorerGames(vm: AppViewModel, games: List<io.github.patrickric.scidpocket.MastersGame>, onOpen: (io.github.patrickric.scidpocket.MastersGame) -> Unit) {
+    if (games.isEmpty()) return
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    Text(
+        stringResource(R.string.tree_best_games), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 5.dp),
+        style = MaterialTheme.typography.labelLarge, color = dim,
+    )
+    for (g in games) {
+        Row(Modifier.fillMaxWidth().clickable { onOpen(g) }.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    g.white + (if (g.whiteElo > 0) " (${g.whiteElo})" else "") + " – " + g.black + (if (g.blackElo > 0) " (${g.blackElo})" else ""),
+                    style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                if (g.year > 0) Text(g.year.toString(), style = MaterialTheme.typography.labelSmall, color = dim, maxLines = 1)
+            }
+            Text(g.resultText, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
+        }
+        HorizontalDivider()
+    }
+}
+
+internal fun explorerName(x: io.github.patrickric.scidpocket.ExplorerSource): Int =
+    if (x == io.github.patrickric.scidpocket.ExplorerSource.Masters) R.string.tree_masters else R.string.tree_lichess_games

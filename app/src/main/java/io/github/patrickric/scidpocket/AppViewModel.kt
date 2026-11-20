@@ -168,7 +168,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (tab != Tab.Board) return
         if (panel == Panel.Book) books.update(position)
         // not while playing against the engine: the cloud would tell the best moves (Patrick 16.11.)
-        if (panel == Panel.Cloud && engine.play == null) cloud.refresh(position)
+        if (panel == Panel.Cloud && engine.play == null) { if (cloudExplorer != null) updateCloudExplorer() else cloud.refresh(position) }
         // the tables are also needed for the hints on the board, so not only for the panel
         tablebase.refresh(position, engine.syzygyPath)
     }
@@ -192,6 +192,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Cloud evaluations (chessdb.cn, Lichess) of the panel "Cloud". */
     val cloud = CloudFeatures(app, prefs, viewModelScope)
+
+    /** Masters or Games in the cloud panel, or null for the evaluations (Chessdb.cn / Lichess). */
+    var cloudExplorer: ExplorerSource? by mutableStateOf(ExplorerSource.entries.firstOrNull { it.name == prefs.getString("cloudExplorer", null) })
+        private set
+    var cloudExpTree: TreeResult? by mutableStateOf(null)
+        private set
+    var cloudExpGames: List<MastersGame> by mutableStateOf(emptyList())
+        private set
+    var cloudExpProblem: ExplorerProblem? by mutableStateOf(null)
+        private set
+    var cloudExpBusy by mutableStateOf(false)
+        private set
 
     fun selectBook(book: String) { books.select(book); updateBook() }
 
@@ -1254,6 +1266,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         mastersGames = emptyList()
         explorerProblem = null
         updateTree()
+        refreshCloudExplorer()
         masters.prefillGames(cloud.online)       // new token or filter: the positions that come with the app
     }
 
@@ -1293,10 +1306,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** A game of the masters database onto the board, at the position of the tree. */
-    fun openMastersGame(g: MastersGame) {
+    fun openMastersGame(g: MastersGame, source: ExplorerSource = explorerSource) {
         val key = MastersExplorer.key(TextIO.toFEN(position))
         viewModelScope.launch {
-            val pgn = try { masters.gamePgn(explorerSource, g.id) } catch (e: Exception) {
+            val pgn = try { masters.gamePgn(source, g.id) } catch (e: Exception) {
                 message = UiMessage(R.string.error_open, e.message ?: e.toString()); return@launch
             }
             val t = try { PgnReader.read(pgn) } catch (e: Exception) {
@@ -1309,6 +1322,51 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (MastersExplorer.key(TextIO.toFEN(t.positionAt(n))) == key) goTo(n)
             }
         }
+    }
+
+    // ---- the Lichess explorer as sources of the cloud panel, as in the cloud window of Scid vs PC
+    // (Chessdb.cn, Lichess, Lichess Masters, Lichess Games; Patrick 20.11.). Its own state: the tree may
+    // show another base at the same time.
+
+    private var cloudExpJob: Job? = null
+    private var cloudExpKey = ""
+
+    /** [s] = null: the evaluations of Chessdb.cn / Lichess again. */
+    fun changeCloudExplorer(s: ExplorerSource?) {
+        cloudExplorer = s
+        prefs.edit().apply { if (s == null) remove("cloudExplorer") else putString("cloudExplorer", s.name) }.apply()
+        cloudExpTree = null
+        cloudExpGames = emptyList()
+        cloudExpProblem = null
+        cloudExpKey = ""
+        updateBook()
+    }
+
+    private fun updateCloudExplorer() {
+        val src = cloudExplorer ?: return
+        val fen = TextIO.toFEN(position)
+        val k = src.name + fen
+        if (k == cloudExpKey && !cloudExpBusy) return
+        cloudExpKey = k
+        cloudExpJob?.cancel()
+        cloudExpBusy = true
+        cloudExpJob = viewModelScope.launch {
+            delay(MASTERS_DELAY)
+            val a = try { masters.lookup(src, fen, cloud.online) } catch (e: Exception) {
+                Log.w(TAG, "explorer", e); ExplorerAnswer(null, ExplorerProblem.Missing)
+            }
+            cloudExpBusy = false
+            cloudExpProblem = a.problem
+            cloudExpTree = a.result?.tree
+            cloudExpGames = a.result?.games ?: emptyList()
+        }
+    }
+
+    /** After a new token or filter, for the cloud panel too. */
+    fun refreshCloudExplorer() {
+        cloudExpKey = ""
+        cloudExpTree = null
+        updateBook()
     }
 
     private suspend fun treeDb(): ScidDatabase? {

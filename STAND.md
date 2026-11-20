@@ -602,6 +602,20 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   („noch n“). Gerät: fertig ohne 429, Cache 272; mit ausgeschalteter Abfrage 1.c4 in Lichess Games (71 Mio.);
   Abfrage wieder an (1.g3 h5 online). tools/prefill-explorer.py bleibt für Masters (Games dort optional).
 
+- **20.11. spät Lichess Masters/Games auch im Cloud-Bereich (Patrick: „wie bei Scid vs PC“), auf dem G30 geprüft:**
+  Quellenwahl des Cloud-Bereichs (▾) und Einstellungen > Cloud haben jetzt vier Quellen: Chessdb.cn, Lichess,
+  Lichess Masters, Lichess Games (`vm.cloudExplorer`, eigener Zustand – der Baum kann gleichzeitig eine andere Basis
+  zeigen; im Baum bleiben Masters/Games ebenfalls wählbar – Patrick fragen, ob dort entfernen). Zeilen, Spitzenpartien
+  und Hinweise gemeinsam mit dem Baum (`TreeMoveRows`, `ExplorerGames`, `ExplorerProblemText` in Panels.kt).
+  Partienzahlen ab 1 Mio. kurz („3 Mio. Partien“, Kopf wurde neben dem Cache-Zähler abgeschnitten). Gerät: Masters
+  (2.997.412 -> „3 Mio.“), Games, zurück zu Lichess Eval (Online). Lichess Games zeigte danach in der Grundstellung
+  „2 Mrd.“ statt 692 Mio. – vermutlich ein breiterer Filter; nicht nachgeprüft, Patrick benutzte das Handy.
+- **Vorschlag mitgelieferte Turnier-Basis (Patrick, noch nicht entschieden):** Candidates 2026 Open/Frauen (56+56),
+  Tata Steel 2026 Masters/Challengers (91+91), Norway Chess 2026 Open/Frauen (45+50), Sinquefield Cup 2026 (48),
+  GCT Finals 2026 (17), Grand Swiss 2025 Open/Frauen (638+308) = 1.400 Partien, ~6,5 MB PGN, alle mit [%clk] und
+  [%eval] je Zug (bis auf 7). Lichess-IDs: BLA70Vds xj4qM8Nw 3COxSfdj Ee0xddnN kDQUxYbE NjcX8cBn 2sMqschv e5GlrSdz
+  vSyxclHS NPYDsod4 (PGN: /api/broadcast/ID.pgn). WM Gukesh–Sindarov ab 24.11. evtl. später.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit
