@@ -648,6 +648,14 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   keine Zeichen, nur [%eval]). Nicht während einer Engine-Vorschau und nicht während der Gleitanimation. Am PC
   geprüft (board-glyph.png: „??“ auf Sb5), installiert; Gerät schaut Patrick.
 
+- **21.11. Statistik im Graph (Patrick: Toggle neben den Fehler-Knöpfen, Genauigkeit und Ø Zentibauerverlust wie
+  Lichess):** Schalter „Ø“ (PgnSwitch, Name per langem Druck) vor ↻, nur mit Bewertungen; Kästchen oben links im
+  Graph (beide Ansichten mit Bewertung): „Genauigkeit ♔ x % ♚ y %“ / „Ø Zentibauerverlust ♔ a ♚ b“ mit
+  `Analysis.gameAccuracy`/`averageCentipawnLoss`. Achtung: die Formeln brauchen die Bewertung AB DER
+  AUSGANGSSTELLUNG – erste Fassung ohne sie ordnete die Züge der falschen Seite zu (99 %/99 %); jetzt 0,15 vorn.
+  Testpartie Denby–Yim: 86 %/96 %, 58/26. Einstellung „Statistik im Graph“ (prefs graphStats) auch in
+  Einstellungen > Graph. Bildschirmfoto graph-stats.png. Installiert; Gerät schaut Patrick.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

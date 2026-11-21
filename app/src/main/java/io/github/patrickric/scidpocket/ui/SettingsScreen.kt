@@ -133,6 +133,7 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
                 ),
                 vm.graphView,
             ) { vm.changeGraphView(it) }
+            SwitchRow(R.string.graph_stats, R.string.graph_stats_text, vm.graphStats) { vm.toggleGraphStats() }
 
             Section(R.string.settings_replay)
             SecondsChooser(REPLAY_SECONDS, vm.autoplaySeconds, 0.1f) { vm.changeAutoplaySeconds(it) }

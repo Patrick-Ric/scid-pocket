@@ -542,4 +542,8 @@
     <string name="explorer_too_many">Lichess bremst gerade (zu viele Anfragen). In einer Minute geht es wieder.</string>
     <string name="bundled_top">Spitzenturniere 2025/26</string>
     <string name="bundled_top_info">Grand Swiss, Tata Steel, Candidates, Norway Chess, Sinquefield, GCT – 1.400 Partien mit Zeiten und Lichess-Bewertungen</string>
+    <string name="graph_stats">Statistik im Graph</string>
+    <string name="graph_stats_text">Genauigkeit und durchschnittlicher Zentibauerverlust je Spieler, wie bei Lichess.</string>
+    <string name="graph_acpl">Ø Zentibauerverlust</string>
+    <string name="graph_accuracy_label">Genauigkeit</string>
 </resources>

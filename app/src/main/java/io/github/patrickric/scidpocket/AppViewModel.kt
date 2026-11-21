@@ -406,6 +406,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString("graphView", v.name).apply()
     }
 
+    /** Accuracy and average centipawn loss per side in the graph, as Lichess shows them (Patrick 21.11.). */
+    var graphStats by mutableStateOf(prefs.getBoolean("graphStats", false))
+        private set
+
+    fun toggleGraphStats() {
+        graphStats = !graphStats
+        prefs.edit().putBoolean("graphStats", graphStats).apply()
+    }
+
     /** Language of the app: "" = as the system, else "de" or "en". Takes effect when the screen is built again. */
     var language by mutableStateOf(prefs.getString("language", "")!!)
         private set

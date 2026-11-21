@@ -439,6 +439,8 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) {
                 if (scoreView) { if (withScores) MarkCounts(vm, data, current) } else TimeSummary(vm, data, current)
             }
+            // accuracy and average centipawn loss in the graph (Lichess; Patrick 21.11.)
+            if (withScores) PgnSwitch(vm, "Ø", stringResource(R.string.graph_stats), vm.graphStats) { vm.toggleGraphStats() }
             // analyse (again): other time, direction, watching; the old analysis is replaced
             if (vm.engine.annotating) IconLikeButton(vm, "■", stringResource(R.string.annotate_stop), size = 36) { vm.engine.cancelAnnotate() }
             else IconLikeButton(vm, "↻", stringResource(if (known >= 2) R.string.annotate_again else R.string.menu_annotate), size = 36) { vm.dialog = Dialog.Annotate }
@@ -447,9 +449,12 @@ fun GraphPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             LinearProgressIndicator(progress = { vm.engine.annotateProgress }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
         }
         Spacer(Modifier.height(4.dp))
-        when {
-            view == io.github.patrickric.scidpocket.GraphView.Score -> ScoreGraph(vm, data, Modifier.fillMaxWidth().weight(1f))
-            else -> TimeGraph(vm, data, withScore = withScores, Modifier.fillMaxWidth().weight(1f))
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            when {
+                view == io.github.patrickric.scidpocket.GraphView.Score -> ScoreGraph(vm, data, Modifier.fillMaxSize())
+                else -> TimeGraph(vm, data, withScore = withScores, Modifier.fillMaxSize())
+            }
+            if (withScores && vm.graphStats) GraphStats(data, Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 4.dp))
         }
     }
 }
@@ -1738,3 +1743,23 @@ internal fun ExplorerGames(vm: AppViewModel, games: List<io.github.patrickric.sc
 
 internal fun explorerName(x: io.github.patrickric.scidpocket.ExplorerSource): Int =
     if (x == io.github.patrickric.scidpocket.ExplorerSource.Masters) R.string.tree_masters else R.string.tree_lichess_games
+
+/**
+ * Accuracy and average centipawn loss per side, as Lichess shows them under its graph (Patrick 21.11.),
+ * with the formulas of Scid vs PC / Lichess (Analysis.gameAccuracy, averageCentipawnLoss): a small box
+ * at the top left of the graph.
+ */
+@Composable
+private fun GraphStats(data: GraphData, modifier: Modifier) {
+    // the formulas want the score of every position FROM THE START (the graph has those after each move):
+    // the start position with 0.15 as in the graph's judgement of the first move and as Lichess
+    val pawns = remember(data) { listOf<Double?>(0.15) + data.scores.map { it?.asPawns?.coerceIn(-10.0, 10.0) } }
+    val (wa, ba) = remember(pawns) { Analysis.gameAccuracy(pawns, data.startWhite) }
+    val (wl, bl) = remember(pawns) { Analysis.averageCentipawnLoss(pawns, data.startWhite) }
+    fun pct(v: Double?) = v?.let { String.format(java.util.Locale.getDefault(), "%.0f\u00a0%%", it) } ?: "–"
+    val style = MaterialTheme.typography.labelMedium.copy(color = Color(0xFFEEEEEE))
+    Column(modifier.background(Color(0xC0202020), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp)) {
+        Text(stringResource(R.string.graph_accuracy_label) + "  ♔\u00a0" + pct(wa) + "  ♚\u00a0" + pct(ba), style = style, maxLines = 1)
+        Text(stringResource(R.string.graph_acpl) + "  ♔\u00a0" + (wl?.toString() ?: "–") + "  ♚\u00a0" + (bl?.toString() ?: "–"), style = style, maxLines = 1)
+    }
+}

@@ -543,4 +543,8 @@
     <string name="explorer_too_many">Lichess asks to slow down (too many requests). Try again in a minute.</string>
     <string name="bundled_top">Top tournaments 2025/26</string>
     <string name="bundled_top_info">Grand Swiss, Tata Steel, Candidates, Norway Chess, Sinquefield, GCT – 1,400 games with clock times and Lichess evaluations</string>
+    <string name="graph_stats">Statistics in the graph</string>
+    <string name="graph_stats_text">Accuracy and average centipawn loss of each player, as on Lichess.</string>
+    <string name="graph_acpl">Average centipawn loss</string>
+    <string name="graph_accuracy_label">Accuracy</string>
 </resources>
