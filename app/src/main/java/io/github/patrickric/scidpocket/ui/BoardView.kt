@@ -115,6 +115,11 @@ fun BoardView(
     onDrop: (from: Int, to: Int) -> Unit = { _, _ -> },
     /** Board editor: every piece can be dragged, not only those of the side to move. */
     dragAny: Boolean = false,
+    /**
+     * Move assessment of [lastMove] as NAG (1 "!", 2 "?", 3 "!!", 4 "??", 5 "!?", 6 "?!"; 0 = none): a coloured
+     * badge at the top right corner of the target square, as the Lichess app shows it (Patrick 21.11.).
+     */
+    moveGlyph: Int = 0,
 ) {
     val onSquareState by rememberUpdatedState(onSquare)
     val onDragStartState by rememberUpdatedState(onDragStart)
@@ -326,6 +331,20 @@ fun BoardView(
             drawText(layout, topLeft = at - Offset(layout.size.width / 2f, layout.size.height / 2f))
         }
 
+        // 4b. assessment of the last move as a badge on its target square (Lichess)
+        val glyph = GLYPHS[moveGlyph]
+        if (glyph != null && lastMove != null && lastMove.from != lastMove.to && slideT >= 1f) {
+            val tl = topLeftOf(lastMove.to)
+            val r = s * 0.2f
+            // at the corner, but inside the board (squares on the edge)
+            val c = Offset(minOf(tl.x + s - r * 0.55f, size.width - r - 1f), maxOf(tl.y + r * 0.55f, r + 1f))
+            drawCircle(Color(0x66000000), r + 1.5f, c + Offset(0f, 1.5f))
+            drawCircle(glyph.second, r, c)
+            drawCircle(Color.White, r, c, style = Stroke(s * 0.02f))
+            val t = measurer.measure(glyph.first, TextStyle(color = Color.White, fontSize = (r * 1.05f).toSp(), fontWeight = FontWeight.Bold))
+            drawText(t, topLeft = c - Offset(t.size.width / 2f, t.size.height / 2f))
+        }
+
         // 5. the piece that slides, the piece under the finger
         if (slide != null && slideT < 1f) {
             val piece = position.getPiece(slide.square)
@@ -428,3 +447,13 @@ fun MiniBoard(fen: String, lastMove: String, modifier: Modifier = Modifier, flip
         }
     }
 }
+
+/** Badges of the move assessments: symbol and colour (??, ?, ?! as the dots of the graph; !, !!, !? as Lichess). */
+private val GLYPHS: Map<Int, Pair<String, Color>> = mapOf(
+    1 to ("!" to Color(0xFF22AC38)),
+    2 to ("?" to Color(0xFFE69F00)),
+    3 to ("!!" to Color(0xFF168226)),
+    4 to ("??" to Color(0xFFDB3031)),
+    5 to ("!?" to Color(0xFFEA45D8)),
+    6 to ("?!" to Color(0xFF3D9AD1)),
+)

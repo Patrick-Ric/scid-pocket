@@ -641,6 +641,13 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Am PC per Bildschirmfoto (graph.png) geprüft, installiert; Gerät schaut Patrick selbst. Grün danach gedämpft
   (0xFF9CCC65 statt 0xFF76FF03, Patrick: „etwas zu grell“), in beiden Ansichten.
 
+- **21.11. Zugbewertung als Abzeichen am Brett (Patrick, mit Lichess-Bildern):** `BoardView(moveGlyph)` zeichnet
+  auf dem Zielfeld des aktuellen Zugs einen Kreis rechts oben mit weißem Rand und Zeichen: ?? rot, ? orange,
+  ?! blau (wie die Graph-Punkte), ! grün, !! dunkelgrün, !? pink. Quelle (`moveGlyph` in GameScreen.kt): zuerst
+  $1-$6 aus der PGN, sonst die Einstufung aus den Bewertungen vor/nach dem Zug wie im Graph (Lichess-Partien haben
+  keine Zeichen, nur [%eval]). Nicht während einer Engine-Vorschau und nicht während der Gleitanimation. Am PC
+  geprüft (board-glyph.png: „??“ auf Sb5), installiert; Gerät schaut Patrick.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

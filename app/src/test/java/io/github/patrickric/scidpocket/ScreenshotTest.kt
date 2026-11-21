@@ -254,6 +254,11 @@ class ScreenshotTest {
         shot("graph-time", vm)
         vm.changeGraphView(GraphView.TimeScore)
         shot("graph-time-score", vm)
+        // a move with an assessment: the badge on its square (Patrick 21.11.)
+        // (this game has no signs in the PGN: the blunder comes from the evaluations, as the red dot of the graph)
+        val marked = vm.game.mainLine().first { n -> io.github.patrickric.scidpocket.ui.moveGlyph(vm, n) == 4 }
+        vm.goTo(marked, animate = false)
+        shot("board-glyph", vm)
         vm.changeGraphView(GraphView.Score)
         vm.showPanel(Panel.Pgn)
         shot("pgn", vm)

@@ -142,6 +142,8 @@ private fun GameBoard(vm: AppViewModel, note: io.github.patrickric.scidpocket.ch
         engineArrows = if (pv != null || !(vm.engine.showsBoardPosition || vm.engine.threat)) emptyList() else vm.engine.arrows,
         onDragStart = vm::onDragStart,
         onDrop = vm::onDrop,
+        // the assessment of the move as a badge on its square (Lichess app, Patrick 21.11.)
+        moveGlyph = if (pv != null) 0 else moveGlyph(vm, vm.node),
         modifier = modifier,
     )
 }
@@ -654,4 +656,20 @@ private fun buildMoveText(
         line(game.root, 0, true)
     }
     return MoveText(text, currentOffset, spans)
+}
+
+/**
+ * The assessment of [n] for its badge on the board: a sign of the PGN ($1-$6) first, else the judgement the
+ * graph shows from the evaluations before and after the move (Lichess shows its own analysis this way).
+ */
+internal fun moveGlyph(vm: AppViewModel, n: io.github.patrickric.scidpocket.chess.Node): Int {
+    n.nags.firstOrNull { it in 1..6 }?.let { return it }
+    val parent = n.parent ?: return 0
+    fun score(x: io.github.patrickric.scidpocket.chess.Node): io.github.patrickric.scidpocket.chess.analysis.Score? =
+        x.annotation.eval?.let { e -> if (e.mate != null) io.github.patrickric.scidpocket.chess.analysis.Score(0.0, if (e.mate == 0) 0 else e.mate!!) else io.github.patrickric.scidpocket.chess.analysis.Score(e.pawns ?: 0.0) }
+    val after = score(n) ?: return 0
+    // the first move is measured from the usual start score, as in the graph
+    val before = if (parent.parent == null) io.github.patrickric.scidpocket.chess.analysis.Score(0.15) else score(parent) ?: return 0
+    val whiteMoved = vm.game.positionAt(parent).whiteMove
+    return io.github.patrickric.scidpocket.chess.analysis.Analysis.judge(before, after, whiteMoved)?.nag ?: 0
 }
