@@ -43,7 +43,8 @@ const val TREE_MASTERS = "lichess:masters"
 const val TREE_GAMES = "lichess:games"
 
 /** The panels below the board. The user switches by swiping or with the panel button. */
-enum class Panel { Moves, Engine, Tree, Book, Cloud, Tablebase, Games, Graph, Pgn }
+// Broadcast right below Cloud (Patrick 25.12.)
+enum class Panel { Moves, Engine, Tree, Book, Cloud, Broadcast, Tablebase, Games, Graph, Pgn }
 
 enum class FileKind { Dir, Database, Pgn }
 

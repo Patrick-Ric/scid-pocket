@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-12-24 (Bildschirmfoto-Durchsicht scid-pocket-screenshots/1: 14 Punkte umgesetzt).
+Letzte Änderung: 2026-12-25 (Bereich „Übertragung“ unter Cloud mit Suche/Spieler/Rangliste aus Scid vs Qt).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -696,6 +696,23 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - 20261123-1727 „neuer Zug überschreibt“: kommt vom Schalter „Varianten verwerfen“ (bei Patrick an) – nichts geändert.
   - Offen: 20261119-0003 Wertungsänderung in den ✓-Kästchen (älteres Foto, nur auf Wunsch).
   - Bau: System-CMake ist jetzt 4.5.1 (scidcore/build.gradle.kts angepasst).
+
+- **25.12. Bereich „Übertragung“ (Broadcast) direkt unter „Cloud“ im ▾-Menü (Patrick: „wie in Scid vs Qt“),
+  auf dem G30 ZY32BPZBX8 über gnirehtet geprüft:** `Panel.Broadcast` nach `Panel.Cloud` (Wahl per Name gemerkt, also
+  ohne Verschiebung). `BroadcastPanel` in `ui/BroadcastScreen.kt` benutzt dieselben Teile wie das Seitenmenü
+  „Übertragungen“ (bleibt, große Ansicht; gleicher Zustand `vm.broadcast`), nur enger (Mini-Bretter 56 dp). Aus Scid vs
+  Qt (`scid-qt6/src/cloudbroadcast.cpp`) dazu: Suche bei Lichess (🔍, `/api/broadcast/search`, „Mehr laden“),
+  Turnierteile der Gruppe („Open A/B“) im Runden-▾, ♟ Partien der Runde / 🏆 Spieler mit Rangliste
+  (Pl., Elo, Pkt./gespielt, Leistung, +/-; `/broadcast/{id}/players`), Spieler antippen → Platz/Punkte/Leistung/Elo und
+  seine Partien je Runde (Farbe, Ergebnis, Gegner, +/-; `/broadcast/{id}/players/{fideId|Name}`), Partie antippen →
+  aufs Brett (läuft sie noch, wird sie live verfolgt). Monatsdateien (database.lichess.org, zstd, hunderte MB)
+  NICHT übernommen – auf dem Handy unpassend. Bereichsname zu lang für die Zeile → `TextAutoSize` statt Abschneiden.
+  „● Live“ im Kopf nur noch bei laufender Partie. Fehlen Leistung/+/- in der Spielerantwort (TCEC), gelten die der Liste.
+  Gerät 25.12.: Liste live, TCEC Runde 21 → Renegade–Raphael live: 10...Dd7 und 11.O-O kamen von selbst, Uhren liefen;
+  🏆 Cinder 14/20 Lstg. 3746 → Partie gegen Heimdall geladen (1-0, nicht mehr „Live“); Suche „Carlsen“ → London
+  Classic, Total Chess; Seitenmenü zeigt denselben Stand, Zurück schließt die Suche. Bildtest
+  `ScreenshotTest.broadcastPanel` (broadcast-panel-list/-round/-players/-player.png) mit echten Antworten vom 25.12.
+  (src/test/resources/broadcast: search, tour, players, player).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

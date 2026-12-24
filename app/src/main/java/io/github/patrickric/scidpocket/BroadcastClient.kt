@@ -31,7 +31,26 @@ data class BcGame(
 }
 
 class BcRoundData(val tour: BcTour, val round: BcRound, val games: List<BcGame>)
-class BcTourData(val tour: BcTour, val rounds: List<BcRound>, val defaultRoundId: String?)
+/** A tournament with its rounds; [group]: the other parts of the same event ("Open A", "Open B"), may be empty. */
+class BcTourData(val tour: BcTour, val rounds: List<BcRound>, val defaultRoundId: String?, val group: List<BcGroupTour> = emptyList())
+
+/** A part of a tournament group: [live] = games are being played now. */
+data class BcGroupTour(val id: String, val name: String, val live: Boolean)
+
+/**
+ * A row of the player list of a tournament (Scid vs Qt / Scid vs PC ::cloud::broadcastPlayer):
+ * rank, score of [played] games, performance and rating change ([Int.MIN_VALUE] = unknown).
+ */
+data class BcStanding(
+    val name: String, val title: String, val rating: Int, val fed: String, val fideId: Long,
+    val played: Int, val score: Double, val rank: Int, val performance: Int, val ratingDiff: Int,
+) {
+    /** How Lichess addresses the player in /players/{id}: the FIDE id, else the name (::cloud::playerId). */
+    val playerId: String get() = if (fideId > 0) fideId.toString() else name
+}
+
+/** A game of a player in a tournament: [points] "1", "1/2", "0", or "*" not played yet. */
+data class BcPlayerGame(val roundId: String, val gameId: String, val opponent: BcStanding, val white: Boolean, val points: String, val ratingDiff: Int)
 class BcTop(val active: List<BcEntry>, val past: List<BcEntry>, val nextPage: Int?)
 
 /**
@@ -53,8 +72,21 @@ object BroadcastClient {
 
     fun tour(id: String): BcTourData {
         val o = JSONObject(get("$BASE/api/broadcast/$id"))
-        return BcTourData(tour(o.getJSONObject("tour")), o.optJSONArray("rounds").objects().map(::round), o.optString("defaultRoundId").ifEmpty { null })
+        return tourData(o)
     }
+
+    /** Tournaments found at Lichess for [query] (as "Search" of Scid vs Qt), page by page. */
+    fun search(query: String, page: Int = 1): BcTop {
+        val o = JSONObject(get("$BASE/api/broadcast/search?q=" + java.net.URLEncoder.encode(query, "UTF-8") + "&page=$page"))
+        return BcTop(emptyList(), o.optJSONArray("currentPageResults").objects().map(::entry), if (o.isNull("nextPage")) null else o.optInt("nextPage"))
+    }
+
+    /** The player list of a tournament, by rank (Scid vs Qt: "Spieler"). */
+    fun players(tourId: String): List<BcStanding> = parsePlayers(get("$BASE/broadcast/$tourId/players"))
+
+    /** A player of a tournament with his games. */
+    fun playerGames(tourId: String, playerId: String): Pair<BcStanding, List<BcPlayerGame>> =
+        parsePlayerGames(get("$BASE/broadcast/$tourId/players/" + java.net.URLEncoder.encode(playerId, "UTF-8").replace("+", "%20")))
 
     fun round(id: String): BcRoundData {
         val o = JSONObject(get("$BASE/api/broadcast/-/-/$id"))
@@ -71,6 +103,38 @@ object BroadcastClient {
     fun tourPgn(id: String): String = get("$BASE/api/broadcast/$id.pgn")
 
     // ------------------------------------------------------------------ parsing
+
+    internal fun tourData(o: JSONObject): BcTourData {
+        val group = o.optJSONObject("group")?.optJSONArray("tours").objects().map { BcGroupTour(it.getString("id"), it.optString("name"), it.optBoolean("live", false)) }
+        return BcTourData(tour(o.getJSONObject("tour")), o.optJSONArray("rounds").objects().map(::round), o.optString("defaultRoundId").ifEmpty { null }, group)
+    }
+
+    internal fun standing(o: JSONObject): BcStanding {
+        // performance and rating change come per time control ("standard", "rapid", ...): the first one
+        fun firstInt(x: Any?): Int = when (x) {
+            is Number -> x.toInt()
+            is JSONObject -> x.keys().asSequence().firstOrNull()?.let { k -> x.opt(k).let { v -> if (v is JSONObject) v.optInt("rating", Int.MIN_VALUE) else firstInt(v) } } ?: Int.MIN_VALUE
+            else -> Int.MIN_VALUE
+        }
+        return BcStanding(
+            o.optString("name"), o.optString("title"), o.optInt("rating", 0), o.optString("fed"), o.optLong("fideId", 0),
+            o.optInt("played", 0), o.optDouble("score", 0.0).let { if (it.isNaN()) 0.0 else it }, o.optInt("rank", 0),
+            firstInt(o.opt("performances")), firstInt(o.opt("ratingDiffs")),
+        )
+    }
+
+    internal fun parsePlayers(json: String): List<BcStanding> = JSONArray(json).objects().map(::standing)
+
+    internal fun parsePlayerGames(json: String): Pair<BcStanding, List<BcPlayerGame>> {
+        val o = JSONObject(json)
+        val games = o.optJSONArray("games").objects().map { g ->
+            BcPlayerGame(
+                g.optString("round"), g.optString("id"), standing(g.optJSONObject("opponent") ?: JSONObject()),
+                g.optString("color") != "black", g.optString("points").ifEmpty { "*" }, g.optInt("ratingDiff", Int.MIN_VALUE),
+            )
+        }
+        return standing(o) to games
+    }
 
     internal fun entry(o: JSONObject) = BcEntry(tour(o.getJSONObject("tour")), o.optJSONObject("round")?.let(::round))
 

@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-11-20 21:45. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-12-25. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Erledigt (20.11.)
@@ -27,6 +27,10 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
   Stockfish nicht mit Persönlichkeitsbuch, alle Rodent-Bücher, eigene Syzygy-Dateien laden, Pfeile schwarz/grau,
   Zugausschnitt (aktueller Zug fett) unter dem Brett bei Engine aus
 - NICHT auf dem G30 geprüft (ZT3226NHSC nicht angeschlossen) – beim nächsten Mal nachholen
+
+## Erledigt (25.12.)
+- Bereich „Übertragung“ direkt unter Cloud (▾): Liste, Suche bei Lichess, Turnierteile, Runde, Partien live am Brett,
+  Spieler/Rangliste und Partien eines Spielers (aus Scid vs Qt); Seitenmenü „Übertragungen“ bleibt – auf dem G30 geprüft
 
 ## Offen
 - Wertungsänderung in den ✓-Kästchen des Trainings (Foto 20261119-0003) – nur wenn Patrick es noch will

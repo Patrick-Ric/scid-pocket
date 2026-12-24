@@ -490,6 +490,56 @@ class ScreenshotTest {
         shot("cloud-lichess-offline", vm)
     }
 
+    /**
+     * Panel "Broadcast" right below "Cloud" (Patrick 25.12.), with answers of Lichess from files
+     * (src/test/resources/broadcast): list, round with small boards, players with standings
+     * (Scid vs Qt), the games of a player. No network.
+     */
+    @Test fun broadcastPanel() {
+        fun res(name: String) = javaClass.getResource("/broadcast/$name")!!.readText()
+        val vm = newVm()
+        val topJson = org.json.JSONObject(res("top.json"))
+        val top = BcTop(
+            (0 until topJson.getJSONArray("active").length()).map { BroadcastClient.entry(topJson.getJSONArray("active").getJSONObject(it)) },
+            emptyList(), null,
+        )
+        vm.broadcast.showForTest(top, null, null)
+        vm.showPanel(Panel.Broadcast)
+        org.junit.Assert.assertEquals(Panel.Cloud.ordinal + 1, Panel.Broadcast.ordinal)
+        waitFor(500)
+        shot("broadcast-panel-list", vm)
+
+        val r = org.json.JSONObject(res("round.json"))
+        val round = BcRoundData(
+            BroadcastClient.tour(r.getJSONObject("tour")), BroadcastClient.round(r.getJSONObject("round")),
+            (0 until r.getJSONArray("games").length()).map { BroadcastClient.game(r.getJSONArray("games").getJSONObject(it)) },
+        )
+        vm.broadcast.showForTest(top, BcTourData(round.tour, listOf(round.round), round.round.id), round)
+        waitFor(500)
+        shot("broadcast-panel-round", vm)
+
+        val tour = BroadcastClient.tourData(org.json.JSONObject(res("tour.json")))
+        org.junit.Assert.assertEquals(listOf("Open A", "Open B"), tour.group.map { it.name })
+        val players = BroadcastClient.parsePlayers(res("players.json"))
+        org.junit.Assert.assertEquals("Van Foreest, Lucas", players[0].name)
+        org.junit.Assert.assertEquals(7.5, players[0].score, 0.0)
+        org.junit.Assert.assertEquals(2676, players[0].performance)
+        org.junit.Assert.assertEquals(13, players[0].ratingDiff)
+        org.junit.Assert.assertEquals("1039792", players[0].playerId)
+        vm.broadcast.showForTest(top, tour, null, players, showPlayers = true)
+        waitFor(500)
+        shot("broadcast-panel-players", vm)
+
+        val pg = BroadcastClient.parsePlayerGames(res("player.json"))
+        org.junit.Assert.assertEquals(9, pg.second.size)
+        org.junit.Assert.assertEquals("Hobson, Kenneth", pg.second[0].opponent.name)
+        org.junit.Assert.assertFalse(pg.second[0].white)
+        org.junit.Assert.assertEquals("AOdbsWge", pg.second[0].roundId)
+        vm.broadcast.showForTest(top, tour, null, players, pg, showPlayers = true)
+        waitFor(500)
+        shot("broadcast-panel-player", vm)
+    }
+
     /** Real queries (one per source). Runs only with -Dscidpocket.online=1, so normal test runs stay offline. */
     @Test fun cloudOnline() {
         org.junit.Assume.assumeTrue(System.getProperty("scidpocket.online") == "1")

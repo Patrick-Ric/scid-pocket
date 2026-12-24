@@ -192,7 +192,13 @@ private fun ControlRow(vm: AppViewModel) {
                 onClick = { open = true }, modifier = Modifier.semantics { contentDescription = switchText },
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp),
             ) {
-                Text(stringResource(panelName(vm.panel)) + " ▾", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                // long names ("Übertragung", 25.12.) get a smaller font instead of being cut off
+                val label = MaterialTheme.typography.labelLarge
+                androidx.compose.foundation.text.BasicText(
+                    stringResource(panelName(vm.panel)) + " ▾",
+                    style = label.copy(color = MaterialTheme.colorScheme.primary), maxLines = 1,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = label.fontSize, stepSize = 0.5.sp),
+                )
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 for (p in Panel.entries) {
@@ -213,6 +219,7 @@ internal fun panelName(p: Panel): Int = when (p) {
     Panel.Tree -> R.string.panel_tree
     Panel.Book -> R.string.panel_book
     Panel.Cloud -> R.string.panel_cloud
+    Panel.Broadcast -> R.string.panel_broadcast
     Panel.Tablebase -> R.string.panel_tablebase
     Panel.Games -> R.string.panel_games
     Panel.Graph -> R.string.panel_graph
@@ -232,6 +239,7 @@ private fun PanelPager(vm: AppViewModel, modifier: Modifier) {
             Panel.Tree -> TreePanel(vm)
             Panel.Book -> BookPanel(vm)
             Panel.Cloud -> CloudPanel(vm)
+            Panel.Broadcast -> BroadcastPanel(vm)
             Panel.Tablebase -> TablebasePanel(vm)
             Panel.Games -> GamesPanel(vm)
             Panel.Graph -> GraphPanel(vm)
@@ -362,7 +370,8 @@ private fun GameHeaderBar(vm: AppViewModel, onMenu: () -> Unit) {
             val number = if (vm.gameIndex >= 0) stringResource(R.string.game_number_short, vm.gameIndex + 1, vm.gameCount) else ""
             val changed = if (vm.modified) stringResource(R.string.not_saved) else ""
             // a broadcast game followed live (updated every 10 s)
-            val live = if (vm.broadcast.liveGame != null && !vm.modified) "● " + stringResource(R.string.bc_live) else ""
+            // finished games (as from the games of a player) are not live (25.12.)
+            val live = if (vm.broadcast.liveGame != null && !vm.modified && vm.game.header("Result").let { it.isEmpty() || it == "*" }) "● " + stringResource(R.string.bc_live) else ""
             val line2 = listOf(live, changed, number, details).filter { it.isNotEmpty() }.joinToString("  ·  ")
             if (line2.isNotEmpty()) {
                 Text(
