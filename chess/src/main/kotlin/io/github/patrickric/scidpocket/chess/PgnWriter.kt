@@ -39,6 +39,8 @@ data class PgnStyle(
     val figurines: Boolean = false,
     /** Piece letters of the user's language, e.g. "Sf6" in German ([PieceLetters]; only with [readable]). */
     val letters: Map<Char, Char> = emptyMap(),
+    /** headers not shown (still saved and copied), e.g. the links of Lichess broadcasts */
+    val hiddenHeaders: Set<String> = emptySet()
 ) {
     companion object { val FULL = PgnStyle() }
 }
@@ -72,6 +74,7 @@ object PgnWriter {
         }
         if (style.headers) {
             for ((k, v) in headers) {
+                if (k in style.hiddenHeaders) continue
                 sb.append('[').append(k).append(" \"")
                 for (c in v) {
                     if (c == '"' || c == '\\') sb.append('\\')

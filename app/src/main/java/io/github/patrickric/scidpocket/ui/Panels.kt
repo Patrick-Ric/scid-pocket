@@ -313,6 +313,7 @@ private fun EngineMenu(vm: AppViewModel) {
             fun mark(on: Boolean) = if (on) "● " else "○ "
             item(mark(e.arrowMode == ArrowMode.Relative) + stringResource(R.string.arrows_relative)) { e.changeArrowMode(ArrowMode.Relative) }
             item(mark(e.arrowMode == ArrowMode.Absolute) + stringResource(R.string.arrows_absolute)) { e.changeArrowMode(ArrowMode.Absolute) }
+            item(mark(e.arrowMode == ArrowMode.Mono) + stringResource(R.string.arrows_mono)) { e.changeArrowMode(ArrowMode.Mono) }
             item(mark(e.arrowMode == ArrowMode.Off) + stringResource(R.string.arrows_off)) { e.changeArrowMode(ArrowMode.Off) }
             for (l in io.github.patrickric.scidpocket.ArrowLabel.entries) {
                 item(mark(e.arrowLabel == l) + stringResource(R.string.arrow_labels) + ": " + stringResource(arrowLabelName(l)), enabled = e.arrowMode != ArrowMode.Off) { e.changeArrowLabel(l) }
@@ -869,7 +870,7 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         val vars = ArrayList<io.github.patrickric.scidpocket.chess.VariationSpan>()
         // readable on the screen: "1.d4 ♘f6 2.c4" (Patrick 19.11.), "2.Sf3" in German (20.11.); copying,
         // sharing and saving stay plain PGN
-        val body = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, raw, style.copy(headers = !short, readable = true, figurines = figurines, letters = letters), vars)
+        val body = io.github.patrickric.scidpocket.chess.PgnWriter.write(vm.game, 0, raw, style.copy(headers = !short, readable = true, figurines = figurines, letters = letters, hiddenHeaders = LINK_HEADERS), vars)
             .replace(Regex("""(\d+\.(?:\.\.)?) """), "$1\u00a0")
         // the short header stands before the moves; the move positions move by its length
         val text = shortHeader + body
@@ -1526,7 +1527,7 @@ private fun quickSymbol(vm: AppViewModel, a: io.github.patrickric.scidpocket.Qui
         io.github.patrickric.scidpocket.ArrowLabel.Absolute -> "±"
         io.github.patrickric.scidpocket.ArrowLabel.Off -> "∅"
     }
-    io.github.patrickric.scidpocket.QuickAction.ArrowColors -> if (vm.engine.arrowMode == ArrowMode.Absolute) "◑" else "◐"
+    io.github.patrickric.scidpocket.QuickAction.ArrowColors -> when (vm.engine.arrowMode) { ArrowMode.Absolute -> "◑"; ArrowMode.Mono -> "●"; else -> "◐" }
     io.github.patrickric.scidpocket.QuickAction.Autoplay -> if (vm.autoplay) "⏸" else "»"
     io.github.patrickric.scidpocket.QuickAction.Flip -> "⇅"
     io.github.patrickric.scidpocket.QuickAction.Figurines -> "♞"
@@ -1560,7 +1561,7 @@ private fun quickText(vm: AppViewModel, a: io.github.patrickric.scidpocket.Quick
     return when (a) {
         io.github.patrickric.scidpocket.QuickAction.Arrows -> stringResource(R.string.quick_arrows) + ": " + if (quickOn(vm, a)) on else off
         io.github.patrickric.scidpocket.QuickAction.ArrowLabels -> stringResource(R.string.arrow_labels) + ": " + stringResource(arrowLabelName(vm.engine.arrowLabel))
-        io.github.patrickric.scidpocket.QuickAction.ArrowColors -> stringResource(if (vm.engine.arrowMode == ArrowMode.Absolute) R.string.arrows_absolute else R.string.arrows_relative)
+        io.github.patrickric.scidpocket.QuickAction.ArrowColors -> stringResource(when (vm.engine.arrowMode) { ArrowMode.Absolute -> R.string.arrows_absolute; ArrowMode.Mono -> R.string.arrows_mono; else -> R.string.arrows_relative })
         io.github.patrickric.scidpocket.QuickAction.Autoplay -> stringResource(if (vm.autoplay) R.string.menu_autoplay_stop else R.string.quick_autoplay)
         io.github.patrickric.scidpocket.QuickAction.Flip -> stringResource(R.string.flip_board)
         io.github.patrickric.scidpocket.QuickAction.Figurines -> stringResource(R.string.menu_figurines) + ": " + if (vm.figurines) on else off
@@ -1743,6 +1744,9 @@ internal fun ExplorerGames(vm: AppViewModel, games: List<io.github.patrickric.sc
         HorizontalDivider()
     }
 }
+
+/** Links in the headers of Lichess broadcasts: not shown in the PGN panel (Patrick 21.11.), but saved. */
+private val LINK_HEADERS = setOf("BroadcastName", "BroadcastURL", "GameURL", "ChapterURL", "StudyName", "ChapterName")
 
 internal fun explorerName(x: io.github.patrickric.scidpocket.ExplorerSource): Int =
     if (x == io.github.patrickric.scidpocket.ExplorerSource.Masters) R.string.tree_masters else R.string.tree_lichess_games

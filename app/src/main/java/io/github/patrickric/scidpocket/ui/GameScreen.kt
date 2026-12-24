@@ -143,7 +143,7 @@ private fun GameBoard(vm: AppViewModel, note: io.github.patrickric.scidpocket.ch
         onDragStart = vm::onDragStart,
         onDrop = vm::onDrop,
         // the assessment of the move as a badge on its square (Lichess app, Patrick 21.11.)
-        moveGlyph = if (pv != null) 0 else moveGlyph(vm, vm.node),
+        moveGlyph = if (pv != null || !vm.moveBadges) 0 else moveGlyph(vm, vm.node),
         modifier = modifier,
     )
 }
@@ -408,8 +408,7 @@ private fun GameMenu(vm: AppViewModel) {
             item(R.string.menu_headers) { vm.dialog = Dialog.Headers(thenSaveAsNew = false) }
             // the current move (at the start: the comment before the first move)
             item(R.string.menu_edit_move, enabled = vm.engine.play == null) { vm.dialog = Dialog.EditMove(vm.node) }
-            item(R.string.menu_new_game) { vm.newGame() }
-            item(R.string.setup_menu, enabled = vm.engine.play == null) { vm.openSetup() }
+            // "New game", "Set up position" and "Play against the engine" stand in the side menu (Patrick 21.11.: not twice)
             HorizontalDivider()
             item(R.string.flip_board) { vm.flipped = !vm.flipped }
             item(R.string.menu_goto_move, enabled = vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.GoToMove }
@@ -418,7 +417,6 @@ private fun GameMenu(vm: AppViewModel) {
             if (vm.gameIndex >= 0) item(if (vm.isBookmarked) R.string.menu_bookmark_remove else R.string.menu_bookmark) { vm.toggleBookmark() }
             HorizontalDivider()
             if (vm.engine.play != null) item(R.string.play_stop) { vm.engine.stopPlay() }
-            else item(R.string.menu_play, enabled = !vm.engine.annotating) { vm.dialog = Dialog.Play }
             item(R.string.menu_annotate, enabled = !vm.engine.annotating && vm.game.root.children.isNotEmpty()) { vm.dialog = Dialog.Annotate }
             HorizontalDivider()
             item(if (vm.figurines) R.string.menu_letters else R.string.menu_figurines) { vm.toggleFigurines() }
@@ -509,7 +507,35 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
                 style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            // engine off: the move list around the current move, the current move in bold (Patrick 24.12.):
+            // four half moves before and after it, or three or two when the line is too narrow for that
+            val hasMoves = play == null && !e.analysing && vm.game.root.children.isNotEmpty()
+            if (!hasMoves) Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else {
+                if (material.isNotEmpty()) Text(material, Modifier.padding(end = 10.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).padding(end = 8.dp)) {
+                    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                    val style = MaterialTheme.typography.bodyMedium
+                    val strong = MaterialTheme.colorScheme.onSurface
+                    val room = constraints.maxWidth
+                    val text = remember(vm.node, vm.treeVersion, vm.figurines, room, style, strong) {
+                        fun build(k: Int): androidx.compose.ui.text.AnnotatedString {
+                            val (t, bold) = vm.moveWindow(k)
+                            return androidx.compose.ui.text.buildAnnotatedString {
+                                append(t)
+                                if (bold != null) addStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = strong), bold.first, bold.last + 1)
+                            }
+                        }
+                        (4 downTo 2).map { build(it) }.firstOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width <= room } ?: build(2)
+                    }
+                    Text(
+                        text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
         // only the score (from the PGN, or from the running engine); no clock: it was always one side only (Patrick 19.11.)
         val right = if (play != null && play.moveTimeMs <= 0) {
             sideKing(true) + " " + EngineFeatures.clockText(e.whiteClockMs) + "   " + sideKing(false) + " " + EngineFeatures.clockText(e.blackClockMs)

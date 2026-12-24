@@ -63,6 +63,10 @@ class ScreenshotTest {
         lichessGame(vm)
         vm.showPanel(Panel.Moves)
         repeat(23) { vm.goForward() }
+        // engine off: the line below the board shows the moves around the current one (Patrick 24.12.)
+        val (text, bold) = vm.moveWindow(2)
+        org.junit.Assert.assertEquals("11.Bg5 h6 12.Bd2 Ng8 13.g4", text)
+        org.junit.Assert.assertEquals("12.Bd2", text.substring(bold!!))
         shot("board-game", vm)
     }
 
@@ -139,6 +143,10 @@ class ScreenshotTest {
         vm.engine.changeArrowMode(ArrowMode.Absolute)
         waitFor(1500)
         shot("engine-absolute", vm)
+        // black and grey as Scid vs PC (Patrick 23.11.)
+        vm.engine.changeArrowMode(ArrowMode.Mono)
+        waitFor(1500)
+        shot("engine-mono", vm)
         vm.engine.changeArrowMode(ArrowMode.Relative)
         vm.engine.shutdown()
     }
@@ -348,6 +356,12 @@ class ScreenshotTest {
         val vm = newVm()
         vm.tab = Tab.Settings
         shot("settings", vm)
+        // search (Patrick 23.11.): only the options about arrows are left
+        vm.settingsQuery = "arrow"
+        shot("settings-search", vm)
+        vm.settingsQuery = "animation"
+        shot("settings-search-animation", vm)
+        vm.settingsQuery = ""
     }
 
     @Test fun playAgainstEngine() {

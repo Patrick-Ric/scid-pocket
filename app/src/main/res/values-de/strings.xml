@@ -3,7 +3,7 @@
     <string name="tab_board">Brett</string>
     <string name="tab_database">Datenbank</string>
     <string name="tab_analysis">Analyse</string>
-    <string name="tab_puzzles">Aufgaben</string>
+    <string name="tab_puzzles">Training</string>
     <string name="tab_settings">Einstellungen</string>
     <string name="coming_soon">Kommt in Baustufe %1$d</string>
     <string name="analysis_planned">Engine-Pfeile, Partieanalyse, Bewertungsgraph und Genauigkeit.</string>
@@ -147,6 +147,7 @@
     <string name="menu_engine">Menü der Engine</string>
     <string name="arrows_relative">Pfeilfarben relativ zum besten Zug</string>
     <string name="arrows_absolute">Pfeilfarben nach Bewertung (absolut)</string>
+    <string name="arrows_mono">Bester Zug schwarz, andere grau</string>
     <string name="arrows_off">Keine Pfeile</string>
     <string name="arrow_labels">Zahlen an den Pfeilen</string>
     <string name="menu_annotate">Partie analysieren …</string>
@@ -210,7 +211,7 @@
     <string name="puzzle_retry">Erneut versuchen</string>
     <string name="puzzle_preparing">Aufgaben werden vorbereitet … %1$d %%</string>
     <string name="puzzle_preparing_text">Nur beim ersten Mal: 150.000 Lichess-Aufgaben werden entpackt und nach Thema und Wertung sortiert.</string>
-    <string name="puzzle_menu">Menü der Aufgaben</string>
+    <string name="puzzle_menu">Menü des Trainings</string>
     <string name="puzzle_not_rated">Erneut gespielt: Die Wertung ändert sich nicht.</string>
     <string name="puzzle_info">Aufgabe %1$s · Wertung %2$d</string>
     <string name="puzzle_hint_unrated">Mit Hinweis: Die Wertung ändert sich nicht.</string>
@@ -281,7 +282,7 @@
     <string name="cloud_max_age">Beim Server neu abfragen nach</string>
     <plurals name="cloud_days"><item quantity="one">%1$d Tag</item><item quantity="other">%1$d Tagen</item></plurals>
     <string name="syzygy_title">Endspieldatenbanken (Syzygy)</string>
-    <string name="back_to_puzzles">Zurück zu den Aufgaben</string>
+    <string name="back_to_puzzles">Zurück zum Training</string>
     <string name="play_ponder">Engine rechnet in deiner Bedenkzeit mit (Ponder)</string>
     <string name="play_your_move_ponder">Du bist am Zug – die Engine rechnet mit</string>
     <string name="syzygy_in_use">In Gebrauch: %1$s – %2$d Dateien, bis %3$d Steine.</string>
@@ -547,4 +548,16 @@
     <string name="graph_acpl">Ø Zentibauerverlust</string>
     <string name="graph_accuracy_label">Genauigkeit</string>
     <string name="open_as_tree">Als Baum öffnen: der Baum kommt aus dieser Basis, Brett und offene Basis bleiben</string>
+    <string name="settings_move_badges">Zugbewertung am Brett</string>
+    <string name="settings_move_badges_text">Ein Zeichen wie ?! oder ?? am Zielfeld des Zuges (aus der PGN oder aus den Bewertungen).</string>
+    <string name="settings_move_animation">Zuganimation</string>
+    <string name="animation_off">Aus</string>
+    <string name="animation_fast">Schnell</string>
+    <string name="animation_normal">Normal</string>
+    <string name="animation_slow">Langsam</string>
+    <string name="book_rodent_current">%1$s – folgt der Persönlichkeit</string>
+    <string name="syzygy_import">Eigene Dateien laden … (.rtbw, .rtbz)</string>
+    <string name="syzygy_importing">Dateien werden kopiert …</string>
+    <string name="syzygy_imported">%1$d Endspiel-Dateien nach %2$s kopiert (%3$d übersprungen: keine .rtbw/.rtbz).</string>
+    <string name="settings_search">Einstellung suchen</string>
 </resources>

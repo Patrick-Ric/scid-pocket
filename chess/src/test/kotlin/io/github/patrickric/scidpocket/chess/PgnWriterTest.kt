@@ -20,6 +20,14 @@ class PgnWriterTest {
         node(g.root, 0)
     }
 
+    /** Links of Lichess broadcasts are not shown, but still written when saving (Patrick 21.11.). */
+    @Test fun hiddenHeaders() {
+        val g = PgnReader.read("[Event \"E\"]\n[GameURL \"https://lichess.org/x\"]\n\n1. e4 e5 *")
+        val shown = PgnWriter.write(g, 0, null, PgnStyle(hiddenHeaders = setOf("GameURL")))
+        assertTrue(!shown.contains("GameURL") && shown.contains("[Event"))
+        assertTrue(PgnWriter.write(g, 0).contains("GameURL"))
+    }
+
     private fun resource(name: String): String = javaClass.getResource("/$name")!!.readText()
 
     private fun roundTrip(name: String, expectedGames: Int) {

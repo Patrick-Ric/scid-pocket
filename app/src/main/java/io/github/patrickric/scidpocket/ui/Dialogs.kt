@@ -628,6 +628,10 @@ private fun SyzygyDialog(vm: AppViewModel) {
                         if (here.first > 0) stringResource(R.string.syzygy_use_here, here.first, here.second) else stringResource(R.string.syzygy_no_files_here),
                     )
                 }
+                // own files from anywhere (download folder, cloud), copied for the engine (Patrick 21.11., as DroidFish)
+                androidx.compose.material3.OutlinedButton(onClick = { vm.pickSyzygy?.invoke() }, enabled = !vm.syzygyImporting, modifier = Modifier.padding(top = 6.dp)) {
+                    Text(stringResource(if (vm.syzygyImporting) R.string.syzygy_importing else R.string.syzygy_import))
+                }
                 Text(stringResource(R.string.syzygy_where), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         },

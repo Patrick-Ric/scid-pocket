@@ -4,7 +4,7 @@
     <string name="tab_board">Board</string>
     <string name="tab_database">Database</string>
     <string name="tab_analysis">Analysis</string>
-    <string name="tab_puzzles">Puzzles</string>
+    <string name="tab_puzzles">Training</string>
     <string name="tab_settings">Settings</string>
     <string name="coming_soon">Coming in build stage %1$d</string>
     <string name="analysis_planned">Engine arrows, game analysis, score graph and accuracy.</string>
@@ -148,6 +148,7 @@
     <string name="menu_engine">Engine menu</string>
     <string name="arrows_relative">Arrow colours relative to the best move</string>
     <string name="arrows_absolute">Arrow colours by score (absolute)</string>
+    <string name="arrows_mono">Best move black, others grey</string>
     <string name="arrows_off">No arrows</string>
     <string name="arrow_labels">Numbers on the arrows</string>
     <string name="menu_annotate">Analyse game …</string>
@@ -211,7 +212,7 @@
     <string name="puzzle_retry">Try again</string>
     <string name="puzzle_preparing">Preparing the puzzles … %1$d %%</string>
     <string name="puzzle_preparing_text">Only the first time: 150,000 Lichess puzzles are unpacked and sorted by theme and rating.</string>
-    <string name="puzzle_menu">Puzzle menu</string>
+    <string name="puzzle_menu">Training menu</string>
     <string name="puzzle_not_rated">Played again: the rating does not change.</string>
     <string name="puzzle_info">Puzzle %1$s · rating %2$d</string>
     <string name="puzzle_hint_unrated">Hint used: the rating does not change.</string>
@@ -282,7 +283,7 @@
     <string name="cloud_max_age">Ask the server again after</string>
     <plurals name="cloud_days"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
     <string name="syzygy_title">Syzygy tablebases</string>
-    <string name="back_to_puzzles">Back to the puzzles</string>
+    <string name="back_to_puzzles">Back to the training</string>
     <string name="play_ponder">Engine thinks in your time (ponder)</string>
     <string name="play_your_move_ponder">Your move – the engine thinks along</string>
     <string name="syzygy_in_use">In use: %1$s – %2$d files, up to %3$d pieces.</string>
@@ -548,4 +549,16 @@
     <string name="graph_acpl">Average centipawn loss</string>
     <string name="graph_accuracy_label">Accuracy</string>
     <string name="open_as_tree">Open as tree: the tree comes from this base, the board and the open base stay</string>
+    <string name="settings_move_badges">Move assessment on the board</string>
+    <string name="settings_move_badges_text">A sign such as ?! or ?? on the target square of the move (from the PGN or from the scores).</string>
+    <string name="settings_move_animation">Move animation</string>
+    <string name="animation_off">Off</string>
+    <string name="animation_fast">Fast</string>
+    <string name="animation_normal">Normal</string>
+    <string name="animation_slow">Slow</string>
+    <string name="book_rodent_current">%1$s – follows the personality</string>
+    <string name="syzygy_import">Load own files … (.rtbw, .rtbz)</string>
+    <string name="syzygy_importing">Copying files …</string>
+    <string name="syzygy_imported">%1$d tablebase files copied to %2$s (%3$d skipped: not .rtbw/.rtbz).</string>
+    <string name="settings_search">Search the settings</string>
 </resources>

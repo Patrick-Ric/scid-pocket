@@ -142,7 +142,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         when (a) {
             QuickAction.Arrows -> engine.toggleArrows()
             QuickAction.ArrowLabels -> engine.cycleArrowLabel()
-            QuickAction.ArrowColors -> engine.changeArrowMode(if (engine.arrowMode == ArrowMode.Absolute) ArrowMode.Relative else ArrowMode.Absolute)
+            QuickAction.ArrowColors -> engine.changeArrowMode(when (engine.arrowMode) { ArrowMode.Relative -> ArrowMode.Absolute; ArrowMode.Absolute -> ArrowMode.Mono; else -> ArrowMode.Relative })
             QuickAction.Autoplay -> if (autoplay || node.mainChild != null) toggleAutoplay()
             QuickAction.Flip -> flipped = !flipped
             QuickAction.Figurines -> toggleFigurines()
@@ -161,6 +161,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         b.rodent = {
             try { RodentBooks.of(rodentHome(), prefs.getString("uci.rodent.Personality", null) ?: "---") }
             catch (e: Exception) { null }
+        }
+        b.rodentFor = { p -> try { RodentBooks.of(rodentHome(), p) } catch (e: Exception) { null } }
+        b.rodentPersonalities = {
+            try {
+                File(rodentHome(), "personalities").listFiles { f -> f.name.endsWith(".txt") && f.name != "default.txt" }
+                    ?.map { it.name.removeSuffix(".txt").replaceFirstChar { c -> c.uppercase() } }?.sorted() ?: emptyList()
+            } catch (e: Exception) { emptyList() }
         }
     }
 
@@ -215,6 +222,53 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val ok = try { books.import(uri) } catch (e: Exception) { false }
             message = UiMessage(if (ok) R.string.book_imported else R.string.book_not_polyglot)
             if (ok) updateBook()
+        }
+    }
+
+    /** Opens the system's file picker for Syzygy files (several at once), set by the activity. */
+    var pickSyzygy: (() -> Unit)? = null
+
+    /** Syzygy files being copied (the dialog shows it). */
+    var syzygyImporting by mutableStateOf(false)
+        private set
+
+    /**
+     * Loads Syzygy files chosen by the user (Patrick 21.11.: "own tablebases as DroidFish offers"): they are
+     * copied into the folder in use when the app may write there, else into the app's own folder, which
+     * then becomes the Syzygy folder. Files that are not .rtbw/.rtbz are left out.
+     */
+    fun importSyzygy(uris: List<android.net.Uri>) {
+        if (uris.isEmpty()) return
+        val app = getApplication<Application>()
+        val current = engine.syzygyPath.takeIf { it.isNotEmpty() && it != "-" }?.let { File(it) }
+        val target = current?.takeIf { it.isDirectory && it.canWrite() } ?: File(app.getExternalFilesDir(null) ?: app.filesDir, "syzygy")
+        syzygyImporting = true
+        viewModelScope.launch {
+            var copied = 0
+            var skipped = 0
+            try {
+                withContext(Dispatchers.IO) {
+                    target.mkdirs()
+                    for (uri in uris) {
+                        var name = ""
+                        app.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                            if (c.moveToFirst()) name = c.getString(0) ?: ""
+                        }
+                        if (!name.endsWith(".rtbw") && !name.endsWith(".rtbz")) { skipped++; continue }
+                        val file = File(target, name.replace('/', '_'))
+                        val tmp = File(target, "$name.tmp")
+                        app.contentResolver.openInputStream(uri)?.use { inp -> tmp.outputStream().use { inp.copyTo(it) } } ?: run { skipped++; null } ?: continue
+                        if (!tmp.renameTo(file)) { tmp.delete(); skipped++; continue }
+                        copied++
+                    }
+                }
+                if (copied > 0) engine.changeSyzygyPath(target.path)
+                message = UiMessage(R.string.syzygy_imported, copied, target.path, skipped)
+            } catch (e: Exception) {
+                message = UiMessage(R.string.error_open, e.message ?: e.toString())
+            } finally {
+                syzygyImporting = false
+            }
         }
     }
 
@@ -295,18 +349,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // Always from the start of the puzzle (Patrick 16.11.): the position after the opponent's
         // move, where the user has to find the solution; the engine runs at once.
         val ply = if (tree.root.mainChild != null) 1 else 0
-        guarded {
-            show(tree, -1, ply)
-            flipped = puzzles.flipped
-            analysingPuzzle = true
-            tab = Tab.Board
-            // the engine starts at once with two lines (Patrick 16.11.); the user's number comes back afterwards
-            if (linesBeforePuzzle < 0) linesBeforePuzzle = engine.multiPv
-            engine.changeMultiPv(2)
-            showPanel(Panel.Engine)
-            if (!engine.analysing) engine.toggleAnalysis()
-        }
+        // No question "discard changes?" in the training (Patrick 23.11.: unnecessary): a changed game on
+        // the board is kept aside and comes back with "back to the training".
+        val keep = if (modified && !analysingPuzzle) BoardStash(game, gameIndex, node, flipped) else puzzleStash
+        show(tree, -1, ply)
+        puzzleStash = keep
+        flipped = puzzles.flipped
+        analysingPuzzle = true
+        tab = Tab.Board
+        // the engine starts at once with two lines (Patrick 16.11.); the user's number comes back afterwards
+        if (linesBeforePuzzle < 0) linesBeforePuzzle = engine.multiPv
+        engine.changeMultiPv(2)
+        showPanel(Panel.Engine)
+        if (!engine.analysing) engine.toggleAnalysis()
     }
+
+    /** The game that was on the board before a puzzle was analysed (it had unsaved changes). */
+    private class BoardStash(val game: GameTree, val index: Int, val node: Node, val flipped: Boolean)
+    private var puzzleStash: BoardStash? = null
 
     private var linesBeforePuzzle = -1
 
@@ -321,6 +381,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (engine.analysing) engine.toggleAnalysis()
         if (linesBeforePuzzle > 0) engine.changeMultiPv(linesBeforePuzzle)
         linesBeforePuzzle = -1
+        // the changed game from before comes back onto the board, still marked as changed
+        puzzleStash?.let { b ->
+            show(b.game, b.index)
+            modified = true
+            flipped = b.flipped
+            goTo(b.node, animate = false)
+        }
+        puzzleStash = null
         tab = Tab.Puzzles
     }
 
@@ -478,6 +546,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private fun show(newGame: GameTree, index: Int, ply: Int = 0) {
+        puzzleStash = null
         broadcast.stopFollowing()
         analysingPuzzle = false
         stopAutoplay()
@@ -559,7 +628,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Runs [action] at once, or after the user agreed to lose the changes of the current game. */
     fun guarded(action: () -> Unit) {
-        if (modified) dialog = Dialog.Discard(action) else action()
+        // on a puzzle of the training only the game kept aside counts, not moves tried on the puzzle
+        val changed = if (analysingPuzzle) puzzleStash != null else modified
+        if (changed) dialog = Dialog.Discard(action) else action()
     }
 
     fun newGame() = guarded { show(GameTree(), -1) }
@@ -1171,7 +1242,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Like [guarded], but only a changed game of the open database is in danger (a new game stays on the board). */
     private fun guardedDbGame(action: () -> Unit) {
-        if (modified && gameIndex >= 0) dialog = Dialog.Discard(action) else action()
+        val stash = puzzleStash?.takeIf { analysingPuzzle }
+        val inDanger = if (stash != null) stash.index >= 0 else modified && gameIndex >= 0
+        if (inDanger) dialog = Dialog.Discard(action) else action()
     }
 
     fun openDatabase(file: File, thenGame: Int = -1) =
@@ -1971,6 +2044,59 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun changeThemeMode(m: ThemeMode) {
         themeMode = m
         prefs.edit().putString("themeMode", m.name).apply()
+    }
+
+    /** Text of the search field in the settings (kept while the app runs). */
+    var settingsQuery by mutableStateOf("")
+
+    /** The assessment of the move as a badge on the board (?!, ?, ??…); can be switched off (Patrick 23.11.). */
+    var moveBadges by mutableStateOf(prefs.getBoolean("moveBadges", true))
+        private set
+
+    fun toggleMoveBadges() {
+        moveBadges = !moveBadges
+        prefs.edit().putBoolean("moveBadges", moveBadges).apply()
+    }
+
+    /** How long a piece slides to its square, in ms; 0 = no animation (Patrick 23.11.). */
+    var moveAnimationMs by mutableIntStateOf(prefs.getInt("moveAnimationMs", 150))
+        private set
+
+    fun changeMoveAnimation(ms: Int) {
+        moveAnimationMs = ms
+        prefs.edit().putInt("moveAnimationMs", ms).apply()
+    }
+
+    /**
+     * A part of the move list around the current move for the line below the board while the engine is off
+     * (Patrick 24.12.): [around] half moves before and after it, numbered as in the move list; the second
+     * value is where the current move stands in the text (to show it in bold), null at the start.
+     */
+    fun moveWindow(around: Int): Pair<String, IntRange?> {
+        val before = ArrayList<Node>()
+        var p: Node? = node.takeIf { !it.isRoot }
+        while (p != null && !p.isRoot && before.size <= around) { before.add(0, p); p = p.parent }
+        val current = node.takeIf { !it.isRoot }
+        // at the start of the game one more move after it instead of the current one
+        val after = ArrayList<Node>()
+        var n = node.mainChild
+        while (n != null && after.size < around + (if (current == null) 1 else 0)) { after.add(n); n = n.mainChild }
+        val list = before + after
+        if (list.isEmpty()) return "" to null
+        val start = game.startPosition
+        val sb = StringBuilder()
+        var bold: IntRange? = null
+        list.forEachIndexed { i, m ->
+            val done = m.ply - 1                              // half moves before this one
+            val white = (done % 2 == 0) == start.whiteMove
+            val no = start.fullMoveCounter + (done + (if (start.whiteMove) 0 else 1)) / 2
+            if (i > 0) sb.append(' ')
+            val from = sb.length
+            if (white) sb.append(no).append('.') else if (i == 0) sb.append(no).append("...")
+            sb.append(showSan(m.san))
+            if (m === current) bold = from until sb.length
+        }
+        return sb.toString() to bold
     }
 
     fun toggleCoordinates() {

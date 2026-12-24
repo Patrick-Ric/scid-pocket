@@ -34,7 +34,8 @@ import org.petero.droidfish.gamelogic.TextIO
 import kotlin.math.abs
 
 /** How engine arrows are coloured (as in Scid vs PC). */
-enum class ArrowMode { Off, Relative, Absolute }
+/** [Mono]: the best move black, the others grey, as Scid vs PC can show them (Patrick 23.11.). */
+enum class ArrowMode { Off, Relative, Absolute, Mono }
 
 /** Numbers on the engine arrows (Patrick, 15.11.): difference to the best line, rank of the line, score, none. */
 enum class ArrowLabel { Difference, Rank, Absolute, Off }
@@ -146,7 +147,7 @@ class EngineFeatures(
         private set
     var multiPv by mutableIntStateOf(prefs.getInt("multipv", 3))
         private set
-    var arrowMode by mutableStateOf(ArrowMode.entries[prefs.getInt("arrowMode", ArrowMode.Relative.ordinal).coerceIn(0, 2)])
+    var arrowMode by mutableStateOf(ArrowMode.entries[prefs.getInt("arrowMode", ArrowMode.Relative.ordinal).coerceIn(0, ArrowMode.entries.lastIndex)])
         private set
     var arrowLabel by mutableStateOf(
         ArrowLabel.entries.firstOrNull { it.name == prefs.getString("arrowLabel", null) }
@@ -492,7 +493,9 @@ class EngineFeatures(
                         else -> TrafficLight.diffLabel(l === best, drop)
                     }
                 }
-                newArrows.add(EngineArrow(move.from, move.to, color, label, l.multiPv))
+                // black and grey only on the board; the dots of the lines keep their colours
+                val arrowColor = if (arrowMode == ArrowMode.Mono) (if (l === best) MONO_BEST else MONO_OTHER) else color
+                newArrows.add(EngineArrow(move.from, move.to, arrowColor, label, l.multiPv))
             }
         }
         lines = newLines
@@ -920,6 +923,9 @@ class EngineFeatures(
         /** Most engine lines the user can choose (Scid vs PC allows more, but on a phone screen ten is plenty). */
         /** Colour of threat arrows and dots (red). */
         const val THREAT_COLOR = 0xD83030
+        /** Arrows in black and grey (ArrowMode.Mono): the best move and the others. */
+        const val MONO_BEST = 0x101010
+        const val MONO_OTHER = 0x8C8C8C
         const val MAX_LINES = 10
         const val MAX_BOOK_MOVES = 30
         const val BOOK_MOVE_DELAY = 400L

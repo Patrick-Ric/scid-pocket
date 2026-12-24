@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-11-20 abends (Lichess Masters + Games im Baum, mitgelieferte Explorer-Stellungen).
+Letzte Änderung: 2026-12-24 (Bildschirmfoto-Durchsicht scid-pocket-screenshots/1: 14 Punkte umgesetzt).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -655,6 +655,37 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   AUSGANGSSTELLUNG – erste Fassung ohne sie ordnete die Züge der falschen Seite zu (99 %/99 %); jetzt 0,15 vorn.
   Testpartie Denby–Yim: 86 %/96 %, 58/26. Einstellung „Statistik im Graph“ (prefs graphStats) auch in
   Einstellungen > Graph. Bildschirmfoto graph-stats.png. Installiert; Gerät schaut Patrick.
+
+- **24.12. Bildschirmfoto-Durchsicht (`/home/pg/Projekte/scid-pocket-screenshots/1/`, Fotos als „20261121-0357“
+  benannt; Fotos älter als der Bau vom 21.11. 01:06 gelten als erledigt):** umgesetzt und am PC per
+  Bildschirmfoto/Test geprüft, auf dem G30 NICHT (ZT3226NHSC war nicht angeschlossen; ein anderes Moto G30
+  ZY32BPZBX8 ohne Scid Pocket hing am PC – nicht angefasst):
+  - 20261130-2257 Genauigkeit „vertauscht“: Zahlen stimmten, aber auf dunklem Grund wirkt ♚ weiß. `sideKing()` in
+    Panels.kt tauscht die Zeichen bei heller Schrift (Graph-Kasten immer); überall für Seiten-Könige benutzt.
+  - 20261123-2151 Datenbank als Baum öffnen: 🌳 an jeder Basis der Datenbankliste (`vm.openAsTree`,
+    `openBundledAsTree`), Baum-▾ zeigt die gewählte Basis auch, wenn sie nicht unter „zuletzt“ steht.
+  - 20261123-2158 Training: Analysebrett fragt nicht mehr „Änderungen verwerfen?“; geänderte Partie wird beiseite
+    gelegt (`puzzleStash`) und mit „Zurück zum Training“ wiederhergestellt (weiter als geändert markiert).
+  - 20261123-1721 / 20261121-0400: „Aufgaben“ heißt „Training“; Seitenmenü 🧩 Training, 🔖 Lesezeichen.
+  - 20261121-1659: ⋮-Menü ohne Neue Partie/Stellung aufbauen/Gegen die Engine spielen (stehen im Seitenmenü).
+  - 20261123-1715: Schalter „Zugbewertung am Brett“ (prefs moveBadges) in Einstellungen > Brett.
+  - 20261123-1732: Suchfeld oben in den Einstellungen (`vm.settingsQuery`, filtert nach Name/Erklärung/Wahl/
+    Abschnitt); Einstellung „Zuganimation“ Aus/Schnell 80/Normal 150/Langsam 300 ms (prefs moveAnimationMs, BoardStyle.slideMs).
+  - 20261121-0117: BroadcastName/BroadcastURL/GameURL/ChapterURL/StudyName/ChapterName im PGN-Bereich ausgeblendet
+    (`PgnStyle.hiddenHeaders`), gespeichert und kopiert wird alles.
+  - 20261121-0357/20261124-2044: Stockfish spielt nie aus dem Buch, das Rodents Persönlichkeit folgt (dann gm2600,
+    `OpeningBooks.playBook`); Anzeige im Spiel-Dialog entsprechend.
+  - 20261121-0403: Buchwahl bietet alle Rodent-Persönlichkeiten mit eigenen Büchern („Rodent (Tal)“, je Bücherpaar
+    einmal); der Eintrag, der der Persönlichkeit folgt, heißt „Rodent (X) – folgt der Persönlichkeit“.
+    Endspiel-Dialog: „Eigene Dateien laden … (.rtbw, .rtbz)“ (mehrere Dateien, `vm.importSyzygy`) – kopiert in den
+    benutzten Ordner, wenn beschreibbar, sonst nach Android/data/…/files/syzygy und nimmt diesen.
+  - 20261123-1720: Pfeilfarben „Bester Zug schwarz, andere grau“ (`ArrowMode.Mono`), auch im Engine-Menü und Schnellknopf.
+  - 20261123-1723: Engine aus -> Zeile unter dem Brett zeigt den Ausschnitt der Zugliste um den aktuellen Zug
+    (Patrick 24.12.: davor und danach je 2–4 Halbzüge, je nach Platz; aktueller Zug fett), `vm.moveWindow(k)`,
+    GameScreen misst k = 4, 3, 2 mit TextMeasurer. Am PC: „10...Nb6 11.Bg5 h6 **12.Bd2** Ng8 13.g4 h5“.
+  - 20261123-1727 „neuer Zug überschreibt“: kommt vom Schalter „Varianten verwerfen“ (bei Patrick an) – nichts geändert.
+  - Offen: 20261119-0003 Wertungsänderung in den ✓-Kästchen (älteres Foto, nur auf Wunsch).
+  - Bau: System-CMake ist jetzt 4.5.1 (scidcore/build.gradle.kts angepasst).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

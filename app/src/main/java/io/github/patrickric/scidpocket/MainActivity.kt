@@ -80,6 +80,9 @@ class MainActivity : ComponentActivity() {
     /** Import of an opening book (as DroidFish): any file, checked as Polyglot when copied. */
     private val bookPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.importBook(uri) }
 
+    /** Own Syzygy files (several at once), copied by the view model. */
+    private val syzygyPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> vm.importSyzygy(uris) }
+
     /** The language chosen in the settings (if any) replaces the system language for this screen. */
     override fun attachBaseContext(newBase: Context) {
         val code = newBase.getSharedPreferences("scidpocket", Context.MODE_PRIVATE).getString("language", "") ?: ""
@@ -95,6 +98,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         vm.pickBook = { bookPicker.launch(arrayOf("application/octet-stream", "*/*")) }
+        vm.pickSyzygy = { syzygyPicker.launch(arrayOf("*/*")) }
         setContent {
             // screen stays on while the engine works or a game runs (switch in the settings)
             val keep = vm.screenShouldStayOn
@@ -178,7 +182,7 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
     }
     MaterialTheme(colorScheme = colors) {
       androidx.compose.runtime.CompositionLocalProvider(
-          io.github.patrickric.scidpocket.ui.LocalBoardStyle provides io.github.patrickric.scidpocket.ui.BoardStyle(vm.boardTheme, vm.coordinates, vm.pieceSet),
+          io.github.patrickric.scidpocket.ui.LocalBoardStyle provides io.github.patrickric.scidpocket.ui.BoardStyle(vm.boardTheme, vm.coordinates, vm.pieceSet, vm.moveAnimationMs),
       ) {
         val snackbar = remember { SnackbarHostState() }
         val message = vm.message
@@ -232,9 +236,10 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                     entry(Tab.Board, R.string.tab_board) { Icon(Icons.Filled.Home, null) }
                     entry(Tab.Database, R.string.tab_database) { Icon(Icons.AutoMirrored.Filled.List, null) }
-                    entry(Tab.Puzzles, R.string.tab_puzzles) { Icon(Icons.Filled.Star, null) }
+                    // own symbols for training and bookmarks (Patrick 21.11.: both had the same star)
+                    entry(Tab.Puzzles, R.string.tab_puzzles) { Text("🧩", fontSize = 20.sp) }
                     // bookmarks in a window of their own (Patrick 16.11.: 100-200 do not fit into the menu)
-                    entry(Tab.Bookmarks, R.string.bookmarks_title) { Text("★", fontSize = 20.sp) }
+                    entry(Tab.Bookmarks, R.string.bookmarks_title) { Text("🔖", fontSize = 20.sp) }
                     entry(Tab.Broadcast, R.string.tab_broadcast) { Icon(io.github.patrickric.scidpocket.ui.AppIcons.Live, null) }
                     entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))

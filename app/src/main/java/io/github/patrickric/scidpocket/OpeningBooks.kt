@@ -50,13 +50,37 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
      */
     var rodent: (() -> RodentBooks?)? = null
 
-    /** Name shown to the user: the file name without ".bin"; "Rodent (Tal)" for Rodent's books. */
-    fun label(book: String) = if (book == RODENT) rodent?.invoke()?.label ?: "Rodent" else File(book).name.removeSuffix(".bin")
+    /** The books of one personality of Rodent IV, and all personalities (Patrick 21.11.: more than one Rodent book). */
+    var rodentFor: ((String) -> RodentBooks?)? = null
+    var rodentPersonalities: (() -> List<String>)? = null
+
+    /**
+     * Name shown to the user: the file name without ".bin"; "Rodent (Tal)" for the books of one
+     * personality; the entry that follows Rodent's personality says so.
+     */
+    fun label(book: String) = when {
+        book == RODENT -> context.getString(R.string.book_rodent_current, rodent?.invoke()?.label ?: "Rodent")
+        book.startsWith(RODENT) -> "Rodent (" + book.removePrefix(RODENT) + ")"
+        else -> File(book).name.removeSuffix(".bin")
+    }
+
+    /** The book Stockfish plays from: not the one that follows Rodent's personality (then the app's book). */
+    val playBook: String get() = if (selected == RODENT) DEFAULT else selected
 
     /** All books to choose from. [extraDirs]: e.g. the folder of the open base. */
     fun available(extraDirs: List<File?>): List<String> {
         val found = LinkedHashSet<String>(BUNDLED)
-        if (rodent?.invoke() != null) found.add(RODENT)
+        val current = rodent?.invoke()
+        if (current != null) {
+            found.add(RODENT)
+            // every personality with books of its own, once per pair of books
+            val pairs = hashSetOf(current.guide?.path to current.main?.path)
+            for (p in rodentPersonalities?.invoke().orEmpty()) {
+                val r = rodentFor?.invoke(p) ?: continue
+                if (r.guide?.isFile != true && r.main?.isFile != true) continue
+                if (pairs.add(r.guide?.path to r.main?.path)) found.add(RODENT + p)
+            }
+        }
         @Suppress("DEPRECATION")
         val dirs = listOf(importDir, File(android.os.Environment.getExternalStorageDirectory(), "scid")) + extraDirs.filterNotNull()
         for (d in dirs) {
@@ -79,8 +103,8 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
      * personality first, its main book only when the guide book has no move here.
      */
     private fun lookup(book: String, pos: Position): List<BookMove> {
-        if (book == RODENT) {
-            val r = rodent?.invoke() ?: return emptyList()
+        if (book.startsWith(RODENT)) {
+            val r = (if (book == RODENT) rodent?.invoke() else rodentFor?.invoke(book.removePrefix(RODENT))) ?: return emptyList()
             return r.guide?.takeIf { it.isFile && it.length() > 0 }?.let { PolyglotBook(it).moves(pos) }?.takeIf { it.isNotEmpty() }
                 ?: r.main?.takeIf { it.isFile && it.length() > 0 }?.let { PolyglotBook(it).moves(pos) } ?: emptyList()
         }
@@ -151,7 +175,7 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
 
     /** A book move for the engine when it plays (chosen by weight), or null. Runs on the calling thread. */
     fun pick(pos: Position): Move? = try {
-        val moves = lookup(selected, Position(pos)).filter { it.weight > 0 }
+        val moves = lookup(playBook, Position(pos)).filter { it.weight > 0 }
         val total = moves.sumOf { it.weight }
         if (total <= 0) null else {
             var r = kotlin.random.Random.nextInt(total)

@@ -56,7 +56,7 @@ fun BookmarksScreen(vm: AppViewModel, onMenu: () -> Unit, modifier: Modifier = M
         }
         LazyColumn(Modifier.weight(1f)) {
             items(shown, key = { "${it.path}:${it.game}" }) { b ->
-                FileRow("★", b.label, stringResource(R.string.bookmark_info, baseLabel(b.path), b.game + 1), enabled = true, onRemove = { ask = b }) {
+                FileRow("🔖", b.label, stringResource(R.string.bookmark_info, baseLabel(b.path), b.game + 1), enabled = true, onRemove = { ask = b }) {
                     vm.openBookmark(b)
                 }
             }

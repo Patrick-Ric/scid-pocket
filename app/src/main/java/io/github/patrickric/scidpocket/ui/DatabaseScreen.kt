@@ -135,7 +135,7 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
             item(key = "h-bookmarks") { SectionTitle(stringResource(R.string.bookmarks_title)) }
             items(vm.bookmarks, key = { "b:${it.path}:${it.game}" }) { b ->
                 val info = stringResource(R.string.bookmark_info, baseLabel(b.path), b.game + 1)
-                FileRow("★", b.label, info, enabled = true, onRemove = { vm.removeBookmark(b) }) { vm.openBookmark(b) }
+                FileRow("🔖", b.label, info, enabled = true, onRemove = { vm.removeBookmark(b) }) { vm.openBookmark(b) }
             }
         }
         item(key = "h-dir") { SectionTitle(dir?.path ?: "") }

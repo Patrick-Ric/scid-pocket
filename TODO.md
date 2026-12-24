@@ -21,7 +21,15 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
   ohne Schlüssel Hinweis zum Antippen; MIT Patricks Schlüssel geprüft (692 Mio. Partien, Filter 2500+ = 15 Mio.);
   Elo als Doppel-Schieberegler wie Scid vs PC (Grenzen 0…2500, ∞); Schlüssel beim Eintippen lesbar
 
+## Erledigt (24.12., Bildschirmfotos 1 – Einzelheiten STAND.md)
+- Königssymbole auf dunklem Grund, Basis als Baum öffnen (🌳), Training ohne Verwerfen-Frage, „Training“ + Symbole,
+  ⋮-Menü entdoppelt, Schalter Zugbewertung, Zuganimation, Suche in den Einstellungen, Lichess-Kopfzeilen ausgeblendet,
+  Stockfish nicht mit Persönlichkeitsbuch, alle Rodent-Bücher, eigene Syzygy-Dateien laden, Pfeile schwarz/grau,
+  Zugausschnitt (aktueller Zug fett) unter dem Brett bei Engine aus
+- NICHT auf dem G30 geprüft (ZT3226NHSC nicht angeschlossen) – beim nächsten Mal nachholen
+
 ## Offen
+- Wertungsänderung in den ✓-Kästchen des Trainings (Foto 20261119-0003) – nur wenn Patrick es noch will
 - Broadcast: Verhalten ohne Netz prüfen (braucht gnirehtet aus – mit Patrick abstimmen)
 - Texel als dritte Engine (7,6 MB) – Patrick entscheidet
 - Mitgelieferte Datenbank mit Uhrzeiten – Patrick entscheidet

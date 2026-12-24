@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
@@ -67,7 +68,11 @@ enum class BoardTheme(val light: Color, val dark: Color, val label: Int) {
 }
 
 /** How every board is drawn: colours and coordinates (set from the settings in AppRoot). */
-data class BoardStyle(val theme: BoardTheme = BoardTheme.Brown, val coordinates: Boolean = true, val pieceSet: String = PieceSets.DEFAULT)
+data class BoardStyle(
+    val theme: BoardTheme = BoardTheme.Brown, val coordinates: Boolean = true, val pieceSet: String = PieceSets.DEFAULT,
+    /** time a piece slides, ms; 0 = no animation */
+    val slideMs: Int = 150,
+)
 
 val LocalBoardStyle = androidx.compose.runtime.staticCompositionLocalOf { BoardStyle() }
 private val LastMoveTint = Color(0x809CC700)
@@ -137,9 +142,12 @@ fun BoardView(
     var animatedSerial by remember { mutableIntStateOf(slide?.serial ?: 0) }
     LaunchedEffect(slide?.serial) {
         if (slide != null) {
-            progress.snapTo(0f)
             animatedSerial = slide.serial
-            progress.animateTo(1f, tween(150))
+            if (style.slideMs <= 0) progress.snapTo(1f)
+            else {
+                progress.snapTo(0f)
+                progress.animateTo(1f, tween(style.slideMs))
+            }
         }
     }
     // Until the effect above has started, the piece is drawn at its old square (no flicker).
@@ -324,7 +332,9 @@ fun BoardView(
             val from = centerOf(a.from)
             val to = centerOf(a.to)
             val at = from + (to - from) * 0.58f
-            val layout = measurer.measure(a.label, TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.Black))
+            // white figures on a dark arrow (black and grey arrows, Patrick 23.11.)
+            val dark = Color(0xFF000000L or a.color.toLong()).luminance() < 0.25f
+            val layout = measurer.measure(a.label, TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else Color.Black))
             val r = maxOf(layout.size.width, layout.size.height) / 2f + s * 0.035f
             drawCircle(Color(0xFF000000L or a.color.toLong()), r, at)
             drawCircle(Color(0xB0000000), r, at, style = Stroke(s * 0.015f))
