@@ -683,6 +683,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - 20261123-1723: Engine aus -> Zeile unter dem Brett zeigt den Ausschnitt der Zugliste um den aktuellen Zug
     (Patrick 24.12.: davor und danach je 2–4 Halbzüge, je nach Platz; aktueller Zug fett), `vm.moveWindow(k)`,
     GameScreen misst k = 4, 3, 2 mit TextMeasurer. Am PC: „10...Nb6 11.Bg5 h6 **12.Bd2** Ng8 13.g4 h5“.
+  - Handytest 25.12. auf dem zweiten Moto G30 (ZY32BPZBX8, Patrick hatte es zum Prüfen angeschlossen): 🌳 öffnet
+    Basis als Baum, Zugausschnitt „6...h6 7.Sbd2 Sd7 **8.Sb3** g5 9.a4 Lg7“, Lichess-Links weg, Könige im Graph-Kasten
+    richtig, Pfeile schwarz/grau, Training → Analysebrett ohne Rückfrage und Partie zurück, ⋮-Menü ohne Doppelte,
+    Suche (Anim, Buch, Zugbewert, Syzygy), alle Rodent-Bücher, Syzygy-Import (KQvK aus Download → files/syzygy, in Gebrauch).
+    Dabei behoben: „Eigene Dateien laden …“ stand unter der langen Ordnerliste, jetzt gleich unter der Statuszeile.
   - 20261123-1727 „neuer Zug überschreibt“: kommt vom Schalter „Varianten verwerfen“ (bei Patrick an) – nichts geändert.
   - Offen: 20261119-0003 Wertungsänderung in den ✓-Kästchen (älteres Foto, nur auf Wunsch).
   - Bau: System-CMake ist jetzt 4.5.1 (scidcore/build.gradle.kts angepasst).

@@ -605,6 +605,11 @@ private fun SyzygyDialog(vm: AppViewModel) {
                     if (n > 0) stringResource(R.string.syzygy_in_use, e.syzygyPath, n, pieces) else stringResource(R.string.syzygy_none),
                     style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 )
+                // own files from anywhere (download folder, cloud), copied for the engine (Patrick 21.11., as DroidFish);
+                // at the top, the folder list below can be long
+                androidx.compose.material3.OutlinedButton(onClick = { vm.pickSyzygy?.invoke() }, enabled = !vm.syzygyImporting, modifier = Modifier.padding(top = 6.dp)) {
+                    Text(stringResource(if (vm.syzygyImporting) R.string.syzygy_importing else R.string.syzygy_import))
+                }
                 if (found.isNotEmpty()) {
                     Text(stringResource(R.string.syzygy_found), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
                     for ((f, info) in found) {
@@ -627,10 +632,6 @@ private fun SyzygyDialog(vm: AppViewModel) {
                     Text(
                         if (here.first > 0) stringResource(R.string.syzygy_use_here, here.first, here.second) else stringResource(R.string.syzygy_no_files_here),
                     )
-                }
-                // own files from anywhere (download folder, cloud), copied for the engine (Patrick 21.11., as DroidFish)
-                androidx.compose.material3.OutlinedButton(onClick = { vm.pickSyzygy?.invoke() }, enabled = !vm.syzygyImporting, modifier = Modifier.padding(top = 6.dp)) {
-                    Text(stringResource(if (vm.syzygyImporting) R.string.syzygy_importing else R.string.syzygy_import))
                 }
                 Text(stringResource(R.string.syzygy_where), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
