@@ -491,8 +491,10 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
             white.takeIf { it.isNotEmpty() }?.let { "$whiteLabel $it" },
             black.takeIf { it.isNotEmpty() }?.let { "$blackLabel $it" },
         ).joinToString("   ")
-        // the engine's best line with depth, as far as there is room (Patrick 19.11.; can be switched off)
-        val best = e.lines.firstOrNull()?.takeIf { e.lineUnderBoard && e.analysing && e.showsBoardPosition && play == null && it.san.isNotEmpty() }
+        // the engine's best line with depth, as far as there is room (Patrick 19.11.; can be switched off);
+        // not while the engine area below shows the lines anyway: then the move list is here (Patrick 25.12.)
+        val enginePanel = vm.panel == Panel.Engine
+        val best = e.lines.firstOrNull()?.takeIf { e.lineUnderBoard && e.analysing && e.showsBoardPosition && play == null && it.san.isNotEmpty() && !enginePanel }
         val pv = vm.preview
         if (pv != null) {
             Text(
@@ -508,9 +510,9 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            // engine off: the move list around the current move, the current move in bold (Patrick 24.12.):
+            // engine off or its lines below: the move list around the current move, the current move in bold (Patrick 24.12.):
             // four half moves before and after it, or three or two when the line is too narrow for that
-            val hasMoves = play == null && !e.analysing && vm.game.root.children.isNotEmpty()
+            val hasMoves = play == null && (!e.analysing || enginePanel || !e.lineUnderBoard) && vm.game.root.children.isNotEmpty()
             if (!hasMoves) Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
             else {
                 if (material.isNotEmpty()) Text(material, Modifier.padding(end = 10.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)

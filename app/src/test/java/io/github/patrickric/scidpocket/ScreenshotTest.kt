@@ -148,6 +148,7 @@ class ScreenshotTest {
         waitFor(1500)
         shot("engine-mono", vm)
         vm.engine.changeArrowMode(ArrowMode.Relative)
+        // the engine area shows the lines, so the line below the board shows the moves (Patrick 25.12.): see engine*.png
         vm.engine.shutdown()
     }
 
