@@ -106,7 +106,10 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
     // the font size of the engine lines also scales the status and information lines (Patrick 16.11.)
     val engineScale = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Engine) / io.github.patrickric.scidpocket.FontArea.Engine.default
     val statusStyle = MaterialTheme.typography.bodySmall.let { it.copy(fontSize = it.fontSize * engineScale, lineHeight = it.lineHeight * engineScale) }
-    val infoStyle = MaterialTheme.typography.labelSmall.let { it.copy(fontSize = it.fontSize * engineScale, lineHeight = it.lineHeight * engineScale) }
+    // depth, nodes, speed, time: almost as large as the engine lines, a little smaller to tell them apart; the line
+    // below the board shows the moves while this panel is open, so the depth is only here (Patrick 25.12.)
+    val infoSize = vm.fontSize(io.github.patrickric.scidpocket.FontArea.Engine) - 1f
+    val infoStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = infoSize.sp, lineHeight = (infoSize * 1.35f).sp)
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             val description = stringResource(R.string.engine_analysis)

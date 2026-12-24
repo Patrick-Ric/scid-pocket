@@ -691,6 +691,8 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - Patrick 25.12.: Ist unten der Engine-Bereich offen, stünde die beste Engine-Zeile doppelt; dann zeigt die Zeile unter
     dem Brett ebenfalls den Zugausschnitt (InfoBar: `enginePanel`), Bewertung rechts bleibt. Bei anderen Bereichen wie bisher
     die Engine-Zeile „[Tiefe] …“ (abschaltbar), Engine aus → Zugausschnitt.
+  - Patrick 25.12.: Darum steht die Tiefe nur noch in der Infozeile unten im Engine-Bereich; die war labelSmall (11 sp).
+    Jetzt Engine-Schriftgröße − 1 sp (Standard 13 sp gegen 14 sp der Varianten), wächst mit A+/A− der Engine mit.
   - 20261123-1727 „neuer Zug überschreibt“: kommt vom Schalter „Varianten verwerfen“ (bei Patrick an) – nichts geändert.
   - Offen: 20261119-0003 Wertungsänderung in den ✓-Kästchen (älteres Foto, nur auf Wunsch).
   - Bau: System-CMake ist jetzt 4.5.1 (scidcore/build.gradle.kts angepasst).
