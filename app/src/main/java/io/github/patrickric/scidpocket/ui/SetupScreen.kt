@@ -171,7 +171,7 @@ private fun SetupOptions(vm: AppViewModel, pos: Position, modifier: Modifier) {
                 for (white in listOf(true, false)) {
                     FilterChip(
                         selected = pos.whiteMove == white, onClick = { vm.setupSideToMove(white) },
-                        label = { Text(if (white) "♔" else "♚", fontSize = 20.sp) },
+                        label = { Text(sideKing(white), fontSize = 20.sp) },
                         modifier = Modifier.padding(end = 8.dp),
                     )
                 }
@@ -180,7 +180,7 @@ private fun SetupOptions(vm: AppViewModel, pos: Position, modifier: Modifier) {
             for (white in listOf(true, false)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (white) stringResource(R.string.setup_castling) else "", Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
-                    Text(if (white) "♔" else "♚", Modifier.width(28.dp), fontSize = 20.sp)
+                    Text(sideKing(white), Modifier.width(28.dp), fontSize = 20.sp)
                     for ((flag, label) in if (white) listOf(Position.H1_CASTLE to "O-O", Position.A1_CASTLE to "O-O-O")
                         else listOf(Position.H8_CASTLE to "O-O", Position.A8_CASTLE to "O-O-O")) {
                         val possible = BoardSetup.castlingPossible(pos, flag)
@@ -238,7 +238,7 @@ private fun PieceRow(vm: AppViewModel, white: Boolean, drag: PieceDrag) {
     val frame = MaterialTheme.colorScheme.primary
     val tools: List<Triple<SetupTool, Int, String>> = buildList {
         add(Triple(SetupTool.Hand, -1, stringResource(R.string.setup_hand)))
-        pieces.forEachIndexed { i, p -> add(Triple(SetupTool.Put, p, (if (white) "♔ " else "♚ ") + stringResource(names[i]))) }
+        pieces.forEachIndexed { i, p -> add(Triple(SetupTool.Put, p, sideKing(white) + " " + stringResource(names[i]))) }
         add(Triple(SetupTool.Remove, -1, stringResource(R.string.setup_remove)))
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {

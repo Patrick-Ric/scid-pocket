@@ -320,6 +320,15 @@ class ScreenshotTest {
         vm.tab = Tab.Database
         waitFor(300)
         shot("database", vm)
+        // the file list: every base with 🌳 "open as tree" (Patrick 23.11.)
+        vm.browsingFiles = true
+        waitFor(300)
+        shot("database-files", vm)
+        vm.openAsTree(base.path + ".si4")
+        waitFor(1500)
+        org.junit.Assert.assertEquals(Tab.Board, vm.tab)
+        org.junit.Assert.assertEquals(Panel.Tree, vm.panel)
+        shot("tree-from-list", vm)
     }
 
     @Test fun treePanel() {

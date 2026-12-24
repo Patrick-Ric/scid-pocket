@@ -512,7 +512,7 @@ private fun InfoBar(vm: AppViewModel, note: CommentData, score: Score?) {
         } else Text(material, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // only the score (from the PGN, or from the running engine); no clock: it was always one side only (Patrick 19.11.)
         val right = if (play != null && play.moveTimeMs <= 0) {
-            "♔ " + EngineFeatures.clockText(e.whiteClockMs) + "   ♚ " + EngineFeatures.clockText(e.blackClockMs)
+            sideKing(true) + " " + EngineFeatures.clockText(e.whiteClockMs) + "   " + sideKing(false) + " " + EngineFeatures.clockText(e.blackClockMs)
         } else score?.takeIf { play == null }?.let { EngineFeatures.scoreText(it) } ?: ""
         Text(right, style = MaterialTheme.typography.bodyMedium, maxLines = 1, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
     }

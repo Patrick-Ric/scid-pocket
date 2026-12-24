@@ -216,7 +216,7 @@
     <string name="puzzle_hint_unrated">Mit Hinweis: Die Wertung ändert sich nicht.</string>
     <string name="tree_base_title">Baum aus der Basis</string>
     <string name="tree_base_open">%1$s (offene Basis)</string>
-    <string name="tree_base_hint">Eine andere Basis als Referenz: Der Baum kommt aus ihr, während du Partien der offenen Basis ansiehst. Weitere Basen erscheinen hier, sobald du sie einmal geöffnet hast.</string>
+    <string name="tree_base_hint">Eine andere Basis als Referenz: Der Baum kommt aus ihr, während du Partien der offenen Basis ansiehst. Weitere Basen: in der Datenbankliste 🌳 neben der Basis antippen.</string>
     <string name="tree_loading_index">Der Index der Basis wird geladen (nur bei der ersten Suche nach dem Öffnen; bei Millionen Partien dauert das einige Sekunden) …</string>
     <string name="panel_book">Buch</string>
     <string name="book_columns">Anteil · Gewicht</string>
@@ -546,4 +546,5 @@
     <string name="graph_stats_text">Genauigkeit und durchschnittlicher Zentibauerverlust je Spieler, wie bei Lichess.</string>
     <string name="graph_acpl">Ø Zentibauerverlust</string>
     <string name="graph_accuracy_label">Genauigkeit</string>
+    <string name="open_as_tree">Als Baum öffnen: der Baum kommt aus dieser Basis, Brett und offene Basis bleiben</string>
 </resources>

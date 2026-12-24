@@ -121,14 +121,14 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
                     "TopTournaments" -> stringResource(R.string.bundled_top) to stringResource(R.string.bundled_top_info)
                     else -> name to ""
                 }
-                FileRow(if (name == "WorldChampionships") "🏆" else "♛", label, info, enabled = true) { vm.openBundledBase(name) }
+                FileRow(if (name == "WorldChampionships") "🏆" else "♛", label, info, enabled = true, onTree = { vm.openBundledAsTree(name) }, vm = vm) { vm.openBundledBase(name) }
             }
         }
         if (vm.recent.isNotEmpty()) {
             item(key = "h-recent") { SectionTitle(stringResource(R.string.recent_title)) }
             items(vm.recent, key = { "r:$it" }) { path ->
                 val file = File(path)
-                FileRow("♟", baseLabel(path), file.parent ?: "", enabled = true, onRemove = { vm.removeRecent(path) }) { vm.openDatabase(file) }
+                FileRow("♟", baseLabel(path), file.parent ?: "", enabled = true, onRemove = { vm.removeRecent(path) }, onTree = { vm.openAsTree(path) }, vm = vm) { vm.openDatabase(file) }
             }
         }
         if (vm.bookmarks.isNotEmpty()) {
@@ -160,7 +160,7 @@ private fun ColumnScope.FileBrowser(vm: AppViewModel, onRequestFileAccess: () ->
                     val games = ((e.file.length() - 182) / 47).coerceAtLeast(0)      // index: 182 bytes header, 47 per game
                     val info = if (e.complete) stringResource(R.string.files_games, games.toInt()) + "  ·  " + sizeText
                     else stringResource(R.string.files_incomplete)
-                    FileRow("♟", e.file.name.dropLast(4), info, enabled = e.complete) { vm.openDatabase(e.file) }
+                    FileRow("♟", e.file.name.dropLast(4), info, enabled = e.complete, onTree = { vm.openAsTree(e.file.path) }, vm = vm) { vm.openDatabase(e.file) }
                 }
                 FileKind.Pgn -> FileRow("≡", e.file.name, stringResource(R.string.files_pgn) + "  ·  " + sizeText, enabled = !vm.busy) {
                     vm.dialog = Dialog.ImportPgn(e.file)
@@ -179,7 +179,10 @@ internal fun SectionTitle(text: String) {
 }
 
 @Composable
-internal fun FileRow(symbol: String, name: String, info: String?, enabled: Boolean, onRemove: (() -> Unit)? = null, onClick: () -> Unit) {
+internal fun FileRow(
+    symbol: String, name: String, info: String?, enabled: Boolean, onRemove: (() -> Unit)? = null,
+    onTree: (() -> Unit)? = null, vm: AppViewModel? = null, onClick: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).heightIn(min = 52.dp).padding(start = 16.dp, end = if (onRemove == null) 16.dp else 0.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -192,6 +195,8 @@ internal fun FileRow(symbol: String, name: String, info: String?, enabled: Boole
             )
             if (info != null) Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        // open only as the tree's base, as Scid vs PC (Patrick 23.11.); the name by a long press
+        if (onTree != null && vm != null && enabled) IconLikeButton(vm, "🌳", stringResource(R.string.open_as_tree), 44, onTree)
         if (onRemove != null) {
             val remove = stringResource(R.string.remove_from_list)
             TextButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = remove }) { Text("✕") }

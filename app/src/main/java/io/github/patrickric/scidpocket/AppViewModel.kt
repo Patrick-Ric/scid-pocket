@@ -237,26 +237,52 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         app.assets.list("bases")?.filter { it.endsWith(".si4") }?.map { it.removeSuffix(".si4") }?.sortedBy { if (it == "WorldChampionships") "" else it } ?: emptyList()
     } catch (e: Exception) { emptyList() }
 
+    /** Copies a base that comes with the app into the app's folder (once) and returns its index file. */
+    private suspend fun bundledBase(name: String): File {
+        val dir = File(getApplication<Application>().filesDir, "bases").apply { mkdirs() }
+        withContext(Dispatchers.IO) {
+            for (ext in listOf(".si4", ".sg4", ".sn4")) {
+                val f = File(dir, name + ext)
+                val size = getApplication<Application>().assets.open("bases/$name$ext").use { it.available().toLong() }
+                if (f.length() == size) continue
+                val tmp = File(dir, "$name$ext.tmp")
+                getApplication<Application>().assets.open("bases/$name$ext").use { inp -> tmp.outputStream().use { inp.copyTo(it) } }
+                tmp.renameTo(f)
+            }
+        }
+        return File(dir, "$name.si4")
+    }
+
     /** Opens a base that comes with the app; it is copied to the app's folder the first time. */
     fun openBundledBase(name: String) {
         viewModelScope.launch {
             try {
-                val dir = File(getApplication<Application>().filesDir, "bases").apply { mkdirs() }
-                withContext(Dispatchers.IO) {
-                    for (ext in listOf(".si4", ".sg4", ".sn4")) {
-                        val f = File(dir, name + ext)
-                        val size = getApplication<Application>().assets.open("bases/$name$ext").use { it.available().toLong() }
-                        if (f.length() == size) continue
-                        val tmp = File(dir, "$name$ext.tmp")
-                        getApplication<Application>().assets.open("bases/$name$ext").use { inp -> tmp.outputStream().use { inp.copyTo(it) } }
-                        tmp.renameTo(f)
-                    }
-                }
-                openDatabase(File(dir, "$name.si4"))
+                openDatabase(bundledBase(name))
             } catch (e: Exception) {
                 message = UiMessage(R.string.error_open, e.message ?: e.toString())
             }
         }
+    }
+
+    /** A base that comes with the app as the tree's base (Patrick 23.11.: "open a base as tree"). */
+    fun openBundledAsTree(name: String) {
+        viewModelScope.launch {
+            try {
+                openAsTree(bundledBase(name).path)
+            } catch (e: Exception) {
+                message = UiMessage(R.string.error_open, e.message ?: e.toString())
+            }
+        }
+    }
+
+    /**
+     * Opens a base only as the tree's base, as Scid vs PC's "Open base as tree" (Patrick 23.11.): the
+     * game on the board and the open base stay as they are; the board with the tree panel is shown.
+     */
+    fun openAsTree(path: String) {
+        setTreeBase(path)
+        tab = Tab.Board
+        showPanel(Panel.Tree)
     }
 
     /** The board shows a puzzle for analysis: one tap leads back to the puzzles (Patrick 15.11.). */

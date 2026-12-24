@@ -217,7 +217,7 @@
     <string name="puzzle_hint_unrated">Hint used: the rating does not change.</string>
     <string name="tree_base_title">Tree from the base</string>
     <string name="tree_base_open">%1$s (open base)</string>
-    <string name="tree_base_hint">Another base as reference: the tree comes from it while you look at games of the open base. More bases appear here after you have opened them once.</string>
+    <string name="tree_base_hint">Another base as reference: the tree comes from it while you look at games of the open base. More bases: tap 🌳 next to the base in the database list.</string>
     <string name="tree_loading_index">The index of the base is loaded (only for the first search after opening; for millions of games this takes a few seconds) …</string>
     <string name="panel_book">Book</string>
     <string name="book_columns">Share · weight</string>
@@ -547,4 +547,5 @@
     <string name="graph_stats_text">Accuracy and average centipawn loss of each player, as on Lichess.</string>
     <string name="graph_acpl">Average centipawn loss</string>
     <string name="graph_accuracy_label">Accuracy</string>
+    <string name="open_as_tree">Open as tree: the tree comes from this base, the board and the open base stay</string>
 </resources>

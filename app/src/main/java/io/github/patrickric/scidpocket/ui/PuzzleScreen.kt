@@ -274,7 +274,7 @@ private fun FeedbackRow(p: PuzzleTrainer) {
         Feedback.BestMove, Feedback.Success -> "✓" to Good
         Feedback.NotTheMove -> "✗" to Bad
         Feedback.Complete -> "✓" to MaterialTheme.colorScheme.outline
-        else -> (if (p.userWhite) "♔" else "♚") to MaterialTheme.colorScheme.surfaceVariant
+        else -> sideKing(p.userWhite) to MaterialTheme.colorScheme.surfaceVariant
     }
     val (title, text) = when (p.feedback) {
         Feedback.Loading, Feedback.YourTurn -> stringResource(R.string.puzzle_your_turn) to

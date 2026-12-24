@@ -68,6 +68,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -174,9 +175,9 @@ fun EnginePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         if (play != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (play.moveTimeMs <= 0) {
-                    Text("♔ " + EngineFeatures.clockText(e.whiteClockMs), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
+                    Text(sideKing(true) + " " + EngineFeatures.clockText(e.whiteClockMs), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
                     Spacer(Modifier.width(20.dp))
-                    Text("♚ " + EngineFeatures.clockText(e.blackClockMs), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
+                    Text(sideKing(false) + " " + EngineFeatures.clockText(e.blackClockMs), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
                 } else {
                     Text(stringResource(R.string.play_fixed_time, play.moveTimeMs / 1000f), style = MaterialTheme.typography.bodyLarge)
                 }
@@ -467,7 +468,7 @@ private fun MarkCounts(vm: AppViewModel, data: GraphData, current: Int) {
         val kinds = listOf(Judgement.Inaccuracy, Judgement.Mistake, Judgement.Blunder)
             .map { k -> k to data.judgements.indices.filter { data.judgements[it] == k && isWhite(it) == white } }
             .filter { it.second.isNotEmpty() }
-        Text(if (white) "♔" else "♚", Modifier.padding(end = 3.dp), style = MaterialTheme.typography.titleSmall)
+        Text(sideKing(white), Modifier.padding(end = 3.dp), style = MaterialTheme.typography.titleSmall)
         if (kinds.isEmpty()) Text("–", Modifier.padding(end = 10.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         for ((k, moves) in kinds) {
             val what = stringResource(judgementName(k))
@@ -557,7 +558,7 @@ private fun TimeSummary(vm: AppViewModel, data: GraphData, current: Int) {
         val usedText = if (upTo.isEmpty()) "0:00" else durationText(used)
         val leftText = left?.let { durationText(it) } ?: "–"
         Text(
-            (if (white) "♔" else "♚") + "Σ" + usedText + "\u00a0🕐" + leftText,
+            sideKing(white) + "Σ" + usedText + "\u00a0🕐" + leftText,
             Modifier.padding(end = 8.dp)
                 .combinedClickable(onClick = {}, onLongClick = { vm.message = UiMessage(R.string.plain_text, "$usedName $usedText · $leftName $leftText") })
                 .semantics { contentDescription = "$usedName $usedText, $leftName $leftText" },
@@ -1107,7 +1108,9 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                             onClick = { choose = false; vm.setTreeBase(ref) },
                         )
                     }
-                    for (path in vm.recent.filter { it != open }) {
+                    val refPath = vm.treeRefPath
+                    val chosen = listOfNotNull(refPath?.takeIf { it != io.github.patrickric.scidpocket.TREE_MASTERS && it != io.github.patrickric.scidpocket.TREE_GAMES && it !in vm.recent })
+                    for (path in chosen + vm.recent.filter { it != open }) {
                         DropdownMenuItem(
                             text = { Text((if (vm.treeRefPath == path) "● " else "○ ") + baseLabel(path)) },
                             onClick = { choose = false; vm.setTreeBase(path) },
@@ -1745,6 +1748,18 @@ internal fun explorerName(x: io.github.patrickric.scidpocket.ExplorerSource): In
     if (x == io.github.patrickric.scidpocket.ExplorerSource.Masters) R.string.tree_masters else R.string.tree_lichess_games
 
 /**
+ * The king of a side as it LOOKS: with light text (dark design or a dark box) the filled ♚ appears
+ * white and the hollow ♔ dark, so the two glyphs are swapped there (Patrick 30.11.: in the dark graph
+ * box the accuracy of White and Black looked swapped).
+ */
+internal fun sideKing(white: Boolean, lightText: Boolean): String = if (white != lightText) "♔" else "♚"
+
+/** [sideKing] for text in the usual colour of the design. */
+@Composable
+internal fun sideKing(white: Boolean): String =
+    sideKing(white, MaterialTheme.colorScheme.onSurface.luminance() > 0.5f)
+
+/**
  * Accuracy and average centipawn loss per side, as Lichess shows them under its graph (Patrick 21.11.),
  * with the formulas of Scid vs PC / Lichess (Analysis.gameAccuracy, averageCentipawnLoss): a small box
  * at the top left of the graph.
@@ -1759,7 +1774,7 @@ private fun GraphStats(data: GraphData, modifier: Modifier) {
     fun pct(v: Double?) = v?.let { String.format(java.util.Locale.getDefault(), "%.0f\u00a0%%", it) } ?: "–"
     val style = MaterialTheme.typography.labelMedium.copy(color = Color(0xFFEEEEEE))
     Column(modifier.background(Color(0xC0202020), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp)) {
-        Text(stringResource(R.string.graph_accuracy_label) + "  ♔\u00a0" + pct(wa) + "  ♚\u00a0" + pct(ba), style = style, maxLines = 1)
-        Text(stringResource(R.string.graph_acpl) + "  ♔\u00a0" + (wl?.toString() ?: "–") + "  ♚\u00a0" + (bl?.toString() ?: "–"), style = style, maxLines = 1)
+        Text(stringResource(R.string.graph_accuracy_label) + "  " + sideKing(true, true) + "\u00a0" + pct(wa) + "  " + sideKing(false, true) + "\u00a0" + pct(ba), style = style, maxLines = 1)
+        Text(stringResource(R.string.graph_acpl) + "  " + sideKing(true, true) + "\u00a0" + (wl?.toString() ?: "–") + "  " + sideKing(false, true) + "\u00a0" + (bl?.toString() ?: "–"), style = style, maxLines = 1)
     }
 }

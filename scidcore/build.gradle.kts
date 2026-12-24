@@ -27,7 +27,7 @@ android {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
             // CMake of this PC (/usr/bin/cmake); the SDK has none installed.
-            version = "4.4.4"
+            version = "4.5.1"
         }
     }
 
