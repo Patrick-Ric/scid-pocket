@@ -64,7 +64,7 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             // a list, not chips: there will be about 20 languages (Patrick 16.11.)
             if (hit(s(R.string.settings_language))) ChoiceRow(
                 stringResource(R.string.settings_language),
-                listOf("" to stringResource(R.string.language_system), "de" to "Deutsch", "en" to "English"),
+                listOf("" to stringResource(R.string.language_system)) + LANGUAGES,
                 vm.language,
             ) { if (it != vm.language) onLanguage(it) }
 
@@ -492,3 +492,11 @@ internal fun optionHelp(name: String): Int? = when (name) {
     "Personality" -> R.string.help_opt_Personality
     else -> null
 }
+
+/** The languages of Scid vs Qt, each under its own name (code for the locale, as stored in the settings). */
+private val LANGUAGES = listOf(
+    "cs" to "Čeština", "de" to "Deutsch", "el" to "Ελληνικά", "en" to "English", "es" to "Español",
+    "fr" to "Français", "it" to "Italiano", "hu" to "Magyar", "nl" to "Nederlands", "nb" to "Norsk",
+    "pl" to "Polski", "pt" to "Português", "pt-BR" to "Português (Brasil)", "ru" to "Русский",
+    "sr-Latn" to "Srpski", "fi" to "Suomi", "sv" to "Svenska", "tr" to "Türkçe", "zh-CN" to "中文",
+)

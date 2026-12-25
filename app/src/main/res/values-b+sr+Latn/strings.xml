@@ -273,7 +273,7 @@
     <string name="search_start">Traži</string>
     <string name="search_clear">Očisti polja</string>
     <string name="search_and_hint">Pretražuju se samo partije u filteru (I). Sada ih je u njemu %1$,d od %2$,d.</string>
-    <string name="search_names_hint">Imena: sadržana bilo gde, velika/mala slova se ne razlikuju. Pod navodnicima sa * i ?: obrazac ("Carlsen*").</string>
+    <string name="search_names_hint">Imena: sadržana bilo gde, velika/mala slova se ne razlikuju. Pod navodnicima sa * i ?: obrazac (\"Carlsen*\").</string>
     <string name="filter_info">Filter: %1$,d od %2$,d</string>
     <string name="filter_reset">Resetuj filter</string>
     <string name="menu_search">Pretraga …</string>
@@ -295,7 +295,7 @@
     <string name="syzygy_use_here">Koristi ovaj folder (fajlova: %1$d, do %2$d figura)</string>
     <string name="syzygy_no_files_here">U ovom folderu nema .rtbw/.rtbz fajlova</string>
     <string name="syzygy_off">Isključi</string>
-    <string name="syzygy_where">Syzygy fajlovi (.rtbw, .rtbz) su besplatni, npr. na syzygy-tables.info; sve završnice sa najviše 5 figura zauzimaju skoro 1 GB. Kopirajte ih na telefon, npr. u folder "syzygy": aplikacija ih sama nalazi. Motor tada te završnice igra i ocenjuje savršeno (prikazano kao TB+ / TB−).</string>
+    <string name="syzygy_where">Syzygy fajlovi (.rtbw, .rtbz) su besplatni, npr. na syzygy-tables.info; sve završnice sa najviše 5 figura zauzimaju skoro 1 GB. Kopirajte ih na telefon, npr. u folder \"syzygy\": aplikacija ih sama nalazi. Motor tada te završnice igra i ocenjuje savršeno (prikazano kao TB+ / TB−).</string>
     <string name="drawer_syzygy">Tabele završnica: do %1$d figura</string>
     <string name="drawer_syzygy_none">Tabele završnica (Syzygy): nema</string>
     <string name="cloud_clear_title">Obrisati keš?</string>
@@ -491,7 +491,7 @@
     <string name="graph_time_used">Dosad potrošeno vreme</string>
     <string name="graph_time_left">preostalo na satu</string>
     <string name="engine_line_under_board">Linija motora ispod table</string>
-    <string name="engine_line_under_board_text">Dok motor radi: njegova najbolja linija sa dubinom, npr. "[18] 1.e4 e5 2.Nf3".</string>
+    <string name="engine_line_under_board_text">Dok motor radi: njegova najbolja linija sa dubinom, npr. \"[18] 1.e4 e5 2.Nf3\".</string>
     <string name="help">Objašnjenje</string>
     <string name="help_opt_Threads">Koliko jezgara procesora motor koristi. Više jezgara = brže i jače, ali troši više baterije. Rodent IV podrazumevano koristi 1 jezgro: kod Rodenta je ličnost važnija od jačine. Sa više linija Rodent uvek koristi 1 jezgro, inače ne daje sve linije.</string>
     <string name="help_opt_Hash">Memorija u MB u kojoj motor čuva već izračunate pozicije. Više memorije malo pomaže u dugim analizama; previše može usporiti telefon. Najviše polovina memorije telefona.</string>

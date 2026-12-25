@@ -295,7 +295,7 @@
     <string name="syzygy_use_here">Deze map gebruiken (%1$d bestanden, tot %2$d stukken)</string>
     <string name="syzygy_no_files_here">Geen .rtbw/.rtbz-bestanden in deze map</string>
     <string name="syzygy_off">Uitschakelen</string>
-    <string name="syzygy_where">Syzygy-bestanden (.rtbw, .rtbz) zijn gratis, bv. op syzygy-tables.info; alle eindspelen met maximaal 5 stukken zijn bijna 1 GB. Kopieer ze naar de telefoon, bv. in een map "syzygy": de app vindt ze zelf. De engine speelt en beoordeelt deze eindspelen dan perfect (getoond als TB+ / TB−).</string>
+    <string name="syzygy_where">Syzygy-bestanden (.rtbw, .rtbz) zijn gratis, bv. op syzygy-tables.info; alle eindspelen met maximaal 5 stukken zijn bijna 1 GB. Kopieer ze naar de telefoon, bv. in een map \"syzygy\": de app vindt ze zelf. De engine speelt en beoordeelt deze eindspelen dan perfect (getoond als TB+ / TB−).</string>
     <string name="drawer_syzygy">Tablebases: tot %1$d stukken</string>
     <string name="drawer_syzygy_none">Tablebases (Syzygy): geen</string>
     <string name="cloud_clear_title">Cache wissen?</string>
@@ -491,7 +491,7 @@
     <string name="graph_time_used">Tot nu toe verbruikte tijd</string>
     <string name="graph_time_left">over op de klok</string>
     <string name="engine_line_under_board">Enginevariant onder het bord</string>
-    <string name="engine_line_under_board_text">Terwijl de engine loopt: de beste variant met de diepte, bv. "[18] 1.e4 e5 2.Nf3".</string>
+    <string name="engine_line_under_board_text">Terwijl de engine loopt: de beste variant met de diepte, bv. \"[18] 1.e4 e5 2.Nf3\".</string>
     <string name="help">Uitleg</string>
     <string name="help_opt_Threads">Hoeveel processorkernen de engine gebruikt. Meer kernen = sneller en sterker, maar meer accuverbruik. Rodent IV gebruikt standaard 1 kern: bij Rodent telt de persoonlijkheid meer dan de sterkte. Met meerdere varianten gebruikt Rodent altijd 1 kern, anders geeft hij niet alle varianten.</string>
     <string name="help_opt_Hash">Geheugen in MB waarin de engine al berekende stellingen bewaart. Meer geheugen helpt iets bij lange analyses; te veel kan de telefoon vertragen. Hoogstens de helft van het geheugen van de telefoon.</string>

@@ -273,7 +273,7 @@
     <string name="search_start">Искать</string>
     <string name="search_clear">Очистить поля</string>
     <string name="search_and_hint">Поиск идёт только по партиям в фильтре (И). Сейчас в нём %1$,d из %2$,d партий.</string>
-    <string name="search_names_hint">Имена: совпадение в любом месте, регистр не учитывается. В кавычках с * и ?: шаблон ("Carlsen*").</string>
+    <string name="search_names_hint">Имена: совпадение в любом месте, регистр не учитывается. В кавычках с * и ?: шаблон (\"Carlsen*\").</string>
     <string name="filter_info">Фильтр: %1$,d из %2$,d</string>
     <string name="filter_reset">Сбросить фильтр</string>
     <string name="menu_search">Поиск …</string>
@@ -295,7 +295,7 @@
     <string name="syzygy_use_here">Использовать эту папку (файлов: %1$d, до %2$d фигур)</string>
     <string name="syzygy_no_files_here">В этой папке нет файлов .rtbw/.rtbz</string>
     <string name="syzygy_off">Отключить</string>
-    <string name="syzygy_where">Файлы Syzygy (.rtbw, .rtbz) бесплатны, напр. на syzygy-tables.info; все эндшпили до 5 фигур занимают почти 1 ГБ. Скопируйте их на телефон, напр. в папку "syzygy": приложение найдёт их само. Тогда движок играет и оценивает эти эндшпили безошибочно (обозначается TB+ / TB−).</string>
+    <string name="syzygy_where">Файлы Syzygy (.rtbw, .rtbz) бесплатны, напр. на syzygy-tables.info; все эндшпили до 5 фигур занимают почти 1 ГБ. Скопируйте их на телефон, напр. в папку \"syzygy\": приложение найдёт их само. Тогда движок играет и оценивает эти эндшпили безошибочно (обозначается TB+ / TB−).</string>
     <string name="drawer_syzygy">Таблицы: до %1$d фигур</string>
     <string name="drawer_syzygy_none">Таблицы (Syzygy): нет</string>
     <string name="cloud_clear_title">Очистить кэш?</string>
@@ -491,7 +491,7 @@
     <string name="graph_time_used">Потрачено времени</string>
     <string name="graph_time_left">осталось на часах</string>
     <string name="engine_line_under_board">Линия движка под доской</string>
-    <string name="engine_line_under_board_text">Пока работает движок: его лучшая линия с глубиной, напр. "[18] 1.e4 e5 2.Nf3".</string>
+    <string name="engine_line_under_board_text">Пока работает движок: его лучшая линия с глубиной, напр. \"[18] 1.e4 e5 2.Nf3\".</string>
     <string name="help">Пояснение</string>
     <string name="help_opt_Threads">Сколько ядер процессора использует движок. Больше ядер — быстрее и сильнее, но больше расход батареи. Rodent IV по умолчанию использует 1 ядро: у Rodent личность важнее силы. При нескольких линиях Rodent всегда использует 1 ядро, иначе он выдаёт не все линии.</string>
     <string name="help_opt_Hash">Память в МБ, в которой движок хранит уже просчитанные позиции. Больше памяти немного помогает при долгом анализе; слишком большая может замедлить телефон. Не более половины памяти телефона.</string>

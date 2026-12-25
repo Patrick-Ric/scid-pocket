@@ -273,7 +273,7 @@
     <string name="search_start">Pesquisar</string>
     <string name="search_clear">Limpar campos</string>
     <string name="search_and_hint">A pesquisa só considera os jogos do filtro (E). Agora há nele %1$,d de %2$,d jogos.</string>
-    <string name="search_names_hint">Nomes: contidos em qualquer parte, sem distinguir maiúsculas. Entre aspas com * e ?: um padrão ("Carlsen*").</string>
+    <string name="search_names_hint">Nomes: contidos em qualquer parte, sem distinguir maiúsculas. Entre aspas com * e ?: um padrão (\"Carlsen*\").</string>
     <string name="filter_info">Filtro: %1$,d de %2$,d</string>
     <string name="filter_reset">Repor filtro</string>
     <string name="menu_search">Pesquisar …</string>
@@ -295,7 +295,7 @@
     <string name="syzygy_use_here">Usar esta pasta (%1$d ficheiros, até %2$d peças)</string>
     <string name="syzygy_no_files_here">Sem ficheiros .rtbw/.rtbz nesta pasta</string>
     <string name="syzygy_off">Desligar</string>
-    <string name="syzygy_where">Os ficheiros Syzygy (.rtbw, .rtbz) são gratuitos, p. ex. em syzygy-tables.info; todos os finais até 5 peças ocupam quase 1 GB. Copie-os para o telemóvel, p. ex. para uma pasta "syzygy": a aplicação encontra-os sozinha. O motor joga e avalia então estes finais na perfeição (indicado como TB+ / TB−).</string>
+    <string name="syzygy_where">Os ficheiros Syzygy (.rtbw, .rtbz) são gratuitos, p. ex. em syzygy-tables.info; todos os finais até 5 peças ocupam quase 1 GB. Copie-os para o telemóvel, p. ex. para uma pasta \"syzygy\": a aplicação encontra-os sozinha. O motor joga e avalia então estes finais na perfeição (indicado como TB+ / TB−).</string>
     <string name="drawer_syzygy">Tablebases: até %1$d peças</string>
     <string name="drawer_syzygy_none">Tablebases (Syzygy): nenhuma</string>
     <string name="cloud_clear_title">Limpar a cache?</string>
@@ -491,7 +491,7 @@
     <string name="graph_time_used">Tempo gasto até agora</string>
     <string name="graph_time_left">restante no relógio</string>
     <string name="engine_line_under_board">Linha do motor por baixo do tabuleiro</string>
-    <string name="engine_line_under_board_text">Enquanto o motor corre: a sua melhor linha com a profundidade, p. ex. "[18] 1.e4 e5 2.Cf3".</string>
+    <string name="engine_line_under_board_text">Enquanto o motor corre: a sua melhor linha com a profundidade, p. ex. \"[18] 1.e4 e5 2.Cf3\".</string>
     <string name="help">Explicação</string>
     <string name="help_opt_Threads">Quantos núcleos do processador o motor usa. Mais núcleos = mais rápido e forte, mas gasta mais bateria. O Rodent IV usa 1 núcleo por predefinição: com o Rodent, a personalidade conta mais do que a força. Com várias linhas, o Rodent usa sempre 1 núcleo, caso contrário não mostra todas as linhas.</string>
     <string name="help_opt_Hash">Memória em MB onde o motor guarda posições já calculadas. Mais memória ajuda um pouco em análises longas; demasiada pode tornar o telemóvel lento. No máximo metade da memória do telemóvel.</string>

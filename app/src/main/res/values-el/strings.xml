@@ -273,7 +273,7 @@
     <string name="search_start">Αναζήτηση</string>
     <string name="search_clear">Καθαρισμός πεδίων</string>
     <string name="search_and_hint">Η αναζήτηση εξετάζει μόνο τις παρτίδες του φίλτρου (ΚΑΙ). Τώρα περιέχει %1$,d από %2$,d παρτίδες.</string>
-    <string name="search_names_hint">Ονόματα: οπουδήποτε στο όνομα, χωρίς διάκριση πεζών/κεφαλαίων. Σε εισαγωγικά με * και ?: μοτίβο ("Carlsen*").</string>
+    <string name="search_names_hint">Ονόματα: οπουδήποτε στο όνομα, χωρίς διάκριση πεζών/κεφαλαίων. Σε εισαγωγικά με * και ?: μοτίβο (\"Carlsen*\").</string>
     <string name="filter_info">Φίλτρο: %1$,d από %2$,d</string>
     <string name="filter_reset">Επαναφορά φίλτρου</string>
     <string name="menu_search">Αναζήτηση …</string>
@@ -295,7 +295,7 @@
     <string name="syzygy_use_here">Χρήση αυτού του φακέλου (%1$d αρχεία, έως %2$d κομμάτια)</string>
     <string name="syzygy_no_files_here">Δεν υπάρχουν αρχεία .rtbw/.rtbz σε αυτόν τον φάκελο</string>
     <string name="syzygy_off">Απενεργοποίηση</string>
-    <string name="syzygy_where">Τα αρχεία Syzygy (.rtbw, .rtbz) διατίθενται δωρεάν, π.χ. στο syzygy-tables.info· όλα τα φινάλε με έως 5 κομμάτια χρειάζονται σχεδόν 1 GB. Αντιγράψτε τα στο τηλέφωνο, π.χ. σε φάκελο "syzygy": η εφαρμογή τα βρίσκει μόνη της. Τότε η μηχανή παίζει και αξιολογεί αυτά τα φινάλε τέλεια (εμφανίζεται ως TB+ / TB−).</string>
+    <string name="syzygy_where">Τα αρχεία Syzygy (.rtbw, .rtbz) διατίθενται δωρεάν, π.χ. στο syzygy-tables.info· όλα τα φινάλε με έως 5 κομμάτια χρειάζονται σχεδόν 1 GB. Αντιγράψτε τα στο τηλέφωνο, π.χ. σε φάκελο \"syzygy\": η εφαρμογή τα βρίσκει μόνη της. Τότε η μηχανή παίζει και αξιολογεί αυτά τα φινάλε τέλεια (εμφανίζεται ως TB+ / TB−).</string>
     <string name="drawer_syzygy">Βάσεις φινάλε: έως %1$d κομμάτια</string>
     <string name="drawer_syzygy_none">Βάσεις φινάλε (Syzygy): καμία</string>
     <string name="cloud_clear_title">Εκκαθάριση κρυφής μνήμης;</string>
@@ -491,7 +491,7 @@
     <string name="graph_time_used">Χρόνος που έχει καταναλωθεί</string>
     <string name="graph_time_left">απομένει στο ρολόι</string>
     <string name="engine_line_under_board">Γραμμή μηχανής κάτω από τη σκακιέρα</string>
-    <string name="engine_line_under_board_text">Όσο τρέχει η μηχανή: η καλύτερη γραμμή της με το βάθος, π.χ. "[18] 1.e4 e5 2.Nf3".</string>
+    <string name="engine_line_under_board_text">Όσο τρέχει η μηχανή: η καλύτερη γραμμή της με το βάθος, π.χ. \"[18] 1.e4 e5 2.Nf3\".</string>
     <string name="help">Επεξήγηση</string>
     <string name="help_opt_Threads">Πόσους πυρήνες του επεξεργαστή χρησιμοποιεί η μηχανή. Περισσότεροι πυρήνες = ταχύτερη και δυνατότερη, αλλά περισσότερη μπαταρία. Ο Rodent IV χρησιμοποιεί από προεπιλογή 1 πυρήνα: στον Rodent η προσωπικότητα μετρά πιο πολύ από τη δύναμη. Με πολλές γραμμές ο Rodent χρησιμοποιεί πάντα 1 πυρήνα, αλλιώς δεν δίνει όλες τις γραμμές.</string>
     <string name="help_opt_Hash">Μνήμη σε MB στην οποία η μηχανή κρατά θέσεις που έχει ήδη υπολογίσει. Περισσότερη μνήμη βοηθά λίγο σε μεγάλες αναλύσεις· η υπερβολική μπορεί να επιβραδύνει το τηλέφωνο. Το πολύ η μισή μνήμη του τηλεφώνου.</string>

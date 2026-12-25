@@ -273,7 +273,7 @@
     <string name="search_start">Ara</string>
     <string name="search_clear">Alanları temizle</string>
     <string name="search_and_hint">Arama yalnızca filtredeki oyunlara bakar (VE). Şu an %2$,d oyundan %1$,d tanesi filtrede.</string>
-    <string name="search_names_hint">Adlar: herhangi bir yerde geçmesi yeter, büyük/küçük harf fark etmez. Tırnak içinde * ve ? ile: desen ("Carlsen*").</string>
+    <string name="search_names_hint">Adlar: herhangi bir yerde geçmesi yeter, büyük/küçük harf fark etmez. Tırnak içinde * ve ? ile: desen (\"Carlsen*\").</string>
     <string name="filter_info">Filtre: %1$,d / %2$,d</string>
     <string name="filter_reset">Filtreyi sıfırla</string>
     <string name="menu_search">Ara …</string>
@@ -295,7 +295,7 @@
     <string name="syzygy_use_here">Bu klasörü kullan (%1$d dosya, en fazla %2$d taş)</string>
     <string name="syzygy_no_files_here">Bu klasörde .rtbw/.rtbz dosyası yok</string>
     <string name="syzygy_off">Kapat</string>
-    <string name="syzygy_where">Syzygy dosyaları (.rtbw, .rtbz) ücretsizdir, ör. syzygy-tables.info adresinde; 5 taşa kadar tüm oyun sonları yaklaşık 1 GB tutar. Bunları telefona kopyalayın, ör. bir "syzygy" klasörüne: uygulama kendiliğinden bulur. Motor bu oyun sonlarını kusursuz oynar ve değerlendirir (TB+ / TB− olarak gösterilir).</string>
+    <string name="syzygy_where">Syzygy dosyaları (.rtbw, .rtbz) ücretsizdir, ör. syzygy-tables.info adresinde; 5 taşa kadar tüm oyun sonları yaklaşık 1 GB tutar. Bunları telefona kopyalayın, ör. bir \"syzygy\" klasörüne: uygulama kendiliğinden bulur. Motor bu oyun sonlarını kusursuz oynar ve değerlendirir (TB+ / TB− olarak gösterilir).</string>
     <string name="drawer_syzygy">Oyun sonu tabloları: en fazla %1$d taş</string>
     <string name="drawer_syzygy_none">Oyun sonu tabloları (Syzygy): yok</string>
     <string name="cloud_clear_title">Önbellek temizlensin mi?</string>
@@ -491,7 +491,7 @@
     <string name="graph_time_used">Şu ana kadar harcanan süre</string>
     <string name="graph_time_left">saatte kalan</string>
     <string name="engine_line_under_board">Tahtanın altında motor satırı</string>
-    <string name="engine_line_under_board_text">Motor çalışırken: derinlikle birlikte en iyi satırı, ör. "[18] 1.e4 e5 2.Af3".</string>
+    <string name="engine_line_under_board_text">Motor çalışırken: derinlikle birlikte en iyi satırı, ör. \"[18] 1.e4 e5 2.Af3\".</string>
     <string name="help">Açıklama</string>
     <string name="help_opt_Threads">Motorun kaç işlemci çekirdeği kullandığı. Daha çok çekirdek = daha hızlı ve güçlü, ama daha çok pil. Rodent IV varsayılan olarak 1 çekirdek kullanır: Rodent\'te kişilik güçten daha önemlidir. Birkaç satır gösterilirken Rodent hep 1 çekirdek kullanır, yoksa tüm satırları vermez.</string>
     <string name="help_opt_Hash">Motorun hesapladığı konumları sakladığı bellek (MB). Uzun analizlerde daha çok bellek biraz yardımcı olur; fazlası telefonu yavaşlatabilir. En fazla telefon belleğinin yarısı.</string>
