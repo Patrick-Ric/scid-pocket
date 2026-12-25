@@ -65,10 +65,13 @@ class CloudFeatures(private val context: Context, private val prefs: SharedPrefe
         private set
 
     private class Entry(val time: Long, val moves: String)
-    private val cache = HashMap<String, Entry>()
+    // Concurrent maps: the main thread puts answers in while save() goes through them in the background,
+    // and countFor() may load them while refresh() does (review 25.12.2026, F6: a plain HashMap threw
+    // ConcurrentModificationException there, which ended the app).
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Entry>()
     private val nodata = HashMap<String, Long>()
     /** Time of the entries that come with the app: those are not written to the user's cache file. */
-    private val bundled = HashMap<String, Long>()
+    private val bundled = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private var loaded = false
     private var changed = false
     private var blockedUntil = 0L

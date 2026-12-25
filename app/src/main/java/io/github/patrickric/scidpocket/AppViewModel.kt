@@ -443,8 +443,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     /** True if the game was changed since it was loaded or saved. */
-    var modified by mutableStateOf(false)
-        private set
+    /**
+     * True if the game was changed since it was loaded or saved. Every change counts in [changeCount], so that
+     * a save can tell whether the game was changed again while it ran (review 25.12.2026, F1).
+     */
+    var modified: Boolean
+        get() = modifiedState
+        private set(v) {
+            if (v) changeCount++
+            modifiedState = v
+        }
+    private var modifiedState by mutableStateOf(false)
+    private var changeCount = 0
     var flipped by mutableStateOf(false)
     var selectedSquare by mutableIntStateOf(-1)
         private set
@@ -1712,18 +1722,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (db == null) { message = UiMessage(R.string.save_needs_database); tab = Tab.Database; return }
         withWritable {
             val d = db ?: return@withWritable
+            // a second tap while saving would store the game twice
+            if (busy) return@withWritable
             val index = if (asNew || gameIndex < 0) -1 else gameIndex
             val tree = game
+            // The PGN text is written here, on the main thread, where the game is changed: written in the
+            // background it could take a move the user is making just then halfway (review 25.12.2026, F1).
+            val pgn = PgnWriter.write(tree, 0)
+            val changesSaved = changeCount
             busy = true
             viewModelScope.launch {
                 try {
-                    val result = withContext(Dispatchers.IO) { d.saveGame(index, PgnWriter.write(tree, 0)) }
+                    val result = withContext(Dispatchers.IO) { d.saveGame(index, pgn) }
                     if (db !== d) return@launch
                     gameCount = d.gameCount
                     pages.clear()
                     this@AppViewModel.tree = null
                     updateTree()
-                    if (game === tree) { gameIndex = result.gameIndex; modified = false }
+                    if (game === tree) {
+                        gameIndex = result.gameIndex
+                        // changed again while saving: still unsaved, the question when leaving the game stays
+                        if (changeCount == changesSaved) modified = false
+                    }
                     message = when {
                         result.warnings.isNotEmpty() -> UiMessage(R.string.saved_with_warnings, result.warnings.lines().first())
                         index < 0 -> UiMessage(R.string.saved_new, result.gameIndex + 1)

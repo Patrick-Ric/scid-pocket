@@ -4,6 +4,10 @@ import io.github.patrickric.scidpocket.scidcore.ScidDatabase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
@@ -13,6 +17,10 @@ import java.nio.file.Files
  * (scid-qt6/third_party/scidvspc/scid) and the checks added to jni/scid_api.cpp, against the
  * PC build of the library (tools/hosttest.sh).
  */
+// Robolectric only for the sandbox of ScreenshotTest: the Scid library can be loaded only once per test process
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
 class ScidCoreRobustnessTest {
     private fun tempBase(): File = File(Files.createTempDirectory("scidcore").toFile(), "base")
 
