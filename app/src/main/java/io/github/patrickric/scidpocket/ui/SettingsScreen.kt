@@ -130,6 +130,14 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
             if (hit(s(R.string.menu_figurines))) SwitchRow(R.string.menu_figurines, null, vm.figurines) { vm.toggleFigurines() }
             if (hit(s(R.string.settings_discard_variations), s(R.string.settings_discard_variations_text))) SwitchRow(R.string.settings_discard_variations, R.string.settings_discard_variations_text, vm.discardVariations) { vm.toggleDiscardVariations() }
             if (hit(s(R.string.settings_sound), s(R.string.settings_sound_text))) SwitchRow(R.string.settings_sound, R.string.settings_sound_text, vm.sound) { vm.toggleSound() }
+            if (hit(s(R.string.settings_sound_style), s(R.string.sound_style_qt), s(R.string.sound_style_click))) ChoiceRow(
+                stringResource(R.string.settings_sound_style),
+                listOf(
+                    io.github.patrickric.scidpocket.SoundStyle.ScidVsQt to stringResource(R.string.sound_style_qt),
+                    io.github.patrickric.scidpocket.SoundStyle.Click to stringResource(R.string.sound_style_click),
+                ),
+                vm.soundStyle,
+            ) { vm.changeSoundStyle(it) }
 
             if (hit(s(R.string.settings_keep_screen), s(R.string.settings_keep_screen_text))) SwitchRow(R.string.settings_keep_screen, R.string.settings_keep_screen_text, vm.keepScreenOn) { vm.toggleKeepScreenOn() }
 

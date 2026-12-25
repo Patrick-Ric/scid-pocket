@@ -2109,11 +2109,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
         private set
-    private val moveSound by lazy { MoveSound() }
+    private val moveSound by lazy { MoveSound(getApplication()) }
 
     fun toggleSound() {
         sound = !sound
         prefs.edit().putBoolean("sound", sound).apply()
+    }
+
+    /** Which move sounds: Scid vs Qt (default since 25.12., Patrick: "I think it is better") or the earlier click. */
+    var soundStyle by mutableStateOf(SoundStyle.entries.firstOrNull { it.name == prefs.getString("soundStyle", null) } ?: SoundStyle.ScidVsQt)
+        private set
+
+    /** Choosing plays the capture sound once, to hear the difference at once. */
+    fun changeSoundStyle(s: SoundStyle) {
+        soundStyle = s
+        prefs.edit().putString("soundStyle", s.name).apply()
+        moveSound.play(true, s)
     }
 
     /** [before] is the position before [m]: a capture sounds different (also en passant). */
@@ -2122,7 +2133,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val p = before.getPiece(m.from)
         val capture = before.getPiece(m.to) != org.petero.droidfish.gamelogic.Piece.EMPTY ||
             ((p == org.petero.droidfish.gamelogic.Piece.WPAWN || p == org.petero.droidfish.gamelogic.Piece.BPAWN) && m.to == before.epSquare)
-        moveSound.play(capture)
+        moveSound.play(capture, soundStyle)
     }
 
     /** Keep the screen on while the engine works or a game runs (DroidFish, Lichess app); switch in the settings. */

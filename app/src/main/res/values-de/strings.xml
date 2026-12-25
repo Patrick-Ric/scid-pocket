@@ -417,6 +417,9 @@
     <string name="play_take_back">Eigenen letzten Zug zurücknehmen</string>
     <string name="settings_sound">Ton beim Zug</string>
     <string name="settings_sound_text">Kurzer Klick, beim Schlagen kräftiger (Medienlautstärke).</string>
+    <string name="settings_sound_style">Zugklang</string>
+    <string name="sound_style_qt">Tick-Tack (Scid vs Qt)</string>
+    <string name="sound_style_click">Kurzer Klick (bis 12/2026)</string>
     <string name="settings_board">Brett</string>
     <string name="settings_coordinates">Koordinaten am Brett</string>
     <string name="board_brown">braun</string>

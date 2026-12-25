@@ -714,6 +714,14 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `ScreenshotTest.broadcastPanel` (broadcast-panel-list/-round/-players/-player.png) mit echten Antworten vom 25.12.
   (src/test/resources/broadcast: search, tour, players, player).
 
+- **25.12. Zugklang aus Scid vs Qt (Patrick: „ich glaube, er ist besser – erst ausprobieren und hören“):**
+  `res/raw/qt_move.wav`/`qt_capture.wav` = `scid-qt6/resources/sounds/move.wav`/`capture.wav` (eigene Synthese von
+  Dezember 2026, tools/gen_sounds/gen_move_sounds.py dort, GPL; 16 bit Stereo 44,1 kHz, 161/241 ms). `MoveSound` liest
+  WAV selbst (`readWav`, Test `MoveSoundTest`) und spielt per AudioTrack (Medienlautstärke wie bisher). Einstellung
+  „Zugklang“ (Einstellungen > Züge, unter „Ton beim Zug“, prefs soundStyle): „Tick-Tack (Scid vs Qt)“ = Vorgabe,
+  „Kurzer Klick (bis 12/2026)“ = der bisherige; die Wahl spielt den Schlagklang einmal zum Vergleich. G30: Wahl und
+  Züge (1.e4 d5 2.exd5) spielen beide Klänge ohne Fehler; das Hören selbst macht Patrick.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

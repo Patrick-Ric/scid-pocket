@@ -418,6 +418,9 @@
     <string name="play_take_back">Take back my last move</string>
     <string name="settings_sound">Sound for moves</string>
     <string name="settings_sound_text">A short click, a stronger one for captures (media volume).</string>
+    <string name="settings_sound_style">Move sound</string>
+    <string name="sound_style_qt">Tick-tock (Scid vs Qt)</string>
+    <string name="sound_style_click">Short click (until 12/2026)</string>
     <string name="settings_board">Board</string>
     <string name="settings_coordinates">Coordinates on the board</string>
     <string name="board_brown">brown</string>
