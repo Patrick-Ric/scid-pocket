@@ -2,6 +2,8 @@
 
 Version 0.1 – a chess database, analysis and training app for Android, built on the database core of Scid vs PC.
 
+**[Download ScidPocket.apk](https://github.com/Patrick-Ric/scid-pocket/releases/latest/download/ScidPocket.apk)** (Android 7 or later, 64-bit ARM)
+
 ## Features
 
 - Opens and writes Scid databases (.si4); imports PGN files and shared PGN text
@@ -34,9 +36,9 @@ Version 0.1 – a chess database, analysis and training app for Android, built o
 |---|---|---|---|
 | <img src="docs/screenshots/gamelist.png" width="200"> | <img src="docs/screenshots/drawer.png" width="200"> | <img src="docs/screenshots/menu-right.png" width="200"> | <img src="docs/screenshots/panels-menu.png" width="200"> |
 
-| Settings (dark) |
-|---|
-| <img src="docs/screenshots/settings.png" width="200"> |
+| Tactics trainer | Puzzle themes (dark) | Settings (dark) |
+|---|---|---|
+| <img src="docs/screenshots/puzzle.png" width="200"> | <img src="docs/screenshots/puzzle-themes.png" width="200"> | <img src="docs/screenshots/settings.png" width="200"> |
 
 ## License
 
