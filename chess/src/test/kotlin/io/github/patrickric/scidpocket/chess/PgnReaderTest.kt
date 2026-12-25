@@ -107,5 +107,10 @@ class PgnReaderTest {
             assertEquals("[%eval $bad] good move", c.format())
         }
         assertEquals(0.35, CommentData.parse("[%eval 0.35]").eval!!.pawns!!, 1e-9)
+        for (bad in listOf("0:00:NaN", "Infinity", "1:Infinity")) {
+            assertEquals(null, CommentData.parse("[%clk $bad]").clock)
+            assertEquals(null, CommentData.parse("[%emt $bad]").moveTime)
+        }
+        assertEquals(65.5, CommentData.parse("[%clk 0:01:05.5]").clock!!, 1e-9)
     }
 }

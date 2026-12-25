@@ -107,7 +107,8 @@ data class CommentData(
             for ((i, p) in parts.withIndex()) {
                 val last = i == parts.size - 1
                 val v = (if (last) p.toDoubleOrNull() else p.toIntOrNull()?.toDouble()) ?: return null
-                if (v < 0) return null
+                // "NaN" / "Infinity" are no time: the time display threw in roundToLong() (review F14)
+                if (v < 0 || !v.isFinite()) return null
                 total = total * 60 + v
             }
             return total
