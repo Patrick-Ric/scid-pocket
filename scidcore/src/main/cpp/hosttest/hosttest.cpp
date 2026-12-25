@@ -9,6 +9,7 @@
 //   hosttest flag  <base> <index> <flag> <0|1>
 //   hosttest import <base> <pgnfile>    appends all games of the PGN file (creates <base> if it is not there)
 //   hosttest tree  <base> <fen>         opening tree of the position
+//   hosttest selftest <empty folder>    imports games that the old core damaged and compares the result
 //   hosttest all   <base> [step]        decodes every step-th game, prints a checksum (speed and crash test)
 #include "scid_api.h"
 
@@ -16,6 +17,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <vector>
 
 using namespace scidapi;
 
@@ -31,10 +34,56 @@ static std::string rdStr(const std::string& s, size_t& p) {
     return r;
 }
 
+// Games that the core of Scid vs PC r3775 damaged or lost (corrected in Scid vs Qt).
+static int selftest(const std::string& dir) {
+    const std::string tags = "[Event \"E\"]\n[Site \"?\"]\n[Date \"2020.01.01\"]\n[Round \"1\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"1-0\"]\n\n";
+    std::string vars, vars2, commas;
+    for (int i = 0; i < 256; i++) { vars += "(1. d4 d5) "; vars2 += "( 1.d4 d5 ) "; }
+    for (int i = 0; i < 126; i++) commas += "a,";
+    const std::string longText(20000, 'x');
+    struct Case { const char* name; std::string pgn; std::vector<std::string> want; };
+    const std::vector<Case> cases = {
+        {"tight", tags + "1.e4{gut}e5 2.Nf3$1(2.f4 exf4)Nc6 3.Bb5 1-0\n", {"{gut}", "e5", "( 2.f4 exf4 )", "Nc6 3.Bb5 1-0"}},
+        {"illegal-in-variation", tags + "1. e4 (1. d4 Ke4 2. c4) 1... e5 2. Nf3 Nc6 1-0\n", {"e5 2.Nf3 Nc6 1-0"}},
+        {"en-passant", tags + "1. e4 a6 2. e5 d5 3. exd6e.p. exd6 4. d4 1-0\n", {"3.exd6 exd6 4.d4 1-0"}},
+        {"tags-in-one-line", "[Event \"E\"] [White \"Karl\"] [Black \"Otto\"] [Result \"1-0\"]\n\n1. e4 e5 1-0\n", {"[White \"Karl\"]", "[Black \"Otto\"]", "[Result \"1-0\"]"}},
+        {"long-comment", tags + "1. e4 {" + longText + "} e5 1-0\n", {longText}},
+        {"256-variations", tags + "1. e4 " + vars + "e5 2. Nf3 1-0\n", {vars2 + "1...e5 2.Nf3 1-0"}},
+        {"many-commas", "[Event \"E\"]\n[White \"" + commas + "\"]\n[Black \"B\"]\n[Result \"1-0\"]\n\n1. e4 e5 1-0\n", {"1.e4 e5 1-0"}},
+        {"brace-in-comment", tags + "1. e4 ; a } b\ne5 2. Nf3 1-0\n", {"e5 2.Nf3 1-0"}},
+        {"byte-order-mark", "\xEF\xBB\xBF" + tags + "1. e4 e5 1-0\n", {"[White \"A\"]", "1.e4 e5 1-0"}},
+    };
+    int bad = 0;
+    for (const Case& c : cases) {
+        const std::string base = dir + "/" + c.name;
+        std::ofstream(base + ".pgn", std::ios::binary) << c.pgn;
+        std::string out, warn;
+        try {
+            Db::create(base);
+            Db* db = Db::open(base, false);
+            if (db->importPgn(base + ".pgn", &warn) == 1) db->gamePgn(0, out);
+            const std::string first = out;
+            // once more by the way of the app: PGN text, save, read
+            out.clear();
+            db->gamePgn(db->saveGame(-1, first, &warn), out);
+            // the name with too many commas is cut off, its last character may differ
+            if (first != out && c.pgn.find(commas) == std::string::npos) out = "SECOND SAVE DIFFERS " + out;
+            delete db;
+        } catch (const Error& e) { out = "ERROR " + e.what; }
+        bool ok = out.compare(0, 6, "SECOND") != 0;
+        for (const std::string& w : c.want) ok = ok && out.find(w) != std::string::npos;
+        printf("%-22s %s\n", c.name, ok ? "ok" : "BAD");
+        if (!ok) { bad++; printf("   %.500s\n", out.c_str()); }
+    }
+    printf("%s\n", bad ? "FAILED" : "all ok");
+    return bad ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     if (argc < 3) { fprintf(stderr, "usage: hosttest info|list|pgn|all <base> ...\n"); return 2; }
     try {
         std::string cmd = argv[1];
+        if (cmd == "selftest") return selftest(argv[2]);
         if (cmd == "copy" && argc >= 4) {
             Db* src = Db::open(argv[2], true);
             Db::create(argv[3]);

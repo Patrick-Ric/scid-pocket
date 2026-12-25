@@ -226,7 +226,7 @@ namespace {
       if ((c & 0xf0) == 0xe0) return 3;
       if ((c & 0xf8) == 0xf0) return 4;
 
-      char const* t = str + 5;
+      char const* t = str + 1; // scid-qt6: was 5, behind the end of the text
       while (isTail(t))
         ++t;
       return t - str;
@@ -246,10 +246,12 @@ utf8CharLength(char const* str)
 static unsigned
 utf8ToUnicode(char const* s, unsigned charLength)
 {
+  if (charLength > 4) return 0; // scid-qt6: not a character
+
   unsigned value = (static_cast<unsigned char>(*s) & (0xff >> (charLength + 1))) << ((charLength - 1)*6);
 
-  for (charLength -= 1, s += 1; charLength > 0; --charLength, ++s)
-    value |= (static_cast<unsigned char>(*s) - 0x80) << ((charLength - 1)*6);
+  for (charLength -= 1, s += 1; charLength > 0 && *s; --charLength, ++s) // scid-qt6: not behind the end of the text
+    value |= (static_cast<unsigned char>(*s) & 0x3fu) << ((charLength - 1)*6);
 
   return value;
 }
@@ -475,11 +477,14 @@ struct CharsetConverter::Buffer
 
   void replace(std::string& str)
   {
-    m_size = str.size();
     if (m_std)
+    {
       m_std->swap(str);
-    else
-      m_txt->ReplaceContent(str.c_str(), m_size);
+      m_str = m_std->c_str(); // scid-qt6: the old text is freed
+      m_size = m_std->size();
+    }
+    else if (m_txt->ReplaceContent(str.c_str(), str.size()) == OK) // scid-qt6: no new size if there is no room
+      m_size = str.size();
   }
 };
 
@@ -619,13 +624,11 @@ CharsetConverter::isConvertibleToLatin1(char const* str)
       unsigned charLen  = ::utf8CharLength(str);
       unsigned code     = ::utf8ToUnicode(str, charLen);
 
-      if (::findConversion(code))
-        str += charLen;
-      else if (0x7f <= code && code <= 0x9f)
+      if (!::findConversion(code) && 0x7f <= code && code <= 0x9f)
         return false;
 
-      ASSERT(charLen == 2);
-      str += 2;
+      for ( ; charLen > 0 && *str; --charLen) // scid-qt6: was two bytes too far after a conversion
+        ++str;
     }
     else
     {
@@ -880,7 +883,7 @@ CharsetConverter::fixLatin1(std::string const& in, std::string& out)
       {
         c = str[1];
 
-        if (c < 0x80 || 0xbf < c)
+        if (c != 0 && (c < 0x80 || 0xbf < c)) // scid-qt6: nothing behind the end of the text
         {
           c = str[2];
 
@@ -895,6 +898,8 @@ CharsetConverter::fixLatin1(std::string const& in, std::string& out)
       }
 
       unsigned len = ::utf8CharLength(str);
+      const size_t rest = in.size() - (str - in.c_str()); // scid-qt6: a sequence cut off at the end
+      if (len > rest) len = unsigned(rest);
       out.append(str, len);
       str += len;
     }
@@ -1014,7 +1019,7 @@ CharsetConverter::removeInvalidSequences(std::string& str, unsigned len, char co
 
       default:
         // this should not happen
-        s += 5;
+        s += 1; // scid-qt6: was 5
         while (s < e && ::isTail(s))
           ++s;
         result.append(replacement);
@@ -1077,6 +1082,7 @@ CharsetConverter::convertFromUTF8(std::string const& in, std::string& out)
         {
           unsigned charLen  = ::utf8CharLength(src);
           unsigned code     = ::utf8ToUnicode(src, charLen);
+          if (int(charLen) > srcLen) charLen = srcLen; // scid-qt6: a sequence cut off at the end
 
           if (char const* conversion = ::findConversion(code))
           {

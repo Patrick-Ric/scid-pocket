@@ -208,17 +208,18 @@ ByteBuffer::GetTerminatedString (char ** str)
 {
     ASSERT(Current != NULL  &&  str != NULL);
 
-    uint length = 0;
-    *str = (char *) Current;
-    while (*Current) {
-        Current++;
-        length++;
-        ReadPos++;
+    // scid-qt6: a damaged game may have no null character
+    const uint left = ReadPos < ByteCount ? ByteCount - ReadPos : 0;
+    const byte * end = left > 0 ? (const byte *) memchr (Current, 0, left) : NULL;
+    if (end == NULL) {
+        Err = ERROR_BufferRead;
+        *str = (char *) "";
+        return 1;
     }
-    Current++;
-    length++;
-    ReadPos++;
-    if (ReadPos > ByteCount) { Err = ERROR_BufferRead; }
+    *str = (char *) Current;
+    const uint length = (uint) (end - Current) + 1;
+    Current += length;
+    ReadPos += length;
     return length;
 }
 
@@ -235,6 +236,7 @@ ByteBuffer::PutTerminatedString (const char * str)
         *Current = *str; Current++; str++;
         ByteCount++;
     }
+    if (ByteCount >= BufferSize) { Err = ERROR_BufferFull; return; } // scid-qt6
     *Current = 0; Current++; ByteCount++;
 }
 

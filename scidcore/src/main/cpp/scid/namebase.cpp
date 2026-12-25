@@ -141,6 +141,15 @@ NameBase::CloseNameFile ()
 }
 
 
+// scid-qt6: end of ReadNameFile() for a damaged file
+errorT
+NameBase::CorruptNameFile ()
+{
+    fclose (FilePtr);
+    FilePtr = NULL;
+    return ERROR_Corrupt;
+}
+
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // NameBase::ReadNameFile():
 //      Reads the entire name file into memory.
@@ -157,6 +166,18 @@ NameBase::ReadNameFile (const char * suffix)
     errorT err = OpenNameFile (suffix);
     if (err != OK) {
         return err;
+    }
+
+    // scid-qt6: a damaged header may promise millions of names. Every name needs at least 4 bytes in the file.
+    bool wideIDs[NUM_NAME_TYPES];
+    const long namesStart = ftell (FilePtr);
+    fseek (FilePtr, 0, SEEK_END);
+    const long namesBytes = ftell (FilePtr) - namesStart;
+    fseek (FilePtr, namesStart, SEEK_SET);
+    const idNumberT maxNames = (namesBytes > 0 ? (idNumberT) (namesBytes / 4) : 0) + 1;
+    for (nameT nt = NAME_PLAYER; nt < NUM_NAME_TYPES; nt++) {
+        wideIDs[nt] = (Header.numNames[nt] >= 65536);
+        if (Header.numNames[nt] > maxNames) { Header.numNames[nt] = maxNames; }
     }
 
     // Allocate array space. We add space for INCR empty entries at the
@@ -179,7 +200,7 @@ NameBase::ReadNameFile (const char * suffix)
         nameNodeT * prevNode = NULL;
 
         for (idNumberT i = 0; i < Header.numNames[nt]; i++) {
-            if (Header.numNames[nt] >= 65536) {
+            if (wideIDs[nt]) {
                 id = readThreeBytes(FilePtr);
                 Header.numBytes[nt] += 3;
             } else {
@@ -209,6 +230,7 @@ NameBase::ReadNameFile (const char * suffix)
             if (i > 0) {
                 prefix = (uint) readOneByte(FilePtr);
                 Header.numBytes[nt]++;
+                if (prefix > length || prefix > strLength(prevNode->name)) { return CorruptNameFile(); }
                 char * prevNameStr = prevNode->name;
                 for (uint temp=0; temp < prefix; temp++) {
                     // Copy the prefix from the previous string;
@@ -216,15 +238,16 @@ NameBase::ReadNameFile (const char * suffix)
                 }
             }
             readString (FilePtr, nameStr, (length - prefix));
+            // scid-qt6: a cut or damaged file must not write outside of the arrays,
+            // and every ID must occur once, otherwise another one has no name
+            if (feof(FilePtr) || id >= Header.numNames[nt] || NameByID[nt][id] != NULL) { return CorruptNameFile(); }
             nameStr += length - prefix;
             Header.numBytes[nt] += length - prefix;
             *nameStr = 0;  // Add trailing '\0'.
             // Now add to the StrTree:
             if (Tree[nt]->AddLast (name, &node) != OK) {
                 //fprintf (stderr, "CORRUPT name: %s\n", name);
-                fclose (FilePtr);
-                FilePtr = NULL;
-                return ERROR_Corrupt;
+                return CorruptNameFile();
             }
             node->data.id = id;
             node->data.frequency = frequency;
@@ -258,6 +281,7 @@ NameBase::ReadNameFile (const char * suffix)
 errorT
 NameBase::WriteNameFile ()
 {
+    if (si5WriteNameFile) { return si5WriteNameFile(); } // scid-qt6: si5
     ASSERT (FilePtr == NULL);  // Should not already have an open file.
 
     fileNameT fname;
@@ -303,9 +327,11 @@ NameBase::WriteNameFile ()
             writeString (FilePtr, &(node->name[prefix]), (length - prefix));
         }
     }
-    fclose (FilePtr);
+    // scid-qt6: report a full disk
+    bool failed = (ferror (FilePtr) != 0);
+    if (fclose (FilePtr) != 0) { failed = true; }
     FilePtr = NULL;
-    return OK;
+    return failed ? ERROR_FileWrite : OK;
 }
 
 
@@ -318,7 +344,7 @@ NameBase::IncArraySize (nameT nt, idNumberT increment)
 {
     ASSERT (IsValidNameType(nt));
     idNumberT newSize = ArraySize[nt] + increment;
-    nameNodeT ** newID = new nameNodePtrT [newSize];
+    nameNodeT ** newID = new nameNodePtrT [newSize]();
     if (ArraySize[nt] > 0) {  // copy old arrays into new then delete old
         for (uint i = 0; i < ArraySize[nt]; i++) {
             newID[i] = NameByID[nt][i];
@@ -377,6 +403,10 @@ NameBase::AddName (nameT nt, const char * str, idNumberT * idPtr)
 	// Unlikely, but truncate Name if too big
 	char truncated[256];
 	strncpy (truncated, str, 255);
+	// scid-qt6: strncpy does not end the string; do not cut a UTF-8 character
+	uint len = 255;
+	while (len > 250  &&  ((byte) str[len] & 0xC0) == 0x80) { len--; }
+	truncated[len] = 0;
 	err = Tree[nt]->Insert (truncated, &node);
     }
     if (err != ERROR_Exists) {

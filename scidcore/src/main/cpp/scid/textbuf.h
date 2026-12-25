@@ -45,6 +45,7 @@ private:
     const char * Translation [256];
 
     inline void   AddChar (char ch);
+    bool          Reserve (uint more); // scid-qt6: room for more bytes and the final zero, the buffer grows
 
     //----------------------------------
     //  TextBuffer:  Public Functions
@@ -100,12 +101,14 @@ TextBuffer::AddChar (char ch)
         if (str != NULL) {
             const char * s = str;
             while (*s) {
+                if (ByteCount >= BufferSize  &&  !Reserve (1)) { return; } // scid-qt6
                 *Current++ = *s++;
                 ByteCount++;
             }
             return;
         }
     }
+    if (ByteCount >= BufferSize  &&  !Reserve (1)) { return; } // scid-qt6
     *Current = ch;
     Current++;
     ByteCount++;

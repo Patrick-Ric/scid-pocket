@@ -13,6 +13,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stored.h"
+#include <mutex>
 #include "pgnparse.h"
 #include "timer.h"
 
@@ -365,6 +366,8 @@ StoredLine::GetGame (uint code)
 }
 
 StoredLine::StoredLine(Position* pos) {
+	static std::mutex mutex; // scid-qt6: the lines are games in static memory, searches run in several threads
+	const std::lock_guard<std::mutex> guard(mutex);
 	if (storedLineGames == NULL) {      Init();    }
 
 	for (int line = StoredLine::Count(); line > 0; --line) {

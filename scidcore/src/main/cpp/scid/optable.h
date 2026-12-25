@@ -15,6 +15,7 @@
 #ifndef SCID_OPTABLE_H
 #define SCID_OPTABLE_H
 
+#include <vector>
 #include "common.h"
 #include "namebase.h"
 #include "index.h"
@@ -30,7 +31,6 @@ const uint OPLINE_MOVES = (OPTABLE_COLUMNS + OPTABLE_MAX_EXTRA_MOVES) * 2;
 // If changing the below two, please change them also in optable.tcl
 const uint OPTABLE_MAX_LINES       = 100000;
 const uint OPTABLE_MAX_TABLE_LINES = 10000;
-const uint OPTABLE_MAX_STARTLINE   = 100;
 
 const uint OPTABLE_Text  = 0;
 const uint OPTABLE_HTML  = 1;
@@ -113,7 +113,9 @@ class OpLine
     OpLine (Game * g, IndexEntry * ie, gameNumberT gnum, uint max, uint tm) {
         Init (g, ie, gnum, max, tm);
     }
-    ~OpLine() { }
+    ~OpLine() { Destroy(); }
+    OpLine (const OpLine &) = delete;
+    OpLine & operator= (const OpLine &) = delete;
     void SetPositionalThemes (Position * pos);
     void Insert (OpLine * subline);
     void SetMoveOrderID (uint id) { MoveOrderID = id; }
@@ -143,12 +145,19 @@ class OpTable
     uint        Format;
     char *      Type;   // "opening" or "player" report
     bool        WTM;    // whether White is to move in the start position.
-    sanStringT  StartLine [OPTABLE_MAX_STARTLINE];
+    struct stemMoveT { sanStringT san; };
+    std::vector<stemMoveT> StartLine; // scid-qt6: the whole line, last move first
     uint        StartLength;
+    uint        StartPly;       // scid-qt6: half moves before the report position, also those before a FEN start
+    uint        FirstMoveNumber () { return (StartPly + 2) / 2; } // of the table
     OpLine *    Line [OPTABLE_MAX_LINES];
     uint        Results [NUM_RESULT_TYPES];
     uint        TheoryResults [NUM_RESULT_TYPES];
     uint        TheoryCount;
+    // scid-qt6: all games of the report, also those that are not in the theory table
+    struct reportGameT { uint gameNumber, startPly, moveOrderID, egTheme, themes; };
+    std::vector<reportGameT> Games;
+    unsigned long long MovesSum [NUM_RESULT_TYPES];
     char *      EcoStr;
     sanStringT  ExcludeMove;
     char        DecimalChar;
@@ -167,6 +176,10 @@ class OpTable
     OpLine *    Row [OPTABLE_MAX_TABLE_LINES];
     uint        NLines [OPTABLE_MAX_TABLE_LINES];
     uint        RowScore [OPTABLE_MAX_TABLE_LINES];
+    uint        RowFinished [OPTABLE_MAX_TABLE_LINES]; // scid-qt6: games with a result
+    uint        RowPercent (uint row) {
+        return RowFinished[row] == 0 ? 0 : (RowScore[row] * 50 + (RowFinished[row]/2)) / RowFinished[row];
+    }
 
     void SelectTableLines (void);
     void SortTableLines (OpLine ** lines, uint nlines, uint depth);

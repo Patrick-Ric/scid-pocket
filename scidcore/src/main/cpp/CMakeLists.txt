@@ -1,4 +1,4 @@
-# Scid core (from Scid vs PC, unchanged in scid/) + shim + JNI layer.
+# Scid core (Scid vs PC with the corrections of Scid vs Qt, unchanged in scid/) + shim + JNI layer.
 # Android: builds libscidjni.so. PC (plain cmake): builds the test program "hosttest".
 cmake_minimum_required(VERSION 3.22)
 project(scidcore CXX)

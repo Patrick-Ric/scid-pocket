@@ -25,6 +25,7 @@ MFile::Init ()
     Handle = NULL;
     GzHandle = NULL;
     GzBuffer = NULL;
+    GzFailed = false;
     FileMode = FMODE_Both;
     Type = MFILE_MEMORY;
     Capacity = 0;
@@ -100,7 +101,11 @@ errorT
 MFile::Flush ()
 {
     if (Type != MFILE_REGULAR  ||  FileMode == FMODE_ReadOnly) { return OK; }
-    return (fflush (Handle) == 0 ? OK : ERROR_FileWrite);
+    // scid-qt6: also report an earlier fwrite that failed
+    bool failed = (ferror (Handle) != 0);
+    if (fflush (Handle) != 0) { failed = true; }
+    clearerr (Handle);
+    return (failed ? ERROR_FileWrite : OK);
 }
 
 errorT
@@ -176,8 +181,11 @@ MFile::Close ()
             GzBuffer_Avail = 0;
         }
         result = gzclose (GzHandle);
+        if (GzFailed) { result = EOF; } // scid-qt6
     } else {
+        bool failed = (FileMode != FMODE_ReadOnly  &&  ferror (Handle) != 0); // scid-qt6
         result = fclose (Handle);
+        if (failed) { result = EOF; }
     }
 
     if (FileBuffer != NULL) {
@@ -245,7 +253,9 @@ MFile::ReadNBytes (char * str, uint length)
 
 #define FREAD_OPTIMIZE
 #ifdef FREAD_OPTIMIZE
-        Location += fread (str, 1, length, Handle);
+        const uint bytesRead = (uint) fread (str, 1, length, Handle);
+        Location += bytesRead;
+        if (bytesRead != length) { return ERROR_FileRead; } // scid-qt6
 #else
         while (length-- > 0) {
             *str++ = getc(Handle);
@@ -262,10 +272,11 @@ MFile::ReadLine (char * str, uint maxLength)
     ASSERT (FileMode != FMODE_WriteOnly);
     if (Type != MFILE_REGULAR) {
         while (1) {
-            if (maxLength == 0) { break; }
+            if (maxLength <= 1) { break; } // scid-qt6: one byte for the null character
             maxLength--;
-            char ch = ReadOneByte ();
-            *str++ = ch;
+            const int ch = ReadOneByte ();
+            if (ch == EOF) { break; } // scid-qt6
+            *str++ = (char) ch;
             if (ch == '\n') { break; }
         }
         *str = 0;
@@ -363,6 +374,7 @@ MFile::FillGzBuffer ()
 {
     ASSERT (Type == MFILE_GZIP  &&  GzBuffer != NULL  &&  GzBuffer_Avail <= 0);
     int bytesread = gzread (GzHandle, GzBuffer, GZ_BUFFER_SIZE);
+    if (bytesread < 0) { GzFailed = true; } // scid-qt6
     if (bytesread <= 0) { return EOF; }
     GzBuffer_Avail = bytesread - 1;
     GzBuffer_Current = &(GzBuffer[1]);

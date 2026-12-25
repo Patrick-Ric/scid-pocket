@@ -226,6 +226,12 @@ uint32_t Db::storeGame(int64_t index, bool finish) {
         check(idx.AddGame(&gNumber, &iE, false), "database is full (maximum number of games)");
     }
 
+    // AddGame has counted the new game already: take it back if anything below fails.
+    struct Undo {
+        Index* idx;
+        ~Undo() { if (idx) idx->DropLastGame(); }
+    } undo{replaceMode ? nullptr : &idx};
+
     d_->bbuf.BackToStart();
     uint offset = 0;
     check(d_->gf.AddGame(&d_->bbuf, &offset), "cannot write game file (.sg4)");
@@ -260,10 +266,11 @@ uint32_t Db::storeGame(int64_t index, bool finish) {
     }
 
     if (finish) {
-        d_->gf.FlushAll();
+        check(d_->gf.FlushAll(), "cannot write game file (.sg4)");
         writeNameFileAtomic();
     }
     check(idx.WriteEntries(&iE, gNumber, 1), "cannot write index file (.si4)");
+    undo.idx = nullptr;
     if (finish) check(idx.WriteHeader(), "cannot write index header (.si4)");
     treeCache_.clear();
     treeCacheOrder_.clear();
@@ -334,7 +341,7 @@ uint32_t Db::importPgn(const std::string& pgnPath, std::string* warnings) {
         }
     }
     pgnFile.Close();
-    d_->gf.FlushAll();
+    check(d_->gf.FlushAll(), "cannot write game file (.sg4)");
     writeNameFileAtomic();
     check(d_->idx.WriteHeader(), "cannot write index header (.si4)");
     importDone_ = importTotal_.load();
@@ -645,6 +652,7 @@ void Db::gamePgn(uint32_t index, std::string& out) {
     game->AddPgnStyle(PGN_STYLE_TAGS);
     game->AddPgnStyle(PGN_STYLE_COMMENTS);
     game->AddPgnStyle(PGN_STYLE_VARS);
+    game->AddPgnStyle(PGN_STYLE_STRIP_BRACES);     // a brace inside a comment would end it
     game->SetPgnFormat(PGN_FORMAT_Plain);
     d_->tbuf.Empty();
     d_->tbuf.SetWrapColumn(99999);
@@ -697,6 +705,9 @@ struct HeaderSearch {
     int wMin = 0, wMax = 4000, bMin = 0, bMax = 4000;
     uint32_t hmMin = 0, hmMax = 9999;
 
+    // A damaged index can name a player or event that does not exist.
+    static bool has(const std::vector<bool>& v, idNumberT id) { return id < v.size() && v[id]; }
+
     // matchGameHeader of tkscid.cpp, reduced to the fields above
     bool match(IndexEntry* ie, NameBase& nb, bool swapped) const {
         const bool* res = results;
@@ -719,12 +730,12 @@ struct HeaderSearch {
         int w1 = swapped ? bMin : wMin, w2 = swapped ? bMax : wMax;
         int b1 = swapped ? wMin : bMin, b2 = swapped ? wMax : bMax;
         if (we < w1 || we > w2 || be < b1 || be > b2) return false;
-        if (hasEvent && !event[ie->GetEvent()]) return false;
+        if (hasEvent && !has(event, ie->GetEvent())) return false;
         const std::vector<bool>& mw = swapped ? black : white;
         const std::vector<bool>& mb = swapped ? white : black;
         bool hw = swapped ? hasBlack : hasWhite, hb = swapped ? hasWhite : hasBlack;
-        if (hw && !mw[ie->GetWhite()]) return false;
-        if (hb && !mb[ie->GetBlack()]) return false;
+        if (hw && !has(mw, ie->GetWhite())) return false;
+        if (hb && !has(mb, ie->GetBlack())) return false;
         return true;
     }
 };

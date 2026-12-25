@@ -90,17 +90,39 @@ TextBuffer::SetBufferSize (uint length)
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//### TextBuffer::Reserve(): scid-qt6: Make room for more bytes, so that
+//      long comments are neither cut off nor written behind the buffer.
+bool
+TextBuffer::Reserve (uint more)
+{
+    if (Buffer == NULL) { return false; }
+    const uint limit = 1u << 30;
+    if (more < BufferSize  &&  ByteCount < BufferSize - more) { return true; }
+    if (more >= limit  ||  ByteCount >= limit - more) { return false; }
+    uint size = ByteCount + more + 1;
+    if (size < limit / 2) { size *= 2; }
+    char * grown = new char[size+1];
+    ::memcpy (grown, Buffer, ByteCount);
+    delete[] Buffer;
+    Buffer = grown;
+    BufferSize = size;
+    Current = Buffer + ByteCount;
+    *Current = 0;
+    return true;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //### TextBuffer::NewLine(): Add a newline.
 errorT
 TextBuffer::NewLine ()
 {
     ASSERT (Current != NULL);
-    if (ByteCount >= BufferSize) { return ERROR_BufferFull; }
+    if (ByteCount >= BufferSize  &&  !Reserve (1)) { return ERROR_BufferFull; }
     *Current++ = '\n'; 
     LineCount++; ByteCount++; LineIsEmpty = 1;
     Column = 0; 
     while (Column < IndentColumn) {
-        if (ByteCount >= BufferSize) { return ERROR_BufferFull; }
+        if (ByteCount >= BufferSize  &&  !Reserve (1)) { return ERROR_BufferFull; }
         *Current++ = ' '; Column++; ByteCount++;
     }
     *Current = 0;
@@ -117,7 +139,7 @@ TextBuffer::Indent ()
         return NewLine();
     } else {
         while (Column < IndentColumn) {
-            if (ByteCount >= BufferSize) { return ERROR_BufferFull; }
+            if (ByteCount >= BufferSize  &&  !Reserve (1)) { return ERROR_BufferFull; }
             *Current++ = ' '; Column++; ByteCount++;
         }
         *Current = 0;
@@ -133,7 +155,7 @@ TextBuffer::PrintLine (const char * str)
 {
     ASSERT(Current != NULL);
     while (*str != 0) {
-        if (ByteCount > BufferSize) { return ERROR_BufferFull; }
+        if (ByteCount >= BufferSize  &&  !Reserve (1)) { return ERROR_BufferFull; }
         AddChar (*str);
         str++;
     }
@@ -150,7 +172,7 @@ TextBuffer::PrintWord (const char * str)
     ASSERT(Current != NULL);
     uint length = strLength (str);
     if (Column + length >= WrapColumn)    { NewLine(); }
-    if (ByteCount + length >= BufferSize) { return ERROR_BufferFull; }
+    if (!Reserve (length)) { return ERROR_BufferFull; }
     while (*str != 0) {
         AddChar (*str++);
         Column++;
@@ -166,7 +188,7 @@ TextBuffer::PrintWord (const char * str)
 errorT
 TextBuffer::PrintSpace (void)
 {
-    if (ByteCount + 1 >= BufferSize)  { return ERROR_BufferFull; }
+    if (!Reserve (1))  { return ERROR_BufferFull; }
     if (Column + 1 >= WrapColumn) {
         NewLine();
     } else {
@@ -182,7 +204,7 @@ errorT
 TextBuffer::PrintChar (char b)
 {
     if (Column + 1 >= WrapColumn)  { NewLine(); }
-    if (ByteCount + 1 >= BufferSize)  { return ERROR_BufferFull; }
+    if (!Reserve (1))  { return ERROR_BufferFull; }
     AddChar (b);
     Column++; LineIsEmpty = 0;
     return OK;
@@ -235,10 +257,12 @@ TextBuffer::PrintInt (uint i, const char * str)
 errorT
 TextBuffer::ReplaceContent(const char * newContent, uint size)
 {
-    if (size >= BufferSize)  { return ERROR_BufferFull; }
+    ByteCount = 0; // scid-qt6: the old content is not needed any more
+    if (!Reserve (size))  { return ERROR_BufferFull; }
 
     ByteCount = size;
     ::memcpy(Buffer, newContent, size + 1);
+    Current = Buffer + size;
 	 return OK;
 }
 

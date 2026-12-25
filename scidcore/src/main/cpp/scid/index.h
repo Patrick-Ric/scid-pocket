@@ -17,6 +17,9 @@
 #ifndef SCID_INDEX_H
 #define SCID_INDEX_H
 
+#include <atomic>
+#include <functional>
+
 #include "common.h"
 #include "error.h"
 #include "matsig.h"
@@ -236,6 +239,7 @@ class IndexEntry
     byte         EventSiteRnd_High; // High bits of Event, Site, Round.
     ecoT         EcoCode;     // ECO code
     dateT        Dates;       // Date and EventDate fields.
+    dateT        FullEventDate; // scid-qt6: EventDate more than 3 years from Date (si5, clipbase), otherwise 0
     eloT         WhiteElo;
     eloT         BlackElo;
     matSigT      FinalMatSig; // material of the final position in the game,
@@ -283,7 +287,7 @@ class IndexEntry
     inline uint    GetMonth ()    { return date_GetMonth (GetDate()); }
     inline uint    GetDay ()      { return date_GetDay (GetDate()); }
     dateT          GetEventDate ();
-    inline resultT GetResult ()   { return (VarCounts >> 12); }
+    inline resultT GetResult ()   { resultT r = (VarCounts >> 12); return r < NUM_RESULT_TYPES ? r : RESULT_None; } // scid-qt6: damaged file
     inline eloT    GetWhiteElo () { return u16_low_12(WhiteElo); }
     inline eloT    GetBlackElo () { return u16_low_12(BlackElo); }
     inline byte    GetWhiteRatingType () { return u16_high_4 (WhiteElo); }
@@ -368,8 +372,12 @@ class IndexEntry
     inline void SetRound (idNumberT id);
 
     inline void SetDate  (dateT date)   {
+        // scid-qt6: the event date is stored relative to the date and must not move with it
+        const dateT edate = GetEventDate();
         Dates = u32_set_low_20 (Dates, date);
+        SetEventDate (edate);
     }
+    void   ForgetFullEventDate () { FullEventDate = ZERO_DATE; }
     void   SetEventDate (dateT date);
     bool   ValidEventDate (dateT date);
 
@@ -389,7 +397,7 @@ class IndexEntry
         BlackElo = u16_set_high_4 (BlackElo, b);
     }
     inline void SetEcoCode (ecoT eco)   { EcoCode = eco; }
-    inline void SetNumHalfMoves (ushort b)  { NumHalfMoves = b; }
+    inline void SetNumHalfMoves (ushort b)  { NumHalfMoves = (b > 1023 ? 1023 : b); } // scid-qt6: 10 bits in the file
 
 //     inline void SetFlags (uint flags) { Flags = flags; }
     inline void SetFlag (uint flagMask, bool b) {
@@ -437,6 +445,7 @@ class IndexEntry
     // Unused ???
     inline void SetHomePawnData (byte * hpData) {
         for (uint i=0; i < HPSIG_SIZE; i++) { HomePawnData[i] = hpData[i]; }
+        if (HomePawnData[0] > 16) { HomePawnData[0] = 16; } // scid-qt6: damaged file
     }
 
     // Other IndexEntry methods:
@@ -621,6 +630,18 @@ class Index
 
     uint         IndexEntrySize;
 
+    // scid-qt6: si5 – Haken für das Schreiben in das SCID5-Format. Ist ein Haken gesetzt, wird nach der
+    // normalen Aktualisierung im Speicher der Haken aufgerufen und sein Ergebnis zurückgegeben.
+ public:
+    bool KeepFullEventDates = false; // clipbase: keep event dates that a .si4 file cannot hold (IndexEntry::FullEventDate)
+    std::function<errorT (IndexEntry * ie, gameNumberT start, uint count)> si5WriteEntries;
+    std::function<errorT ()> si5WriteHeader;
+    // scid-qt6: si5 – Haken für das Schreiben eines Indexeintrags in die .si5-Datei (siehe schreiber-si5)
+    // und für das Schreiben des Indexkopfs in die .sn5 (DB-Info). Ist ein Haken gesetzt, wird der
+    // Speicherindex wie gewohnt geführt und die Datei über den Haken geschrieben.
+
+ private:
+
     // Used for sorting:
     uint *        EntriesHeap;
     int           SortCriteria [INDEX_MaxSortCriteria];
@@ -718,12 +739,15 @@ class Index
 
     gameNumberT GetNumGames ()     { return Header.numGames; }
     errorT      AddGame (gameNumberT * g, IndexEntry * ie, bool initIE = false);
+    // scid-qt6: undo AddGame after a write error
+    void        DropLastGame ()    { if (Header.numGames > 0) { Header.numGames--; Dirty = 1; } }
 
     // Sorting-related methods:
   private:
      void       Sort_AdjustHeap (int heapSize, int root, NameBase * nb);
      errorT     VerifySort (void);
   public:
+     const std::atomic<bool> * SortStop = NULL; // scid-qt6: abandon a running Sort()
      errorT     Sort (NameBase * nb, int reportFrequency,
                       void (*progressFn)(void * data,
                                          uint progress,

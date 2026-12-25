@@ -255,10 +255,11 @@ private fun MovesPanel(vm: AppViewModel) {
     val commentColor = MaterialTheme.colorScheme.tertiary
     val currentBackground = MaterialTheme.colorScheme.primaryContainer
     // treeVersion and node are read here so that the text is rebuilt when they change.
-    val moveText = remember(vm.game, vm.treeVersion, vm.node, vm.collapsed, vm.figurines, vm.pieceLetters) {
+    val links = touchExploration()
+    val moveText = remember(vm.game, vm.treeVersion, vm.node, vm.collapsed, vm.figurines, vm.pieceLetters, links) {
         buildMoveText(
             vm.game, vm.node, vm.collapsed, vm::showSan,
-            linkColor, variationColor, commentColor, currentBackground, vm::goTo, vm::toggleCollapsed,
+            linkColor, variationColor, commentColor, currentBackground, vm::goTo, vm::toggleCollapsed, links,
         )
     }
     Column(Modifier.fillMaxSize()) {
@@ -296,8 +297,7 @@ private fun MovesPanel(vm: AppViewModel) {
                 moveText.text,
                 Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 4.dp)
                     // long press on a move: comment, assessment, variations (a tap stays "go to the move")
-                    // The moves are links that take the tap; the long press is watched before them
-                    // (Initial pass), and the rest of a long press is swallowed so the link does not fire.
+                    // Watched in the Initial pass; the rest of a long press is swallowed.
                     .pointerInput(moveText) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -305,7 +305,12 @@ private fun MovesPanel(vm: AppViewModel) {
                             val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                                 if (waitForUpOrCancellation(PointerEventPass.Initial) == null) cancelled = true
                             }
-                            if (ended != null || cancelled) return@awaitEachGesture      // tap or scroll
+                            if (cancelled) return@awaitEachGesture                       // scroll
+                            if (ended != null) {                                         // tap
+                                val sp = layout?.takeIf { !links && !down.isConsumed }?.let { moveText.spanAt(it, down.position) }
+                                if (sp != null) { if (sp.fold) vm.toggleCollapsed(sp.node) else vm.goTo(sp.node) }
+                                return@awaitEachGesture
+                            }
                             val n = layout?.let { moveText.nodeAt(it, down.position) }
                             if (n == null || vm.engine.play != null) return@awaitEachGesture
                             vm.goTo(n, animate = false)
@@ -577,28 +582,56 @@ internal fun figurine(san: String): String =
 
 internal class MoveText(val text: AnnotatedString, val currentOffset: Int, val spans: List<MoveSpanNode> = emptyList()) {
     /** The move written at text offset [offset], or null. */
-    fun nodeAt(offset: Int): Node? = spans.firstOrNull { offset >= it.start && offset < it.end }?.node
+    fun nodeAt(offset: Int): Node? = spans.firstOrNull { !it.fold && offset >= it.start && offset < it.end }?.node
 
     /**
      * The move under the finger at [at]: the move whose drawn box contains the point (a little wider
      * than the letters), so that a press just beside a short move like "e5" still finds it.
      */
-    fun nodeAt(layout: TextLayoutResult, at: androidx.compose.ui.geometry.Offset): Node? {
-        val slop = 6f * layout.layoutInput.density.density
+    fun nodeAt(layout: TextLayoutResult, at: androidx.compose.ui.geometry.Offset): Node? =
+        spanAt(layout, at, folds = false)?.node ?: nodeAt(layout.getOffsetForPosition(at))
+
+    /**
+     * The move or the bracket of a variation ([folds]) whose drawn box contains [at], or null beside
+     * the text. What stands exactly there comes before a neighbour that is only close.
+     */
+    fun spanAt(layout: TextLayoutResult, at: androidx.compose.ui.geometry.Offset, folds: Boolean = true): MoveSpanNode? =
+        spanAt(layout, at, folds, 0f) ?: spanAt(layout, at, folds, 6f * layout.layoutInput.density.density)
+
+    private fun spanAt(layout: TextLayoutResult, at: androidx.compose.ui.geometry.Offset, folds: Boolean, slop: Float): MoveSpanNode? {
         for (sp in spans) {
-            if (sp.end <= sp.start) continue
+            if (sp.end <= sp.start || (sp.fold && !folds)) continue
             val a = layout.getBoundingBox(sp.start)
             val b = layout.getBoundingBox(sp.end - 1)
             if (layout.getLineForOffset(sp.start) != layout.getLineForOffset(sp.end - 1)) {
-                if (a.inflate(slop).contains(at) || b.inflate(slop).contains(at)) return sp.node
-            } else if (androidx.compose.ui.geometry.Rect(a.left, a.top, b.right, b.bottom).inflate(slop).contains(at)) return sp.node
+                if (a.inflate(slop).contains(at) || b.inflate(slop).contains(at)) return sp
+            } else if (androidx.compose.ui.geometry.Rect(a.left, a.top, b.right, b.bottom).inflate(slop).contains(at)) return sp
         }
-        return nodeAt(layout.getOffsetForPosition(at))
+        return null
     }
 }
 
-/** Where a move stands in the move text. */
-internal class MoveSpanNode(val start: Int, val end: Int, val node: Node)
+/** Where a move stands in the move text; [fold]: the bracket that folds or unfolds the variation [node]. */
+internal class MoveSpanNode(val start: Int, val end: Int, val node: Node, val fold: Boolean = false)
+
+/**
+ * True while TalkBack is on. Only then the moves are links that it can visit one by one: Compose
+ * makes an element of its own for every link, and with some hundred of them the screen stands still
+ * for many seconds (25.12.2026: 256 variations, 31 s on the Moto G30). Without links the taps are
+ * found by the place of the letters ([MoveText.spanAt]).
+ */
+@Composable
+internal fun touchExploration(): Boolean {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val manager = remember(context) { context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager }
+    var on by remember(manager) { mutableStateOf(manager?.isTouchExplorationEnabled == true) }
+    androidx.compose.runtime.DisposableEffect(manager) {
+        val listener = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { on = it }
+        manager?.addTouchExplorationStateChangeListener(listener)
+        onDispose { manager?.removeTouchExplorationStateChangeListener(listener) }
+    }
+    return on
+}
 
 /**
  * The whole game as one text; every move can be tapped. Variations are in round brackets;
@@ -608,15 +641,24 @@ internal class MoveSpanNode(val start: Int, val end: Int, val node: Node)
 private fun buildMoveText(
     game: GameTree, current: Node, collapsed: Set<Node>, showSan: (String) -> String,
     moveColor: Color, variationColor: Color, commentColor: Color, currentBackground: Color,
-    onMove: (Node) -> Unit, onFold: (Node) -> Unit,
+    onMove: (Node) -> Unit, onFold: (Node) -> Unit, links: Boolean,
 ): MoveText {
     var currentOffset = -1
     val spans = ArrayList<MoveSpanNode>()
     val text = buildAnnotatedString {
         val commentStyle = SpanStyle(color = commentColor, fontStyle = FontStyle.Italic)
-        // Moves are links, but should not look like web links (no underline).
-        val plainLink = TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.None))
+        // Links (see touchExploration) should not look like web links (no underline).
         val bracketStyle = SpanStyle(color = variationColor, fontWeight = FontWeight.Bold)
+        val plainLink = TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.None))
+        fun link(action: () -> Unit, block: () -> Unit) {
+            if (links) withLink(LinkAnnotation.Clickable("move", styles = plainLink, linkInteractionListener = { action() })) { block() }
+            else block()
+        }
+        fun bracket(v: Node, sign: String) {
+            val start = length
+            link({ onFold(v) }) { withStyle(bracketStyle) { append(sign) } }
+            spans.add(MoveSpanNode(start, length, v, fold = true))
+        }
 
         /** Appends the visible part of a comment; returns false if there is nothing to show. */
         fun comment(raw: String): Boolean {
@@ -640,7 +682,7 @@ private fun buildMoveText(
             )
             if (n === current) currentOffset = length
             val spanStart = length
-            withLink(LinkAnnotation.Clickable("move", styles = plainLink, linkInteractionListener = { onMove(n) })) {
+            link({ onMove(n) }) {
                 withStyle(style) {
                     if (white || forceNumber) append(number)
                     append(showSan(n.san))
@@ -671,14 +713,10 @@ private fun buildMoveText(
                 for (i in 1 until parent.children.size) {
                     val v = parent.children[i]
                     if (v in collapsed) {
-                        withLink(LinkAnnotation.Clickable("unfold", styles = plainLink, linkInteractionListener = { onFold(v) })) {
-                            withStyle(bracketStyle) { append("(…)") }
-                        }
+                        bracket(v, "(…)")
                         append(' ')
                     } else {
-                        withLink(LinkAnnotation.Clickable("fold", styles = plainLink, linkInteractionListener = { onFold(v) })) {
-                            withStyle(bracketStyle) { append("( ") }
-                        }
+                        bracket(v, "( ")
                         val commented = move(v, true, depth + 1)
                         line(v, depth + 1, commented)
                         withStyle(bracketStyle) { append(") ") }
