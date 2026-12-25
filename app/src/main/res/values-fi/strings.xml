@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Kopioidaan tiedostoja …</string>
     <string name="syzygy_imported">%1$d taulukkotiedostoa kopioitu kohteeseen %2$s (%3$d ohitettu: eivät .rtbw/.rtbz).</string>
     <string name="settings_search">Etsi asetuksista</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Nuoli pitämällä</string>
+    <string name="hold_arrow_text">Pidä siirtoa painettuna puussa, kirjassa tai pilvessä nähdäksesi sen nuolena laudalla; liu\'uta sormea muihin siirtoihin. Lyhyt napautus pelaa siirron.</string>
 </resources>

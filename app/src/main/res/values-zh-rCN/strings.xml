@@ -585,4 +585,7 @@
     <string name="syzygy_importing">正在复制文件 …</string>
     <string name="syzygy_imported">已将 %1$d 个残局库文件复制到 %2$s（跳过 %3$d 个：不是 .rtbw/.rtbz）。</string>
     <string name="settings_search">搜索设置</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">按住时显示箭头</string>
+    <string name="hold_arrow_text">在树、开局库或云中按住一步棋，即可在棋盘上以箭头显示；手指滑到其他着法上。轻点则走这步棋。</string>
 </resources>

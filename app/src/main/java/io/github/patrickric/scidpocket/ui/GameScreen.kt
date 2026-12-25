@@ -144,6 +144,8 @@ private fun GameBoard(vm: AppViewModel, note: io.github.patrickric.scidpocket.ch
         onDrop = vm::onDrop,
         // the assessment of the move as a badge on its square (Lichess app, Patrick 21.11.)
         moveGlyph = if (pv != null || !vm.moveBadges) 0 else moveGlyph(vm, vm.node),
+        // held line of the tree, book or cloud (Scid vs Qt's hover arrow, Patrick 25.12.)
+        previewArrow = if (pv != null) null else vm.movePreview,
         modifier = modifier,
     )
 }

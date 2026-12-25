@@ -232,6 +232,8 @@ fun SettingsScreen(vm: AppViewModel, onMenu: () -> Unit, onLanguage: (String) ->
                 else if (s is io.github.patrickric.scidpocket.CloudSource) { vm.changeCloudExplorer(null); c.changeSource(s) }
             }
             if (hit(s(R.string.cloud_online))) SwitchRow(R.string.cloud_online, null, c.online) { c.toggleOnline() }
+            // tree, book and cloud: holding a line shows its move as an arrow (the same value as in their ▾ menus)
+            if (hit(s(R.string.hold_arrow), s(R.string.hold_arrow_text), s(R.string.panel_tree))) SwitchRow(R.string.hold_arrow, R.string.hold_arrow_text, vm.holdArrow) { vm.toggleHoldArrow() }
             // Lichess Games of the tree panel: filter and access token (the same values as its ⚙)
             val lichessGames = hit(s(R.string.tree_lichess_games), "Lichess", "Elo", "Token")
             if (lichessGames) Label(stringResource(R.string.tree_lichess_games))

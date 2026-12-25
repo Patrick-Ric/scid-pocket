@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Copie des fichiers …</string>
     <string name="syzygy_imported">%1$d fichiers de tables copiés vers %2$s (%3$d ignorés : pas .rtbw/.rtbz).</string>
     <string name="settings_search">Chercher dans les réglages</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Flèche en maintenant</string>
+    <string name="hold_arrow_text">Maintenez un coup de l\'arbre, du livre ou du cloud pour le voir en flèche sur l\'échiquier ; glissez le doigt vers d\'autres coups. Un appui bref joue le coup.</string>
 </resources>

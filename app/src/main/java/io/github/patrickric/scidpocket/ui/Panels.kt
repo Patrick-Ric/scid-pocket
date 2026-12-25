@@ -1125,6 +1125,8 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                             onClick = { choose = false; vm.setTreeBase(path) },
                         )
                     }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text((if (vm.holdArrow) "☑ " else "☐ ") + stringResource(R.string.hold_arrow)) }, onClick = { choose = false; vm.toggleHoldArrow() })
                     Text(
                         stringResource(R.string.tree_base_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
                         style = MaterialTheme.typography.bodySmall, color = dim,
@@ -1162,7 +1164,8 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         if (isMasters && !vm.treeBusy) ExplorerProblemText(vm, vm.explorerProblem)
         if (tree == null) return@Column
         val whiteToMove = vm.position.whiteMove
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        MovePreviewList(vm) { preview ->
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(preview)) {
             if (tree.moves.isEmpty()) {
                 Text(stringResource(R.string.tree_empty), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
             }
@@ -1188,6 +1191,7 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     HorizontalDivider()
                 }
             }
+        }
         }
     }
 }
@@ -1238,6 +1242,7 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         text = { Text(stringResource(R.string.book_import), color = MaterialTheme.colorScheme.primary) },
                         onClick = { choose = false; vm.pickBook?.invoke() },
                     )
+                    DropdownMenuItem(text = { Text((if (vm.holdArrow) "☑ " else "☐ ") + stringResource(R.string.hold_arrow)) }, onClick = { choose = false; vm.toggleHoldArrow() })
                     Text(
                         stringResource(R.string.book_hint), Modifier.padding(horizontal = 12.dp, vertical = 6.dp).width(260.dp),
                         style = MaterialTheme.typography.bodySmall, color = dim,
@@ -1252,7 +1257,8 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             Text(stringResource(R.string.engine_error, err), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
             return@Column
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        MovePreviewList(vm) { preview ->
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(preview)) {
             if (b.moves.isEmpty() && b.movesFen.isNotEmpty()) {
                 Text(stringResource(R.string.book_empty), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
             }
@@ -1260,7 +1266,7 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             val track = MaterialTheme.colorScheme.surfaceVariant
             for (m in b.moves) {
                 Row(
-                    Modifier.fillMaxWidth().clickable { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    Modifier.fillMaxWidth().movePreviewRow(m.san).clickable { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -1282,6 +1288,7 @@ fun BookPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 }
                 HorizontalDivider()
             }
+        }
         }
     }
 }
@@ -1437,6 +1444,7 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                     }
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text((if (c.online) "☑ " else "☐ ") + stringResource(R.string.cloud_online)) }, onClick = { choose = false; c.toggleOnline() })
+                    DropdownMenuItem(text = { Text((if (vm.holdArrow) "☑ " else "☐ ") + stringResource(R.string.hold_arrow)) }, onClick = { choose = false; vm.toggleHoldArrow() })
                     Text(
                         stringResource(R.string.cloud_max_age), Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
@@ -1473,19 +1481,22 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             if (vm.cloudExpBusy) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
             if (!vm.cloudExpBusy) ExplorerProblemText(vm, vm.cloudExpProblem)
             val t = vm.cloudExpTree ?: return@Column
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            MovePreviewList(vm) { preview ->
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(preview)) {
                 if (t.moves.isEmpty()) Text(stringResource(R.string.tree_empty), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = dim)
                 TreeMoveRows(vm, t)
                 ExplorerGames(vm, vm.cloudExpGames) { vm.openMastersGame(it, exp) }
+            }
             }
             return@Column
         }
         if (c.status == io.github.patrickric.scidpocket.CloudStatus.Wait) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
         val lichess = c.source == io.github.patrickric.scidpocket.CloudSource.Lichess
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        MovePreviewList(vm) { preview ->
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(preview)) {
             for (l in c.lines) {
                 Row(
-                    Modifier.fillMaxWidth().clickable { vm.playSan(l.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    Modifier.fillMaxWidth().movePreviewRow(l.san).clickable { vm.playSan(l.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -1503,6 +1514,7 @@ fun CloudPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                 }
                 HorizontalDivider()
             }
+        }
         }
     }
 }
@@ -1699,7 +1711,7 @@ internal fun TreeMoveRows(vm: AppViewModel, tree: io.github.patrickric.scidpocke
         val end = m.san == "[end]"
         // One line per move (Patrick, 15.11.): move, games, share, narrow result bar, score, Elo.
         Row(
-            Modifier.fillMaxWidth().clickable(enabled = !end) { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().then(if (end) Modifier else Modifier.movePreviewRow(m.san)).clickable(enabled = !end) { vm.playSan(m.san) }.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

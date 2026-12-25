@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Kopiranje fajlova …</string>
     <string name="syzygy_imported">Kopirano fajlova tabela: %1$d, u %2$s (preskočeno %3$d: nisu .rtbw/.rtbz).</string>
     <string name="settings_search">Pretraži podešavanja</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Strelica pri držanju</string>
+    <string name="hold_arrow_text">Držite potez u stablu, knjizi ili oblaku da ga vidite kao strelicu na tabli; prevucite prstom do drugih poteza. Kratak dodir igra potez.</string>
 </resources>

@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Bestanden worden gekopieerd …</string>
     <string name="syzygy_imported">%1$d tablebase-bestanden gekopieerd naar %2$s (%3$d overgeslagen: geen .rtbw/.rtbz).</string>
     <string name="settings_search">Instellingen doorzoeken</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Pijl bij vasthouden</string>
+    <string name="hold_arrow_text">Houd een zet in de boom, het boek of de cloud vast om hem als pijl op het bord te zien; schuif met je vinger naar andere zetten. Kort tikken speelt de zet.</string>
 </resources>

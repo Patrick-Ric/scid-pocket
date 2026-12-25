@@ -125,6 +125,8 @@ fun BoardView(
      * badge at the top right corner of the target square, as the Lichess app shows it (Patrick 21.11.).
      */
     moveGlyph: Int = 0,
+    /** Arrow preview of a held line of the tree, book or cloud (violet, as the hover arrow of Scid vs Qt). */
+    previewArrow: Move? = null,
 ) {
     val onSquareState by rememberUpdatedState(onSquare)
     val onDragStartState by rememberUpdatedState(onDragStart)
@@ -339,6 +341,33 @@ fun BoardView(
             drawCircle(Color(0xFF000000L or a.color.toLong()), r, at)
             drawCircle(Color(0xB0000000), r, at, style = Stroke(s * 0.015f))
             drawText(layout, topLeft = at - Offset(layout.size.width / 2f, layout.size.height / 2f))
+        }
+
+        // 4c. arrow preview of a held move line, on top of everything (Scid vs Qt tree/hoverArrowColor #b000b0)
+        if (previewArrow != null && previewArrow.from != previewArrow.to) {
+            val from = centerOf(previewArrow.from)
+            val to = centerOf(previewArrow.to)
+            val angle = atan2(to.y - from.y, to.x - from.x)
+            val dir = Offset(cos(angle), sin(angle))
+            val width = s * 0.18f
+            val head = width * 2.6f
+            val normal = Offset(-dir.y, dir.x)
+            val base = to - dir * head
+            fun headPath(grow: Float) = Path().apply {
+                val tip = to + dir * grow
+                val b = base - dir * grow
+                moveTo(tip.x, tip.y)
+                lineTo(b.x + normal.x * (head * 0.6f + grow), b.y + normal.y * (head * 0.6f + grow))
+                lineTo(b.x - normal.x * (head * 0.6f + grow), b.y - normal.y * (head * 0.6f + grow))
+                close()
+            }
+            val outline = Color(0xC0FFFFFF)
+            val violet = Color(0xE0B000B0)
+            val edge = s * 0.025f
+            drawLine(outline, from + dir * (s * 0.3f - edge), to - dir * (head * 0.8f), strokeWidth = width + 2 * edge, cap = StrokeCap.Butt)
+            drawPath(headPath(edge * 1.6f), outline)
+            drawLine(violet, from + dir * (s * 0.3f), to - dir * (head * 0.85f), strokeWidth = width, cap = StrokeCap.Butt)
+            drawPath(headPath(0f), violet)
         }
 
         // 4b. assessment of the last move as a badge on its target square (Lichess)

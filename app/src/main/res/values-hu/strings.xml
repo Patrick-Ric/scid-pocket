@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Fájlok másolása …</string>
     <string name="syzygy_imported">%1$d táblázatfájl másolva ide: %2$s (%3$d kihagyva: nem .rtbw/.rtbz).</string>
     <string name="settings_search">Keresés a beállításokban</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Nyíl nyomva tartáskor</string>
+    <string name="hold_arrow_text">Tartson nyomva egy lépést a fában, könyvben vagy felhőben, hogy nyílként lássa a táblán; csúsztassa az ujját más lépésekre. Rövid érintés megteszi a lépést.</string>
 </resources>

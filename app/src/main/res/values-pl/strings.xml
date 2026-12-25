@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Kopiowanie plików …</string>
     <string name="syzygy_imported">Skopiowane pliki tablic: %1$d, do %2$s (pominięte: %3$d, to nie .rtbw/.rtbz).</string>
     <string name="settings_search">Szukaj w ustawieniach</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Strzałka po przytrzymaniu</string>
+    <string name="hold_arrow_text">Przytrzymaj ruch w drzewie, książce lub chmurze, aby zobaczyć go jako strzałkę na szachownicy; przesuń palec na inne ruchy. Krótkie dotknięcie wykonuje ruch.</string>
 </resources>

@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Copiando archivos …</string>
     <string name="syzygy_imported">%1$d archivos de tablas copiados a %2$s (%3$d omitidos: no son .rtbw/.rtbz).</string>
     <string name="settings_search">Buscar en los ajustes</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Flecha al mantener pulsado</string>
+    <string name="hold_arrow_text">Mantén pulsada una jugada del árbol, libro o nube para verla como flecha en el tablero; desliza el dedo a otras jugadas. Un toque breve juega la jugada.</string>
 </resources>

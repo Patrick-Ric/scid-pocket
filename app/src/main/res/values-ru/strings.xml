@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Копирование файлов …</string>
     <string name="syzygy_imported">Скопировано файлов таблиц: %1$d, в %2$s (пропущено %3$d: не .rtbw/.rtbz).</string>
     <string name="settings_search">Поиск в настройках</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Стрелка при удержании</string>
+    <string name="hold_arrow_text">Удерживайте ход в дереве, книге или облаке, чтобы увидеть его стрелкой на доске; ведите палец к другим ходам. Короткое касание делает ход.</string>
 </resources>

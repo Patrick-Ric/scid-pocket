@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Kopierar filer …</string>
     <string name="syzygy_imported">%1$d tabellfiler kopierade till %2$s (%3$d hoppades över: inte .rtbw/.rtbz).</string>
     <string name="settings_search">Sök i inställningarna</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Pil vid hållning</string>
+    <string name="hold_arrow_text">Håll på ett drag i trädet, boken eller molnet för att se det som en pil på brädet; dra fingret till andra drag. Ett kort tryck spelar draget.</string>
 </resources>

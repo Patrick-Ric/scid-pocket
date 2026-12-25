@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Copia dei file …</string>
     <string name="syzygy_imported">%1$d file di tablebase copiati in %2$s (%3$d saltati: non .rtbw/.rtbz).</string>
     <string name="settings_search">Cerca nelle impostazioni</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Freccia tenendo premuto</string>
+    <string name="hold_arrow_text">Tieni premuta una mossa dell\'albero, del libro o del cloud per vederla come freccia sulla scacchiera; scorri il dito su altre mosse. Un tocco breve gioca la mossa.</string>
 </resources>

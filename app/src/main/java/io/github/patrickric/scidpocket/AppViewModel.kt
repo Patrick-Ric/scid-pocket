@@ -2100,6 +2100,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putBoolean("moveBadges", moveBadges).apply()
     }
 
+    /**
+     * Holding a line of the tree, book or cloud shows its move as an arrow (the hover arrow of Scid vs Qt,
+     * Patrick 25.12.); can be switched off.
+     */
+    var holdArrow by mutableStateOf(prefs.getBoolean("holdArrow", true))
+        private set
+
+    fun toggleHoldArrow() {
+        holdArrow = !holdArrow
+        prefs.edit().putBoolean("holdArrow", holdArrow).apply()
+    }
+
+    /** The move of the held line (arrow preview), or null. */
+    var movePreview: Move? by mutableStateOf(null)
+        private set
+
+    /** Shows the move [san] of the current position as a preview arrow; null hides it. */
+    fun showMovePreview(san: String?) {
+        movePreview = san?.let { s -> try { TextIO.stringToMove(Position(position), s) } catch (e: RuntimeException) { null } }
+    }
+
     /** How long a piece slides to its square, in ms; 0 = no animation (Patrick 23.11.). */
     var moveAnimationMs by mutableIntStateOf(prefs.getInt("moveAnimationMs", 150))
         private set

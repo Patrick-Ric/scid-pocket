@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-12-25 (Scid-Kern mit den Korrekturen aus Scid vs Qt, Zugliste ohne Links).
+Letzte Änderung: 2026-12-25 (Pfeil-Vorschau beim Halten in Baum, Buch, Cloud).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -759,6 +759,16 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Hinweis → Aktuell wieder an. Bild broadcast-panel-both.png. Dabei gefunden: nach dem Umschalten blieb die Liste an ihrer
   Stelle, der neu eingeblendete Teil stand oberhalb (wirkte wie „Tippen tut nichts“) → Liste springt nach jedem Umschalten
   an den Anfang (G30: nur Vergangen → beide → nur Aktuell → beide, oben jeweils der richtige Teil).
+
+- **25.12. Pfeil-Vorschau beim Halten (Scid vs Qt `tree/hoverArrow`, Patrick):** In Baum, Buch und Cloud (auch Lichess
+  Masters/Games) spielt kurzes Tippen den Zug wie bisher; Halten zeigt den Zug als violetten Pfeil (#b000b0 mit hellem Rand,
+  über allen anderen Pfeilen), Wischen mit gehaltenem Finger lässt ihn mitwandern (kurzer Tick je Wechsel), Loslassen blendet
+  ihn aus und spielt nichts; beim Halten rollt die Liste nicht. Code `ui/MovePreview.kt` (`MovePreviewList`, `movePreviewRow`;
+  Geste im Initial-Durchgang, damit Klick und Rollen nichts bekommen), `vm.movePreview`, `BoardView(previewArrow)`.
+  Schalter `holdArrow` „Pfeil beim Halten zeigen“ (Standard an) in den ▾-Menüs von Baum, Buch, Cloud und in Einstellungen →
+  Cloud. Engine-Liste unverändert (Pfeile stehen dort schon; langes Drücken bricht weiter um). Endspiel-Bereich nicht
+  einbezogen. Geprüft auf dem Moto g(10) ZY32CMVJL8 (das G30 ZY32BPZBX8 war nicht angeschlossen): Buch d4 → Sf3 → c4,
+  Baum Masters e4 → f4 ohne Rollen, Loslassen spielt nichts, Tippen spielt e4, aus = alter Zustand, Schalter in Einstellungen.
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet

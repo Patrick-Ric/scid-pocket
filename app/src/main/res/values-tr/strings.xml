@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Dosyalar kopyalanıyor …</string>
     <string name="syzygy_imported">%1$d tablo dosyası %2$s konumuna kopyalandı (%3$d atlandı: .rtbw/.rtbz değil).</string>
     <string name="settings_search">Ayarlarda ara</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Basılı tutunca ok</string>
+    <string name="hold_arrow_text">Ağaç, kitap veya buluttaki bir hamleyi basılı tutarak tahtada ok olarak görün; parmağınızı diğer hamlelere kaydırın. Kısa dokunuş hamleyi oynar.</string>
 </resources>

@@ -584,4 +584,6 @@
     <string name="syzygy_importing">Copying files …</string>
     <string name="syzygy_imported">%1$d tablebase files copied to %2$s (%3$d skipped: not .rtbw/.rtbz).</string>
     <string name="settings_search">Search the settings</string>
+    <string name="hold_arrow">Arrow while holding</string>
+    <string name="hold_arrow_text">Hold a move in the tree, book or cloud to see it as an arrow on the board; slide the finger to other moves. A short tap plays the move.</string>
 </resources>

@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Kopierer filer …</string>
     <string name="syzygy_imported">%1$d tabellfiler kopiert til %2$s (%3$d hoppet over: ikke .rtbw/.rtbz).</string>
     <string name="settings_search">Søk i innstillingene</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Pil ved å holde</string>
+    <string name="hold_arrow_text">Hold på et trekk i treet, boken eller skyen for å se det som en pil på brettet; dra fingeren til andre trekk. Et kort trykk spiller trekket.</string>
 </resources>

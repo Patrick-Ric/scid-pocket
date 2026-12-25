@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Αντιγραφή αρχείων …</string>
     <string name="syzygy_imported">Αντιγράφηκαν %1$d αρχεία βάσεων φινάλε στο %2$s (παραλείφθηκαν %3$d: όχι .rtbw/.rtbz).</string>
     <string name="settings_search">Αναζήτηση στις ρυθμίσεις</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Βέλος με κράτημα</string>
+    <string name="hold_arrow_text">Κρατήστε μια κίνηση στο δέντρο, το βιβλίο ή το cloud για να τη δείτε ως βέλος στη σκακιέρα· σύρετε το δάχτυλο σε άλλες κινήσεις. Ένα σύντομο πάτημα παίζει την κίνηση.</string>
 </resources>

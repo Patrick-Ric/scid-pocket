@@ -583,4 +583,6 @@
     <string name="syzygy_importing">Dateien werden kopiert …</string>
     <string name="syzygy_imported">%1$d Endspiel-Dateien nach %2$s kopiert (%3$d übersprungen: keine .rtbw/.rtbz).</string>
     <string name="settings_search">Einstellung suchen</string>
+    <string name="hold_arrow">Pfeil beim Halten zeigen</string>
+    <string name="hold_arrow_text">Einen Zug in Baum, Buch oder Cloud gedrückt halten zeigt ihn als Pfeil auf dem Brett; mit dem Finger zu anderen Zügen wischen. Kurz tippen spielt den Zug.</string>
 </resources>

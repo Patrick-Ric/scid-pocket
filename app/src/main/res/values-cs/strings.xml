@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Kopírování souborů …</string>
     <string name="syzygy_imported">Zkopírováno souborů tabulek: %1$d, do %2$s (přeskočeno: %3$d, nejsou .rtbw/.rtbz).</string>
     <string name="settings_search">Hledat v nastavení</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Šipka při podržení</string>
+    <string name="hold_arrow_text">Podržením tahu ve stromu, knize nebo cloudu jej uvidíte jako šipku na šachovnici; posuňte prst na další tahy. Krátké klepnutí tah zahraje.</string>
 </resources>

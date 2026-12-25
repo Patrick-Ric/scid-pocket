@@ -585,4 +585,7 @@
     <string name="syzygy_importing">Copiando arquivos …</string>
     <string name="syzygy_imported">%1$d arquivos de tablebase copiados para %2$s (%3$d ignorados: não são .rtbw/.rtbz).</string>
     <string name="settings_search">Buscar nas configurações</string>
+    <!-- AI translated -->
+    <string name="hold_arrow">Seta ao segurar</string>
+    <string name="hold_arrow_text">Segure um lance da árvore, livro ou nuvem para vê-lo como seta no tabuleiro; deslize o dedo para outros lances. Um toque curto joga o lance.</string>
 </resources>

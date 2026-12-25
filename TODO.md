@@ -1,6 +1,6 @@
 # TODO – Scid Pocket (kurz; Einzelheiten und Belege in STAND.md, Abschnitt 0a)
 
-Stand: 2026-12-25. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
+Stand: 2026-12-25. Alles committet auf `main` (Remote origin = github.com/Patrick-Ric/scid-pocket),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
 ## Code-Durchsicht 25.12. (Zweig review-2026-12-25, Einzelheiten in REVIEW-2026-12-25.md)
@@ -46,6 +46,12 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 - Übertragung: Reiter Aktuell/Vergangen (einzeln schaltbar, beide an = alles, einer bleibt immer an), Suche über das Programmfenster mit Treffern beim Tippen – auf dem G30 geprüft
 - Zugklang „Tick-Tack (Scid vs Qt)“ als Vorgabe, bisheriger Klick wählbar (Einstellungen > Züge > Zugklang) –
   Patrick hört und entscheidet, ob der alte Klick bleiben soll
+
+## Erledigt (25.12., Pfeil-Vorschau)
+- Halten einer Zeile in Baum/Buch/Cloud zeigt violetten Pfeil, Wischen wandert mit, Loslassen spielt nichts;
+  Schalter „Pfeil beim Halten zeigen“ (▾-Menüs + Einstellungen) – auf dem Moto g(10) geprüft, Cloud-Zeilen von
+  Stockfish/ChessDB ohne Netz nicht am Gerät gesehen (gleicher Code wie Buch)
+- Offen: Endspiel-Bereich ebenso? (Patrick entscheidet)
 
 ## Offen
 - Wertungsänderung in den ✓-Kästchen des Trainings (Foto 20261119-0003) – nur wenn Patrick es noch will
