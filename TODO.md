@@ -31,7 +31,7 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 
 ## Erledigt (25.12., Kern – Einzelheiten STAND.md)
 - Scid-Kern mit den Korrekturen aus Scid vs Qt, Suche bei beschädigten Basen, Zugliste/PGN schnell bei hunderten Varianten
-- Offen: Zugliste mit TalkBack prüfen; nach Bericht 46 in Scid vs Qt den Kern noch einmal holen
+- Offen: Zugliste mit TalkBack prüfen (Bericht 46 in Scid vs Qt betrifft die App nicht)
 
 ## Erledigt (24.12., Bildschirmfotos 1 – Einzelheiten STAND.md)
 - Königssymbole auf dunklem Grund, Basis als Baum öffnen (🌳), Training ohne Verwerfen-Frage, „Training“ + Symbole,

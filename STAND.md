@@ -735,7 +735,11 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   - **Zugliste und PGN-Bereich ohne Links:** Compose legt je Link ein eigenes Element an; 256 Varianten = 31 s Stillstand
     (ANR) auf dem G30, jetzt rund 0,5 s. Tippen läuft über `MoveText.spanAt`; Links gibt es nur noch bei
     eingeschaltetem TalkBack (`touchExploration()`, mit TalkBack NICHT geprüft). Test `LiveUiTest.tapsInMoveListWithManyVariations`.
-  - Wenn in Scid vs Qt Bericht 46 (Bücher/Endspiel) den Kern noch ändert: Skript erneut laufen lassen.
+  - Nach jeder Änderung an C++ (auch nach einem Zusammenführen) zuerst `tools/hosttest.sh`: Die App-Tests benutzen die
+    PC-Bibliotheken in scidcore/build/host; veraltet endet der Testlauf mit „exit value 139“ (truncatedSyzygyFile).
+  - Bericht 46 (Bücher/Endspiel) in Scid vs Qt geprüft: KEINE Folgen für die App. Sie benutzt polyglot/, probe.cpp und
+    recog.cpp nicht (nur ungenutzte Header), Buchschlüssel prüft das En-passant-Feld (`TextIO.fixupEPSquare`), Buchzüge
+    werden nach genauen Gewichten gewählt, Bücher nicht bearbeitet, Syzygy-Abfrage nicht bei Rochaderecht.
 
 - **25.12. Übertragung: Reiter und Suche über das Programmfenster (Patrick), auf dem G30 geprüft:** Reiter „Aktuell“ /
   „Vergangen“ (`vm.broadcast.listPast`) im Bereich neben „Übertragungen“, im Seitenmenü-Bildschirm in eigener Zeile
