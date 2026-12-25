@@ -88,4 +88,13 @@ class PgnReaderTest {
         assertEquals("castles", ml[6].commentAfter)
         assertEquals("Nf6", ml[7].san)
     }
+
+    /** Review F11: after a null move the en passant square of the move before is gone (as in Position.makeMove). */
+    @Test fun nullMoveClearsEnPassant() {
+        val g = PgnReader.read("1. e4 d5 2. e5 f5 3. -- exf6 *")
+        assertEquals(listOf("e4", "d5", "e5", "f5", "--"), g.mainLine().map { it.san })
+        assertTrue(g.warnings.toString(), g.warnings.any { it.contains("exf6") })
+        // a real en passant capture right after the double step still works
+        assertEquals("exf6", PgnReader.read("1. e4 d5 2. e5 f5 3. exf6 *").mainLine().last().san)
+    }
 }

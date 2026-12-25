@@ -192,7 +192,10 @@ object PgnReader {
                     }
                     val san = San.of(line.pos, move)
                     val node = line.node.addChild(move, san)
-                    if (move.from == move.to) line.pos.setWhiteMove(!line.pos.whiteMove) else line.pos.makeMove(move, ui)
+                    // also a null move ("--", from = to = a1): Position.makeMove clears the en passant square and counts
+                    // the move, as GameTree.positionAt does; only switching the side kept a stale en passant square, and a
+                    // pawn could then "capture" onto an empty square (review 25.12.2026, F11)
+                    line.pos.makeMove(move, ui)
                     if (line.pendingComment.isNotEmpty()) {
                         node.commentBefore = line.pendingComment.toString()
                         line.pendingComment = StringBuilder()
