@@ -93,7 +93,9 @@ data class CommentData(
             return if (v.startsWith("#")) {
                 Eval(null, v.substring(1).toIntOrNull() ?: return null, depth)
             } else {
-                Eval(v.toDoubleOrNull() ?: return null, null, depth)
+                // only a finite number: "NaN" or "Infinity" (toDoubleOrNull takes them) made the score bar throw
+                // in roundToLong(); such a command stays in the comment as written (review 25.12.2026, F14)
+                Eval(v.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null, null, depth)
             }
         }
 

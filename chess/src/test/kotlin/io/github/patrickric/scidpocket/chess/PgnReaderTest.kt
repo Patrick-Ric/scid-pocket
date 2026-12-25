@@ -97,4 +97,15 @@ class PgnReaderTest {
         // a real en passant capture right after the double step still works
         assertEquals("exf6", PgnReader.read("1. e4 d5 2. e5 f5 3. exf6 *").mainLine().last().san)
     }
+
+    /** Review F14: "[%eval NaN]" is no score (the score bar threw on it); the command stays in the comment. */
+    @Test fun evalNaNIsNoScore() {
+        for (bad in listOf("NaN", "Infinity", "-Infinity")) {
+            val c = CommentData.parse("[%eval $bad] good move")
+            assertEquals(null, c.eval)
+            assertEquals(listOf("[%eval $bad]"), c.unknown)
+            assertEquals("[%eval $bad] good move", c.format())
+        }
+        assertEquals(0.35, CommentData.parse("[%eval 0.35]").eval!!.pawns!!, 1e-9)
+    }
 }
