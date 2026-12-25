@@ -292,7 +292,8 @@ object CloudFormat {
                 var depth = 1
                 val start = ++i
                 while (i < s.length && depth > 0) { if (s[i] == '{') depth++ else if (s[i] == '}') depth--; i++ }
-                out.add(s.substring(start, i - 1))
+                // an open brace without its end (damaged cache line) takes the rest; "{" alone threw (review F9)
+                out.add(s.substring(start, if (depth == 0) i - 1 else i))
             } else {
                 val start = i
                 while (i < s.length && !s[i].isWhitespace()) i++

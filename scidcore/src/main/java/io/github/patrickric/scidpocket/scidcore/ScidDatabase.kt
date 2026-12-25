@@ -13,21 +13,24 @@ class ScidException(val code: Int, message: String) : Exception("$message (Scid 
 /** Result of [ScidDatabase.saveGame]: number of the saved game and messages of the PGN parser ("" = none). */
 data class SaveResult(val gameIndex: Int, val warnings: String)
 
-/** One move of the opening tree. [san] is "[end]" for games that end in the position. */
+/**
+ * One move of the opening tree. [san] is "[end]" for games that end in the position. The counts are Long:
+ * Lichess Games has billions of games in the first positions (review 25.12.2026, F10).
+ */
 data class TreeMove(
-    val san: String, val total: Int, val whiteWins: Int, val blackWins: Int, val draws: Int, val noResult: Int,
-    val eloSum: Long, val eloCount: Int, val oppEloSum: Long, val oppEloCount: Int, val yearSum: Long, val yearCount: Int,
+    val san: String, val total: Long, val whiteWins: Long, val blackWins: Long, val draws: Long, val noResult: Long,
+    val eloSum: Long, val eloCount: Long, val oppEloSum: Long, val oppEloCount: Int, val yearSum: Long, val yearCount: Int,
 ) {
     /** Score for White in percent, as Scid computes it (games without result count as half). */
-    val whiteScore: Double get() = if (total == 0) 0.0 else (whiteWins * 2 + draws + noResult) * 50.0 / total
-    val drawPercent: Double get() = if (total == 0) 0.0 else draws * 100.0 / total
+    val whiteScore: Double get() = if (total == 0L) 0.0 else (whiteWins * 2 + draws + noResult) * 50.0 / total
+    val drawPercent: Double get() = if (total == 0L) 0.0 else draws * 100.0 / total
     /** Mean Elo of the players who played the move (0 if fewer than 10 games have one, as in Scid). */
     val averageElo: Int get() = if (eloCount >= 10) (eloSum / eloCount).toInt() else 0
     val averageYear: Int get() = if (yearCount > 0) ((yearSum + yearCount / 2) / yearCount).toInt() else 0
 }
 
 /** Result of [ScidDatabase.tree]: moves sorted by frequency, and the strongest games that reach the position. */
-class TreeResult(val fen: String, val total: Int, val moves: List<TreeMove>, val bestGames: IntArray)
+class TreeResult(val fen: String, val total: Long, val moves: List<TreeMove>, val bestGames: IntArray)
 
 /** Header data of one game, as stored in the index file. */
 data class GameHeader(
@@ -176,15 +179,15 @@ class ScidDatabase private constructor(private var handle: Long, val basePath: S
             treeRunning = true
             try { ScidNative.tree(h, fen.toByteArray(Charsets.UTF_8)) } finally { treeRunning = false }
         } ?: return null
-        var total = 0
+        var total = 0L
         val moves = ArrayList<TreeMove>()
         var best = IntArray(0)
         for (line in String(raw, Charsets.US_ASCII).lineSequence()) {
             val p = line.split(' ')
             when (p[0]) {
-                "T" -> total = p[1].toInt()
-                "M" -> moves.add(TreeMove(p[1], p[2].toInt(), p[3].toInt(), p[4].toInt(), p[5].toInt(), p[6].toInt(),
-                    p[7].toLong(), p[8].toInt(), p[9].toLong(), p[10].toInt(), p[11].toLong(), p[12].toInt()))
+                "T" -> total = p[1].toLong()
+                "M" -> moves.add(TreeMove(p[1], p[2].toLong(), p[3].toLong(), p[4].toLong(), p[5].toLong(), p[6].toLong(),
+                    p[7].toLong(), p[8].toLong(), p[9].toLong(), p[10].toInt(), p[11].toLong(), p[12].toInt()))
                 "G" -> best = IntArray(p.size - 1) { p[it + 1].toInt() }
             }
         }

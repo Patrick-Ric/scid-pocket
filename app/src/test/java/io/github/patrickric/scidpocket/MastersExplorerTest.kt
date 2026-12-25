@@ -72,4 +72,17 @@ class MastersExplorerTest {
         assertEquals("1,240G", io.github.patrickric.scidpocket.ui.shortCount(1_240_584_121, de))
         assertEquals("1.234M", io.github.patrickric.scidpocket.ui.shortCount(1_234_567, java.util.Locale.US))
     }
+
+    /** Review F10: Lichess Games with all filters counts billions of games in the start position. */
+    @Test fun billionsOfGames() {
+        val json = org.json.JSONObject("""{"moves":[{"san":"e4","white":3400000000,"draws":300000000,"black":3100000000,"averageRating":1650},
+            {"san":"d4","white":1500000000,"draws":200000000,"black":1300000000,"averageRating":1700}],"topGames":[]}""")
+        val r = MastersExplorer.decode("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", MastersExplorer.encode(json))
+        org.junit.Assert.assertEquals(listOf("e4", "d4"), r.tree.moves.map { it.san })
+        org.junit.Assert.assertEquals(6_800_000_000L, r.tree.moves[0].total)
+        org.junit.Assert.assertEquals(9_800_000_000L, r.tree.total)
+        org.junit.Assert.assertEquals(52.2, r.tree.moves[0].whiteScore, 0.1)
+        org.junit.Assert.assertEquals(53.3, r.tree.moves[1].whiteScore, 0.1)
+        org.junit.Assert.assertEquals(1650, r.tree.moves[0].averageElo)
+    }
 }

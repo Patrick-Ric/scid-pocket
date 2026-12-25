@@ -1188,7 +1188,7 @@ fun TreePanel(vm: AppViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ResultBar(white: Int, draws: Int, black: Int, modifier: Modifier) {
+private fun ResultBar(white: Long, draws: Long, black: Long, modifier: Modifier) {
     val total = (white + draws + black).coerceAtLeast(1).toFloat()
     val outline = MaterialTheme.colorScheme.outline
     Canvas(modifier) {
@@ -1646,9 +1646,9 @@ internal fun QuickButton(vm: AppViewModel, slot: Int) {
  * the full number of Lichess Games (692.113.648) was cut off beside ⚙ on the Moto G30.
  */
 @Composable
-internal fun gamesText(n: Int): String {
+internal fun gamesText(n: Long): String {
     if (n < 1_000_000) return stringResource(R.string.tree_games, n)
-    return stringResource(R.string.tree_games_short, countText(n.toLong()))
+    return stringResource(R.string.tree_games_short, countText(n))
 }
 
 /** A number of games: "997.412", from a million on four digits and M or G ("1,234M", "692,1M", "1,241G"). */
@@ -1702,7 +1702,7 @@ internal fun TreeMoveRows(vm: AppViewModel, tree: io.github.patrickric.scidpocke
                 Modifier.width(56.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 color = if (end) dim else MaterialTheme.colorScheme.onSurface,
             )
-            Text(countText(m.total.toLong()), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+            Text(countText(m.total), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             Text(
                 String.format("%.1f%%", m.total * 100.0 / tree.total.coerceAtLeast(1)), Modifier.width(52.dp),
                 style = MaterialTheme.typography.bodySmall, color = dim, maxLines = 1, textAlign = TextAlign.End,

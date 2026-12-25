@@ -272,7 +272,11 @@ class MastersExplorer(private val context: Context, private val prefs: SharedPre
             val moves = movePart.split(REC).filter { it.isNotEmpty() }.mapNotNull { m ->
                 val f = m.split(FLD)
                 if (f.size < 5) return@mapNotNull null
-                val w = f[1].toInt(); val d = f[2].toInt(); val b = f[3].toInt(); val avg = f[4].toInt()
+                // Long: Lichess Games counts billions of games in the first positions (F10: toInt() threw)
+                val w = f[1].toLongOrNull() ?: return@mapNotNull null
+                val d = f[2].toLongOrNull() ?: return@mapNotNull null
+                val b = f[3].toLongOrNull() ?: return@mapNotNull null
+                val avg = f[4].toIntOrNull() ?: 0
                 val n = w + d + b
                 TreeMove(f[0], n, w, b, d, 0, avg.toLong() * n, if (avg > 0) n else 0, 0, 0, 0, 0)
             }.sortedByDescending { it.total }

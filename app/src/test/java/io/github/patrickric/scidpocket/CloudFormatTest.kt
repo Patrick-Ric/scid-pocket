@@ -26,6 +26,14 @@ class CloudFormatTest {
         assertEquals("-2.06", lines[2].score)
     }
 
+    /** Review F9: damaged cache lines (a brace without its end) must not throw. */
+    @Test fun damagedTclList() {
+        assertEquals(listOf(""), CloudFormat.tclList("{"))
+        assertEquals(listOf("e2e4 1 2"), CloudFormat.tclList("{e2e4 1 2"))
+        assertEquals(emptyList<Any>(), CloudFormat.chessdbLines(TextIO.readFEN(TextIO.startPosFEN), "{"))
+        assertEquals(emptyList<Any>(), CloudFormat.lichessLines(TextIO.readFEN(TextIO.startPosFEN), "{{e2e4"))
+    }
+
     @Test fun lichess() {
         val data = """{"fen":"x","knodes":119133,"depth":60,"pvs":[{"moves":"e7e5 g1f3 b8c6 f1b5 g8f6 e1h1 f6e4","cp":22},{"moves":"c7c6 d2d4","mate":-3}]}"""
         val stored = CloudFormat.parseLichess(data)
