@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>     // For isspace() function.
+#include <string>
 #include <sys/stat.h>  // Needed for fileSize() function.
 
 // Table of direction between any two chessboard squares
@@ -113,7 +114,7 @@ void
 eco_ToString (ecoT ecoCode, char * ecoStr, bool extensions)
 {
     char * s = ecoStr;
-    if (ecoCode == ECO_None) { *s = 0; return; }
+    if (ecoCode == ECO_None  ||  ecoCode > 500 * 131) { *s = 0; return; } // scid-qt6: damaged file
     ecoCode--;
     
     // First the base code value:
@@ -834,7 +835,7 @@ strIsScore(const char *str)
 {
    char *test = (char*)str;
    while (*test != '\0'){
-      if ((*test >='0') && (*test<='9')){ //If we've found a number...
+      if ((*test >='0') && (*test<='9') && test > str){ // scid-qt6: not before the start. If we've found a number...
          test--;
          if ((*test=='+')||(*test=='-')){ //And it looks like a score...
                // printf("Possible number: %s\n",test);
@@ -1245,14 +1246,12 @@ strUniqueExactMatch (const char * keyStr, const char ** strTable, bool exact)
 uint
 fileSize (const char * name, const char * suffix)
 {
-    fileNameT fname;
-    strCopy (fname, name);
-    strAppend (fname, suffix);
-    const char * lastSuffix = strFileSuffix (fname);
+    const std::string fname = std::string (name) + suffix; // scid-qt6: any length
+    const char * lastSuffix = strFileSuffix (fname.c_str());
     if (lastSuffix != NULL  &&  strEqual (lastSuffix, GZIP_SUFFIX)) {
-        return gzipFileSize (fname);
+        return gzipFileSize (fname.c_str());
     }
-    return rawFileSize (fname);
+    return rawFileSize (fname.c_str());
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

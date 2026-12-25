@@ -75,7 +75,8 @@ class PgnParser
     bool   CheckUTF8BOM();
     void   LogError (const char * errMessage, const char * text);
     void   GetLine (char * buffer, uint bufSize);
-    void   GetComment (char * buffer, uint bufSize);
+    void   GetComment (std::string & text);
+    char * BufEnd = NULL;      // last place in the buffer of the current token
     void   GetRestOfSuffix (char * buffer, char firstChar);
     void   GetRestOfWord_NoDots (char * buffer);
     void   GetRestOfWord_WithDots (char * buffer);

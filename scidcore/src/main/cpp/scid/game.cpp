@@ -16,6 +16,7 @@
 #include "common.h"
 #include "error.h"
 #include "game.h"
+#include <vector>
 #include "gfile.h"
 #include "position.h"
 #include "pgnparse.h"
@@ -532,17 +533,23 @@ Game::AllocateMoreMoves ()
 inline moveT *
 Game::NewMove ()
 {
+    // scid-qt6: moveData leeren. Endmarker (END_MARKER) bekommen sonst den Inhalt eines früher freigegebenen bzw.
+    // nie initialisierten Zugs; sieht der wie ein Nullzug aus (from == to, König), schreibt WriteMoveList mit
+    // PGN_STYLE_NO_NULL_MOVES am Partieende "{Kommentar }1-0" bzw. "{}1-0" (784 von 33 367 Bundesliga-Partien, je nach
+    // Speicherbelegung; gefunden beim si5-Vergleich 27.11.2026).
+    moveT * tempMove;
     if (FreeList) {
-        moveT * tempMove = FreeList;
+        tempMove = FreeList;
         FreeList = FreeList->next;
-        return tempMove;
+    } else {
+        if (MoveChunk == NULL  ||  MoveChunk->numFree == 0) {
+            AllocateMoreMoves();
+        }
+        MoveChunk->numFree--;
+        tempMove = &(MoveChunk->moves[MoveChunk->numFree]);
     }
-
-    if (MoveChunk == NULL  ||  MoveChunk->numFree == 0) {
-        AllocateMoreMoves();
-    }
-    MoveChunk->numFree--;
-    return &(MoveChunk->moves[MoveChunk->numFree]);
+    memset (&(tempMove->moveData), 0, sizeof (tempMove->moveData));
+    return tempMove;
 }
 
 // Freeing a move: it is added to the free list so it can be reused.
@@ -759,18 +766,18 @@ Game::SetStartFen (const char * fenStr)
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Game::AddPgnTag(): Add a PGN Tag.
 //
-void
+bool
 Game::AddPgnTag (const char * tag, const char * value)
 {
-    ASSERT (NumTags < MAX_TAGS);
     // First, try to replace an existing tag:
     for (uint i=0; i < NumTags; i++) {
         if (strEqual (tag, TagList[i].tag)) {
             delete[] TagList[i].value;
             TagList[i].value = strDuplicate (value);
-            return;
+            return true;
         }
     }
+    if (NumTags >= MAX_TAGS) { return false; } // scid-qt6: Scid vs PC cannot read more, either
     // It does not already exist, so add a new tag:
     TagList[NumTags].tag = strDuplicate (tag);
     TagList[NumTags].value = strDuplicate (value);
@@ -778,6 +785,7 @@ Game::AddPgnTag (const char * tag, const char * value)
         TagList[NumTags].tag[MAX_TAG_LEN] = '\0';
     }
     NumTags++;
+    return true;
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1282,6 +1290,10 @@ Game::Truncate (void)
     CurrentMove->varChild = NULL;
     CurrentMove->next = NULL;
     CurrentMove->numVariations = 0;
+    // scid-qt6: length and material at the end
+    SaveState ();
+    MakeHomePawnList (NULL);
+    RestoreState ();
     return;
 }
 
@@ -1356,14 +1368,17 @@ Game::TruncateStart (void)
     // hmmm - why do we have to set these explicitly here S.A
     SetPgnStyle (PGN_STYLE_COMMENTS, true);
     SetPgnStyle (PGN_STYLE_TAGS, true);
+    // scid-qt6: a brace in a comment would end it, and nothing may be left out
+    SetPgnStyle (PGN_STYLE_STRIP_BRACES, true);
+    SetPgnStyle (PGN_STYLE_VARS, true);
+    SetPgnStyle (PGN_STYLE_STRIP_MARKS, false);
     WriteToPGN (&tb);
     Init();
     PgnParser parser (tb.GetBuffer());
     parser.ParseGame (this);
     SetPgnFormat (gfmt);
     MoveToPly(0);
-    if (old_style & PGN_STYLE_SHORT_HEADER)
-      SetPgnStyle (PGN_STYLE_SHORT_HEADER, true);
+    PgnStyle = old_style;
 }
 
 
@@ -1384,11 +1399,7 @@ Game::MakeHomePawnList (byte * pbPawnList)
         pbPawnList = tempPawnList;
     }
 
-    // If nonstandard start, we do not make the list:
-    if (NonStandardStart) {
-        pbPawnList[0] = 0; return 0;
-    }
-
+    // scid-qt6: with a nonstandard start the list stays empty, but the other information is brought up to date
     uint count = 0;
     uint hpOld, hpNew;
     uint halfByte = 0;
@@ -1410,7 +1421,7 @@ Game::MakeHomePawnList (byte * pbPawnList)
 
     while (err == OK) {
         hpNew = CurrentPos->GetHPSig();
-        if (hpNew != hpOld) {
+        if (hpNew != hpOld  &&  !NonStandardStart) {
             byte changeValue = (byte) (log2 (hpOld - hpNew));
             if (halfByte == 0) {
                 *pbList = (changeValue << 4);  halfByte = 1;
@@ -1612,12 +1623,13 @@ Game::MaterialMatch (ByteBuffer * buf, byte * min, byte * max,
                 ASSERT (blackBishCol != NOCOLOR  &&  whiteBishCol != NOCOLOR);
 
                 // If the square colors do not match the restriction,
-                // then this game cannot match:
+                // then this position cannot match:
+                // scid-qt6: a promotion can still bring the right bishops
                 if (oppBishops  &&  blackBishCol == whiteBishCol) {
-                    return false;
+                    goto Next_Move;
                 }
                 if (sameBishops  &&  blackBishCol != whiteBishCol) {
-                    return false;
+                    goto Next_Move;
                 }
             }
         }
@@ -2057,6 +2069,11 @@ Game::MoveMatch (int m_argc, char **m_argv, uint plyCount, bool wToMove, bool bT
               if (j == 1) SaveState();
               MoveForward();
               m = CurrentMove;
+              if (m->marker == END_MARKER) { // scid-qt6: the end of the game is no move
+                  j++;
+                  found = 0;
+                  break;
+              }
               if (m->san[0] == 0) {
                   CurrentPos->MakeSANString(&(m->moveData), m->san, checkTest);
               }
@@ -2302,17 +2319,27 @@ void Game::LaTexDrawMarkCodes(TextBuffer * tb, const char *originalStr)
             tabmark = strExplode(startLocation, ' ');
 
             drawMark = tabmark[0];
-            if (strEqual(drawMark, "draw"))
+            if (tabmark[1] == NULL)
+            {
+                // scid-qt6: incomplete mark
+            }
+            else if (strEqual(drawMark, "draw"))
             {
                 tabarg = strExplode(tabmark[1], ',');
+                // scid-qt6: arguments can be missing
+                int argc = 0;
+                while (tabarg[argc] != NULL) argc++;
                 numarg = 0;
                 drawCommand = tabarg[numarg++];
-                drawFrom = tabarg[numarg++];
+                drawFrom = argc > numarg ? tabarg[numarg++] : NULL;
                 drawTo = NULL;
                 if (strEqual(drawCommand, "arrow"))
-                    drawTo = tabarg[numarg++];
-                drawColor = tabarg[numarg++];
-                if (strcmp(drawCommand, "arrow") == 0)
+                    drawTo = argc > numarg ? tabarg[numarg++] : NULL;
+                drawColor = argc > numarg ? tabarg[numarg++] : (char *) "";
+                if (drawFrom == NULL || (drawTo == NULL && strEqual(drawCommand, "arrow")))
+                {
+                }
+                else if (strcmp(drawCommand, "arrow") == 0)
                 {
                     tb->PrintString(",pgfstyle=straightmove");
                     tb->PrintString(",color=");
@@ -2369,6 +2396,7 @@ void Game::LaTexDrawMarkCodes(TextBuffer * tb, const char *originalStr)
                 while (*arg != NULL)
                 {
                     parg = *arg;
+                    if (strLength(parg) < 5) { arg++; continue; } // scid-qt6
                     tmpColor[0] = parg[0];
                     tmpColor[1] = 0;
                     tmpCoord[0] = parg[1];
@@ -2395,6 +2423,7 @@ void Game::LaTexDrawMarkCodes(TextBuffer * tb, const char *originalStr)
                 while (*arg != NULL)
                 {
                     parg = *arg;
+                    if (strLength(parg) < 3) { arg++; continue; } // scid-qt6
                     tmpColor[0] = parg[0];
                     tmpColor[1] = 0;
                     tb->PrintString(",color=");
@@ -2470,43 +2499,36 @@ void Game::LaTexWriteChessboard(TextBuffer * tb, const char *san, const char *co
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// scid-qt6: names and comments; the other characters are translated in LaTexWritePGN
+static void printLatexText(TextBuffer * tb, const char * s)
+{
+    static const struct { char ch; const char * str; } special[] = {
+        {'$', "\\$"}, {'{', "\\{"}, {'}', "\\}"}, {'\\', "\\textbackslash{}"}, {'^', "\\^{}"}, {'~', "\\~{}"}};
+    for (const auto & t : special) tb->AddTranslation(t.ch, t.str);
+    tb->PrintString(s);
+    for (const auto & t : special) tb->ClearTranslation(t.ch);
+}
+
 // LaTexwriteComment:
 //    Called by LaTexWriteMoveList to write a single comment.
 void Game::LaTexWriteComment(TextBuffer * tb, const char *preStr, const char *comment, const char *postStr, bool needNewLine)
 {
 
-    char *s = NULL;
-
-    if (PgnStyle & PGN_STYLE_STRIP_MARKS)
-    {
-        s = strDuplicate(comment);
-        strTrimMarkCodes(s);
-    }
-    else
-    {
-        if (PgnStyle & PGN_STYLE_STRIP_BRACES)
-        {
-            s = strDuplicate(comment);
-            strConvertBraces(s);
-        }
-        else
-        {
-            s = (char *) comment;
-        }
-    }
+    char *s = strDuplicate(comment);
+    if (PgnStyle & PGN_STYLE_STRIP_MARKS) strTrimMarkCodes(s);
+    if (PgnStyle & PGN_STYLE_STRIP_BRACES) strConvertBraces(s);
 
     if (s[0] != '\0')
     {
         uint l= strlen(s);
 
         tb->PrintString(preStr);
-        tb->PrintString(s);
+        printLatexText(tb, s);
         tb->PrintString(postStr);
         if (needNewLine && l > 1 && (s[l-2]!='\n' ||  s[l-1]!='\n')) tb->PrintString("\\\\[1ex]\n");
     }
 
-    if (PgnStyle & PGN_STYLE_STRIP_MARKS)
-        delete[]s;
+    delete[] s;
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2868,7 +2890,7 @@ errorT Game::LaTexWritePGN(TextBuffer * tb, uint stopLocation)
     tb->PauseTranslations();
     tb->PrintString(" & ");
     tb->ResumeTranslations();
-    tb->PrintString(WhiteStr);
+    printLatexText(tb, WhiteStr);
     tb->PauseTranslations();
     tb->PrintString(" & ");
     tb->ResumeTranslations();
@@ -2880,11 +2902,11 @@ errorT Game::LaTexWritePGN(TextBuffer * tb, uint stopLocation)
     tb->PauseTranslations();
     tb->PrintString(" & & ");
     tb->ResumeTranslations();
-    tb->PrintString(EventStr);
+    printLatexText(tb, EventStr);
     if (!strEqual(RoundStr, "") && !strEqual(RoundStr, "?"))
     {
         tb->PrintString(" (");
-        tb->PrintString(RoundStr);
+        printLatexText(tb, RoundStr);
         tb->PrintString(")");
     }
     tb->PrintString("\\\\\n");
@@ -2892,7 +2914,7 @@ errorT Game::LaTexWritePGN(TextBuffer * tb, uint stopLocation)
     tb->PauseTranslations();
     tb->PrintString(" & ");
     tb->ResumeTranslations();
-    tb->PrintString(BlackStr);
+    printLatexText(tb, BlackStr);
     tb->PauseTranslations();
     tb->PrintString(" & ");
     tb->ResumeTranslations();
@@ -2906,7 +2928,7 @@ errorT Game::LaTexWritePGN(TextBuffer * tb, uint stopLocation)
     tb->ResumeTranslations();
     if (!strEqual(SiteStr, "") && !strEqual(SiteStr, "?"))
     {
-        tb->PrintString(SiteStr);
+        printLatexText(tb, SiteStr);
     }
     tb->PrintString("\\\\\n");
     if (EcoCode != 0)
@@ -2951,16 +2973,18 @@ errorT Game::LaTexWritePGN(TextBuffer * tb, uint stopLocation)
 
     tb->PrintString("\\hrulefill\n\\\\\n");
     tb->PrintString("\\end{@twocolumnfalse}\n]\n");
-    WritePGNGraphToLatex(tb);
-    tb->PrintLine("\n\\newchessgame");
-
-    // Now print the move list. First, we note the current position and
+    // First, we note the current position and
     // move, so we can reconstruct the game state afterwards:
+    // scid-qt6: before the graph, it goes to the end of the game
     moveT *oldCurrentMove = CurrentMove;
     if (stopLocation == 0)
     {
         SaveState();
     }
+    WritePGNGraphToLatex(tb);
+    tb->PrintLine("\n\\newchessgame");
+
+    // Now print the move list.
     MoveToPly(0);
     PgnLastMovePos = PgnNextMovePos = 1;
 
@@ -3030,19 +3054,10 @@ Game::WriteComment (TextBuffer * tb, const char * preStr,
               const char * comment, const char * postStr)
 {
 
-    char * s = NULL;
-
-    if (PgnStyle & PGN_STYLE_STRIP_MARKS) {
-      s = strDuplicate (comment);
-      strTrimMarkCodes (s);
-    } else {
-      if (PgnStyle & PGN_STYLE_STRIP_BRACES) {
-        s = strDuplicate (comment);
-        strConvertBraces (s);
-      } else {
-        s = (char *) comment;
-      }
-    }
+    // scid-qt6: a brace would end the comment, also with stripped marks
+    char * s = strDuplicate (comment);
+    if (PgnStyle & PGN_STYLE_STRIP_MARKS) { strTrimMarkCodes (s); }
+    if (PgnStyle & PGN_STYLE_STRIP_BRACES) { strConvertBraces (s); }
 
     if (s[0] != '\0') {
 
@@ -3069,8 +3084,7 @@ Game::WriteComment (TextBuffer * tb, const char * preStr,
       if (IsColorFormat()) { tb->PrintString ("</c>"); }
     }
 
-    if (PgnStyle & PGN_STYLE_STRIP_MARKS)
-        delete[] s;
+    delete[] s;
 }
 
 
@@ -3085,11 +3099,14 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
     char tempTrans[10];
     const char * preCommentStr = "{";
     const char * postCommentStr = "}";
-    const char * startTable = "\n";
+    // Only HTML needs startTable/endTable. In the other formats the line
+    // before already ends with a newline, so an extra one gives a blank
+    // line, and other PGN readers stop at blank lines (ticket #89).
+    const char * startTable = "";
     const char * startColumn = "\t";
     const char * nextColumn = "\t";
     const char * endColumn = "\n";
-    const char * endTable = "\n";
+    const char * endTable = "";
     const char * newline = "\n";
     bool printDiagrams = false;
 
@@ -3109,7 +3126,6 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
     }
 
     if (IsColorFormat()) {
-        startTable = "<br>";
         newline = "<br>";
         endColumn = "<br>";
     }
@@ -3152,6 +3168,7 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
         }
     }
 
+    bool lineEnded = true;
     while (CurrentMove->marker != END_MARKER) {
         moveT *m = CurrentMove;
         bool commentLine = false;
@@ -3399,6 +3416,7 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
                         commentLine = true;
                     } else {
                         tb->SetIndent (tb->GetIndent() - 4); tb->Indent();
+                        if (IsPlainFormat()) { commentLine = true; }
                     }
                 } else {
                     tb->PrintSpace();
@@ -3434,7 +3452,7 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
         if ((PgnStyle & PGN_STYLE_VARS)  &&  (m->numVariations > 0)) {
             if ((PgnStyle & PGN_STYLE_COLUMN)  &&  VarDepth == 0) {
                 if (! endedColumn) {
-                    if (CurrentPos->GetToMove() == WHITE) {
+                    if (CurrentPos->GetToMove() == WHITE  &&  !commentLine) {
                         tb->PauseTranslations ();
                         tb->PrintString (nextColumn);
                         tb->ResumeTranslations ();
@@ -3515,10 +3533,11 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
 
         if ((PgnStyle & PGN_STYLE_COLUMN)  &&  VarDepth == 0) {
             if (endedColumn) { tb->PrintString(startTable); }
-            if (!endedColumn  &&  CurrentPos->GetToMove() == BLACK) {
+            if (!endedColumn  &&  !commentLine  &&  CurrentPos->GetToMove() == BLACK) {
                 tb->PrintString (endColumn);
                 endedColumn = true;
             }
+            lineEnded = endedColumn || commentLine;
         }
 
 
@@ -3540,6 +3559,8 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
     if (IsHtmlFormat()  &&  VarDepth == 0) { tb->PrintString ("</b>"); }
     if ((PgnStyle & PGN_STYLE_COLUMN)  &&  VarDepth == 0) {
         tb->PrintString(endTable);
+        // Result on its own line, but no blank line
+        if (!lineEnded  &&  !IsHtmlFormat()) { tb->PrintString (endColumn); }
     }
     return OK;
 }
@@ -3550,14 +3571,23 @@ Game::WriteMoveList (TextBuffer *tb, uint plyCount,
 //      tag values as \" and \\.
 //
 static void
-printTag (TextBuffer * tb, const char * tag, const char * value, const char * newline)
+printTag (TextBuffer * tb, const char * tag, const char * value, const char * newline, uint format)
 {
+    // scid-qt6: < and > are marks in the colour and HTML formats
+    auto add = [format] (std::string & s, char c) {
+        if (format == PGN_FORMAT_Color  &&  c == '<') { s += "<lt>"; }
+        else if (format == PGN_FORMAT_Color  &&  c == '>') { s += "<gt>"; }
+        else if (format == PGN_FORMAT_HTML  &&  c == '<') { s += "&lt;"; }
+        else if (format == PGN_FORMAT_HTML  &&  c == '>') { s += "&gt;"; }
+        else if (format == PGN_FORMAT_HTML  &&  c == '&') { s += "&amp;"; }
+        else { s += c; }
+    };
     std::string s = "[";
-    s += tag;
+    for (; *tag != 0; tag++) { add (s, *tag); }
     s += " \"";
     for (; *value != 0; value++) {
         if (*value == '"' || *value == '\\') { s += '\\'; }
-        s += *value;
+        add (s, *value);
     }
     s += "\"]";
     s += newline;
@@ -3629,11 +3659,23 @@ Game::WritePGN (TextBuffer * tb, uint stopLocation)
 
     if (PgnStyle & PGN_STYLE_SHORT_HEADER) {
         // Print tags in short, 3-line format:
+        auto maskNames = [&] { // scid-qt6: < and > are marks in the colour and HTML formats
+            if (IsHtmlFormat()) {
+                tb->AddTranslation ('<', "&lt;");
+                tb->AddTranslation ('>', "&gt;");
+                tb->AddTranslation ('&', "&amp;");
+            } else if (IsColorFormat()) {
+                tb->AddTranslation ('<', "<lt>");
+                tb->AddTranslation ('>', "<gt>");
+            }
+        };
 
         if (IsHtmlFormat())
            tb->PrintString ("<center>");
         if (PgnFormat==PGN_FORMAT_Color) {tb->PrintString ("<tag>"); }
+        maskNames();
         tb->PrintString (WhiteStr);
+        if (!IsPlainFormat()) { tb->ClearTranslations(); }
         if (WhiteElo > 0) {
             sprintf (temp, "  (%u)", WhiteElo);
             tb->PrintString (temp);
@@ -3646,7 +3688,9 @@ Game::WritePGN (TextBuffer * tb, uint stopLocation)
             tb->PrintString ("   --   ");
             break;
         }
+        maskNames();
         tb->PrintString (BlackStr);
+        if (!IsPlainFormat()) { tb->ClearTranslations(); }
         if (BlackElo > 0) {
             sprintf (temp, "  (%u)", BlackElo);
             tb->PrintString (temp);
@@ -3655,15 +3699,21 @@ Game::WritePGN (TextBuffer * tb, uint stopLocation)
            tb->PrintString ("<br>");
         tb->PrintString (newline);
 
+        maskNames();
         tb->PrintString (EventStr);
+        if (!IsPlainFormat()) { tb->ClearTranslations(); }
         if (!strEqual (RoundStr, "")  &&  !strEqual (RoundStr, "?")) {
             tb->PrintString (IsHtmlFormat() ? "&nbsp;&nbsp;(Round&nbsp;" : "  (Round ");
+            maskNames();
             tb->PrintString (RoundStr);
+            if (!IsPlainFormat()) { tb->ClearTranslations(); }
             tb->PrintString (")");
         }
         tb->PrintString (IsHtmlFormat() ? "&nbsp;&nbsp; " : "  ");
         if (!strEqual (SiteStr, "")  &&  !strEqual (SiteStr, "?")) {
+            maskNames();
             tb->PrintString (SiteStr);
+            if (!IsPlainFormat()) { tb->ClearTranslations(); }
             tb->PrintString (IsHtmlFormat() ? " &nbsp; &nbsp; " : "  ");
         }
 
@@ -3710,13 +3760,13 @@ Game::WritePGN (TextBuffer * tb, uint stopLocation)
         uint wrapColumn = tb->GetWrapColumn();
         tb->SetWrapColumn (99999);
         if (IsColorFormat()) { tb->PrintString ("<tag>"); }
-        printTag (tb, "Event", EventStr, newline);
-        printTag (tb, "Site", SiteStr, newline);
+        printTag (tb, "Event", EventStr, newline, PgnFormat);
+        printTag (tb, "Site", SiteStr, newline, PgnFormat);
         sprintf (temp, "[Date \"%s\"]%s", dateStr, newline);
         tb->PrintString (temp);
-        printTag (tb, "Round", RoundStr, newline);
-        printTag (tb, "White", WhiteStr, newline);
-        printTag (tb, "Black", BlackStr, newline);
+        printTag (tb, "Round", RoundStr, newline, PgnFormat);
+        printTag (tb, "White", WhiteStr, newline, PgnFormat);
+        printTag (tb, "Black", BlackStr, newline, PgnFormat);
         sprintf (temp, "[Result \"%s\"]%s", RESULT_LONGSTR[Result], newline);
         tb->PrintString (temp);
 
@@ -3752,7 +3802,7 @@ Game::WritePGN (TextBuffer * tb, uint stopLocation)
 
             // Now print other tags
             for (uint i=0; i < NumTags; i++) {
-                printTag (tb, TagList[i].tag, TagList[i].value, newline);
+                printTag (tb, TagList[i].tag, TagList[i].value, newline, PgnFormat);
             }
         }
         // Finally, write the FEN tag if necessary:
@@ -3809,15 +3859,10 @@ Game::WritePGNGraphToLatex(TextBuffer * tb)
         PgnLastMovePos = PgnNextMovePos = 1;
         moveT * m = CurrentMove;
 
-        const uint arrcnt = (!NumHalfMoves)? 1 : NumHalfMoves;
-#ifdef _MSC_VER /* no support for C99 VLAs */
-        double * scores = (double *) _alloca(arrcnt * sizeof(double));
-#else
-        double scores[arrcnt];
-#endif
-        for (uint i = 0; i < arrcnt; i++) {
-                scores[i] = 0;
-        }
+        // scid-qt6: counted here (+ 1 for the value added below with an odd count)
+        uint arrcnt = 1;
+        for (moveT * c = CurrentMove; c->marker != END_MARKER; c = c->next) { arrcnt++; }
+        std::vector<double> scores (arrcnt, 0.0);
 
         double maxScore = 0;
         double minScore = 0;
@@ -4520,7 +4565,25 @@ decodeMove (ByteBuffer * buf, simpleMoveT * sm, byte val, Position * pos)
     default:
         err = ERROR_Decode;
     }
-    return err;
+    if (err != OK) { return err; }
+    // scid-qt6: in a damaged file the move may be anything. Moves that would destroy the piece lists end the game here.
+    const colorT toMove = pos->GetToMove();
+    if (sm->to > H8  ||  piece_Color (sm->movingPiece) != toMove) { return ERROR_Decode; }
+    if (sm->to == sm->from) { return pt == KING ? OK : ERROR_Decode; } // null move
+    const pieceT target = board[sm->to];
+    if (target != EMPTY) {
+        if (piece_Color (target) == toMove  ||  piece_Type (target) == KING) { return ERROR_Decode; }
+        if (pt == KING  &&  (sm->to == sm->from + 2  ||  sm->to + 2 == sm->from)) { return ERROR_Decode; }
+    } else if (pt == PAWN  &&  square_Fyle (sm->from) != square_Fyle (sm->to)) {
+        const int pawnSq = (toMove == WHITE ? (int) sm->to - 8 : (int) sm->to + 8);
+        if (pawnSq < 0  ||  pawnSq > H8  ||  board[pawnSq] != piece_Make (color_Flip (toMove), PAWN)) { return ERROR_Decode; }
+    } else if (pt == KING  &&  square_Fyle (sm->from) == E_FYLE
+               &&  (square_Fyle (sm->to) == C_FYLE  ||  square_Fyle (sm->to) == G_FYLE)) {
+        const int rookSq = (square_Fyle (sm->to) == C_FYLE ? (int) sm->to - 2 : (int) sm->to + 1);
+        const int rookTo = (square_Fyle (sm->to) == C_FYLE ? (int) sm->to + 1 : (int) sm->to - 1);
+        if (board[rookSq] != piece_Make (toMove, ROOK)  ||  board[rookTo] != EMPTY) { return ERROR_Decode; }
+    }
+    return OK;
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -4705,6 +4768,7 @@ encodeTags (ByteBuffer * buf, tagT * tagList, uint numTags)
         }
 
         length = strLength (tagList[i].value);
+        if (length > 255) { length = 255; } // scid-qt6: stored in one byte
         buf->PutByte ((byte) length);
         buf->PutFixedString (tagList[i].value, length);
     }
@@ -4720,8 +4784,8 @@ errorT
 Game::DecodeTags (ByteBuffer * buf, bool storeTags)
 {
     byte b;
-    char tag [255];
-    char value [255];
+    char tag [256];
+    char value [256]; // scid-qt6: 255 characters and the end
 
     b = buf->GetByte ();
     while (b != 0  &&  buf->Status() == OK) {
@@ -4741,7 +4805,7 @@ Game::DecodeTags (ByteBuffer * buf, bool storeTags)
             b = buf->GetByte ();
             buf->GetFixedString (value, b);
             value[b] = '\0';
-            if (storeTags) { AddPgnTag (ctag, value); }
+            if (storeTags && ctag != NULL) { AddPgnTag (ctag, value); } // scid-qt6: NULL: spare number in a damaged file
         } else {
             buf->GetFixedString (tag, b);
             tag[b] = '\0';
@@ -4949,7 +5013,7 @@ Game::Encode (ByteBuffer * buf, IndexEntry * ie)
 
     // as each game entry length is coded on 17 bits, and game must fit in a block
     // return an error if there is an overflow
-    if (buf->GetByteCount() > MAX_GAME_LENGTH || buf->GetByteCount() > GF_BLOCKSIZE) {
+    if (buf->GetByteCount() >= MAX_GAME_LENGTH || buf->GetByteCount() > GF_BLOCKSIZE) {
       err = ERROR_GameFull;
     }
 

@@ -46,6 +46,7 @@ class MFile
     byte *      GzBuffer;
     int         GzBuffer_Avail;
     byte *      GzBuffer_Current;
+    bool        GzFailed; // scid-qt6: the compressed data are damaged
 
     // The next few fields are used for in-memory files.
     uint        Capacity;
@@ -122,6 +123,7 @@ MFile::EndOfFile ()
         return feof(Handle);
     case MFILE_GZIP:
         if (GzBuffer_Avail > 0) { return 0; }
+        if (GzFailed) { return true; } // scid-qt6: otherwise the import never ends
         return gzeof(GzHandle);
     default:
         return false;

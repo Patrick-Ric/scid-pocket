@@ -226,7 +226,7 @@ namespace {
       if ((c & 0xf0) == 0xe0) return 3;
       if ((c & 0xf8) == 0xf0) return 4;
 
-      char const* t = str + 5;
+      char const* t = str + 1; // scid-qt6: was 5, behind the end of the text
       while (isTail(t))
         ++t;
       return t - str;
@@ -895,6 +895,8 @@ CharsetConverter::fixLatin1(std::string const& in, std::string& out)
       }
 
       unsigned len = ::utf8CharLength(str);
+      const size_t rest = in.size() - (str - in.c_str()); // scid-qt6: a sequence cut off at the end
+      if (len > rest) len = unsigned(rest);
       out.append(str, len);
       str += len;
     }
@@ -1014,7 +1016,7 @@ CharsetConverter::removeInvalidSequences(std::string& str, unsigned len, char co
 
       default:
         // this should not happen
-        s += 5;
+        s += 1; // scid-qt6: was 5
         while (s < e && ::isTail(s))
           ++s;
         result.append(replacement);

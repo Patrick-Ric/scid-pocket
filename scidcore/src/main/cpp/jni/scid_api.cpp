@@ -225,46 +225,57 @@ uint32_t Db::storeGame(int64_t index, bool finish) {
     } else {
         check(idx.AddGame(&gNumber, &iE, false), "database is full (maximum number of games)");
     }
+    // AddGame has counted the new game in memory. If anything below fails, take it back: otherwise the
+    // next index header (written by the import at its end, or by the next save) promises a game whose entry
+    // was never written (review 25.12.2026, F5).
+    auto writeAll = [&]() {
+        d_->bbuf.BackToStart();
+        uint offset = 0;
+        check(d_->gf.AddGame(&d_->bbuf, &offset), "cannot write game file (.sg4)");
+        iE.SetOffset(offset);
+        iE.SetLength(d_->bbuf.GetByteCount());
 
-    d_->bbuf.BackToStart();
-    uint offset = 0;
-    check(d_->gf.AddGame(&d_->bbuf, &offset), "cannot write game file (.sg4)");
-    iE.SetOffset(offset);
-    iE.SetLength(d_->bbuf.GetByteCount());
+        struct NameSpec { nameT type; const char* str; const char* what; };
+        const NameSpec names[5] = {
+            {NAME_PLAYER, game->GetWhiteStr(), "too many player names"},
+            {NAME_PLAYER, game->GetBlackStr(), "too many player names"},
+            {NAME_EVENT, game->GetEventStr(), "too many event names"},
+            {NAME_SITE, game->GetSiteStr(), "too many site names"},
+            {NAME_ROUND, game->GetRoundStr(), "too many round names"},
+        };
+        idNumberT ids[5];
+        for (int i = 0; i < 5; i++) {
+            const char* str = names[i].str ? names[i].str : "?";
+            if (nb.AddName(names[i].type, str, &ids[i]) == ERROR_NameBaseFull) throw Error{ERROR_NameBaseFull, names[i].what};
+            nb.IncFrequency(names[i].type, ids[i], 1);
+        }
+        iE.SetWhite(ids[0]);
+        iE.SetBlack(ids[1]);
+        iE.SetEvent(ids[2]);
+        iE.SetSite(ids[3]);
+        iE.SetRound(ids[4]);
+        if (replaceMode) {
+            nb.IncFrequency(NAME_PLAYER, oldCopy.GetWhite(), -1);
+            nb.IncFrequency(NAME_PLAYER, oldCopy.GetBlack(), -1);
+            nb.IncFrequency(NAME_EVENT, oldCopy.GetEvent(), -1);
+            nb.IncFrequency(NAME_SITE, oldCopy.GetSite(), -1);
+            nb.IncFrequency(NAME_ROUND, oldCopy.GetRound(), -1);
+        }
 
-    struct NameSpec { nameT type; const char* str; const char* what; };
-    const NameSpec names[5] = {
-        {NAME_PLAYER, game->GetWhiteStr(), "too many player names"},
-        {NAME_PLAYER, game->GetBlackStr(), "too many player names"},
-        {NAME_EVENT, game->GetEventStr(), "too many event names"},
-        {NAME_SITE, game->GetSiteStr(), "too many site names"},
-        {NAME_ROUND, game->GetRoundStr(), "too many round names"},
+        if (finish) {
+            // the game data must be on disk before the index points to it (F4: the error was not reported)
+            check(d_->gf.FlushAll(), "cannot write game file (.sg4)");
+            writeNameFileAtomic();
+        }
+        check(idx.WriteEntries(&iE, gNumber, 1), "cannot write index file (.si4)");
+        if (finish) check(idx.WriteHeader(), "cannot write index header (.si4)");
     };
-    idNumberT ids[5];
-    for (int i = 0; i < 5; i++) {
-        const char* str = names[i].str ? names[i].str : "?";
-        if (nb.AddName(names[i].type, str, &ids[i]) == ERROR_NameBaseFull) throw Error{ERROR_NameBaseFull, names[i].what};
-        nb.IncFrequency(names[i].type, ids[i], 1);
+    try {
+        writeAll();
+    } catch (...) {
+        if (!replaceMode) idx.DropLastGame();
+        throw;
     }
-    iE.SetWhite(ids[0]);
-    iE.SetBlack(ids[1]);
-    iE.SetEvent(ids[2]);
-    iE.SetSite(ids[3]);
-    iE.SetRound(ids[4]);
-    if (replaceMode) {
-        nb.IncFrequency(NAME_PLAYER, oldCopy.GetWhite(), -1);
-        nb.IncFrequency(NAME_PLAYER, oldCopy.GetBlack(), -1);
-        nb.IncFrequency(NAME_EVENT, oldCopy.GetEvent(), -1);
-        nb.IncFrequency(NAME_SITE, oldCopy.GetSite(), -1);
-        nb.IncFrequency(NAME_ROUND, oldCopy.GetRound(), -1);
-    }
-
-    if (finish) {
-        d_->gf.FlushAll();
-        writeNameFileAtomic();
-    }
-    check(idx.WriteEntries(&iE, gNumber, 1), "cannot write index file (.si4)");
-    if (finish) check(idx.WriteHeader(), "cannot write index header (.si4)");
     treeCache_.clear();
     treeCacheOrder_.clear();
     return gNumber;
@@ -334,7 +345,8 @@ uint32_t Db::importPgn(const std::string& pgnPath, std::string* warnings) {
         }
     }
     pgnFile.Close();
-    d_->gf.FlushAll();
+    // F4: a game file that cannot be written must not get an index that points into it
+    check(d_->gf.FlushAll(), "cannot write game file (.sg4)");
     writeNameFileAtomic();
     check(d_->idx.WriteHeader(), "cannot write index header (.si4)");
     importDone_ = importTotal_.load();
@@ -719,12 +731,15 @@ struct HeaderSearch {
         int w1 = swapped ? bMin : wMin, w2 = swapped ? bMax : wMax;
         int b1 = swapped ? wMin : bMin, b2 = swapped ? wMax : bMax;
         if (we < w1 || we > w2 || be < b1 || be > b2) return false;
-        if (hasEvent && !event[ie->GetEvent()]) return false;
+        // A damaged .si4 may hold name IDs beyond the name file: such a name matches nothing
+        // (review 25.12.2026, F2: the vectors were indexed without a check).
+        auto has = [](const std::vector<bool>& v, idNumberT id) { return id < v.size() && v[id]; };
+        if (hasEvent && !has(event, ie->GetEvent())) return false;
         const std::vector<bool>& mw = swapped ? black : white;
         const std::vector<bool>& mb = swapped ? white : black;
         bool hw = swapped ? hasBlack : hasWhite, hb = swapped ? hasWhite : hasBlack;
-        if (hw && !mw[ie->GetWhite()]) return false;
-        if (hb && !mb[ie->GetBlack()]) return false;
+        if (hw && !has(mw, ie->GetWhite())) return false;
+        if (hb && !has(mb, ie->GetBlack())) return false;
         return true;
     }
 };

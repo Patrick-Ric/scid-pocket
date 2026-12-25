@@ -144,9 +144,9 @@ struct moveT
     moveT      * varChild;
     moveT      * varParent;
     markerT      marker;  // can be NO_MARKER, START_MARKER or END_MARKER
-    byte         numVariations;
+    ushort       numVariations;  // scid-qt6: was byte, the 256th variation made all of them disappear
     byte         nagCount;
-    byte         nags[MAX_NAGS];
+    byte         nags[MAX_NAGS + 1]; // scid-qt6: + 1 for the zero at the end
 };
 
 inline bool
@@ -235,7 +235,7 @@ private:
 
     bool        PromotionsFlag;   // True if game has a promotion.
     bool        UnderPromosFlag;  // True if game has a promotion to R/B/N.
-    char        ScidFlags [16];
+    char        ScidFlags [20]; // scid-qt6: was 16, there are 19 flags
 
     moveChunkT * MoveChunk;
     moveT *     FreeList;
@@ -335,7 +335,16 @@ public:
     void        SetStartPos (Position * pos);
     errorT      SetStartFen (const char * fenStr);
 
-    void        SetScidFlags (const char * s) { strCopy (ScidFlags, s); }
+    void        SetScidFlags (const char * s) // scid-qt6: each known flag once
+    {
+        uint n = 0;
+        for (const char * f = "DWBMENPTKQ!?U123456"; *f; f++) {
+            for (const char * p = s; *p; p++) {
+                if (toupper ((byte) *p) == *f) { ScidFlags[n++] = *f; break; }
+            }
+        }
+        ScidFlags[n] = 0;
+    }
     const char * GetScidFlags ()              { return ScidFlags; }
 
     Position *  GetStartPos ()              { return StartPos; }
@@ -439,7 +448,7 @@ public:
     eloT     GetAverageElo ();
 
     // Adding/Removing Extra  tags:
-    void     AddPgnTag (const char * tag, const char * value);
+    bool     AddPgnTag (const char * tag, const char * value); // false = no room (MAX_TAGS)
     bool     RemoveExtraTag (const char * tag);
     const char * FindExtraTag (const char * tag);
     uint     GetNumExtraTags ()      { return NumTags; }
@@ -560,7 +569,7 @@ inline errorT
 Game::AddNag (byte nag)
 {
     moveT * m = CurrentMove->prev;
-    if (m->nagCount + 1 >= MAX_NAGS) { return ERROR_GameFull; }
+    if (m->nagCount >= MAX_NAGS) { return ERROR_GameFull; }
     if (nag == 0) { /* Nags cannot be zero! */ return OK; }
     m->nags[m->nagCount] = nag;
     m->nagCount += 1;

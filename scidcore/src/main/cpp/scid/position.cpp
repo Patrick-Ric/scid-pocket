@@ -1203,8 +1203,7 @@ Position::MatchPawnMove (MoveList * mlist, fyleT fromFyle, squareT to, pieceT pr
             squareT epSquare = square_Make(toFyle, square_Rank(from));
 
             pieceT enemyPawn = piece_Make (color_Flip(ToMove), PAWN);
-            // If following assert fails, eptarget was corrupt
-            ASSERT (Board[epSquare] == enemyPawn);
+            if (Board[epSquare] != enemyPawn) { return ERROR_InvalidMove; } // scid-qt6: wrong FEN
 
             Board[to] = pawn; Board[from] = EMPTY;
             Board[epSquare] = EMPTY;
@@ -1259,8 +1258,14 @@ Position::MatchKingMove (MoveList * mlist, squareT target)
     if (diff > 2  &&  diff < 7) { return ERROR_InvalidMove; }
     if (diff == 0) { return ERROR_InvalidMove; }
 
+    // scid-qt6: h1 and a2 have neighbouring numbers, too; castling needs the rook
+    const pieceT rook = piece_Make (ToMove, ROOK);
+    if (diff != 2  &&  diff != -2  &&  ! square_Adjacent (kingSq, target)) { return ERROR_InvalidMove; }
+
+    if (square_Adjacent (target, GetKingSquare (color_Flip (ToMove)))) { return ERROR_InvalidMove; } // scid-qt6
+
     if (diff == 2) { // KingSide Castling
-        if (kingSq != (ToMove == WHITE ? E1 : E8)) {
+        if (kingSq != (ToMove == WHITE ? E1 : E8)  ||  Board[kingSq + 3] != rook) {
             return ERROR_InvalidMove;
         }
         if (StrictCastling  &&  ! GetCastling (ToMove, KSIDE)) {
@@ -1281,7 +1286,7 @@ Position::MatchKingMove (MoveList * mlist, squareT target)
     }
 
     if (diff == -2) { // Queenside Castling
-        if (kingSq != (ToMove == WHITE ? E1 : E8)) {
+        if (kingSq != (ToMove == WHITE ? E1 : E8)  ||  Board[kingSq - 4] != rook) {
             return ERROR_InvalidMove;
         }
         if (StrictCastling  &&  ! GetCastling (ToMove, QSIDE)) {
@@ -2360,6 +2365,7 @@ Position::ReadMove (simpleMoveT * m, const char * str, tokenT token)
     char * s2 = mStr;
     uint slen = 0;
     while (!isspace(*s)  &&  *s != '\0') {
+        if (slen >= 250) { return ERROR_InvalidMove; } // scid-qt6: mStr is full
         if ((isalpha(*s)  && (*s != 'x'))  ||  isdigit(*s)  ||  *s == '=') {
             *s2 = *s;  s2++;  slen++;
         }
@@ -2592,6 +2598,7 @@ Position::ReadLine (const char * line)
         if (*s == '\0') { return OK; }
         s2 = mStr; length = 0;
         while (!isspace(*s)  &&  *s != '\0') {
+            if (length >= 250) { return ERROR_InvalidMove; } // scid-qt6: mStr is full
             if (isalpha(*s)  ||  isdigit(*s)  ||  *s == '=') {
                 *s2 = *s;  s2++;  length++;
             }
@@ -2975,6 +2982,12 @@ Position::ReadFromFEN (const char * str)
             return ERROR_InvalidFEN;
         }
         EPTarget = square_Make(fyle_FromChar(fylec), rank_FromChar(rankc));
+        // scid-qt6: only behind a pawn of the opponent, otherwise capturing would take a piece that is not there
+        squareT pawnSq = square_Make(fyle_FromChar(fylec), rankc == '6' ? RANK_5 : RANK_4);
+        if (rankc != (ToMove == WHITE ? '6' : '3')  ||  Board[EPTarget] != EMPTY
+              ||  Board[pawnSq] != piece_Make (color_Flip(ToMove), PAWN)) {
+            EPTarget = NULL_SQUARE;
+        }
     }
 
     // Now the capture/pawn halfmove clock:

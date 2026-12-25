@@ -66,8 +66,8 @@ IndexEntry::Init ()
     SetEvent (0);
     SetSite (0);
     SetRound (0);
-    SetDate (ZERO_DATE);
-    SetEventDate (ZERO_DATE);
+    Dates = 0;
+    FullEventDate = ZERO_DATE;
     SetResult (RESULT_None);
     SetEcoCode (ECO_None);
     SetNumHalfMoves (0);
@@ -119,6 +119,7 @@ IndexEntry::Verify (NameBase * nb)
 dateT
 IndexEntry::GetEventDate (void)
 {
+    if (FullEventDate != ZERO_DATE) { return FullEventDate; }
     uint dyear = date_GetYear (GetDate());
     dateT edate = u32_high_12 (Dates);
     uint month = date_GetMonth (edate);
@@ -140,7 +141,11 @@ IndexEntry::SetEventDate (dateT edate)
     codedDate |= date_GetDay (edate);
     uint eyear = date_GetYear (edate);
     uint dyear = date_GetYear (GetDate());
-    if (eyear < (dyear - 3)  ||  eyear > (dyear + 3)) { eyear = 0; }
+    FullEventDate = ZERO_DATE;
+    if (eyear + 3 < dyear  ||  eyear > (dyear + 3)) {
+        if (eyear != 0) { FullEventDate = edate; }
+        eyear = 0;
+    }
 
     if (eyear == 0) {
         codedDate = 0; 
@@ -208,9 +213,11 @@ IndexEntry::Unpack (const byte * p)
 
     VarCounts = GET2(p);            p += 2;
     EcoCode = GET2(p);              p += 2;
+    if (EcoCode > 500 * 131) { EcoCode = ECO_None; } // scid-qt6: damaged file
 
     // Date and EventDate are stored in four bytes.
     Dates = GET4(p);                p += 4;
+    FullEventDate = ZERO_DATE;
 
     // The two ELO ratings and rating types take 2 bytes each.
     WhiteElo = GET2(p);             p += 2;
@@ -226,6 +233,7 @@ IndexEntry::Unpack (const byte * p)
     for (uint i = 0; i < HPSIG_SIZE; i++) { HomePawnData[i] = p[i]; }
     NumHalfMoves = NumHalfMoves | ((HomePawnData[0] >> 6) << 8);
     HomePawnData[0] = HomePawnData[0] & 63;
+    if (HomePawnData[0] > 16) { HomePawnData[0] = 16; } // scid-qt6: damaged file
 
     #undef GET2
     #undef GET4
@@ -926,6 +934,10 @@ Index::SetReadOnly ()
 errorT
 Index::WriteHeader ()
 {
+    if (si5WriteHeader) { // scid-qt6: si5
+        Dirty = 0;
+        return si5WriteHeader();
+    }
     ASSERT (FilePtr != NULL);
     if (FilePos != 0  ||  FileMode == FMODE_Both) {
         FilePos = 0;
@@ -941,7 +953,7 @@ Index::WriteHeader ()
       FilePtr->WriteNBytes (Header.customFlagDesc[i], CUSTOM_FLAG_DESC_LENGTH + 1);
     }
     FilePos = INDEX_HEADER_SIZE;
-    if (FileMode == FMODE_Both) { FilePtr->Flush(); }
+    if (FileMode == FMODE_Both) { return FilePtr->Flush(); } // scid-qt6: report write errors
     return OK;
 }
 
@@ -980,8 +992,10 @@ Index::Open (fileModeT fmode, bool old)
     Header.numGames = FilePtr->ReadThreeBytes ();
     Header.autoLoad = FilePtr->ReadThreeBytes ();
     FilePtr->ReadNBytes (Header.description, SCID_DESC_LENGTH + 1);
+    if (memchr (Header.description, 0, SCID_DESC_LENGTH + 1) == NULL) { Header.description[SCID_DESC_LENGTH] = 0; } // scid-qt6: damaged file
     for (uint i = 0 ; i < CUSTOM_FLAG_MAX ; i++ ) {
       FilePtr->ReadNBytes (Header.customFlagDesc[i], CUSTOM_FLAG_DESC_LENGTH + 1);
+      if (memchr (Header.customFlagDesc[i], 0, CUSTOM_FLAG_DESC_LENGTH + 1) == NULL) { Header.customFlagDesc[i][CUSTOM_FLAG_DESC_LENGTH] = 0; }
     }
     FilePos = INDEX_HEADER_SIZE;
     Dirty = 0;
@@ -1003,6 +1017,20 @@ Index::Open (fileModeT fmode, bool old)
     }
 
     CalcIndexEntrySize();
+
+    // scid-qt6: a damaged or cut file must not promise more games than it holds
+    if (result == OK && !old) {
+        if (FILE * f = fopen (fname, "rb")) {
+            fseek (f, 0, SEEK_END);
+            const long bytes = ftell (f) - (long) INDEX_HEADER_SIZE;
+            fclose (f);
+            const uint inFile = (bytes > 0 ? (uint) (bytes / IndexEntrySize) : 0);
+            if (Header.numGames > inFile) {
+                fprintf (stderr, "%s: %u games expected, only %u found.\n", fname, Header.numGames, inFile);
+                Header.numGames = inFile;
+            }
+        }
+    }
 
     return result;
 }
@@ -1210,38 +1238,55 @@ Index::ReadEntries (IndexEntry * ie, gameNumberT start, uint count)
 errorT
 Index::WriteEntries (IndexEntry * ie, uint start, uint count)
 {
+    // scid-qt6: the entries in memory only change after they have been written
+    if (si5WriteEntries) { // scid-qt6: si5
+        ASSERT (start <= Header.numGames);
+        errorT err = si5WriteEntries (ie, start, count);
+        if (err != OK) { return err; }
+        if (start + count > Header.numGames) {
+            Header.numGames = start + count;
+        }
+        if (InMemory) {
+            ASSERT (Entries != NULL);
+            for (uint i = start; i < start + count; i++) {
+                *FetchEntry (i) = ie[i - start];
+            }
+        }
+        Dirty = 1;
+        return OK;
+    }
     // Must have an open file;
     // start must be at most one more than current # games.
     ASSERT (FilePtr != NULL  &&  start <= Header.numGames);
 
     if (FileMode == FMODE_ReadOnly) { return ERROR_FileMode; }
 
-    // Is the number of games increasing? If so, update the Header.
-    if (start + count > Header.numGames) {
-        Header.numGames = start + count;
-    }
-
     uint fpos = IndexEntrySize * start + INDEX_HEADER_SIZE;
     if (FileMode == FMODE_Both  ||  FilePos != fpos) {
        FilePos = fpos;
        FilePtr->Seek (fpos);
     }
-    for (uint i=start; i < start + count; i++) {
-        // Is File in memory? If so, update the Cached entry as well!
-
-        if (InMemory) {
-            // Copy to the cached entry array:
-            ASSERT (Entries != NULL);
-            IndexEntry * ieTemp = FetchEntry (i);
-            *ieTemp = *ie;
-        }
-
-        ie->Write (FilePtr, Header.version);
-        ie++;
+    for (uint i=0; i < count; i++) {
+        ie[i].Write (FilePtr, Header.version);
         FilePos += IndexEntrySize;
     }
-    if (FileMode == FMODE_Both) { FilePtr->Flush(); }
     Dirty = 1;
+    if (FileMode == FMODE_Both) { // scid-qt6: report write errors
+        errorT err = FilePtr->Flush();
+        if (err != OK) { return err; }
+    }
+    // Is the number of games increasing? If so, update the Header.
+    if (start + count > Header.numGames) {
+        Header.numGames = start + count;
+    }
+    // Is File in memory? If so, update the Cached entry as well!
+    if (InMemory) {
+        ASSERT (Entries != NULL);
+        for (uint i=0; i < count; i++) {
+            *FetchEntry (start + i) = ie[i];
+            if (! KeepFullEventDates) { FetchEntry (start + i)->ForgetFullEventDate(); } // scid-qt6: not in the file
+        }
+    }
     return OK;
 }
 
@@ -1445,6 +1490,7 @@ Index::Sort (NameBase * nb, int reportFrequency,
     // Construct the initial Heap:
 
     for (count = heapSize / 2; count >= 1; count--) {
+        if (SortStop != NULL  &&  *SortStop) { return ERROR; } // scid-qt6
         Sort_AdjustHeap (heapSize, count, nb);
     }
 
@@ -1456,6 +1502,7 @@ Index::Sort (NameBase * nb, int reportFrequency,
     uint progressCounter = 0;
 
     for (count = heapSize; count > 1; count--) {
+        if (SortStop != NULL  &&  *SortStop) { return ERROR; } // scid-qt6
         uint temp = EntriesHeap [1];
         EntriesHeap [1] = EntriesHeap [count];
         EntriesHeap [count] = temp;
@@ -1545,6 +1592,7 @@ Index::WriteSorted (int reportFrequency,
     // If EntriesHeap is NULL, no sort has been performed yet:
 
     if (EntriesHeap == NULL) { return ERROR; }
+    errorT err = OK;
 
     ASSERT (InMemory  &&  Entries != NULL);
 
@@ -1603,7 +1651,7 @@ Index::WriteSorted (int reportFrequency,
                 reportAfter = reportFrequency;
             }
         }
-        if (FileMode == FMODE_Both) { FilePtr->Flush(); }
+        if (FileMode == FMODE_Both) { err = FilePtr->Flush(); } // scid-qt6: report write errors
     }
     if (progressFn != NULL) {
         (*progressFn) (progressData, 1, 1);
@@ -1612,7 +1660,7 @@ Index::WriteSorted (int reportFrequency,
     delete[] EntriesHeap;
 
     EntriesHeap = NULL;
-    return OK;
+    return err;
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -188,7 +188,7 @@ GFile::Flush (gfBlockT * blk)
         // No blocks in the file yet.
         return OK;
     }
-    uint filePos = blk->blockNum * GF_BLOCKSIZE;
+    uint filePos = (uint) blk->blockNum * GF_BLOCKSIZE;
     if (FileMode == FMODE_Both  ||  Offset != filePos) {
         if (Handle->Seek(filePos) != OK) { return ERROR_FileSeek; }
         Offset = filePos;
@@ -199,9 +199,10 @@ GFile::Flush (gfBlockT * blk)
         numBytes = blk->length;
     }
     if (Handle->WriteNBytes ((const char *)blk->data, numBytes) != OK) {
+        Handle->Flush(); // scid-qt6: reset the error state, a later attempt may succeed
         return ERROR_FileWrite; 
     }
-    if (FileMode == FMODE_Both) { Handle->Flush(); }
+    if (FileMode == FMODE_Both  &&  Handle->Flush() != OK) { return ERROR_FileWrite; } // scid-qt6
     Writes++;
     Offset += numBytes;
     blk->dirty = 0;
@@ -216,7 +217,8 @@ errorT
 GFile::Fetch (gfBlockT * blk, uint blkNum)
 {
     if (Handle == NULL) { return ERROR_FileNotOpen; }
-    if (blk->dirty  &&  FileMode != FMODE_ReadOnly) { Flush(blk); }
+    // scid-qt6: a block that cannot be written must not be overwritten unnoticed
+    if (blk->dirty  &&  FileMode != FMODE_ReadOnly  &&  Flush (blk) != OK) { return ERROR_FileWrite; }
     uint filePos = blkNum * GF_BLOCKSIZE;
     if (Offset != filePos) {
         if (Handle->Seek(filePos) != OK) { return ERROR_FileSeek; }
@@ -251,15 +253,18 @@ errorT
 {
   ASSERT (bb != NULL);
   if (Handle == NULL) { return ERROR_FileNotOpen; }
+  if (length == 0) { return ERROR_CorruptData; } // scid-qt6
   int blockNum = (offset / GF_BLOCKSIZE);
   int endBlockNum = (offset + length - 1) / GF_BLOCKSIZE;
   if (endBlockNum != blockNum  ||  (uint)blockNum >= NumBlocks) {
     return ERROR_CorruptData;
   }
+  // scid-qt6: the end of the file is missing
+  if ((uint)blockNum == NumBlocks - 1  &&  offset % GF_BLOCKSIZE + length > LastBlockSize) { return ERROR_CorruptData; }
   if (CurrentBlock->blockNum != blockNum  &&  blockNum != LastReadBlock + 1) {
     // Not reading in file order (eg a sorted base), so the rest of
     // the block is probably not needed: read just this game.
-    if (CurrentBlock->dirty) { Flush (CurrentBlock); }
+    if (CurrentBlock->dirty  &&  Flush (CurrentBlock) != OK) { return ERROR_FileWrite; } // scid-qt6
     if (Handle->Seek (offset) != OK) { return ERROR_FileSeek; }
     if (Handle->ReadNBytes ((char *)CurrentBlock->data, length) != OK) {
       return ERROR_FileRead;
@@ -292,6 +297,7 @@ GFile::AddGame (ByteBuffer * bb, uint * offset)
     *offset = 0;
     if (Handle == NULL) { return ERROR_FileNotOpen; }
     if (FileMode == FMODE_ReadOnly) { return ERROR_FileMode; }
+    if (bb->GetByteCount() > GF_BLOCKSIZE) { return ERROR_GameFull; } // scid-qt6
     if (NumBlocks == 0) { // First block for this file
         CurrentBlock->blockNum = 0;
         NumBlocks++;
@@ -301,6 +307,8 @@ GFile::AddGame (ByteBuffer * bb, uint * offset)
         
         if (LastBlockSize + bb->GetByteCount() > GF_BLOCKSIZE) {
             // Need a new block!
+            // scid-qt6: positions have 32 bits
+            if (NumBlocks >= 0xFFFFFFFFu / GF_BLOCKSIZE) { return ERROR_FileWrite; }
             
             if (Flush(CurrentBlock) != OK) { return ERROR_FileWrite; }
             NumBlocks++;
@@ -310,7 +318,8 @@ GFile::AddGame (ByteBuffer * bb, uint * offset)
             // It will fit in the last block. Fetch it:
             
             if (CurrentBlock->blockNum != (int) NumBlocks - 1) {
-                Fetch (CurrentBlock, NumBlocks - 1);
+                errorT err = Fetch (CurrentBlock, NumBlocks - 1); // scid-qt6
+                if (err != OK) { return err; }
             }
         }
     }
@@ -319,7 +328,7 @@ GFile::AddGame (ByteBuffer * bb, uint * offset)
     ASSERT (CurrentBlock->length + bb->GetByteCount() <= GF_BLOCKSIZE);
 
     bb->CopyTo (&(CurrentBlock->data[CurrentBlock->length]));
-    *offset = CurrentBlock->blockNum * GF_BLOCKSIZE + CurrentBlock->length;
+    *offset = (uint) CurrentBlock->blockNum * GF_BLOCKSIZE + CurrentBlock->length;
     CurrentBlock->length += bb->GetByteCount();
     LastBlockSize = CurrentBlock->length;
     CurrentBlock->dirty = 1;

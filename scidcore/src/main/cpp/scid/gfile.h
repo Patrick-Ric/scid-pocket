@@ -78,7 +78,8 @@ class GFile
     errorT    Fetch (gfBlockT * blk, uint blockNum);
     errorT    Flush (gfBlockT * blk);
 
-    void      FlushAll ()  { Flush (CurrentBlock); }
+    void      StopWriting () { if (CurrentBlock->dirty) { Flush (CurrentBlock); CurrentBlock->dirty = 0; } FileMode = FMODE_ReadOnly; } // scid-qt6
+    errorT    FlushAll ()  { return Flush (CurrentBlock); } // scid-qt6: returns the error
     
     errorT    AddGame (ByteBuffer * bb, uint * offset);
     errorT    ReadGame (ByteBuffer * bb, uint offset, uint length);

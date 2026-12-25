@@ -22,7 +22,8 @@ const uint MAX_COMMENT_SIZE = 16000;
 // ADDCHAR() macro: Adds one character to a buffer and increments the
 //     buffer pointer.
 //
-#define ADDCHAR(buf,ch)  *(buf) = (ch); (buf)++; *(buf) = 0
+// scid-qt6: characters beyond the end of the buffer (BufEnd, set by GetNextToken) are dropped
+#define ADDCHAR(buf,ch)  do { if ((buf) < BufEnd) { *(buf) = (ch); (buf)++; } *(buf) = 0; } while (0)
 
 
 PgnParser::~PgnParser()
@@ -313,7 +314,7 @@ PgnParser::ExtractPgnTag (const char * buffer, Game * game)
 {
     static const uint maxTagLength = 255;
     char tag [maxTagLength + 1]; // need more space for nul byte
-    char value [maxTagLength + 1];
+    char value [2 * maxTagLength + 2]; // standardPlayerName() may add a space after every comma
 
     // Skip any initial whitespace:
     while (charIsSpace(*buffer)  &&  *buffer != 0) { buffer++; }
@@ -325,7 +326,7 @@ PgnParser::ExtractPgnTag (const char * buffer, Game * game)
     // Now at the start of the tag name:
     uint length = 0;
     while (!charIsSpace(*buffer)  &&  *buffer != 0) {
-        if (length == maxTagLength) { return ERROR_PGNTag; }
+        if (length == MAX_TAG_LEN) { return ERROR_PGNTag; } // scid-qt6: a longer name cannot be stored
         tag[length] = *buffer++;
         length++;
     }
@@ -365,6 +366,8 @@ PgnParser::ExtractPgnTag (const char * buffer, Game * game)
         if (length == 0) { return ERROR_PGNTagNull; }
 #ifdef STANDARD_PLAYER_NAMES
         standardPlayerName (value);
+        value[maxTagLength] = 0;
+        length = strLength (value);
 #endif
         // Check for a rating in parentheses at the end of the player name:
         uint elo = 0;
@@ -387,6 +390,8 @@ PgnParser::ExtractPgnTag (const char * buffer, Game * game)
         if (length == 0) { return ERROR_PGNTagNull; }
 #ifdef STANDARD_PLAYER_NAMES
         standardPlayerName (value);
+        value[maxTagLength] = 0;
+        length = strLength (value);
 #endif
         // Check for a rating in parentheses at the end of the player name:
         uint elo = 0;
@@ -495,7 +500,7 @@ PgnParser::ExtractPgnTag (const char * buffer, Game * game)
         }
 
         if (! isRatingType  &&  ! IsIgnoredTag (tag)) {
-            game->AddPgnTag (tag, value);
+            if (! game->AddPgnTag (tag, value)) { LogError ("Too many tags, this one is missing: ", tag); } // scid-qt6
         }
     }
     return OK;
@@ -512,28 +517,37 @@ PgnParser::EndOfInput()
 }
 
 void
-PgnParser::GetComment (char * buffer, uint bufSize)
+PgnParser::GetComment (std::string & text)
 {
-    char * outPtr = buffer;
+    text.clear();
     int ch;
     int startLine = LineCounter;
     ch = GetChar();
 
-    ASSERT(bufSize > 0);
-
+    // scid-qt6: any length, the original cuts off after 16000 characters
     while (ch != EndChar  &&  ch != '}') {
         if (NewlinesToSpaces  &&  ch == '\n') { ch = ' '; }
-        if (bufSize > 1) { *outPtr++ = (char) ch; bufSize--; }
+        if (ch != 0) { text += (char) ch; }
         ch = GetChar();
     }
-    *outPtr = 0; // must be nul-terminated
     if (ch == EndChar) {
         char tempStr[80];
         sprintf (tempStr, "started on line %u\n", startLine);
         LogError ("Error: Open Comment at end of input", tempStr);
     }
     if (CharDetector)
-        CharDetector->detect(buffer, outPtr - buffer);
+        CharDetector->detect(text.c_str(), text.size());
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// startsNewToken():
+//      The PGN standard does not require a space between a move, NAG or
+//      result and a comment, variation or NAG: "1.e4{good}e5 2.Nf3$1(2.f4)".
+//
+static inline bool
+startsNewToken (int ch)
+{
+    return (ch == '{'  ||  ch == '}'  ||  ch == '('  ||  ch == '$'  ||  ch == ';');
 }
 
 void
@@ -545,7 +559,7 @@ PgnParser::GetRestOfSuffix (char * buffer, char firstChar)
         // annotation like "!!+-" can be parsed as two separate
         // entities, "!!" and "+-":
         while (ch == '!'  ||  ch == '?') {
-            *buffer++ = ch;
+            if (buffer < BufEnd) { *buffer++ = ch; }
             ch = GetChar();
         }
         UnGetChar (ch);
@@ -560,8 +574,8 @@ void
 PgnParser::GetRestOfWord_NoDots (char * buffer)
 {
     int ch = GetChar();
-    while (!charIsSpace (ch) && ch != '.' && ch != ')' && ch != EndChar) {
-        *buffer++ = ch;
+    while (!charIsSpace (ch) && ch != '.' && ch != ')' && !startsNewToken (ch) && ch != EndChar) {
+        if (buffer < BufEnd) { *buffer++ = ch; }
         ch = GetChar();
     }
     UnGetChar (ch);
@@ -572,8 +586,8 @@ void
 PgnParser::GetRestOfWord_WithDots (char * buffer)
 {
     int ch = GetChar();
-    while (!charIsSpace (ch)  &&  ch != ')'  &&  ch != EndChar) {
-        *buffer++ = ch;
+    while (!charIsSpace (ch)  &&  ch != ')'  &&  ch != '{'  &&  ch != EndChar) {
+        if (buffer < BufEnd) { *buffer++ = ch; }
         ch = GetChar();
     }
     UnGetChar (ch);
@@ -585,7 +599,7 @@ PgnParser::GetRestOfWord_Letters (char * buffer)
 {
     int ch = GetChar();
     while (isalpha(ch)) {
-        *buffer++ = ch;
+        if (buffer < BufEnd) { *buffer++ = ch; }
         ch = GetChar();
     }
     UnGetChar (ch);
@@ -617,7 +631,8 @@ PgnParser::GetRestOfCastling (char * buffer)
             continue;
         }
         if (charIsSpace(ch)  ||  ch == '+'  ||  ch == '#'  ||  ch == '='  ||
-              ch == '!'  ||  ch == '?'  ||  ch == ')'  ||  ch == EndChar) {
+              ch == '!'  ||  ch == '?'  ||  ch == ')'  ||  ch == '*'  ||
+              startsNewToken (ch)  ||  ch == EndChar) {
             UnGetChar (ch);
             switch (numOhsSeen) {
             case 2:  return TOKEN_Move_Castle_King;
@@ -667,7 +682,7 @@ PgnParser::GetRestOfMove (char * buffer)
             continue;
         }
         if (ch == ')'  ||  ch == '+'  ||  ch == '!'  ||  ch == '='  ||
-              ch == '?'  ||  ch == '#'  ||  ch == EndChar) {
+              ch == '?'  ||  ch == '#'  ||  ch == '*'  ||  startsNewToken (ch)  ||  ch == EndChar) {
             // Put c back into the infile buffer for next token.
             UnGetChar (ch);
             return (moveLength == 1 ? TOKEN_Suffix : TOKEN_Move_Piece);
@@ -711,7 +726,7 @@ PgnParser::GetRestOfPawnMove (char * buffer)
             if (ch == 'e') {
                 char nextCh = GetChar ();
                 UnGetChar (nextCh);
-                if (nextCh == 'p'  ||  nextCh == 'p') { continue; }
+                if (nextCh == 'p'  ||  nextCh == '.') { continue; }
             }
             if (ch == 'p'  ||  ch == '.') { continue; }
         }
@@ -774,7 +789,7 @@ PgnParser::GetRestOfPawnMove (char * buffer)
             return TOKEN_Move_Promote;
         }
         if (ch == ')'  ||  ch == '+'  ||  ch == '!'  ||
-            ch == '?'  ||  ch == '#'  ||  ch == EndChar) {
+            ch == '?'  ||  ch == '#'  ||  ch == '*'  ||  startsNewToken (ch)  ||  ch == EndChar) {
             UnGetChar (ch);
             return TOKEN_Move_Pawn;
         }
@@ -911,7 +926,7 @@ PgnParser::GetGameToken (char * buffer, uint bufSize)
         if (ch == '+'  &&  nextc == '+') { return t; }
         UnGetChar (nextc);
         if (charIsSpace(nextc)  ||  nextc == '!'  ||  nextc == '?' ||
-                nextc == '$'  ||  nextc == ')'  ||  nextc == EndChar) {
+                nextc == ')'  ||  nextc == '*'  ||  startsNewToken (nextc)  ||  nextc == EndChar) {
             return t;   // Token was a valid "+" or "#".
         }
         // If we get here, token looks invalid.
@@ -975,6 +990,7 @@ firstNonBlank (char * s)
 tokenT
 PgnParser::GetNextToken (char * buffer, uint bufSize)
 {
+    BufEnd = buffer + bufSize - 1;
     if (ParseMode == PARSE_Header) {
         if (EndOfInput()) { return TOKEN_EndOfInput; }
 
@@ -1069,10 +1085,14 @@ PgnParser::ParseMoves (Game * game, char * buffer, uint bufSize)
     errorT err = OK;
     uint moveErrorCount  = 0;
     const uint maxMoveErrorsPerGame = 1;
+    uint moveErrorLevel = 0;    // variation level of the illegal move
+    uint skippedVars = 0;       // open variations behind an illegal move
     uint commentErrorCount = 0;
     const uint maxCommentErrorsPerGame = 1;
     simpleMoveT sm;
     byte nag;
+    std::string comment;
+    const uint startLevel = game->GetVarLevel();
 
     // Uncomment next line to allow castling after King or Rook have moved:
     // game->GetCurrentPos()->SetStrictCastling (false);
@@ -1089,7 +1109,8 @@ PgnParser::ParseMoves (Game * game, char * buffer, uint bufSize)
             err = game->GetCurrentPos()->ReadMove (&sm, buffer, token);
 
             // If king castling failed, maybe it's OO meaning castle queen-side
-            if (err != OK  &&  token == TOKEN_Move_Castle_King) {
+            // scid-qt6: not if it says O-O
+            if (err != OK  &&  token == TOKEN_Move_Castle_King  &&  strchr (buffer, '-') == NULL) {
                 err = game->GetCurrentPos()->ReadMove (&sm, buffer, TOKEN_Move_Castle_Queen);
             }
 
@@ -1123,6 +1144,7 @@ PgnParser::ParseMoves (Game * game, char * buffer, uint bufSize)
 
              // Report an error if the move could not be added:
             if (err != OK) {
+                if (moveErrorCount == 0) { moveErrorLevel = game->GetVarLevel(); }
                 moveErrorCount++;
                 if (moveErrorCount <= maxMoveErrorsPerGame) {
                     char tempStr [500];
@@ -1160,6 +1182,8 @@ PgnParser::ParseMoves (Game * game, char * buffer, uint bufSize)
             break;
 
         case TOKEN_VarStart:
+            // scid-qt6: a variation of a move that is not there
+            if (moveErrorCount > 0) { skippedVars++; break; }
             if (game->AddVariation() != OK) {
                 LogError ("Error: Unable to add variation", "");
                 return ERROR_Game;
@@ -1167,17 +1191,25 @@ PgnParser::ParseMoves (Game * game, char * buffer, uint bufSize)
             break;
 
         case TOKEN_VarEnd:
+            if (skippedVars > 0) { skippedVars--; break; }
+            // scid-qt6: do not leave the variation in which the caller started, the next moves would replace those of the game
+            if (startLevel > 0  &&  game->GetVarLevel() <= startLevel) {
+                LogError ("Error: \")\" without a variation", "");
+                return ERROR_Game;
+            }
             game->MoveExitVariation();
             game->MoveForward();
+            // An illegal move ends its own variation, not the whole game
+            if (moveErrorCount > 0  &&  game->GetVarLevel() < moveErrorLevel) { moveErrorCount = 0; }
             break;
 
         case TOKEN_Comment:
-            GetComment (buffer, bufSize);
+            GetComment (comment);
             // We remove extra spaces from comments.
             // Problem is, this is fine for indented comments (as we'd find in column formatted pgn)
             // , but not desirable for non-indented comments, where we want to preserve newlines (for eg)
-            strSingleSpace (buffer);
-            game->AppendMoveComment (buffer);
+            strSingleSpace (&comment[0]);
+            game->AppendMoveComment (comment.c_str());
             break;
 
         case TOKEN_LineComment:
@@ -1266,6 +1298,7 @@ PgnParser::ParseGame (Game * game)
                     &&  ! strIsAllWhitespace (preGameTextBuffer)) {
                     // Remove last newline and store pre-game comment:
                     preGameTextBuffer[preGameTextLength-1] = 0;
+                    if (CharDetector) { CharDetector->detect (preGameTextBuffer, strLength (preGameTextBuffer)); } // scid-qt6
                     game->SetMoveComment (preGameTextBuffer);
                 }
                 ParseMode = PARSE_Header;
@@ -1284,17 +1317,18 @@ PgnParser::ParseGame (Game * game)
             // Add the line to the pre-game text if necessary:
             if (preGameTextLength > 0  ||  buffer[0] != 0) {
                 uint len = strLength (buffer);
-                if (preGameTextLength + len < MAX_COMMENT_SIZE) {
+                if (preGameTextLength + len + 1 < MAX_COMMENT_SIZE) {
                     strCopy (&(preGameTextBuffer[preGameTextLength]), buffer);
                     preGameTextLength += len;
                     preGameTextBuffer[preGameTextLength] = '\n';
                     preGameTextLength++;
+                    preGameTextBuffer[preGameTextLength] = 0;
                 }
             }
 
         } else if (token == TOKEN_Comment) {
             // Get, but ignore, this comment:
-            GetComment (NULL, 0);
+            { std::string ignored; GetComment (ignored); }
 
         } else if (token == TOKEN_TagEnd) {
             // A blank line after the PGN header tags:

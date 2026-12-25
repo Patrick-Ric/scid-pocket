@@ -15,6 +15,8 @@
 #ifndef SCID_NAMEBASE_H
 #define SCID_NAMEBASE_H
 
+#include <functional>
+
 #include "common.h"
 #include "date.h"
 #include "misc.h"
@@ -121,6 +123,12 @@ class NameBase
 
     StrTree<nameDataT> * Tree [NUM_NAME_TYPES];
 
+ public:
+    // scid-qt6: si5 – Haken für das Schreiben der Namensdatei. Ist er gesetzt, wird nur er aufgerufen.
+    std::function<errorT ()> si5WriteNameFile;
+
+ private:
+
     nameNodeT *      MostFrequent [NUM_NAME_TYPES];
 
     // String Allocator for fast, space-efficient name storage:
@@ -194,6 +202,7 @@ class NameBase
 //     errorT    OpenOldNameFile () { return OpenNameFile (OLD_NAMEBASE_SUFFIX); }
     errorT    CloseNameFile ();
     errorT    ReadNameFile (const char * suffix);
+    errorT    CorruptNameFile (); // scid-qt6
     errorT    ReadNameFile () { return ReadNameFile (NAMEBASE_SUFFIX); }
 //     errorT    ReadOldNameFile () { return ReadNameFile (OLD_NAMEBASE_SUFFIX); }
     errorT    WriteNameFile ();
@@ -241,7 +250,8 @@ NameBase::GetFrequency (nameT nt, idNumberT id)
 {
     ASSERT (IsValidNameType(nt));
     if (id >= GetNumNames(nt)) { return 0; }
-    return NameByID[nt][id]->data.frequency;
+    // scid-qt6: IDs without a name after a damaged file (repair)
+    return NameByID[nt][id] ? NameByID[nt][id]->data.frequency : 0;
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -269,6 +279,7 @@ NameBase::SetFrequency (nameT nt, idNumberT id, int count)
     ASSERT (IsValidNameType(nt));
     if (id >= GetNumNames(nt)) { return; }
     nameNodePtrT node = NameByID[nt][id];
+    if (!node) { return; } // scid-qt6: see GetFrequency
     node->data.frequency = count;
     if (node->data.frequency > Header.maxFrequency[nt]) {
         Header.maxFrequency[nt] = node->data.frequency;
