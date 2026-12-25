@@ -114,4 +114,45 @@ class LiveUiTest {
         shot("live-annotate-2")
         org.junit.Assert.assertNotEquals(first, vm.game.mainLine().map { it.commentAfter })
     }
+
+    /** 25.12.: hundreds of variations made the move list stand still; the moves are no links any more, taps must still work. */
+    @Test fun tapsInMoveListWithManyVariations() {
+        val vm = AppViewModel(app).also { vms.add(it) }
+        compose.setContent { AppRoot(vm, {}) }
+        compose.runOnIdle {
+            vm.loadPgnText("1. e4 " + "(1. d4 d5) ".repeat(256) + "e5 2. Nf3 *")
+            vm.showPanel(Panel.Moves)
+        }
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(257, vm.game.root.children.size)
+        fun list() = compose.onNode(androidx.compose.ui.test.hasText("1.d4", substring = true).and(androidx.compose.ui.test.hasScrollAction()))
+        /** Taps on the first letter of the [nth] place where [text] stands. */
+        fun tap(text: String, nth: Int = 0) {
+            val results = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+            val node = list().fetchSemanticsNode()
+            node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(results)
+            val shown = results[0].layoutInput.text.text
+            var at = -1
+            repeat(nth + 1) { at = shown.indexOf(text, at + 1) }
+            org.junit.Assert.assertTrue(text, at >= 0)
+            val pad = node.layoutInfo.density.density
+            val c = results[0].getBoundingBox(at).center
+            list().performTouchInput { click(androidx.compose.ui.geometry.Offset(c.x + 12 * pad, c.y + 4 * pad)) }
+            compose.waitForIdle()
+        }
+        tap("1.e4")
+        org.junit.Assert.assertSame(vm.game.root.children[0], vm.node)
+        tap("d5", 2)
+        org.junit.Assert.assertSame(vm.game.root.children[3].children[0], vm.node)
+        // the bracket folds and unfolds
+        tap("(", 1)
+        org.junit.Assert.assertEquals(setOf(vm.game.root.children[2]), vm.collapsed)
+        tap("(…)")
+        org.junit.Assert.assertTrue(vm.collapsed.isEmpty())
+        shot("live-many-variations")
+        // the PGN window: same taps
+        compose.runOnIdle { vm.showPanel(Panel.Pgn) }
+        compose.waitForIdle()
+        shot("live-many-variations-pgn")
+    }
 }

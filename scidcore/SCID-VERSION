@@ -1,5 +1,1 @@
-r3775
-+ Haertung aus Scid vs Qt (scid-qt6/third_party/scidvspc/scid, Stand 3feca07, 25.12.2026):
-  bytebuf.cpp charsetconverter.cpp game.cpp game.h gfile.cpp gfile.h index.cpp index.h mfile.cpp mfile.h
-  misc.cpp namebase.cpp namebase.h pgnparse.cpp pgnparse.h position.cpp
-  jni/scid_api.cpp braucht davon gfile.h (FlushAll mit errorT) und index.h (DropLastGame).
+Scid vs Qt ba46d87 (Scid vs PC r3775 with corrections)

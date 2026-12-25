@@ -83,6 +83,7 @@ class PgnParser
     void   GetRestOfWord_Letters (char * buffer);
     errorT ExtractPgnTag (const char * buffer, Game * game);
     void   AddLineComment (char * buffer, Game * game);
+    bool   HeaderComment (Game * game); // scid-qt6
 
     bool   EndOfInput();
     tokenT GetRestOfCastling (char * buffer);

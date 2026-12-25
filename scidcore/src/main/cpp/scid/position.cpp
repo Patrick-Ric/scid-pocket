@@ -1164,7 +1164,7 @@ Position::MatchPawnMove (MoveList * mlist, fyleT fromFyle, squareT to, pieceT pr
         // if (promote == EMPTY)  { return ERROR_InvalidMove; }
         if (promote == EMPTY)  {
           // autopromote to queen
-          promote2 = (ToMove == WHITE ? WQ : BQ);
+          promote2 = QUEEN; // scid-qt6: the type; with BQ the saved game ("ba" for bxa1=Q) could not be read
         }
     } else {
         if (promote != EMPTY)  { return ERROR_InvalidMove; }
@@ -2273,7 +2273,7 @@ Position::MakeUCIString (simpleMoveT * m, char * s)
     *c++ = square_RankChar(to);
     if (p == PAWN) {
         if ((square_Rank(to)==RANK_1) || (square_Rank(to)==RANK_8)) {
-            *c++ = piece_Char(m->promote);
+            *c++ = tolower(piece_Char(m->promote)); // scid-qt6: UCI writes a7a8q
         }
     }
 
@@ -2863,15 +2863,13 @@ Position::ReadFromFEN (const char * str)
     // square. E.g: [0] -> A8, [1] -> B8, .... [63] -> H1.
     static squareT fenSqToRealSquare [64];
 
-    // Note the first Call to set up the static arrays only once:
-    static int firstCall = 1;
-
     ASSERT (str != NULL);
     const char * s = str;
     int count = 0;
 
-    if (firstCall) {
-        firstCall = 0;
+    // Set up the static arrays only once
+    // scid-qt6: safe when several threads read their first FEN at the same time
+    static const bool ready = [] {
 
         // Set up pieceFromByte[]:
         for (int i=0; i < 256; i++) { pieceFromByte[i] = EMPTY; }
@@ -2886,7 +2884,9 @@ Position::ReadFromFEN (const char * str)
         for (int sq=0; sq < 64; sq++) {
             fenSqToRealSquare [sq] = (squareT)((7 - (sq)/8) * 8 + ((sq) % 8));
         }
-    }
+        return true;
+    }();
+    (void) ready;
 
     Clear ();
     while (count < 64) {
@@ -2909,6 +2909,7 @@ Position::ReadFromFEN (const char * str)
         }
         s++;
     }
+    if (count != 64) { return ERROR_InvalidFEN; } // scid-qt6: the last row is too long
     if (Material[WK] != 1  ||  Material[BK] != 1) { return ERROR_InvalidFEN; }
 
     // Now the side to move:

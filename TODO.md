@@ -29,6 +29,10 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
   ohne Schlüssel Hinweis zum Antippen; MIT Patricks Schlüssel geprüft (692 Mio. Partien, Filter 2500+ = 15 Mio.);
   Elo als Doppel-Schieberegler wie Scid vs PC (Grenzen 0…2500, ∞); Schlüssel beim Eintippen lesbar
 
+## Erledigt (25.12., Kern – Einzelheiten STAND.md)
+- Scid-Kern mit den Korrekturen aus Scid vs Qt, Suche bei beschädigten Basen, Zugliste/PGN schnell bei hunderten Varianten
+- Offen: Zugliste mit TalkBack prüfen; nach Bericht 46 in Scid vs Qt den Kern noch einmal holen
+
 ## Erledigt (24.12., Bildschirmfotos 1 – Einzelheiten STAND.md)
 - Königssymbole auf dunklem Grund, Basis als Baum öffnen (🌳), Training ohne Verwerfen-Frage, „Training“ + Symbole,
   ⋮-Menü entdoppelt, Schalter Zugbewertung, Zuganimation, Suche in den Einstellungen, Lichess-Kopfzeilen ausgeblendet,

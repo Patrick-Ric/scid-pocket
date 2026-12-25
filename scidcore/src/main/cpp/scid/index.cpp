@@ -615,7 +615,7 @@ IndexEntry::PrintGameInfo (char * outStr, gameNumberT gnFiltered, gameNumberT gn
             case 'U':
             case 'M':   // Marked user-settable flags
                 {
-                    char flags [16];
+                    char flags [24]; // scid-qt6: 19 flags and the zero
                     uint f;
                     char * s = flags;
                     GetFlagStr (s, NULL);
@@ -748,17 +748,18 @@ IndexEntry::Compare (IndexEntry * ie, int * fields, NameBase * nb)
             break;
 
         case SORT_avgElo:  // Average Elo rating:
-            rOne = (WhiteElo + BlackElo) / 2;
-            rTwo = (ie->WhiteElo + ie->BlackElo) / 2;
+            // scid-qt6: without the rating type in the upper bits
+            rOne = (GetWhiteElo() + GetBlackElo()) / 2;
+            rTwo = (ie->GetWhiteElo() + ie->GetBlackElo()) / 2;
             res = rTwo - rOne;
             break;
 
         case SORT_WElo:  // white Elo rating:
-            res = ie->WhiteElo - WhiteElo;
+            res = (int)ie->GetWhiteElo() - (int)GetWhiteElo();
             break;
 
         case SORT_BElo:  // black Elo rating:
-            res = ie->BlackElo - BlackElo;
+            res = (int)ie->GetBlackElo() - (int)GetBlackElo();
             break;
 
         case SORT_country:  // Last 3 characters of site field:
@@ -768,12 +769,11 @@ IndexEntry::Compare (IndexEntry * ie, int * fields, NameBase * nb)
                 uint slenOne = strLength (sOne);
                 uint slenTwo = strLength (sTwo);
                 // Ignore Country if !(third last is capitalized && preceded by a space)
-                if (slenOne < 4 || sOne[slenOne-4] != ' ' || ! isupper(sOne[slenOne-3])) {
-                    res = 1;
-                    break;
-                }
-                if (slenTwo < 4 || sTwo[slenTwo-4] != ' ' || ! isupper(sTwo[slenTwo-3])) {
-                    res = -1;
+                // scid-qt6: two sites without a country are equal, the next criterion decides
+                const bool noOne = slenOne < 4 || sOne[slenOne-4] != ' ' || ! isupper((byte) sOne[slenOne-3]);
+                const bool noTwo = slenTwo < 4 || sTwo[slenTwo-4] != ' ' || ! isupper((byte) sTwo[slenTwo-3]);
+                if (noOne || noTwo) {
+                    res = (int)noOne - (int)noTwo;
                     break;
                 }
                 sOne += slenOne - 3;
@@ -939,6 +939,7 @@ Index::WriteHeader ()
         return si5WriteHeader();
     }
     ASSERT (FilePtr != NULL);
+    if (FileMode == FMODE_ReadOnly) { return ERROR_FileMode; } // scid-qt6
     if (FilePos != 0  ||  FileMode == FMODE_Both) {
         FilePos = 0;
         FilePtr->Seek (0); // Get to the start of the file.
@@ -1222,7 +1223,13 @@ Index::ReadEntries (IndexEntry * ie, gameNumberT start, uint count)
 
     // Read all the entries at once, then decode them from memory:
     byte * buf = new byte [count * INDEX_ENTRY_SIZE];
-    FilePtr->ReadNBytes ((char *) buf, count * INDEX_ENTRY_SIZE);
+    // scid-qt6: unread bytes are not entries
+    if (FilePtr->ReadNBytes ((char *) buf, count * INDEX_ENTRY_SIZE) != OK) {
+        for (uint i=0; i < count; i++) { ie[i].Init(); }
+        delete[] buf;
+        FilePos = 0;
+        return ERROR_FileRead;
+    }
     for (uint i=0; i < count; i++) {
         ie[i].Unpack (buf + i * INDEX_ENTRY_SIZE);
     }

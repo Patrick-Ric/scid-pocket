@@ -11,7 +11,8 @@ Scid Pocket contains or is based on work from the following projects.
 Source code
 -----------
 * Scid / Scid vs PC (database core, scidcore/src/main/cpp/scid/, revision in
-  scidcore/SCID-VERSION; scid.eco opening classification in
+  scidcore/SCID-VERSION, with the corrections of Scid vs Qt,
+  https://scid-vs-qt.sourceforge.io/; scid.eco opening classification in
   app/src/main/assets/eco/)
   Copyright (C) 1999-2003 Shane Hudson, and Scid vs PC by Steven Atkinson
   and contributors. https://scidvspc.sourceforge.net/

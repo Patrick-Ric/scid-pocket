@@ -67,7 +67,7 @@ struct playerDataT
     clashT *    firstClash [CROSSTABLE_MaxPlayers];
     clashT *    lastClash [CROSSTABLE_MaxPlayers];
     uint        clashCount[CROSSTABLE_MaxPlayers];
-    clashT *    roundClash [CROSSTABLE_MaxRounds];
+    clashT *    roundClash [CROSSTABLE_MaxRounds + 1]; // scid-qt6: 1 to MaxRounds
     char        title [8];
     char        country [8];
     dateT       birthdate;

@@ -397,7 +397,7 @@ class IndexEntry
         BlackElo = u16_set_high_4 (BlackElo, b);
     }
     inline void SetEcoCode (ecoT eco)   { EcoCode = eco; }
-    inline void SetNumHalfMoves (ushort b)  { NumHalfMoves = b; }
+    inline void SetNumHalfMoves (ushort b)  { NumHalfMoves = (b > 1023 ? 1023 : b); } // scid-qt6: 10 bits in the file
 
 //     inline void SetFlags (uint flags) { Flags = flags; }
     inline void SetFlag (uint flagMask, bool b) {

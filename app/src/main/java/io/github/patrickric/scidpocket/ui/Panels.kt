@@ -881,7 +881,8 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
         Triple(text, raw.map { it.copy(start = it.start + k, end = it.end + k) }, vars.map { it.copy(start = it.start + k, end = it.end + k) })
     }
     val (pgn, spans, variations) = data
-    val annotated = remember(pgn, current, currentBackground, variationColor) {
+    val links = touchExploration()
+    val annotated = remember(pgn, current, currentBackground, variationColor, links) {
         androidx.compose.ui.text.buildAnnotatedString {
             append(pgn)
             val plain = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = moveColor))
@@ -889,8 +890,8 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             for (v in variations) addStyle(androidx.compose.ui.text.SpanStyle(color = variationColor), v.start, v.end)
             for (sp in spans) {
                 val node = sp.node
-                val side = variations.any { sp.start >= it.start && sp.end <= it.end }
-                addLink(androidx.compose.ui.text.LinkAnnotation.Clickable("move", if (side) inVariation else plain) { vm.goTo(node) }, sp.start, sp.end)
+                val side = links && variations.any { sp.start >= it.start && sp.end <= it.end }
+                if (links) addLink(androidx.compose.ui.text.LinkAnnotation.Clickable("move", if (side) inVariation else plain) { vm.goTo(node) }, sp.start, sp.end)
                 if (node === current) addStyle(androidx.compose.ui.text.SpanStyle(background = currentBackground, fontWeight = FontWeight.Bold), sp.start, sp.end)
             }
         }
@@ -939,7 +940,7 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
             annotated,
             Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp)
                 // long press: DroidFish's "Edit game" menu for the pressed move (Patrick 16.11.), else for
-                // the current one. Watched before the move links, the rest of the press is swallowed.
+                // the current one. The rest of the press is swallowed. A tap goes to the move.
                 .pointerInput(hit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
@@ -947,7 +948,11 @@ fun PgnPanel(vm: AppViewModel, modifier: Modifier = Modifier) {
                         val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                             if (waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial) == null) cancelled = true
                         }
-                        if (ended != null || cancelled) return@awaitEachGesture      // tap or scroll
+                        if (cancelled) return@awaitEachGesture                       // scroll
+                        if (ended != null) {                                         // tap
+                            layout?.takeIf { !links && !down.isConsumed }?.let { hit.spanAt(it, down.position) }?.let { vm.goTo(it.node) }
+                            return@awaitEachGesture
+                        }
                         val n = layout?.let { hit.nodeAt(it, down.position) } ?: vm.node
                         vm.goTo(n, animate = false)
                         vm.dialog = Dialog.MoveMenu(n)

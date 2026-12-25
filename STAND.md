@@ -1,6 +1,6 @@
 # STAND – Übergabedatei (immer zuerst lesen)
 
-Letzte Änderung: 2026-12-25 (Bereich „Übertragung“ unter Cloud mit Suche/Spieler/Rangliste aus Scid vs Qt).
+Letzte Änderung: 2026-12-25 (Scid-Kern mit den Korrekturen aus Scid vs Qt, Zugliste ohne Links).
 
 ## TEXT FÜR EINEN NEUEN CHAT (kopieren und einfügen)
 > Lies /home/pg/Projekte/schach-android/STAND.md (Abschnitt 0a: zuerst „Als Nächstes“, dann die
@@ -721,6 +721,21 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   „Zugklang“ (Einstellungen > Züge, unter „Ton beim Zug“, prefs soundStyle): „Tick-Tack (Scid vs Qt)“ = Vorgabe,
   „Kurzer Klick (bis 12/2026)“ = der bisherige; die Wahl spielt den Schlagklang einmal zum Vergleich. G30: Wahl und
   Züge (1.e4 d5 2.exd5) spielen beide Klänge ohne Fehler; das Hören selbst macht Patrick.
+
+- **25.12. Scid-Kern jetzt aus Scid vs Qt (Patrick: „Ja, einbauen“), am PC und auf dem G30 ZY32BPZBX8 geprüft:**
+  `scidcore/src/main/cpp/scid/` = Kern von `../scid-qt6` (Commit in `scidcore/SCID-VERSION`), also Scid vs PC r3775 mit allen
+  Korrekturen der Durchsicht vom Dezember. Holen: `tools/update-scid-core.sh qt [COMMIT]` (nur Eingechecktes), dort weiter
+  nichts von Hand ändern. Behoben in der App: `1.e4{gut}e5` ohne Leerzeichen, falscher Zug in einer Variante warf die Hauptpartie
+  weg, `exd6e.p.`, mehrere Kopffelder je Zeile, Kommentare über 16.000 Zeichen, 256 Varianten an einem Zug, Name mit vielen
+  Kommas (Speicherfehler), beschädigte Basen, Schreibfehler. Schon umgewandelte PGN-Dateien mit so etwas neu umwandeln.
+  - `scid_api.cpp`: Suche prüft Namensnummern (Absturz bei beschädigtem Index), `}` im Kommentar beendet ihn nicht mehr,
+    fehlgeschlagenes Anhängen zählt keine Partie, `FlushAll` meldet Fehler.
+  - Prüfen: `tools/hosttest.sh selftest <leerer Ordner>` (9 Fälle). 9 eigene Basen und jede 10. Partie der Millionbase29: PGN-Ausgabe gleich wie mit
+    r3775; compare-tcscid/-tree/-search, roundtrip gleich; 400 zufällig beschädigte Basen mit Speicherwächter ohne Absturz.
+  - **Zugliste und PGN-Bereich ohne Links:** Compose legt je Link ein eigenes Element an; 256 Varianten = 31 s Stillstand
+    (ANR) auf dem G30, jetzt rund 0,5 s. Tippen läuft über `MoveText.spanAt`; Links gibt es nur noch bei
+    eingeschaltetem TalkBack (`touchExploration()`, mit TalkBack NICHT geprüft). Test `LiveUiTest.tapsInMoveListWithManyVariations`.
+  - Wenn in Scid vs Qt Bericht 46 (Bücher/Endspiel) den Kern noch ändert: Skript erneut laufen lassen.
 
 - **25.12. Übertragung: Reiter und Suche über das Programmfenster (Patrick), auf dem G30 geprüft:** Reiter „Aktuell“ /
   „Vergangen“ (`vm.broadcast.listPast`) im Bereich neben „Übertragungen“, im Seitenmenü-Bildschirm in eigener Zeile

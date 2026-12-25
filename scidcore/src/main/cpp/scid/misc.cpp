@@ -864,19 +864,18 @@ strIsScore(const char *str)
 double
 strGetScore(const char *str)
 {
-   char *test = (char*)str;
+   const char *test = str;
    while (*test != '\0'){
-      if ((*test >='0') && (*test<='9')){
-         test--;
-         if ((*test=='+')||(*test=='-')){ 
+      if ((*test >='0') && (*test<='9') && (test > str)){
+         if ((test[-1]=='+')||(test[-1]=='-')){ 
+               test--;
                break;
          }
-         test++;
       }
       test++;
    }
    // printf("%s\n%s\n",str,test);
-   strTrimRight(test, " \t\r\n)");
+   // scid-qt6: strtod stops at the bracket, the comment of the game must not be changed
    // printf("Possible Score String: %s\n\n",test);
    fflush(stdout);
    char *tmp = NULL;
