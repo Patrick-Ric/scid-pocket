@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -274,7 +275,11 @@ private fun TourList(vm: AppViewModel, compact: Boolean) {
     // live rounds first, then the bigger events (tier), as the Lichess app sorts them
     val active = remember(top) { top.active.sortedWith(compareByDescending<BcEntry> { it.round?.ongoing == true }.thenByDescending { it.tour.tier }) }
     val both = b.showCurrent && b.showPast
-    LazyColumn(Modifier.fillMaxSize()) {
+    // after switching a tab the list starts at the top: otherwise it kept its place and the part that came in
+    // stood above the visible rows, as if the tap had done nothing (G30 25.12.)
+    val state = rememberLazyListState()
+    LaunchedEffect(b.showCurrent, b.showPast) { state.scrollToItem(0) }
+    LazyColumn(Modifier.fillMaxSize(), state) {
         if (b.showCurrent) {
             // with both tabs on, the parts get their titles again
             if (both) item(key = "h-active") { SectionTitle(stringResource(R.string.bc_current)) }

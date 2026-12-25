@@ -737,7 +737,9 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   `showCurrent`/`showPast`, beide an = alles mit Zwischenüberschriften (Start), einer aus = nur der andere Teil; der letzte
   angeschaltete bleibt an, Antippen zeigt „Aktuell oder Vergangen bleibt an – sonst wäre die Liste leer.“ Die Suche 🔍 sucht
   immer in beiden (Hinweis oben in der Suche sagt es). G30: beide → nur Vergangen → Vergangen abschalten verweigert mit
-  Hinweis → Aktuell wieder an. Bild broadcast-panel-both.png.
+  Hinweis → Aktuell wieder an. Bild broadcast-panel-both.png. Dabei gefunden: nach dem Umschalten blieb die Liste an ihrer
+  Stelle, der neu eingeblendete Teil stand oberhalb (wirkte wie „Tippen tut nichts“) → Liste springt nach jedem Umschalten
+  an den Anfang (G30: nur Vergangen → beide → nur Aktuell → beide, oben jeweils der richtige Teil).
 
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
