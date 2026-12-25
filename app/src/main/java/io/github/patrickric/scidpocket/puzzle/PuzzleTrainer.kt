@@ -266,19 +266,37 @@ class PuzzleTrainer(private val context: Context, private val scope: CoroutineSc
     }
 
     private fun readHistory(): List<HistoryEntry> = try {
+        // a damaged line costs only itself, not the whole history (review 25.12.2026, F13)
         File(dir, "history.txt").readLines().mapNotNull { line ->
             val f = line.split('\t')
-            if (f.size < 7) null else HistoryEntry(f[0].toInt(), f[1].toInt(), f[2].toInt(), f[3].toLong(), f[4].toLong(), f[5].toInt(), f[6] == "1")
+            if (f.size < 7) null else HistoryEntry(
+                f[0].toIntOrNull() ?: return@mapNotNull null, f[1].toIntOrNull() ?: return@mapNotNull null,
+                f[2].toIntOrNull() ?: return@mapNotNull null, f[3].toLongOrNull() ?: return@mapNotNull null,
+                f[4].toLongOrNull() ?: return@mapNotNull null, f[5].toIntOrNull() ?: return@mapNotNull null, f[6] == "1",
+            )
         }
     } catch (e: Exception) { emptyList() }
 
+    /** Writes the history one write after the other, each into a new file that then replaces the old one. */
+    private val historyWriter = Dispatchers.IO.limitedParallelism(1)
+
     private fun writeHistory() {
         val text = history.joinToString("\n") { h -> listOf(h.index, h.theme, h.rating, h.timeMs, h.date, h.tries, if (h.won) 1 else 0).joinToString("\t") }
-        scope.launch(Dispatchers.IO) { try { File(dir, "history.txt").writeText(text) } catch (e: Exception) { Log.w(TAG, "history", e) } }
+        scope.launch(historyWriter) { try { writeReplacing(File(dir, "history.txt")) { it.writeText(text) } } catch (e: Exception) { Log.w(TAG, "history", e) } }
     }
 
     private fun readPlayed(): BitSet = try { BitSet.valueOf(File(dir, "played.bin").readBytes()) } catch (e: Exception) { BitSet() }
-    private fun writePlayed() { try { File(dir, "played.bin").writeBytes(played.toByteArray()) } catch (e: Exception) { Log.w(TAG, "played", e) } }
+    private fun writePlayed() { try { writeReplacing(File(dir, "played.bin")) { it.writeBytes(played.toByteArray()) } } catch (e: Exception) { Log.w(TAG, "played", e) } }
+
+    /**
+     * Writes [target] through a new file that then takes its place: when Android ends the app in the middle,
+     * the old file stays whole (F13: written in place, the solved puzzles could be cut off).
+     */
+    private fun writeReplacing(target: File, write: (File) -> Unit) {
+        val tmp = File(target.path + ".tmp")
+        write(tmp)
+        if (!tmp.renameTo(target)) { tmp.delete(); throw java.io.IOException("cannot write $target") }
+    }
 
     private fun hasTheme(i: Int, t: Int) = t == 0 || themeBits[2 * i + t / 64] and (1L shl (t % 64)) != 0L
 
