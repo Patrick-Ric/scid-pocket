@@ -20,6 +20,24 @@ Version 0.1 – a chess database, analysis and training app for Android, built o
 - Portrait and landscape layout
 - English and German interface
 
+## Screenshots
+
+| Board with engine arrows | Engine | Opening tree | Opening book |
+|---|---|---|---|
+| <img src="docs/screenshots/board.png" width="200"> | <img src="docs/screenshots/engine.png" width="200"> | <img src="docs/screenshots/tree.png" width="200"> | <img src="docs/screenshots/book.png" width="200"> |
+
+| Cloud database | Lichess Broadcast | Evaluation graph | PGN |
+|---|---|---|---|
+| <img src="docs/screenshots/cloud.png" width="200"> | <img src="docs/screenshots/broadcast.png" width="200"> | <img src="docs/screenshots/graph.png" width="200"> | <img src="docs/screenshots/pgn.png" width="200"> |
+
+| Game list | Main menu (left) | Game menu (right) | Panels below the board |
+|---|---|---|---|
+| <img src="docs/screenshots/gamelist.png" width="200"> | <img src="docs/screenshots/drawer.png" width="200"> | <img src="docs/screenshots/menu-right.png" width="200"> | <img src="docs/screenshots/panels-menu.png" width="200"> |
+
+| Settings |
+|---|
+| <img src="docs/screenshots/settings.png" width="200"> |
+
 ## License
 
 GNU General Public License version 3 or later, see [LICENSE](LICENSE). Sources and credits: [NOTICE](NOTICE).
