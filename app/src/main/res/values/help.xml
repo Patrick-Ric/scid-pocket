@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Help</string>
+    <string-array name="help_titles">
+        <item>Board and moves</item>
+        <item>The row below the board</item>
+        <item>Moves</item>
+        <item>Engine</item>
+        <item>Tree</item>
+        <item>Book</item>
+        <item>Cloud</item>
+        <item>Broadcast</item>
+        <item>Endgame</item>
+        <item>Games</item>
+        <item>Graph</item>
+        <item>PGN</item>
+        <item>Main menu (☰)</item>
+        <item>Game menu (⋮)</item>
+        <item>Databases</item>
+        <item>Training</item>
+        <item>Settings</item>
+    </string-array>
+    <string-array name="help_bodies">
+        <item>Tap a piece and then its target square, or drag the piece. With \"Quick move entry\" (Settings) one tap is enough if the piece has only one move, or if only one piece can move to the square. For a promotion a choice of pieces appears. A move that differs from the game is added as a variation.</item>
+        <item>⏮ ◀ ▶ ⏭ go to the start, one move back, one move forward and to the end. ⚙ switches the engine analysis on and off; arrows on the board show its best moves. ⇅ flips the board, » plays the moves automatically. On the right you choose the panel below the board; you can also swipe the panel sideways.</item>
+        <item>The moves of the game with variations and comments. Tap a move to go to its position.</item>
+        <item>Stockfish or Rodent IV analyses the position on the board. The switch starts and stops it, the name opens the engine choice, − and + set the number of lines (1–5). Tap a line to play its moves. The bottom line shows depth, nodes, speed and time.</item>
+        <item>All moves played in this position in the open database, with number of games, share, result, success and Elo, and the best games below. Tap a move to play it. Instead of the open database, another database, Lichess Masters or Lichess Games can be the source.</item>
+        <item>The moves of the selected opening book (Polyglot) with their share and weight. Tap a move to play it. The book is chosen in the main menu.</item>
+        <item>Moves from online databases: chessdb.cn with score and win rate, Lichess with engine lines, Lichess Masters and Lichess Games. Answers are kept, so positions you have seen work offline.</item>
+        <item>Live and past tournaments of Lichess Broadcast. Choose a tournament and a round; the games follow live on the board and can be saved to a database.</item>
+        <item>Results from Syzygy endgame tablebases for positions with few pieces. Tablebase files of your own can be added in the main menu.</item>
+        <item>The game list of the open database around the current game. Tap a game to load it.</item>
+        <item>The course of the game by score, time per move, or both. \"Analyse game …\" lets the engine score every move and mark inaccuracies, mistakes and blunders. The buttons above the graph jump to these moves; Ø shows accuracy and average centipawn loss.</item>
+        <item>The game as PGN text. The buttons choose what is shown (header, variations, comments, evaluations, times, arrows, symbols), change the font size, and copy, paste or share the game.</item>
+        <item>New game, play against the engine, set up a position; then the areas Board, Database, Training, Bookmarks, Broadcasts, Settings and Help. At the bottom: endgame tablebases and the opening book.</item>
+        <item>Save the game or save it as a new game, edit game data, comment and edit a move, flip the board, go to a move, play moves automatically, set a bookmark, analyse the game, share it, and copy or paste a position (FEN) or game (PGN).</item>
+        <item>Opens Scid databases (.si4) and PGN files; PGN files are converted to a Scid database. Some databases come with the app. 🌳 opens a database as opening tree. In the game list, 🔍 searches by players, event, result, Elo, date and ECO.</item>
+        <item>Tactics puzzles from the Lichess puzzle database, sorted by theme and rating. Your rating changes with each solved or failed puzzle.</item>
+        <item>All options in one place, with a search field at the top: language, board and pieces, moves, engines, opening books, cloud, graph and more. Many options can also be changed where they are used.</item>
+    </string-array>
+</resources>

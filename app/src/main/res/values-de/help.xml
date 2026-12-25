@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Hilfe</string>
+    <string-array name="help_titles">
+        <item>Brett und Züge</item>
+        <item>Die Zeile unter dem Brett</item>
+        <item>Züge</item>
+        <item>Engine</item>
+        <item>Baum</item>
+        <item>Buch</item>
+        <item>Cloud</item>
+        <item>Übertragung</item>
+        <item>Endspiel</item>
+        <item>Partien</item>
+        <item>Graph</item>
+        <item>PGN</item>
+        <item>Hauptmenü (☰)</item>
+        <item>Partiemenü (⋮)</item>
+        <item>Datenbanken</item>
+        <item>Training</item>
+        <item>Einstellungen</item>
+    </string-array>
+    <string-array name="help_bodies">
+        <item>Eine Figur antippen und dann ihr Zielfeld, oder die Figur ziehen. Mit „Schnelle Zugeingabe“ (Einstellungen) genügt ein Tipp, wenn die Figur nur einen Zug hat oder nur eine Figur auf das Feld kann. Bei einer Umwandlung erscheint eine Figurenauswahl. Ein Zug, der von der Partie abweicht, wird als Variante angelegt.</item>
+        <item>⏮ ◀ ▶ ⏭ gehen zum Anfang, einen Zug zurück, einen Zug vor und zum Ende. ⚙ schaltet die Engine-Analyse ein und aus; Pfeile auf dem Brett zeigen ihre besten Züge. ⇅ dreht das Brett, » spielt die Züge automatisch ab. Rechts wählt man den Bereich unter dem Brett; der Bereich lässt sich auch seitlich wischen.</item>
+        <item>Die Züge der Partie mit Varianten und Kommentaren. Einen Zug antippen, um zu seiner Stellung zu gehen.</item>
+        <item>Stockfish oder Rodent IV analysiert die Stellung auf dem Brett. Der Schalter startet und stoppt sie, der Name öffnet die Engine-Wahl, − und + stellen die Zahl der Varianten ein (1–5). Eine Zeile antippen spielt ihre Züge. Die untere Zeile zeigt Tiefe, Knoten, Tempo und Zeit.</item>
+        <item>Alle Züge, die in dieser Stellung in der offenen Datenbank gespielt wurden, mit Partienzahl, Anteil, Ergebnis, Erfolg und Elo, darunter die besten Partien. Einen Zug antippen spielt ihn. Statt der offenen Datenbank kann auch eine andere Datenbank, Lichess Masters oder Lichess Games die Quelle sein.</item>
+        <item>Die Züge des gewählten Eröffnungsbuchs (Polyglot) mit Anteil und Gewicht. Einen Zug antippen spielt ihn. Das Buch wählt man im Hauptmenü.</item>
+        <item>Züge aus Online-Datenbanken: chessdb.cn mit Bewertung und Gewinnquote, Lichess mit Engine-Varianten, Lichess Masters und Lichess Games. Antworten werden gespeichert, gesehene Stellungen gehen auch ohne Internet.</item>
+        <item>Laufende und vergangene Turniere von Lichess Broadcast. Turnier und Runde wählen; die Partien laufen live auf dem Brett mit und lassen sich in eine Datenbank speichern.</item>
+        <item>Ergebnisse aus Syzygy-Endspieltabellen für Stellungen mit wenigen Steinen. Eigene Tabellendateien lassen sich im Hauptmenü hinzufügen.</item>
+        <item>Die Partieliste der offenen Datenbank rund um die aktuelle Partie. Eine Partie antippen lädt sie.</item>
+        <item>Der Verlauf der Partie nach Bewertung, Zeit je Zug oder beidem. „Partie analysieren …“ lässt die Engine jeden Zug bewerten und Ungenauigkeiten, Fehler und grobe Fehler markieren. Die Knöpfe über dem Graph springen zu diesen Zügen; Ø zeigt Genauigkeit und durchschnittlichen Zentibauernverlust.</item>
+        <item>Die Partie als PGN-Text. Die Knöpfe wählen, was gezeigt wird (Kopf, Varianten, Kommentare, Bewertungen, Zeiten, Pfeile, Symbole), ändern die Schriftgröße und kopieren, einfügen oder teilen die Partie.</item>
+        <item>Neue Partie, gegen die Engine spielen, Stellung aufbauen; dann die Bereiche Brett, Datenbank, Training, Lesezeichen, Übertragungen, Einstellungen und Hilfe. Unten: Endspieltabellen und Eröffnungsbuch.</item>
+        <item>Partie speichern oder als neue Partie speichern, Partiedaten bearbeiten, Zug kommentieren und bearbeiten, Brett drehen, zu einem Zug gehen, Züge automatisch abspielen, Lesezeichen setzen, Partie analysieren, teilen, Stellung (FEN) oder Partie (PGN) kopieren und einfügen.</item>
+        <item>Öffnet Scid-Datenbanken (.si4) und PGN-Dateien; PGN-Dateien werden in eine Scid-Datenbank umgewandelt. Einige Datenbanken liegen der App bei. 🌳 öffnet eine Datenbank als Eröffnungsbaum. In der Partieliste sucht 🔍 nach Spielern, Turnier, Ergebnis, Elo, Datum und ECO.</item>
+        <item>Taktikaufgaben aus der Lichess-Aufgabendatenbank, nach Thema und Wertung geordnet. Die eigene Wertung ändert sich mit jeder gelösten oder verfehlten Aufgabe.</item>
+        <item>Alle Optionen an einem Ort, oben mit Suchfeld: Sprache, Brett und Figuren, Züge, Engines, Eröffnungsbücher, Cloud, Graph und mehr. Viele Optionen lassen sich auch dort ändern, wo sie gebraucht werden.</item>
+    </string-array>
+</resources>
