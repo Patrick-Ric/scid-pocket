@@ -785,14 +785,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var pgnStyle by mutableStateOf(
         io.github.patrickric.scidpocket.chess.PgnStyle(
             variations = prefs.getBoolean("pgnVariations", true), comments = prefs.getBoolean("pgnComments", true),
-            evals = prefs.getBoolean("pgnEvals", true), times = prefs.getBoolean("pgnTimes", true),
-            marks = prefs.getBoolean("pgnMarks", true), symbols = prefs.getBoolean("pgnSymbols", false),
+            // first start like DroidFish: moves, variations, comments and !? symbols; no engine
+            // values, clock times or arrow commands (Patrick 25.12.)
+            evals = prefs.getBoolean("pgnEvals", false), times = prefs.getBoolean("pgnTimes", false),
+            marks = prefs.getBoolean("pgnMarks", false), symbols = prefs.getBoolean("pgnSymbols", true),
         )
     )
         private set
 
     /** Short header of three lines instead of the tags (Scid vs PC: "Short header"). */
-    var pgnShortHeader by mutableStateOf(prefs.getBoolean("pgnShortHeader", false))
+    var pgnShortHeader by mutableStateOf(prefs.getBoolean("pgnShortHeader", true))
         private set
 
     fun changePgnStyle(st: io.github.patrickric.scidpocket.chess.PgnStyle) {
