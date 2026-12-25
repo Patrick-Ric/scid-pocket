@@ -1,0 +1,62 @@
+Scid Pocket
+Copyright (C) 2026 Patrick-Ric
+
+Scid Pocket is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See the file LICENSE for the full text.
+
+Scid Pocket contains or is based on work from the following projects.
+
+Source code
+-----------
+* Scid / Scid vs PC (database core, scidcore/src/main/cpp/scid/, revision in
+  scidcore/SCID-VERSION; scid.eco opening classification in
+  app/src/main/assets/eco/)
+  Copyright (C) 1999-2003 Shane Hudson, and Scid vs PC by Steven Atkinson
+  and contributors. https://scidvspc.sourceforge.net/
+  License: GNU GPL (no version stated, so GPL version 3 is used here).
+  Features such as the tree, search, cloud and graph views follow the
+  Tcl code of Scid vs PC.
+
+* DroidFish and Texel by Peter Osterlund
+  (Syzygy probing code in scidcore/src/main/cpp/rtb/; quick move input and
+  further ideas). https://github.com/peterosterlund2/droidfish
+  License: GNU GPL version 3 or later.
+
+* Scid on the go (ideas and layout of the Android database view).
+  https://github.com/gkalab/scidonthego
+  License: GNU GPL.
+
+* chessground by lichess.org (board colours "brown", ui/BoardView.kt).
+  https://github.com/lichess-org/flutter-chessground  License: GNU GPL version 3.
+
+Engines (downloaded by tools/fetch-engines.sh, not stored in this repository)
+------------------------------------------------------------------------------
+* Stockfish (small-net build "sf19-1mb"), The Stockfish developers.
+  https://stockfishchess.org/  License: GNU GPL version 3.
+* Rodent IV by Pawel Koziol, with personalities and opening books.
+  https://github.com/nescitus/rodent-iv  License: GNU GPL version 3.
+  Local changes: tools/rodent-scidpocket.patch.
+
+Graphics and sounds
+-------------------
+* Piece sets in app/src/main/assets/pieces/ (alfonso, alpha, chesscases,
+  chessicons, chessmonk, freestaunton, kilfiger, leipzig, magnetic, maya,
+  merida, merida_new, metaltops, pirat, regular, wikimedia) and the default
+  piece set in PieceGraphics.kt (generated from cburnett by
+  tools/gen-pieces.py) are taken unchanged from DroidFish, which distributes
+  them under the GNU GPL version 3. Original designers are named in the
+  DroidFish project.
+* Move sounds app/src/main/res/raw/qt_move.wav and qt_capture.wav are taken
+  from Scid vs Qt (own synthesis, GNU GPL).
+
+Data
+----
+* Opening books: gm2600.bin (test data) by Pascal Georges, as shipped with
+  Scid and Scid on the go.
+* app/src/main/assets/books/explorer.dat and cloud-lichess.dat contain
+  pre-fetched opening explorer answers from lichess.org
+  (tools/prefill-explorer.py, tools/prefill-lichess.py).
+* The tactics package is built by tools/make-puzzles.sh from the Lichess
+  puzzle database (https://database.lichess.org/, CC0).
