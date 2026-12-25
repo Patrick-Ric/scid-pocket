@@ -162,8 +162,10 @@ class OpeningBooks(private val context: Context, private val prefs: SharedPrefer
             if (c.moveToFirst()) c.getString(0)?.let { name = it }
         }
         if (!name.endsWith(".bin", ignoreCase = true)) name += ".bin"
+        // the name comes from the other app: no folders in it (review 25.12.2026, F8: "../x" wrote outside)
+        name = name.replace('/', '_').replace('\\', '_').let { if (it.startsWith(".")) "_$it" else it }
         importDir.mkdirs()
-        val target = File(importDir, name.replace('/', '_'))
+        val target = File(importDir, name)
         val tmp = File(importDir, "$name.tmp")
         resolver.openInputStream(uri)?.use { inp -> tmp.outputStream().use { inp.copyTo(it) } } ?: return@withContext false
         // a Polyglot book is a list of 16-byte entries

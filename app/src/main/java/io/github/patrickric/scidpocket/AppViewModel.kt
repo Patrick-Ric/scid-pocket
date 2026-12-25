@@ -256,7 +256,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             if (c.moveToFirst()) name = c.getString(0) ?: ""
                         }
                         if (!name.endsWith(".rtbw") && !name.endsWith(".rtbz")) { skipped++; continue }
-                        val file = File(target, name.replace('/', '_'))
+                        // the name comes from the other app: no folders in it (review 25.12.2026, F8)
+                        name = name.replace('/', '_').replace('\\', '_').let { if (it.startsWith(".")) "_$it" else it }
+                        val file = File(target, name)
                         val tmp = File(target, "$name.tmp")
                         app.contentResolver.openInputStream(uri)?.use { inp -> tmp.outputStream().use { inp.copyTo(it) } } ?: run { skipped++; null } ?: continue
                         if (!tmp.renameTo(file)) { tmp.delete(); skipped++; continue }
@@ -292,21 +294,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         app.assets.list("bases")?.filter { it.endsWith(".si4") }?.map { it.removeSuffix(".si4") }?.sortedBy { if (it == "WorldChampionships") "" else it } ?: emptyList()
     } catch (e: Exception) { emptyList() }
 
-    /** Copies a base that comes with the app into the app's folder (once) and returns its index file. */
+    /**
+     * Copies a base that comes with the app into the app's folder and returns its index file. It is copied
+     * again when the app brings a different version (other file sizes), but never once it was opened for
+     * writing: the user may have saved games into it (review 25.12.2026, F7: they were overwritten).
+     */
     private suspend fun bundledBase(name: String): File {
         val dir = File(getApplication<Application>().filesDir, "bases").apply { mkdirs() }
+        val index = File(dir, "$name.si4")
+        if (index.exists() && (index.path in writableBases() || index.path in touchedBundledBases())) return index
         withContext(Dispatchers.IO) {
-            for (ext in listOf(".si4", ".sg4", ".sn4")) {
-                val f = File(dir, name + ext)
-                val size = getApplication<Application>().assets.open("bases/$name$ext").use { it.available().toLong() }
-                if (f.length() == size) continue
-                val tmp = File(dir, "$name$ext.tmp")
-                getApplication<Application>().assets.open("bases/$name$ext").use { inp -> tmp.outputStream().use { inp.copyTo(it) } }
-                tmp.renameTo(f)
-            }
+            val exts = listOf(".si4", ".sg4", ".sn4")
+            val assets = getApplication<Application>().assets
+            val stale = exts.filter { ext -> File(dir, name + ext).length() != assets.open("bases/$name$ext").use { it.available().toLong() } }
+            if (stale.isEmpty()) return@withContext
+            // all three new files first, then the renames: an end in between leaves no mixed base
+            for (ext in stale) assets.open("bases/$name$ext").use { inp -> File(dir, "$name$ext.tmp").outputStream().use { inp.copyTo(it) } }
+            for (ext in stale) File(dir, "$name$ext.tmp").renameTo(File(dir, name + ext))
         }
-        return File(dir, "$name.si4")
+        return index
     }
+
+    /** Bases that come with the app and were opened for writing once (they are kept as the user changed them). */
+    private fun touchedBundledBases(): Set<String> = prefs.getStringSet("bundledWritten", emptySet())!!
 
     /** Opens a base that comes with the app; it is copied to the app's folder the first time. */
     fun openBundledBase(name: String) {
@@ -1705,7 +1715,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun reopenWritable(action: () -> Unit) {
         val path = dbPath ?: return
         openDatabaseNow(File(path), -1, 0, writable = true) {
-            prefs.edit().putStringSet("writable", writableBases() + path).apply()
+            prefs.edit().putStringSet("writable", writableBases() + path).apply {
+                // a base that comes with the app is never copied over again (F7)
+                if (File(path).parentFile == File(getApplication<Application>().filesDir, "bases")) putStringSet("bundledWritten", touchedBundledBases() + path)
+            }.apply()
             action()
         }
     }
@@ -1717,13 +1730,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (dbWritable) openDatabaseNow(File(path), -1, 0) { }
     }
 
+    /** True while [save] writes. */
+    private var saving = false
+
     /** Saves the game: replaces the loaded one, or appends a new one ([asNew] or no game loaded). */
     fun save(asNew: Boolean) {
         if (db == null) { message = UiMessage(R.string.save_needs_database); tab = Tab.Database; return }
         withWritable {
             val d = db ?: return@withWritable
-            // a second tap while saving would store the game twice
-            if (busy) return@withWritable
+            // a second tap while saving would store the game twice (not [busy]: that is still set when the
+            // base has just been opened for writing and this runs right after)
+            if (saving) return@withWritable
             val index = if (asNew || gameIndex < 0) -1 else gameIndex
             val tree = game
             // The PGN text is written here, on the main thread, where the game is changed: written in the
@@ -1731,6 +1748,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val pgn = PgnWriter.write(tree, 0)
             val changesSaved = changeCount
             busy = true
+            saving = true
             viewModelScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) { d.saveGame(index, pgn) }
@@ -1755,6 +1773,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     message = UiMessage(R.string.error_save, e.message ?: e.toString())
                 } finally {
                     busy = false
+                    saving = false
                 }
             }
         }

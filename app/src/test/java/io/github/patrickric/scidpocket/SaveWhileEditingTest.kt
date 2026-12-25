@@ -63,4 +63,31 @@ class SaveWhileEditingTest {
             vm.engine.shutdown()
         }
     }
+
+    /** F7: games saved into a base that comes with the app survive opening it again from the list "bundled". */
+    @Test fun gameSavedIntoBundledBaseStays() {
+        val vm = AppViewModel(app)
+        try {
+            val name = vm.bundledBases.firstOrNull() ?: error("no bundled base in the test assets")
+            vm.openBundledBase(name)
+            waitUntil { vm.dbPath != null && !vm.busy }
+            val before = vm.gameCount
+            assertTrue(before > 0)
+            vm.newGame()
+            vm.onSquareTapped(12); vm.onSquareTapped(28)    // 1. e4
+            vm.save(asNew = true)
+            // first write: the app asks whether the base may be changed
+            (vm.dialog as Dialog.MakeWritable).action()
+            vm.dialog = null
+            waitUntil { vm.dbWritable && !vm.busy && vm.gameCount == before + 1 }
+            assertEquals(before + 1, vm.gameCount)
+            vm.makeReadOnly()
+            waitUntil { !vm.dbWritable && !vm.busy }
+            vm.openBundledBase(name)
+            waitUntil(5_000) { false }
+            assertEquals("the saved game must still be there", before + 1, vm.gameCount)
+        } finally {
+            vm.engine.shutdown()
+        }
+    }
 }
