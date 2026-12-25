@@ -18,7 +18,7 @@ Version 0.1 – a chess database, analysis and training app for Android, built o
 - Move list with variations, PGN view, comments and opening names (ECO)
 - Board editor, quick move input, 16 piece sets, move sounds and animation
 - Portrait and landscape layout
-- English and German interface
+- Interface in 19 languages (those of Scid vs Qt); help in English and German
 
 ## Screenshots
 
