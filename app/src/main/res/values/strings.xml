@@ -272,7 +272,7 @@
     <string name="search_start">Search</string>
     <string name="search_clear">Clear fields</string>
     <string name="search_and_hint">The search looks only at the games in the filter (AND). %1$,d of %2$,d games are in it now.</string>
-    <string name="search_names_hint">Names: contained anywhere, upper/lower case ignored. In quotes with * and ?: a pattern ("Carlsen*").</string>
+    <string name="search_names_hint">Names: contained anywhere, upper/lower case ignored. In quotes with * and ?: a pattern (\"Carlsen*\").</string>
     <string name="filter_info">Filter: %1$,d of %2$,d</string>
     <string name="filter_reset">Reset filter</string>
     <string name="menu_search">Search …</string>
@@ -294,7 +294,7 @@
     <string name="syzygy_use_here">Use this folder (%1$d files, up to %2$d pieces)</string>
     <string name="syzygy_no_files_here">No .rtbw/.rtbz files in this folder</string>
     <string name="syzygy_off">Switch off</string>
-    <string name="syzygy_where">Syzygy files (.rtbw, .rtbz) are free, e.g. at syzygy-tables.info; all endgames with up to 5 pieces need almost 1 GB. Copy them to the phone, e.g. into a folder "syzygy": the app finds them by itself. The engine then plays and evaluates these endgames perfectly (shown as TB+ / TB−).</string>
+    <string name="syzygy_where">Syzygy files (.rtbw, .rtbz) are free, e.g. at syzygy-tables.info; all endgames with up to 5 pieces need almost 1 GB. Copy them to the phone, e.g. into a folder \"syzygy\": the app finds them by itself. The engine then plays and evaluates these endgames perfectly (shown as TB+ / TB−).</string>
     <string name="drawer_syzygy">Tablebases: up to %1$d pieces</string>
     <string name="drawer_syzygy_none">Tablebases (Syzygy): none</string>
     <string name="cloud_clear_title">Clear the cache?</string>
@@ -490,7 +490,7 @@
     <string name="graph_time_used">Time used so far</string>
     <string name="graph_time_left">left on the clock</string>
     <string name="engine_line_under_board">Engine line below the board</string>
-    <string name="engine_line_under_board_text">While the engine runs: its best line with the depth, e.g. "[18] 1.e4 e5 2.Nf3".</string>
+    <string name="engine_line_under_board_text">While the engine runs: its best line with the depth, e.g. \"[18] 1.e4 e5 2.Nf3\".</string>
     <string name="help">Explanation</string>
     <string name="help_opt_Threads">How many processor cores the engine uses. More cores = faster and stronger, but more battery. Rodent IV uses 1 core by default: with Rodent the personality matters more than the strength. With several lines Rodent always uses 1 core, otherwise it does not give all lines.</string>
     <string name="help_opt_Hash">Memory in MB in which the engine keeps positions it has already calculated. More memory helps a little in long analyses; too much can slow the phone down. At most half of the phone\'s memory.</string>

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Provisional icon: white pawn (cburnett) on a green square. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp"
-    android:viewportWidth="45" android:viewportHeight="45">
-    <path android:fillColor="#4E7A3A" android:pathData="M4,0h37a4,4 0 0 1 4,4v37a4,4 0 0 1 -4,4h-37a4,4 0 0 1 -4,-4v-37a4,4 0 0 1 4,-4z" />
-    <path android:fillColor="#FFFFFF" android:strokeColor="#000000" android:strokeWidth="1.5" android:strokeLineCap="round"
-        android:pathData="M22.5,9c-2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38C17.33,16.5 16,18.59 16,21c0,2.03 0.94,3.84 2.41,5.03C15.41,27.09 11,31.58 11,39.5H34C34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13c0,-2.21 -1.79,-4 -4,-4z" />
-</vector>
+<!-- Android 7: no adaptive icons, so the two layers are stacked. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_background" />
+    <item android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

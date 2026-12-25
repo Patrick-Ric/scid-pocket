@@ -58,6 +58,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -199,9 +200,12 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
         val drawer = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
         val openMenu: () -> Unit = { scope.launch { drawer.open() } }
-        BackHandler(enabled = drawer.isOpen || vm.tab != Tab.Board || vm.analysingPuzzle) {
+        // help as an extra page over the areas (kept out of the Tab list of the view model)
+        var showHelp by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        BackHandler(enabled = drawer.isOpen || showHelp || vm.tab != Tab.Board || vm.analysingPuzzle) {
             when {
                 drawer.isOpen -> scope.launch { drawer.close() }
+                showHelp -> showHelp = false
                 vm.tab == Tab.Board && vm.analysingPuzzle -> vm.backToPuzzles()
                 vm.tab == Tab.Database && vm.browsingFiles && vm.dbName != null -> vm.browsingFiles = false
                 else -> vm.tab = Tab.Board
@@ -212,12 +216,14 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
             gesturesEnabled = drawer.isOpen,
             drawerContent = {
                 ModalDrawerSheet(Modifier.width(280.dp)) {
+                  // scrolls, so that all entries are reachable in landscape
+                  androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                     Text(stringResource(R.string.app_name), Modifier.padding(start = 28.dp, top = 20.dp, bottom = 12.dp), style = MaterialTheme.typography.titleLarge)
                     @Composable
                     fun entry(tab: Tab, label: Int, icon: @Composable () -> Unit) {
                         NavigationDrawerItem(
-                            label = { Text(stringResource(label)) }, icon = icon, selected = vm.tab == tab,
-                            onClick = { vm.tab = tab; scope.launch { drawer.close() } },
+                            label = { Text(stringResource(label)) }, icon = icon, selected = vm.tab == tab && !showHelp,
+                            onClick = { showHelp = false; vm.tab = tab; scope.launch { drawer.close() } },
                             modifier = Modifier.padding(horizontal = 12.dp),
                         )
                     }
@@ -242,6 +248,11 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     entry(Tab.Bookmarks, R.string.bookmarks_title) { Text("🔖", fontSize = 20.sp) }
                     entry(Tab.Broadcast, R.string.tab_broadcast) { Icon(io.github.patrickric.scidpocket.ui.AppIcons.Live, null) }
                     entry(Tab.Settings, R.string.tab_settings) { Icon(Icons.Filled.Settings, null) }
+                    NavigationDrawerItem(
+                        label = { Text(stringResource(R.string.help_title)) }, icon = { Text("❓", fontSize = 20.sp) }, selected = showHelp,
+                        onClick = { showHelp = true; scope.launch { drawer.close() } },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
                     androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                     val (tbFiles, tbPieces) = vm.engine.syzygyStatus
                     action(
@@ -269,13 +280,14 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
                         )
                     }
+                  }
                 }
             },
         ) {
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
                 val m = Modifier.padding(padding)
                 Dialogs(vm)
-                when (vm.tab) {
+                if (showHelp) io.github.patrickric.scidpocket.ui.HelpScreen(openMenu, m) else when (vm.tab) {
                     Tab.Board -> GameScreen(vm, openMenu, m)
                     Tab.Database -> DatabaseScreen(vm, onRequestFileAccess, openMenu, m)
                     Tab.Puzzles -> io.github.patrickric.scidpocket.ui.PuzzleScreen(vm, openMenu, m)

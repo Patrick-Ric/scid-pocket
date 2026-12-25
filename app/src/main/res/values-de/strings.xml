@@ -293,7 +293,7 @@
     <string name="syzygy_use_here">Diesen Ordner nehmen (%1$d Dateien, bis %2$d Steine)</string>
     <string name="syzygy_no_files_here">Keine .rtbw-/.rtbz-Dateien in diesem Ordner</string>
     <string name="syzygy_off">Ausschalten</string>
-    <string name="syzygy_where">Syzygy-Dateien (.rtbw, .rtbz) gibt es kostenlos, z. B. bei syzygy-tables.info; alle Endspiele bis 5 Steine brauchen knapp 1 GB. Aufs Handy kopieren, z. B. in einen Ordner "syzygy": Die App findet sie von selbst. Die Engine spielt und bewertet diese Endspiele dann fehlerlos (Anzeige TB+ / TB−).</string>
+    <string name="syzygy_where">Syzygy-Dateien (.rtbw, .rtbz) gibt es kostenlos, z. B. bei syzygy-tables.info; alle Endspiele bis 5 Steine brauchen knapp 1 GB. Aufs Handy kopieren, z. B. in einen Ordner \"syzygy\": Die App findet sie von selbst. Die Engine spielt und bewertet diese Endspiele dann fehlerlos (Anzeige TB+ / TB−).</string>
     <string name="drawer_syzygy">Endspieldatenbanken: bis %1$d Steine</string>
     <string name="drawer_syzygy_none">Endspieldatenbanken (Syzygy): keine</string>
     <string name="cloud_clear_title">Cache leeren?</string>
