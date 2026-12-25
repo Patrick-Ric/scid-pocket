@@ -22,19 +22,19 @@ Version 0.1 – a chess database, analysis and training app for Android, built o
 
 ## Screenshots
 
-| Board with engine arrows | Engine | Opening tree | Opening book |
+| Board with engine arrows (dark) | Engine | Opening tree | Opening book |
 |---|---|---|---|
 | <img src="docs/screenshots/board.png" width="200"> | <img src="docs/screenshots/engine.png" width="200"> | <img src="docs/screenshots/tree.png" width="200"> | <img src="docs/screenshots/book.png" width="200"> |
 
-| Cloud database | Lichess Broadcast | Evaluation graph | PGN |
+| Cloud database (dark) | Lichess Broadcast | Evaluation graph (dark) | PGN |
 |---|---|---|---|
 | <img src="docs/screenshots/cloud.png" width="200"> | <img src="docs/screenshots/broadcast.png" width="200"> | <img src="docs/screenshots/graph.png" width="200"> | <img src="docs/screenshots/pgn.png" width="200"> |
 
-| Game list | Main menu (left) | Game menu (right) | Panels below the board |
+| Game list (dark) | Main menu (left, dark) | Game menu (right) | Panels below the board |
 |---|---|---|---|
 | <img src="docs/screenshots/gamelist.png" width="200"> | <img src="docs/screenshots/drawer.png" width="200"> | <img src="docs/screenshots/menu-right.png" width="200"> | <img src="docs/screenshots/panels-menu.png" width="200"> |
 
-| Settings |
+| Settings (dark) |
 |---|
 | <img src="docs/screenshots/settings.png" width="200"> |
 
