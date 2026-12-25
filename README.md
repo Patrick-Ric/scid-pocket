@@ -13,7 +13,7 @@ Version 0.1 – a chess database, analysis and training app for Android, built o
 - Play against the engine with clock or fixed time per move, full strength or limited Elo
 - Polyglot opening books and Rodent personality books
 - Syzygy endgame tablebases (own files)
-- Tactics trainer with Lichess puzzles
+- Offline tactics trainer with 150,000 Lichess puzzles, sorted by theme and rating
 - Game graph for evaluation and time, move classification and statistics
 - Move list with variations, PGN view, comments and opening names (ECO)
 - Board editor, quick move input, 16 piece sets, move sounds and animation
