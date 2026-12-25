@@ -169,17 +169,20 @@ private fun BroadcastHead(vm: AppViewModel, compact: Boolean, onMenu: (() -> Uni
     }
 }
 
-/** Tabs "Current" / "Past": which tournaments the list shows (Patrick 25.12.). */
+/** Tabs "Current" / "Past": which tournaments the list shows, both on = all; one always stays on (Patrick 25.12.). */
 @Composable
 private fun ListTabs(vm: AppViewModel, modifier: Modifier = Modifier) {
     val b = vm.broadcast
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         for ((past, name) in listOf(false to R.string.bc_tab_current, true to R.string.bc_tab_past)) {
-            val on = b.listPast == past
+            val on = if (past) b.showPast else b.showCurrent
             Text(
                 stringResource(name),
                 Modifier.background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, RoundedCornerShape(50))
-                    .clickable { b.changeListPast(past) }
+                    .clickable {
+                        val ok = if (past) b.togglePast() else b.toggleCurrent()
+                        if (!ok) vm.message = UiMessage(R.string.bc_tab_last)
+                    }
                     .semantics { selected = on }
                     .padding(horizontal = 10.dp, vertical = 5.dp),
                 style = MaterialTheme.typography.labelLarge,
@@ -270,13 +273,18 @@ private fun TourList(vm: AppViewModel, compact: Boolean) {
     val top = b.top ?: return
     // live rounds first, then the bigger events (tier), as the Lichess app sorts them
     val active = remember(top) { top.active.sortedWith(compareByDescending<BcEntry> { it.round?.ongoing == true }.thenByDescending { it.tour.tier }) }
+    val both = b.showCurrent && b.showPast
     LazyColumn(Modifier.fillMaxSize()) {
-        if (!b.listPast) {
+        if (b.showCurrent) {
+            // with both tabs on, the parts get their titles again
+            if (both) item(key = "h-active") { SectionTitle(stringResource(R.string.bc_current)) }
             if (active.isEmpty()) item(key = "none") {
                 Text(stringResource(R.string.bc_none_current), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             items(active, key = { "a:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
-        } else {
+        }
+        if (b.showPast) {
+            if (both && b.past.isNotEmpty()) item(key = "h-past") { SectionTitle(stringResource(R.string.bc_past)) }
             items(b.past, key = { "p:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
             if (b.hasMore) item(key = "more") {
                 OutlinedButton(onClick = b::loadMorePast, enabled = !b.loading, modifier = Modifier.fillMaxWidth().padding(16.dp)) {

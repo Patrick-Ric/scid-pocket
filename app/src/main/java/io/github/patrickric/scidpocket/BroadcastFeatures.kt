@@ -113,11 +113,27 @@ class BroadcastFeatures(private val vm: AppViewModel, private val scope: Corouti
     fun openSearch() { searchOpen = true }
     fun closeSearch() { searchOpen = false }
 
-    /** The list shows the past tournaments instead of the current ones (tabs "Current" / "Past", Patrick 25.12.). */
-    var listPast by mutableStateOf(false)
+    /**
+     * Which tournaments the list shows (tabs "Current" / "Past", Patrick 25.12.): each can be switched on and off,
+     * both on = everything (the start). The last one that is on cannot be switched off (Patrick: an empty list
+     * would puzzle beginners); [toggleCurrent]/[togglePast] then answer false and the screen says why.
+     */
+    var showCurrent by mutableStateOf(true)
+        private set
+    var showPast by mutableStateOf(true)
         private set
 
-    fun changeListPast(on: Boolean) { listPast = on }
+    fun toggleCurrent(): Boolean {
+        if (showCurrent && !showPast) return false
+        showCurrent = !showCurrent
+        return true
+    }
+
+    fun togglePast(): Boolean {
+        if (showPast && !showCurrent) return false
+        showPast = !showPast
+        return true
+    }
 
     /**
      * Results while typing: Lichess finds only whole words ("Carlsen" yes, "Carlse" no; tried 25.12.), so the

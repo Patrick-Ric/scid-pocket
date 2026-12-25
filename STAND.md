@@ -733,6 +733,12 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   Gerät: „Gron“ → Groningen Open A sofort, „Groningen“ → 7+ Turniere; Treffer öffnet das Turnier im Bereich; Zurück
   schließt erst die Tastatur, dann die Suche. Bild broadcast-panel-past.png.
 
+- **25.12. Reiter als Schalter (Patrick: aktuelle und vergangene zugleich; nie beide aus, „Anfänger wundern sich“):**
+  `showCurrent`/`showPast`, beide an = alles mit Zwischenüberschriften (Start), einer aus = nur der andere Teil; der letzte
+  angeschaltete bleibt an, Antippen zeigt „Aktuell oder Vergangen bleibt an – sonst wäre die Liste leer.“ Die Suche 🔍 sucht
+  immer in beiden (Hinweis oben in der Suche sagt es). G30: beide → nur Vergangen → Vergangen abschalten verweigert mit
+  Hinweis → Aktuell wieder an. Bild broadcast-panel-both.png.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

@@ -535,8 +535,9 @@
     <string name="bc_player_info">Platz %1$s · %2$s aus %3$d · Leistung %4$s · Elo %5$s</string>
     <string name="bc_tab_current">Aktuell</string>
     <string name="bc_tab_past">Vergangen</string>
+    <string name="bc_tab_last">Aktuell oder Vergangen bleibt an – sonst wäre die Liste leer.</string>
     <string name="bc_none_current">Zurzeit keine Übertragungen.</string>
-    <string name="bc_search_words">Lichess findet ganze Wörter; Wortteile werden in den schon geladenen Turnieren gesucht.</string>
+    <string name="bc_search_words">Sucht in aktuellen und vergangenen Turnieren. Lichess findet ganze Wörter; Wortteile werden in den schon geladenen Turnieren gesucht.</string>
     <string name="tree_masters">Lichess Masters</string>
     <string name="tree_masters_offline">Keine Verbindung zu Lichess, und die Stellung ist nicht im Zwischenspeicher.</string>
     <string name="tree_masters_asking_off">Die Stellung ist nicht im Zwischenspeicher. Abfragen beim Server ist ausgeschaltet (Cloud-Bereich bzw. Einstellungen > Cloud).</string>
