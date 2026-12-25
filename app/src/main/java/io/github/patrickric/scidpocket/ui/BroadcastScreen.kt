@@ -16,6 +16,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -113,10 +118,10 @@ private fun BroadcastHead(vm: AppViewModel, compact: Boolean, onMenu: (() -> Uni
     val b = vm.broadcast
     val t = b.tour
     val who = b.player?.first
-    var searching by remember { mutableStateOf(false) }
     val btn = if (compact) Modifier.size(36.dp) else Modifier
+    val list = who == null && t == null && b.searchQuery == null
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (who != null || t != null || b.searchQuery != null) {
+        if (!list) {
             IconButton(onClick = { b.back() }, btn) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.bc_back)) }
         } else if (onMenu != null) MenuButton(onMenu)
         else Spacer(Modifier.width(12.dp))
@@ -127,12 +132,17 @@ private fun BroadcastHead(vm: AppViewModel, compact: Boolean, onMenu: (() -> Uni
                 b.searchQuery != null -> stringResource(R.string.bc_found, b.searchQuery ?: "")
                 else -> stringResource(R.string.tab_broadcast)
             },
-            Modifier.weight(1f),
+            // in the panel the tabs stand next to the title (Patrick 25.12.: the free space there)
+            if (list && compact) Modifier else Modifier.weight(1f),
             style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
             maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis,
         )
+        if (list && compact) {
+            Spacer(Modifier.width(8.dp))
+            ListTabs(vm, Modifier.weight(1f))
+        }
         if (t == null) {
-            IconButton(onClick = { searching = !searching }, btn) { Icon(Icons.Filled.Search, stringResource(R.string.bc_search)) }
+            IconButton(onClick = { b.openSearch() }, btn) { Icon(Icons.Filled.Search, stringResource(R.string.bc_search)) }
         }
         IconButton(
             onClick = {
@@ -148,7 +158,8 @@ private fun BroadcastHead(vm: AppViewModel, compact: Boolean, onMenu: (() -> Uni
         ) { Icon(Icons.Filled.Refresh, stringResource(R.string.bc_refresh)) }
         if (t != null) SaveMenu(vm, btn)
     }
-    if (searching && t == null) SearchField(compact, onClose = { searching = false }) { q -> searching = false; b.search(q) }
+    // the side menu screen has no room next to the title: the tabs get their own line
+    if (list && !compact) ListTabs(vm, Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 4.dp))
     if (b.loading) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
     b.error?.let { err ->
         Text(
@@ -158,26 +169,87 @@ private fun BroadcastHead(vm: AppViewModel, compact: Boolean, onMenu: (() -> Uni
     }
 }
 
-/** Search at Lichess (Scid vs Qt: field and button "Suchen"): tournaments by name or player. */
+/** Tabs "Current" / "Past": which tournaments the list shows (Patrick 25.12.). */
 @Composable
-private fun SearchField(compact: Boolean, onClose: () -> Unit, onSearch: (String) -> Unit) {
-    var text by remember { mutableStateOf("") }
+private fun ListTabs(vm: AppViewModel, modifier: Modifier = Modifier) {
+    val b = vm.broadcast
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        for ((past, name) in listOf(false to R.string.bc_tab_current, true to R.string.bc_tab_past)) {
+            val on = b.listPast == past
+            Text(
+                stringResource(name),
+                Modifier.background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, RoundedCornerShape(50))
+                    .clickable { b.changeListPast(past) }
+                    .semantics { selected = on }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * Search over the whole program window (Patrick 25.12.: in the panel the keyboard covered the results; the
+ * status bar with the time stays visible): field on top, results below, the keyboard pushes the list up.
+ * Results come while typing: the loaded tournaments at once, Lichess (whole words only) after a short pause.
+ * A tap opens the tournament and closes the search. Drawn by AppRoot above the screen when open.
+ */
+@Composable
+fun BroadcastSearch(vm: AppViewModel, padding: PaddingValues) {
+    val b = vm.broadcast
+    var text by remember { mutableStateOf(b.searchQuery ?: "") }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    OutlinedTextField(
-        text, { text = it },
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = if (compact) 2.dp else 4.dp).focusRequester(focus),
-        singleLine = true,
-        placeholder = { Text(stringResource(R.string.bc_search_hint)) },
-        leadingIcon = {
-            IconButton(onClick = { onSearch(text) }) { Icon(Icons.Filled.Search, stringResource(R.string.bc_search)) }
-        },
-        trailingIcon = {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.bc_close_search)) }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch(text) }),
-    )
+    // ask Lichess only when the typing pauses (429 otherwise); the loaded list is searched at once
+    LaunchedEffect(text) {
+        delay(400)
+        if (text.trim().length >= 2) b.search(text) else b.clearSearch()
+    }
+    val close = {
+        if (text.isBlank()) b.clearSearch()
+        b.closeSearch()
+    }
+    BackHandler(onBack = close)
+    Surface(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxSize().consumeWindowInsets(padding).imePadding()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = close) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.bc_close_search)) }
+                OutlinedTextField(
+                    text, { text = it },
+                    Modifier.weight(1f).padding(vertical = 4.dp).focusRequester(focus),
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.bc_search_hint)) },
+                    trailingIcon = {
+                        if (text.isNotEmpty()) IconButton(onClick = { text = "" }) { Icon(Icons.Filled.Close, stringResource(R.string.bc_close_search)) }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { if (text.isNotBlank()) b.search(text) }),
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            if (b.loading) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
+            val results = b.searchResults(text)
+            LazyColumn(Modifier.fillMaxSize()) {
+                // the hint first: as the top item it keeps the list at the top when Lichess's results come in
+                item(key = "hint") {
+                    Text(
+                        if (results.isEmpty() && text.trim().length >= 2 && !b.loading) stringResource(R.string.bc_nothing_found) + " " + stringResource(R.string.bc_search_words)
+                        else stringResource(R.string.bc_search_words),
+                        Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    HorizontalDivider()
+                }
+                items(results, key = { "s:" + it.tour.id }) { e -> TourRow(e, compact = true) { b.closeSearch(); b.openTour(e) } }
+                if (text.trim().length >= 2 && b.hasMoreFound && b.searchQuery.equals(text.trim(), true)) item(key = "more") {
+                    OutlinedButton(onClick = b::loadMoreFound, enabled = !b.loading, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(stringResource(R.string.bc_more))
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -199,13 +271,17 @@ private fun TourList(vm: AppViewModel, compact: Boolean) {
     // live rounds first, then the bigger events (tier), as the Lichess app sorts them
     val active = remember(top) { top.active.sortedWith(compareByDescending<BcEntry> { it.round?.ongoing == true }.thenByDescending { it.tour.tier }) }
     LazyColumn(Modifier.fillMaxSize()) {
-        if (active.isNotEmpty()) item(key = "h-active") { SectionTitle(stringResource(R.string.bc_current)) }
-        items(active, key = { "a:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
-        if (b.past.isNotEmpty()) item(key = "h-past") { SectionTitle(stringResource(R.string.bc_past)) }
-        items(b.past, key = { "p:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
-        if (b.hasMore) item(key = "more") {
-            OutlinedButton(onClick = b::loadMorePast, enabled = !b.loading, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Text(stringResource(R.string.bc_more))
+        if (!b.listPast) {
+            if (active.isEmpty()) item(key = "none") {
+                Text(stringResource(R.string.bc_none_current), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            items(active, key = { "a:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
+        } else {
+            items(b.past, key = { "p:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
+            if (b.hasMore) item(key = "more") {
+                OutlinedButton(onClick = b::loadMorePast, enabled = !b.loading, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text(stringResource(R.string.bc_more))
+                }
             }
         }
     }
@@ -215,14 +291,15 @@ private fun TourList(vm: AppViewModel, compact: Boolean) {
 @Composable
 private fun FoundList(vm: AppViewModel, compact: Boolean) {
     val b = vm.broadcast
-    if (b.found.isEmpty()) {
+    val results = b.searchResults(b.searchQuery ?: "")
+    if (results.isEmpty()) {
         if (!b.loading && b.error == null) {
             Text(stringResource(R.string.bc_nothing_found), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
     }
     LazyColumn(Modifier.fillMaxSize()) {
-        items(b.found, key = { "f:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
+        items(results, key = { "f:" + it.tour.id }) { e -> TourRow(e, compact) { b.openTour(e) } }
         if (b.hasMoreFound) item(key = "more") {
             OutlinedButton(onClick = b::loadMoreFound, enabled = !b.loading, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(stringResource(R.string.bc_more))

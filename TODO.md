@@ -31,6 +31,7 @@ Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Proje
 ## Erledigt (25.12.)
 - Bereich „Übertragung“ direkt unter Cloud (▾): Liste, Suche bei Lichess, Turnierteile, Runde, Partien live am Brett,
   Spieler/Rangliste und Partien eines Spielers (aus Scid vs Qt); Seitenmenü „Übertragungen“ bleibt – auf dem G30 geprüft
+- Übertragung: Reiter Aktuell/Vergangen, Suche über das Programmfenster mit Treffern beim Tippen – auf dem G30 geprüft
 - Zugklang „Tick-Tack (Scid vs Qt)“ als Vorgabe, bisheriger Klick wählbar (Einstellungen > Züge > Zugklang) –
   Patrick hört und entscheidet, ob der alte Klick bleiben soll
 

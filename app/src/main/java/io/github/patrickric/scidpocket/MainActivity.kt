@@ -285,6 +285,8 @@ internal fun AppRoot(vm: AppViewModel, onRequestFileAccess: () -> Unit, onLangua
                     Tab.Setup -> io.github.patrickric.scidpocket.ui.SetupScreen(vm, openMenu, m)
                     Tab.Broadcast -> io.github.patrickric.scidpocket.ui.BroadcastScreen(vm, openMenu, m)
                 }
+                // broadcast search over the program window, the status bar stays free (Patrick 25.12.)
+                if (vm.broadcast.searchOpen) io.github.patrickric.scidpocket.ui.BroadcastSearch(vm, padding)
             }
         }
     }

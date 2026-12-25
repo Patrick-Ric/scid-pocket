@@ -106,6 +106,34 @@ class BroadcastFeatures(private val vm: AppViewModel, private val scope: Corouti
 
     fun clearSearch() { searchQuery = null; found = emptyList(); foundNext = null }
 
+    /** The search covers the program window (not the status bar) while open (Patrick 25.12.). */
+    var searchOpen by mutableStateOf(false)
+        private set
+
+    fun openSearch() { searchOpen = true }
+    fun closeSearch() { searchOpen = false }
+
+    /** The list shows the past tournaments instead of the current ones (tabs "Current" / "Past", Patrick 25.12.). */
+    var listPast by mutableStateOf(false)
+        private set
+
+    fun changeListPast(on: Boolean) { listPast = on }
+
+    /**
+     * Results while typing: Lichess finds only whole words ("Carlsen" yes, "Carlse" no; tried 25.12.), so the
+     * tournaments already loaded that contain [query] anywhere (name, players, place) come first, at once,
+     * then those Lichess found for the whole query (without repeats).
+     */
+    fun searchResults(query: String): List<BcEntry> {
+        val q = query.trim()
+        if (q.isEmpty()) return emptyList()
+        val local = ((top?.active ?: emptyList()) + past).filter { e ->
+            e.tour.name.contains(q, true) || e.tour.players.contains(q, true) || e.tour.location.contains(q, true)
+        }
+        val server = if (searchQuery.equals(q, true)) found else emptyList()
+        return (local + server).distinctBy { it.tour.id }
+    }
+
     fun openTour(entry: BcEntry) = openTour(entry.tour, entry.round?.id)
 
     /** Another part of the same tournament group ("Open B"). */

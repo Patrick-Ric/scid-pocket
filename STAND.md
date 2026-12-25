@@ -722,6 +722,17 @@ Pflegefunktionen, Wichtig-Liste mit 18 Punkten, Taktik 150.000 Aufgaben, Fenster
   „Kurzer Klick (bis 12/2026)“ = der bisherige; die Wahl spielt den Schlagklang einmal zum Vergleich. G30: Wahl und
   Züge (1.e4 d5 2.exd5) spielen beide Klänge ohne Fehler; das Hören selbst macht Patrick.
 
+- **25.12. Übertragung: Reiter und Suche über das Programmfenster (Patrick), auf dem G30 geprüft:** Reiter „Aktuell“ /
+  „Vergangen“ (`vm.broadcast.listPast`) im Bereich neben „Übertragungen“, im Seitenmenü-Bildschirm in eigener Zeile
+  darunter (neben ☰ kein Platz); „Vergangen“ zeigt nur vergangene + „Mehr laden“. 🔍 öffnet `BroadcastSearch` über das
+  ganze Programmfenster (in AppRoot über dem Bildschirm, Scaffold-Abstände: Statusleiste mit Uhrzeit bleibt frei –
+  Patrick; erste Fassung als Dialog überdeckte sie), Tastatur schiebt die Liste hoch (`imePadding`). Treffer beim
+  Tippen: **Lichess findet nur ganze Wörter** (25.12. per curl: „Carlsen“ 24, „Carlse“ 0, „Gron“ 0, „Groningen“ 24),
+  darum sofort Wortteile in den schon geladenen Turnieren (Name, Spieler, Ort; `searchResults`), Lichess nach 400 ms
+  Tipppause dazu, ohne Doppelte. Hinweis dazu oben in der Liste (unten zog er die Liste beim Nachladen ans Ende).
+  Gerät: „Gron“ → Groningen Open A sofort, „Groningen“ → 7+ Turniere; Treffer öffnet das Turnier im Bereich; Zurück
+  schließt erst die Tastatur, dann die Suche. Bild broadcast-panel-past.png.
+
 ### Werkzeuge (neu)
 - **Bildschirmfotos am PC:** `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` zeichnet
   alle Bildschirme (Robolectric + Roborazzi, Größe des Moto G30) nach `app/build/shots/*.png`, mit

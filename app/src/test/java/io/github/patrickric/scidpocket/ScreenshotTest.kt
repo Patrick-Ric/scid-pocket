@@ -508,6 +508,16 @@ class ScreenshotTest {
         org.junit.Assert.assertEquals(Panel.Cloud.ordinal + 1, Panel.Broadcast.ordinal)
         waitFor(500)
         shot("broadcast-panel-list", vm)
+        // search while typing: parts of words in the loaded tournaments (Lichess finds whole words only)
+        org.junit.Assert.assertTrue(vm.broadcast.searchResults("Budap").any { it.tour.name.startsWith("Total Chess") })
+        org.junit.Assert.assertTrue(vm.broadcast.searchResults("Carlse").isNotEmpty())
+        // tab "Past": only the past tournaments
+        vm.broadcast.showForTest(BcTop(top.active, top.active.take(3), 2), null, null)
+        vm.broadcast.changeListPast(true)
+        waitFor(500)
+        shot("broadcast-panel-past", vm)
+        vm.broadcast.changeListPast(false)
+        vm.broadcast.showForTest(top, null, null)
 
         val r = org.json.JSONObject(res("round.json"))
         val round = BcRoundData(
