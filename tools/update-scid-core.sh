@@ -3,6 +3,9 @@
 # Aufruf: tools/update-scid-core.sh [REVISION]      (ohne Angabe: HEAD)
 #     oder: SCID_SRC=/pfad/zu/src tools/update-scid-core.sh   (lokaler Ordner statt SVN)
 # Im Zielordner wird NICHTS von Hand geaendert. Anpassungen liegen in ../shim/.
+# ACHTUNG (Review 25.12.2026): 16 Dateien stammen seither aus dem gehaerteten Kern von Scid vs Qt
+# (siehe scidcore/SCID-VERSION). Ein Lauf aus dem SVN nimmt diese Haertung zurueck; danach die Dateien
+# aus scid-qt6/third_party/scidvspc/scid erneut kopieren (oder SCID_SRC auf diesen Ordner setzen).
 set -e
 cd "$(dirname "$0")/.."
 URL=https://svn.code.sf.net/p/scidvspc/code
