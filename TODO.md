@@ -3,6 +3,14 @@
 Stand: 2026-12-25. Alles committet auf `main` (kein Remote vorhanden, daher kein Push),
 Backup mit `tools/backup.sh` nach jedem Schritt. Weitergabe-APK: `/home/pg/Projekte/ScidPocket.apk`.
 
+## Code-Durchsicht 25.12. (Zweig review-2026-12-25, Einzelheiten in REVIEW-2026-12-25.md)
+- Erledigt: F1–F14 (Speichern, mitgelieferte Basen, gehärteter Scid-Kern, Syzygy-Absturz, Lichess-Zähler, fremde PGN …)
+- Vorschläge (Verhaltensänderung, nur nach Freigabe):
+  - Ungespeicherte Partie bei Prozessende als Entwurf sichern und beim Start anbieten (H1)
+  - Engine im Hintergrund starten statt im Hauptthread bis 10 s auf "uciok" zu warten (H4)
+  - Live-Verfolgung einer Übertragung im Hintergrund pausieren; Rundenwahl gegen Turnierwechsel absichern (H3)
+- Noch nicht Zeile für Zeile gelesen: ui/*.kt (nur Absturzsuche), einige kleine Dateien (Liste in REVIEW)
+
 ## Erledigt (20.11.)
 - Rodent IV als zweite Engine (Wahl im Engine-Kopf, Einstellungen, Spiel-Dialog; 37 Persönlichkeiten)
 - Rodent-Bücher gekürzt (je Stellung ≥ 25 %, bis Zug 12), 3 MB gepackt; Buchtiefe 0–30 (0 = aus)
