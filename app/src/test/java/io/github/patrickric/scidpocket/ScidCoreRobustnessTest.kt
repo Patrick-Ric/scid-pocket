@@ -77,4 +77,39 @@ class ScidCoreRobustnessTest {
             assertTrue(second, second.contains("c4"))
         }
     }
+
+    /**
+     * F12: a cut-off Syzygy file (copy stopped half way) in the tablebase folder. The probing code read past the end
+     * of the mapped file (SIGBUS: the whole app ended); now such a file is left out, as Stockfish does.
+     */
+    @Test fun truncatedSyzygyFile() {
+        val tables = File(File(System.getProperty("scidpocket.root") ?: ".."), "build/syzygy")
+        org.junit.Assume.assumeTrue(File(tables, "KBNvK.rtbw").isFile)
+        val dir = Files.createTempDirectory("syzygy").toFile()
+        for (ext in listOf(".rtbw", ".rtbz")) {
+            val whole = File(tables, "KBNvK$ext").readBytes()
+            File(dir, "KBNvK$ext").writeBytes(whole.copyOf(whole.size / 10))
+        }
+        io.github.patrickric.scidpocket.scidcore.Syzygy.nativeInit(dir.path)
+        val result = IntArray(2)
+        // many positions, so that blocks behind the cut are asked for too
+        for (bk in listOf(36, 63, 56, 7, 27, 45)) for (n in 0 until 64) {
+            if (n == 0 || n == 1 || n == bk) continue
+            val sq = ByteArray(64)
+            sq[0] = org.petero.droidfish.gamelogic.Piece.WKING.toByte()
+            sq[1] = org.petero.droidfish.gamelogic.Piece.WBISHOP.toByte()
+            sq[n] = org.petero.droidfish.gamelogic.Piece.WKNIGHT.toByte()
+            sq[bk] = org.petero.droidfish.gamelogic.Piece.BKING.toByte()
+            result[0] = 0
+            io.github.patrickric.scidpocket.scidcore.Syzygy.nativeProbe(sq, false, -1, 0, 0, 1, result)
+        }
+        val pos = org.petero.droidfish.gamelogic.TextIO.readFEN("8/8/8/4k3/8/8/8/KBN5 w - - 0 1")
+        val squares = ByteArray(64) { pos.getPiece(it).toByte() }
+        io.github.patrickric.scidpocket.scidcore.Syzygy.nativeProbe(squares, pos.whiteMove, pos.epSquare, pos.castleMask, pos.halfMoveClock, pos.fullMoveCounter, result)
+        assertEquals(io.github.patrickric.scidpocket.scidcore.Syzygy.NOINFO, result[0])
+        // the whole tables still work
+        io.github.patrickric.scidpocket.scidcore.Syzygy.nativeInit(tables.path)
+        io.github.patrickric.scidpocket.scidcore.Syzygy.nativeProbe(squares, pos.whiteMove, pos.epSquare, pos.castleMask, pos.halfMoveClock, pos.fullMoveCounter, result)
+        assertEquals(1, result[0])
+    }
 }

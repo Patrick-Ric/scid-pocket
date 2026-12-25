@@ -91,7 +91,12 @@ static uint8_t *map_file(const char *name, const char *suffix, uint64_t *mapping
         return NULL;
 #ifndef _WIN32
     struct stat statbuf;
-    fstat(fd, &statbuf);
+    // Every Syzygy file is 16 bytes longer than a multiple of 64 (Stockfish checks the same): a file cut off
+    // (copy stopped half way) is left out. Read past its end, it ended the app (Scid Pocket review 25.12.2026, F12).
+    if (fstat(fd, &statbuf) != 0 || statbuf.st_size % 64 != 16) {
+        close_tb(fd);
+        return NULL;
+    }
     *mapping = statbuf.st_size;
     uint8_t *data = (uint8_t *)mmap(NULL, statbuf.st_size, PROT_READ,
                                     MAP_SHARED, fd, 0);

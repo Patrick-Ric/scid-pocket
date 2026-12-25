@@ -437,7 +437,7 @@ class ScreenshotTest {
 
         p.next(); waitFor(800); p.hint()
         shot("puzzle-hint", vm)
-        p.showSolution(); waitFor(6000)
+        p.showSolution(); waitUntil(30_000) { p.done }
         org.junit.Assert.assertTrue(p.done)
         org.junit.Assert.assertEquals("hint: not rated (as Lichess)", 0, p.ratingDiff)
         org.junit.Assert.assertEquals(io.github.patrickric.scidpocket.puzzle.Feedback.Complete, p.feedback)
